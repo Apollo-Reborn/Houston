@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Houston translates the legacy Reddit API requests Apollo makes into calls to Reddit's GraphQL API, and renders the replies back into the legacy JSON Apollo expects. See `README.md` for the layout and licenses (code MPL-2.0; `catalog/`, `spec/`, `fixtures/` CC0).
 
-Current state: **phase 1, capturing fixtures.** `Sources/Houston/` is a placeholder; `catalog/` and `spec/` don't exist yet. The work so far is the fixtures, the scrubber (`tools/scrub/`) and the replay tool (`tools/refresh/`).
+Current state: **phase 1 (capturing fixtures) is done; the mapping spec is next.** `Sources/Houston/` is a placeholder and `catalog/` doesn't exist yet. The work so far is the fixtures, the scrubber (`tools/scrub/`), the replay tool (`tools/refresh/`) and the first spec notes: `spec/api-notes.md` (how the API behaved: endpoints to operations, tokens, rate limits, paging, writes) and `spec/richtext.md` (the rich-text body format).
 
 ## Commands
 

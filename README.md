@@ -11,7 +11,7 @@ Status: phase 1, capturing fixtures. There's no translation code yet.
 | `Sources/Houston/` | The library: store, planner, renderers | MPL-2.0 |
 | `Tests/HoustonTests/` | Tests that replay fixtures | MPL-2.0 |
 | `catalog/` | GraphQL operations: name, hash, server, where each was captured | CC0 |
-| `spec/` | Per-endpoint mapping from GraphQL replies to legacy JSON | CC0 |
+| `spec/` | Per-endpoint mapping from GraphQL replies to legacy JSON, notes on how the API behaves, and the rich-text body format | CC0 |
 | `fixtures/` | Scrubbed captures, each with the legacy reply it should render to | CC0 |
 | `tools/scrub/` | Turns a Proxyman HAR export into a fixture, and checks fixtures for leaks | MPL-2.0 |
 | `tools/refresh/` | Refreshes fixtures by replaying a scenario's requests with an alt account | MPL-2.0 |
