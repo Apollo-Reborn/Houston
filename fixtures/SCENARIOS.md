@@ -165,6 +165,14 @@ One capture per item, all in the private test subreddit (or a public example whe
 
 Name each scenario `edge-<item>`, e.g. `edge-removed-comment`.
 
+### direct-<feature>
+
+Direct operations: GraphQL calls that back one of the tweak's own features rather than a legacy endpoint. They have no `expected/` legacy reply; what Houston should return is defined in the feature's spec. Each one comes from the replay tool (`tools/refresh/refresh.py run direct-<feature>`), using a request already seen in a capture, so an iOS recording is only needed if the replay's reply looks different.
+
+| Scenario | Operation | Targets | Covers |
+|---|---|---|---|
+| `direct-highlights` | `GetCommunityHighlights` | `highlights_subreddit` (several highlights), `small_subreddit` (one) | Community Highlights. The first replay had 4 highlights, 2 also stickied in the feed and 2 not, labelled `ANNOUNCEMENT` and `MEGATHREAD`, plus the small subreddit's single unlabelled sticky. Not yet seen: `expiresAt`, an event post (`postEventInfo`) or a Devvit post |
+
 ### writes
 
 Later, after the read scenarios. In the private test subreddit only, on the alt.

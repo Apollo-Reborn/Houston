@@ -310,7 +310,9 @@ class RunTests(unittest.TestCase):
 
         def feed(url, body):
             return gql_reply(page2 if json.loads(body)["variables"].get("after") else page1)
-        routes = [("SubredditFeedSdui", feed),
+        routes = [("SubredditsForNames", gql_reply({"subredditsInfoByNames": []})),
+                  ("FetchStructuredStyleAndWidgets", gql_reply({"subredditInfoByName": {}})),
+                  ("SubredditFeedSdui", feed),
                   ("FeedPostDetailsByIds", gql_reply({"postsInfoByIds": []})),
                   ("best.json?after=", (200, rl(60), {"data": {"after": None, "children": []}})),
                   ("best.json", (200, rl(61), {"data": {"after": "t3_p2", "children": []}})),
@@ -318,13 +320,16 @@ class RunTests(unittest.TestCase):
         r, _, _ = make_runner(routes)
         r.mint()
         made = r.run(sc.load_scenario("subreddit-feed"), dict(sc.builtins(), subreddit="SomeSub"))
-        self.assertEqual(made, 7)
+        self.assertEqual(made, 9)
         bodies = [json.loads(b) for _, u, _, b in r.transport.sent if "gql" in u]
-        self.assertEqual(bodies[1]["variables"]["ids"], ["t3_p1", "t3_p2"])
-        self.assertEqual(bodies[2]["variables"]["after"], b64("t3_p2"))
-        self.assertEqual(bodies[2]["variables"]["feedContextInput"]["filterPosts"], ["t3_p1", "t3_p2"])
-        self.assertEqual(bodies[3]["variables"]["ids"], ["t3_p3"])
-        self.assertEqual(bodies[0]["variables"]["subredditName"], "SomeSub")
+        self.assertEqual(bodies[0]["variables"]["names"], ["SomeSub"])
+        self.assertEqual(bodies[1]["variables"]["name"], "SomeSub")
+        feed_bodies = bodies[2:]
+        self.assertEqual(feed_bodies[1]["variables"]["ids"], ["t3_p1", "t3_p2"])
+        self.assertEqual(feed_bodies[2]["variables"]["after"], b64("t3_p2"))
+        self.assertEqual(feed_bodies[2]["variables"]["feedContextInput"]["filterPosts"], ["t3_p1", "t3_p2"])
+        self.assertEqual(feed_bodies[3]["variables"]["ids"], ["t3_p3"])
+        self.assertEqual(feed_bodies[0]["variables"]["subredditName"], "SomeSub")
         urls = [u for _, u, _, _ in r.transport.sent]
         self.assertIn("https://www.reddit.com/r/SomeSub/best.json?after=t3_p2&api_type=json&limit=25&raw_json=1", urls)
 

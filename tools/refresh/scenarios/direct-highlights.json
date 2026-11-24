@@ -1,0 +1,37 @@
+{
+  "name": "direct-highlights",
+  "description": "Community Highlights for a subreddit with a full set of highlighted posts, then for the small subreddit (one highlight). Direct operation: no legacy reply.",
+  "derived_from": [
+    "fixtures/subreddit-feed/ios-2026.46.0-2026-11-24"
+  ],
+  "targets": {
+    "full_subreddit": "highlights_subreddit.name",
+    "small_subreddit": "small_subreddit.name"
+  },
+  "steps": [
+    {
+      "name": "highlights-full",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "GetCommunityHighlights",
+      "sha256Hash": "f2627ff0b6dee7420347a7785946875a1a2e57886b55ffc34cdd801b70448e7f",
+      "variables": {
+        "authorIconMaxWidth": 96,
+        "includePostEventInfo": true,
+        "subredditName": "{full_subreddit}"
+      }
+    },
+    {
+      "name": "highlights-small",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "GetCommunityHighlights",
+      "sha256Hash": "f2627ff0b6dee7420347a7785946875a1a2e57886b55ffc34cdd801b70448e7f",
+      "variables": {
+        "authorIconMaxWidth": 96,
+        "includePostEventInfo": true,
+        "subredditName": "{small_subreddit}"
+      }
+    }
+  ]
+}

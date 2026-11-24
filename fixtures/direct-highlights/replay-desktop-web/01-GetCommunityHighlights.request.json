@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "GetCommunityHighlights",
+  "variables": {
+    "authorIconMaxWidth": 96,
+    "includePostEventInfo": true,
+    "subredditName": "ApolloReborn"
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "f2627ff0b6dee7420347a7785946875a1a2e57886b55ffc34cdd801b70448e7f"
+    }
+  }
+}
