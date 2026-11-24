@@ -1,0 +1,121 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-remaining": "684.0",
+    "x-ratelimit-reset": "228",
+    "x-ratelimit-used": "66"
+  },
+  "body": {
+    "data": {
+      "createComment": {
+        "__typename": "CreateCommentPayload",
+        "commentInfo": {
+          "__typename": "Comment",
+          "id": "t1_0000000000005",
+          "createdAt": "2026-11-24T20:16:11.038000+0000",
+          "parent": null,
+          "postInfo": {
+            "__typename": "SubredditPost",
+            "id": "t3_0000004",
+            "isNsfw": false,
+            "title": "post with comments test",
+            "subreddit": {
+              "__typename": "Subreddit",
+              "id": "t5_000006",
+              "name": "TestSubreddit",
+              "prefixedName": "r/TestSubreddit",
+              "isQuarantined": false,
+              "tippingStatus": null
+            }
+          },
+          "moderationInfo": null,
+          "isLocked": false,
+          "isInitiallyCollapsed": false,
+          "isOwnComment": true,
+          "initiallyCollapsedReason": null,
+          "editedAt": null,
+          "content": {
+            "__typename": "Content",
+            "markdown": "**bold** *italic* ~~strike~~ [link](https://example.com)\n\n>quote\n\n* item one\n* item two\n\n\\`inline code\\` and >!spoiler!<\n\n\\`\\`\\`  \ncode block  \nwith multiple lines  \n\\`\\`\\`",
+            "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"f\":[[1,0,4],[2,5,6],[8,12,6]],\"t\":\"bold italic strike \"},{\"e\":\"link\",\"t\":\"link\",\"u\":\"https://example.com\"}],\"e\":\"par\"},{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"quote\"}],\"e\":\"par\"}],\"e\":\"blockquote\"},{\"c\":[{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"item one\"}],\"e\":\"par\"}],\"e\":\"li\"},{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"item two\"}],\"e\":\"par\"}],\"e\":\"li\"}],\"e\":\"list\",\"o\":false},{\"c\":[{\"e\":\"text\",\"t\":\"`inline code` and \"},{\"c\":[{\"e\":\"text\",\"t\":\"spoiler\"}],\"e\":\"spoilertext\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"text\",\"t\":\"```\"},{\"e\":\"br\"},{\"e\":\"text\",\"t\":\"code block\"},{\"e\":\"br\"},{\"e\":\"text\",\"t\":\"with multiple lines\"},{\"e\":\"br\"},{\"e\":\"text\",\"t\":\"```\"}],\"e\":\"par\"}]}",
+            "richtextMedia": [],
+            "translationInfo": {
+              "__typename": "TranslationInfo",
+              "isTranslated": false,
+              "translatedLanguage": null
+            }
+          },
+          "isTranslatable": false,
+          "authorInfo": {
+            "__typename": "Redditor",
+            "id": "t2_000001",
+            "displayName": "houston_test_user",
+            "icon": {
+              "__typename": "MediaSource",
+              "url": "[redacted]"
+            },
+            "isCakeDayNow": false,
+            "profile": {
+              "__typename": "Profile",
+              "isNsfw": false,
+              "isQuarantined": false
+            },
+            "attributes": {
+              "__typename": "RedditorAttributes",
+              "redditHandleInfo": {
+                "__typename": "RedditorHandleInfo",
+                "displayName": "houston_test_user",
+                "prefixedUsername": "u/houston_test_user",
+                "username": "houston_test_user"
+              },
+              "redditorType": "USER",
+              "verificationStatus": "NONE"
+            }
+          },
+          "score": 1,
+          "voteState": "UP",
+          "authorFlair": {
+            "__typename": "AuthorFlair",
+            "type": "text",
+            "text": "Awarder",
+            "richtext": null,
+            "textColor": "DARK",
+            "template": {
+              "__typename": "FlairTemplate",
+              "id": "d704a90e-5769-11eb-af62-0e3231e3aff5",
+              "isModOnly": true,
+              "isEditable": false,
+              "backgroundRGBA": "#FFD635FF",
+              "text": "Awarder",
+              "type": "text",
+              "richtext": null,
+              "textColor": "DARK",
+              "allowableContent": "ALL",
+              "maxEmojis": 10
+            }
+          },
+          "isSaved": false,
+          "isStickied": false,
+          "isScoreHidden": false,
+          "isOP": true,
+          "awardings": [],
+          "isGildable": false,
+          "isArchived": false,
+          "distinguishedAs": null,
+          "permalink": "/r/TestSubreddit/comments/0000004/post_with_comments_test/0000000000005/",
+          "commentPrivateInfo": {
+            "__typename": "CommentPrivateInfo",
+            "isSendRepliesEnabled": true
+          }
+        },
+        "ok": true,
+        "errors": null,
+        "fieldErrors": null
+      }
+    },
+    "extensions": {
+      "traceID": "52709d3d2e5efde4fee3c4e188b3afe9"
+    }
+  }
+}
