@@ -156,6 +156,51 @@ _PLACEHOLDER_USER = re.compile(r"^(houston_[a-z_]+|user_\d+|\[deleted\]|\[remove
                                re.IGNORECASE)
 
 
+# Subreddits whose post text may stay in fixtures: the placeholder names the importer gives a private
+# test subreddit, plus (when scrub.local.json exists) its keep_text_subreddits and their renames.
+DEFAULT_KEPT_SUBS = re.compile(r"(?i)^(houston_test_sub\d*|houstonprivatetest|testsubreddit)$")
+_PLACEHOLDER_TEXT = re.compile(r"^(placeholder|<div class=\"md\"><p>placeholder|&lt;div|\{\"document\")", re.IGNORECASE)
+# Text fields of the server-driven post cells: (typename, key).
+_CELL_TEXT = {("TitleCell", "title"), ("PreviewTextCell", "text"), ("YoutubeCell", "title"),
+              ("LegacyVideoCell", "title")}
+_kept_subs = set()
+
+
+def _cell_group_sub(cells):
+    for c in cells:
+        if isinstance(c, dict):
+            ds = c.get("detailsString")
+            if isinstance(ds, str) and ds.lower().startswith("r/"):
+                return ds[2:]
+            for v in c.values():
+                if isinstance(v, dict) and isinstance(v.get("detailsString"), str) \
+                        and v["detailsString"].lower().startswith("r/"):
+                    return v["detailsString"][2:]
+    return None
+
+
+def _check_cell_group(group, file, path, findings):
+    """A post cell group from another subreddit must not carry real title or preview text."""
+    cells = group.get("cells")
+    sub = _cell_group_sub(cells)
+    if not sub or DEFAULT_KEPT_SUBS.match(sub) or sub.lower() in _kept_subs:
+        return
+
+    def walk(n, p):
+        if isinstance(n, dict):
+            if n is not group and isinstance(n.get("cells"), list):
+                return  # a nested group (crosspost inner post) is checked on its own
+            tn = n.get("__typename")
+            for k, v in n.items():
+                if (tn, k) in _CELL_TEXT and isinstance(v, str) and v and not _PLACEHOLDER_TEXT.match(v):
+                    findings.append(Finding(file, f"{p}.{k}", f"kept text in a post from r/{sub}", _mask(v)))
+                walk(v, f"{p}.{k}")
+        elif isinstance(n, list):
+            for i, v in enumerate(n):
+                walk(v, f"{p}[{i}]")
+    walk(group, path)
+
+
 def _check_child_ids(ids, file, path, findings):
     for i, cid in enumerate(ids):
         if not isinstance(cid, str):
@@ -167,6 +212,8 @@ def _check_child_ids(ids, file, path, findings):
 
 def _walk(node, file, path, findings, identities):
     if isinstance(node, dict):
+        if isinstance(node.get("cells"), list):
+            _check_cell_group(node, file, path, findings)
         data = node.get("data")
         if node.get("kind") == "more" and isinstance(data, dict) and isinstance(data.get("children"), list):
             _check_child_ids(data["children"], file, f"{path}.data.children", findings)
@@ -200,6 +247,13 @@ def _walk(node, file, path, findings, identities):
 def check_paths(paths, local_config=None, strict=False, out=sys.stdout):
     """Scan files/directories. Returns the list of findings."""
     identities = load_local_identities(local_config)
+    _kept_subs.clear()
+    if local_config and os.path.exists(local_config):
+        with open(local_config, encoding="utf-8") as f:
+            cfg = json.load(f)
+        keep = {k.lower() for k in cfg.get("keep_text_subreddits", [])}
+        _kept_subs.update(keep)
+        _kept_subs.update(v.lower() for k, v in cfg.get("subreddit_renames", {}).items() if k.lower() in keep)
     findings = []
     files = []
     for p in paths:

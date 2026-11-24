@@ -691,5 +691,85 @@ class MetadataCellLinkTests(unittest.TestCase):
             shutil.rmtree(tmp)
 
 
+class CellGroupTextTest(unittest.TestCase):
+    """Server-driven post cells (feeds, related posts): text follows each group's own subreddit."""
+
+    KEEP = "MyTestSub"
+    REAL = ["Someone's related post title", "Someone's preview text", "Mod flair text", "No spam, please"]
+
+    @staticmethod
+    def group(sub, title, preview, gid):
+        return {"__typename": "CellGroup", "groupId": gid, "cells": [
+            {"__typename": "MetadataCell", "detailsString": "r/" + sub, "detailsLink": sub},
+            {"__typename": "TitleCell", "title": title},
+            {"__typename": "PreviewTextCell", "text": preview}]}
+
+    def reply(self, outer_sub):
+        own = self.group(outer_sub, "Own kept title", "Own kept preview", "t3_own0001")
+        related = {"__typename": "RelatedPostsFeedUnit", "title": "Related Posts", "components": {"edges": [
+            {"node": self.group("SomeoneElsesSub", self.REAL[0], self.REAL[1], "t3_rel0001")},
+            {"node": {"__typename": "CellGroup", "groupId": "t3_rel0002", "cells": [  # no metadata at all
+                {"__typename": "TitleCell", "title": self.REAL[0]}]}},
+            {"node": {"__typename": "CellGroup", "groupId": "t3_rel0003", "cells": [
+                {"__typename": "MetadataCell", "detailsString": "r/SomeoneElsesSub"},
+                {"__typename": "CrossPostCell", "innerPost": self.group(outer_sub, "Inner kept", "Inner kept text",
+                                                                       "t3_own0001")}]}}]}}
+        return {"data": {"postInfoById": {"id": "t3_own0001", "subreddit": {"name": outer_sub},
+                                          "detailComponents": [own, related]}}}
+
+    def test_related_posts_do_not_inherit_keep_text(self):
+        sc = scrub.Scrubber({"accounts": [], "keep_text_subreddits": [self.KEEP]})
+        data = self.reply(self.KEEP)
+        sc.collect(data)
+        out = sc.scrub(data)
+        text = json.dumps(out)
+        for real in self.REAL[:2]:
+            self.assertNotIn(real, text)
+        for kept in ("Own kept title", "Own kept preview", "Inner kept", "Inner kept text"):
+            self.assertIn(kept, text)
+
+    def test_preview_text_replaced_outside_keep_subs(self):
+        sc = scrub.Scrubber({"accounts": [], "keep_text_subreddits": [self.KEEP]})
+        data = self.reply("SomeoneElsesSub")
+        sc.collect(data)
+        text = json.dumps(sc.scrub(data))
+        for gone in self.REAL[:2] + ["Own kept preview", "Inner kept text"]:
+            self.assertNotIn(gone, text)
+
+    def test_widgets_moderator_flair_and_rules(self):
+        reply = {"data": {"subredditInfoByName": {"__typename": "Subreddit", "rules": [
+            {"__typename": "SubredditRule", "name": self.REAL[3], "violationReason": self.REAL[3]}],
+            "widgets": {"orderedSidebarWidgets": [{"moderators": [
+                {"redditor": {"__typename": "Redditor", "name": "SomeMod"},
+                 "flair": {"__typename": "AuthorFlair", "text": self.REAL[2],
+                           "template": {"__typename": "FlairTemplate", "text": self.REAL[2]}}}]}]}}}}
+        for sub, kept in (("SomeoneElsesSub", False), (self.KEEP, True)):
+            sc = scrub.Scrubber({"accounts": [], "keep_text_subreddits": [self.KEEP]})
+            req = {"operationName": "FetchStructuredStyleAndWidgets", "variables": {"name": sub}}
+            sc.collect(reply)
+            text = json.dumps(sc.scrub(reply, sub=sc.request_sub(req)))
+            for real in self.REAL[2:]:
+                (self.assertIn if kept else self.assertNotIn)(real, text)
+
+    def test_check_flags_kept_text_from_other_subreddits(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            fx = os.path.join(tmp, "fx")
+            os.mkdir(fx)
+            with open(os.path.join(fx, "a.response.json"), "w") as f:
+                json.dump({"edges": [self.group("SomeoneElsesSub", self.REAL[0], "Placeholder text.", "t3_x"),
+                                     self.group("TestSubreddit", "Kept on purpose", "Kept too", "t3_y"),
+                                     self.group(self.KEEP, "Kept via config", "Kept too", "t3_z")]}, f)
+            cfg = os.path.join(tmp, "scrub.local.json")
+            with open(cfg, "w") as f:
+                json.dump({"accounts": [], "keep_text_subreddits": [self.KEEP]}, f)
+            found = [x for x in check.check_paths([fx], local_config=cfg, out=None)]
+            self.assertEqual([x.label for x in found], ["kept text in a post from r/SomeoneElsesSub"])
+            no_cfg = [x.label for x in check.check_paths([fx], out=None)]
+            self.assertEqual(len(no_cfg), 3)  # without the config only the default placeholder names pass
+        finally:
+            shutil.rmtree(tmp)
+
+
 if __name__ == "__main__":
     unittest.main()

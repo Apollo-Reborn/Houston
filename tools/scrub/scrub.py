@@ -118,6 +118,10 @@ SUB_PATH_RE = re.compile(r"(?<![A-Za-z0-9_])(/?r/)([A-Za-z0-9_]{2,21})(?![A-Za-z
 # GraphQL variables holding one subreddit name, or a list of them, in non-user operations.
 SUB_NAME_VARIABLES = {"name", "subredditName", "subreddit"}
 SUB_NAME_LIST_VARIABLES = {"names", "subredditNames", "subreddits"}
+# Server-driven cells whose text field isn't in TEXT_KEYS. SubredditRule names are mod-written.
+CELL_TEXT_KEYS = {"PreviewTextCell": ("text",), "SubredditRule": ("name", "shortName", "violationReason")}
+# Containers whose posts come from other subreddits than the page's: subreddit context starts over.
+RESET_SUB_TYPENAMES = {"RelatedPostsFeedUnit", "CrossPostCell"}
 # Keys whose whole value is a subreddit name ("Name" or "r/Name").
 SUB_VALUE_KEYS = {"subreddit", "subreddit_name_prefixed", "subredditName", "subreddit_name",
                   "subredditPrefixedName"}
@@ -489,6 +493,48 @@ class Scrubber:
         subs.discard(None)
         return subs.pop() if len(subs) == 1 else None
 
+    def cell_group_sub(self, group, inherited):
+        """Subreddit of one server-driven post cell group (feeds, related posts, crosspost inner
+        posts): its MetadataCell's `r/<name>`, else the post its groupId names, else inherited
+        (None inside related posts and crossposts, so their text is replaced)."""
+        def metadata(cells):
+            for c in cells if isinstance(cells, list) else []:
+                if not isinstance(c, dict):
+                    continue
+                ds = c.get("detailsString")
+                if isinstance(ds, str) and ds.lower().startswith("r/"):
+                    return ds[2:].lower()
+                if isinstance(c.get("subredditName"), str) and c["subredditName"]:
+                    return c["subredditName"].removeprefix("r/").lower()
+                nested = metadata([v for v in c.values() if isinstance(v, dict) and "Metadata" in str(v.get("__typename", ""))])
+                if nested:
+                    return nested
+            return None
+        found = metadata(group.get("cells"))
+        if found:
+            return found
+        gid = group.get("groupId")
+        if isinstance(gid, str) and gid.startswith("t3_") and gid[3:] in self.post_sub:
+            return self.post_sub[gid[3:]]
+        return inherited
+
+    def request_sub(self, req):
+        """Subreddit a request is about: its path, the posts it names, or (GraphQL, non-user
+        operations) a `subredditName`/`name` variable, as in FetchStructuredStyleAndWidgets."""
+        found = self.sub_from_text(req.get("path", "") + " " + json.dumps(req.get("variables", {}))
+                                   + " " + json.dumps(req.get("form", {})))
+        if found:
+            return found
+        ops = req.get("operations") if isinstance(req.get("operations"), list) else [req]
+        names = set()
+        for op in ops:
+            if re.search(r"(?i)redditor|user|profile|account", str(op.get("operationName") or "")):
+                continue
+            for key, v in (op.get("variables") or {}).items():
+                if key in SUB_NAME_VARIABLES and isinstance(v, str) and v:
+                    names.add(v.removeprefix("r/").lower())
+        return names.pop() if len(names) == 1 else None
+
     def keep_text(self, sub):
         """Decided on the real subreddit name (case-insensitive); a placeholder name is mapped back."""
         if not sub:
@@ -505,11 +551,16 @@ class Scrubber:
             if node.get("kind") == "t4" or "Message" in typename or "Chat" in typename:
                 force_ph = True
             fk = norm_key(key)
-            if fk.startswith(("author_flair", "user_flair")):
+            if fk.startswith(("author_flair", "user_flair")) or typename == "AuthorFlair":
                 in_flair = "user"
             elif not in_flair and ("flair" in fk or "Flair" in typename):
                 in_flair = "post"
+            if typename in RESET_SUB_TYPENAMES:
+                sub = None  # posts inside come from other subreddits; don't inherit keep-text
             sub = self.sub_from_dict(node, sub)
+            if typename == "CellGroup" or isinstance(node.get("cells"), list):
+                sub = self.cell_group_sub(node, sub)
+            cell_text_keys = CELL_TEXT_KEYS.get(typename, ())
             is_redditor = self.is_redditor(node, key)
             is_sub = typename == "Subreddit" or node.get("kind") == "t5" or key == "subreddit"
             link_key = user_link_key(node)
@@ -519,6 +570,10 @@ class Scrubber:
                 if k == link_key:
                     fake = self.user_fake(v)
                     out[k] = fake if fake else (v if v.lower() in KEEP_USERNAMES else PH_NAME)
+                    continue
+                if k in cell_text_keys and isinstance(v, str) and v and (force_ph or not self.keep_text(sub)):
+                    self.counts["text"] += 1
+                    out[k] = self.placeholder_for(nk, v)
                     continue
                 if DROP_KEY_RE.match(nk):
                     self.counts["keys_dropped"] += 1
@@ -855,8 +910,7 @@ def import_har(har_path, scenario, source, date, account_type, out_root, config_
     files, gql_n, expected_names, hosts = [], 0, {}, set()
     for kind, req, resp in picked:
         hosts.add(req["host"])
-        ctx = sc.sub_from_text(req["path"] + " " + json.dumps(req.get("variables", {}))
-                               + " " + json.dumps(req.get("form", {})))
+        ctx = sc.request_sub(req)
         sreq = sc.scrub(req, sub=ctx)
         sreq["path"] = sc.scrub_reddit_path(sc.scrub_string(req["path"]))
         sreq["query"] = sc.scrub_query(req["query"])
