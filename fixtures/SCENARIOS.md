@@ -81,7 +81,7 @@ The post and its comments: first page, paging at the bottom, and a collapsed rep
 
 Keep: `PostInfoById`, `PostDetailComponents`, `PostInfoByIdComments` (every call for the target). Apollo: `comments/<id>.json`, `morechildren.json`, `api/info.json`, the author's `about.json`.
 
-Captured: `post-detail/ios-2026.46.0-2026-11-23` (Apollo used `sort=top` and the iOS app `CONFIDENCE`; recapture with Best on both).
+Captured: `post-detail/ios-2026.46.0-2026-11-24`, with Best on both (Apollo `sort=best`; the app's paging calls send `CONFIDENCE`, its first-page calls no `sort`). The replay sends Apollo's two `morechildren` calls as GET on www instead of POST on oauth.
 
 ### subreddit-feed
 

@@ -1,0 +1,339 @@
+{
+  "name": "post-detail",
+  "description": "The long thread: the app's quick truncated comment fetch, post components, the full first comment page, the post, one 'more replies' on a reply chain and one top-level load-more (cursors from MoreComments stubs, sort CONFIDENCE). Then Apollo's legacy reads: comments (sort=best), the post author's about.json and the two morechildren calls (sent as GET on www; Apollo POSTs them to oauth).",
+  "derived_from": [
+    "fixtures/post-detail/ios-2026.46.0-2026-11-24"
+  ],
+  "targets": {
+    "post_id": "long_thread.post_id"
+  },
+  "steps": [
+    {
+      "name": "comments-truncated",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "PostInfoByIdComments",
+      "sha256Hash": "20082dd8bfc1fdaa56d59699e3be1dd0a6230a405bb0d0782f20d3f95e05afc9",
+      "variables": {
+        "callerContext": {
+          "referrer": "SEO"
+        },
+        "count": 200,
+        "fetchAdEligibility": true,
+        "fetchForestLevelPostInfo": true,
+        "id": "{post_id}",
+        "includeAnnotationTypes": [],
+        "includeCommentAIDisclosure": false,
+        "includeCommentAIInfoSheetContent": false,
+        "includeCommentAnnotations": false,
+        "includeCommentAwardings": true,
+        "includeCommentSourceLanguage": false,
+        "includeCommentStats": true,
+        "includeCommentTombstone": true,
+        "includeConversationSummary": false,
+        "includeCurrentUserAwards": false,
+        "includeDeletedPostSharePermalink": false,
+        "includePlaybackMp4s": true,
+        "includePostVisits": false,
+        "includeSizedCommentAvatar": false,
+        "isPostModeratable": true,
+        "isTruncatedFetch": true,
+        "maxDepth": 10,
+        "pdpConsistencyToken": "00000000-0000-4000-8000-000000000000",
+        "truncate": 8
+      }
+    },
+    {
+      "name": "components",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "PostDetailComponents",
+      "sha256Hash": "52f3a2fb9257c79bbe173e4fa5c44d878dfa437d035fa140362869740ad13f52",
+      "variables": {
+        "id": "{post_id}",
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCarouselCommunityRecommendations": false,
+        "includeCommentCTA": false,
+        "includeCommunityRecommendations": false,
+        "includeContentForwardCommunityRecommendations": false,
+        "includeFeedAIInfo": false,
+        "includeFeedTrend": false,
+        "includeInterestTags": false,
+        "includeIsCrosspostable": false,
+        "includeLinkedComment": false,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includeOnboardingFeedUnit": false,
+        "includePlaybackMp4s": true,
+        "includePodcast": false,
+        "includePollsInFeeds": false,
+        "includePostCarousel": false,
+        "includePostPreviewComponent": false,
+        "includePostPreviewContent": false,
+        "includePostPreviewTrend": false,
+        "includePostStatsCell": false,
+        "includeProfileFeedElements": false,
+        "includeProfileFeedUpsellUnit": false,
+        "includePublisherAttribution": false,
+        "includeRankedCommunityFeedElement": false,
+        "includeRankingMetadata": false,
+        "includeRepostCount": false,
+        "includeRepostInnerPostType": true,
+        "includeSearchTrendingFeedUnit": false,
+        "includeTaxonomyTopicsFeedElement": false,
+        "includeTopicGroupFeedElement": false,
+        "includeVideoRecommendationsCarousel": false,
+        "isLoggedIn": true,
+        "navigationSessionId": "{uuid}",
+        "pdpReferrerType": "SEO",
+        "skipVerificationStatus": false
+      }
+    },
+    {
+      "name": "comments",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "PostInfoByIdComments",
+      "sha256Hash": "20082dd8bfc1fdaa56d59699e3be1dd0a6230a405bb0d0782f20d3f95e05afc9",
+      "variables": {
+        "callerContext": {
+          "referrer": "SEO"
+        },
+        "count": 200,
+        "fetchAdEligibility": true,
+        "fetchForestLevelPostInfo": true,
+        "id": "{post_id}",
+        "includeAnnotationTypes": [
+          "RICH_ENTITY_HIGHLIGHT"
+        ],
+        "includeCommentAIDisclosure": false,
+        "includeCommentAIInfoSheetContent": false,
+        "includeCommentAnnotations": true,
+        "includeCommentAwardings": true,
+        "includeCommentSourceLanguage": false,
+        "includeCommentStats": true,
+        "includeCommentTombstone": true,
+        "includeConversationSummary": false,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostSharePermalink": false,
+        "includePlaybackMp4s": true,
+        "includePostVisits": false,
+        "includeSizedCommentAvatar": false,
+        "isPostModeratable": true,
+        "isTruncatedFetch": false,
+        "maxDepth": 10,
+        "pdpConsistencyToken": "00000000-0000-4000-8000-000000000000"
+      },
+      "extract": {
+        "chain_cursor": {
+          "path": "data.postInfoById.commentForest.trees.*.more.cursor",
+          "filter_regex": "commenttree:[^,]*,::[1-9][0-9]*:ex:.*",
+          "limit": 1
+        },
+        "top_cursor": {
+          "path": "data.postInfoById.commentForest.trees.*.more.cursor",
+          "filter_regex": "commenttree:[^,]*,::0:.*",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "name": "post",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "PostInfoById",
+      "sha256Hash": "6e540585f549b78b3653508a7b1e5792b6ad476ef424a7c433e7b0d5935743ef",
+      "variables": {
+        "featureVariantNames": [
+          "mod_guide_subreddit_rollout"
+        ],
+        "id": "{post_id}",
+        "includeAllowedMediaInComments": true,
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeAutomatedFeedback": true,
+        "includeCommunityPermissions": true,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostSharePermalink": true,
+        "includeDownloadCount": true,
+        "includeFeatureVariants": true,
+        "includeFeedTrend": true,
+        "includeIsTextEditable": true,
+        "includeLinkedCommentInfo": true,
+        "includeLinkTitle": false,
+        "includeLiveConversations": true,
+        "includeMediaAuth": false,
+        "includeMediaPermissions": true,
+        "includePlaybackMp4s": true,
+        "includePostAIDisclosure": false,
+        "includePostAIInfoSheetContent": false,
+        "includePostTombstone": true,
+        "includeProfileFlair": false,
+        "includePublisherAttribution": false,
+        "includeRepostCount": true,
+        "includeSocialProofViewCount": false,
+        "includeSubredditBackgroundColor": false,
+        "includeSubredditChannelsState": true
+      }
+    },
+    {
+      "name": "more-replies",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "PostInfoByIdComments",
+      "sha256Hash": "20082dd8bfc1fdaa56d59699e3be1dd0a6230a405bb0d0782f20d3f95e05afc9",
+      "variables": {
+        "after": "{chain_cursor|join}",
+        "count": 200,
+        "fetchAdEligibility": false,
+        "fetchForestLevelPostInfo": true,
+        "id": "{post_id}",
+        "includeAnnotationTypes": [
+          "RICH_ENTITY_HIGHLIGHT"
+        ],
+        "includeCommentAIDisclosure": false,
+        "includeCommentAIInfoSheetContent": false,
+        "includeCommentAnnotations": true,
+        "includeCommentAwardings": true,
+        "includeCommentSourceLanguage": false,
+        "includeCommentStats": true,
+        "includeCommentTombstone": true,
+        "includeConversationSummary": false,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostSharePermalink": false,
+        "includePlaybackMp4s": true,
+        "includePostVisits": false,
+        "includeSizedCommentAvatar": false,
+        "isPostModeratable": false,
+        "isTruncatedFetch": false,
+        "maxDepth": 10,
+        "pdpConsistencyToken": "00000000-0000-4000-8000-000000000000",
+        "sort": "CONFIDENCE"
+      },
+      "skip_if_missing": [
+        "chain_cursor"
+      ]
+    },
+    {
+      "name": "load-more",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "PostInfoByIdComments",
+      "sha256Hash": "20082dd8bfc1fdaa56d59699e3be1dd0a6230a405bb0d0782f20d3f95e05afc9",
+      "variables": {
+        "after": "{top_cursor|join}",
+        "count": 200,
+        "fetchAdEligibility": false,
+        "fetchForestLevelPostInfo": true,
+        "id": "{post_id}",
+        "includeAnnotationTypes": [
+          "RICH_ENTITY_HIGHLIGHT"
+        ],
+        "includeCommentAIDisclosure": false,
+        "includeCommentAIInfoSheetContent": false,
+        "includeCommentAnnotations": true,
+        "includeCommentAwardings": true,
+        "includeCommentSourceLanguage": false,
+        "includeCommentStats": true,
+        "includeCommentTombstone": true,
+        "includeConversationSummary": false,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostSharePermalink": false,
+        "includePlaybackMp4s": true,
+        "includePostVisits": false,
+        "includeSizedCommentAvatar": false,
+        "isPostModeratable": false,
+        "isTruncatedFetch": false,
+        "maxDepth": 10,
+        "pdpConsistencyToken": "00000000-0000-4000-8000-000000000000",
+        "sort": "CONFIDENCE"
+      },
+      "skip_if_missing": [
+        "top_cursor"
+      ]
+    },
+    {
+      "name": "legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      },
+      "extract": {
+        "author": {
+          "path": "0.data.children.0.data.author",
+          "ignore": [
+            "[deleted]"
+          ]
+        },
+        "chain_more": {
+          "path": "1.data.children.*.data.replies.data.children.*.data.children.0",
+          "limit": 1
+        },
+        "top_more": {
+          "path": "1.data.children.-1.data.children"
+        },
+        "top_more_name": {
+          "path": "1.data.children.-1.data.name"
+        }
+      }
+    },
+    {
+      "name": "legacy-author",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/user/{author}/about.json",
+      "query": {
+        "api_type": "json",
+        "raw_json": "1"
+      },
+      "skip_if_missing": [
+        "author"
+      ]
+    },
+    {
+      "name": "legacy-more-replies",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/api/morechildren.json",
+      "query": {
+        "api_type": "json",
+        "children": "{chain_more|join}",
+        "id": "t1_{chain_more|join}",
+        "limit_children": "0",
+        "link_id": "{post_id}",
+        "raw_json": "1",
+        "sort": "best"
+      },
+      "skip_if_missing": [
+        "chain_more"
+      ]
+    },
+    {
+      "name": "legacy-load-more",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/api/morechildren.json",
+      "query": {
+        "api_type": "json",
+        "children": "{top_more|join}",
+        "id": "{top_more_name}",
+        "limit_children": "0",
+        "link_id": "{post_id}",
+        "raw_json": "1",
+        "sort": "best"
+      },
+      "skip_if_missing": [
+        "top_more",
+        "top_more_name"
+      ]
+    }
+  ]
+}

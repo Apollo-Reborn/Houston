@@ -1,0 +1,47 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "desktop-web"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com",
+    "oauth.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-PostInfoById.request.json",
+      "response": "01-PostInfoById.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-PostInfoById.request.json",
+      "response": "02-PostInfoById.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-PostInfoById.request.json",
+      "response": "03-PostInfoById.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-info.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/api/info.json",
+        "query": "id=t3_0000004,t3_0000006,t3_000007&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "8",
+        "x-ratelimit-remaining": "92.0",
+        "x-ratelimit-reset": "286"
+      }
+    }
+  ]
+}

@@ -72,7 +72,7 @@ A step can also have:
 
 A file with `items` defines a family: `edge.json` is named `edge-{item}` and provides `edge-image`, `edge-video` and so on, each binding `{post_id}` to a different target.
 
-Defined so far: `api-info`, `edge-<item>` and `subreddit-feed`. Each file's `derived_from` names the fixture its operations come from.
+`refresh.py list` shows every scenario. Each file's `derived_from` names the fixture its operations come from.
 
 ## `compare`
 
