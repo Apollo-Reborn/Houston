@@ -73,6 +73,11 @@ SHORTLINK_ID = re.compile(r"(?<![A-Za-z0-9.])redd\.it/([0-9a-z]{4,16})(?![A-Za-z
 # data-fullname="t1_<id>" (possibly escaped). Fixture IDs start with "0".
 HTML_FULLNAME = re.compile(r"(?:thing_|id-|report-|form-|fullname=(?:\\?\"|'|&quot;|&#39;)?)t[1-9]_([0-9a-z]{4,16})")
 
+# Rich-text user mentions, serialised in a string ({"e":"u/","l":false,"t":"name"}, quotes possibly
+# escaped) or parsed. Their `t` must be a placeholder username.
+RT_USER_ELEMENT = re.compile(r'\{[^{}]*?\\?"e\\?":\s*\\?"u/\\?"[^{}]*\}')
+RT_TEXT = re.compile(r'\\?"t\\?":\s*\\?"([^"\\]*)')
+
 B64_RE = re.compile(r"^[A-Za-z0-9+/_-]{12,}={0,2}$")
 
 
@@ -154,6 +159,11 @@ def _scan_string(s, file, path, findings, identities, is_key=False):
         for label, rx in KEY_ONLY_PATTERNS:
             if rx.search(s):
                 findings.append(Finding(file, path, label, s))
+    if '"e' in s:
+        for m in RT_USER_ELEMENT.finditer(s):
+            t = RT_TEXT.search(m.group(0))
+            if t and not _PLACEHOLDER_USERNAME.match(t.group(1)):
+                findings.append(Finding(file, path, "real username in a rich-text mention", _mask(t.group(1))))
     for m in HTML_FULLNAME.finditer(s):
         if not m.group(1).startswith("0"):
             findings.append(Finding(file, path, "unscrubbed ID in HTML", _mask(m.group(0))))
@@ -249,6 +259,8 @@ def _walk(node, file, path, findings, identities):
                 if isinstance(v, str) and not _PLACEHOLDER_USERNAME.match(v):
                     findings.append(Finding(file, f"{path}.variables.{key}", "real username in a user operation", _mask(v)))
         tn = str(node.get("__typename", ""))
+        if node.get("e") == "u/" and isinstance(node.get("t"), str) and not _PLACEHOLDER_USERNAME.match(node["t"]):
+            findings.append(Finding(file, f"{path}.t", "real username in a rich-text mention", _mask(node["t"])))
         # Poll option IDs: fixture placeholders are zero-padded numbers.
         poll_keys = [k for k in ("optionId", "selectedOptionId", "user_selection", "resolved_option_id") if k in node]
         if "PollOption" in tn or (re.search(r"\.options\[\d+\]$", path) and ("vote_count" in node or "text" in node)):

@@ -1038,5 +1038,34 @@ class PollOptionIdsTest(unittest.TestCase):
             self.assertEqual(found, [])
 
 
+class RichTextMentionTest(unittest.TestCase):
+    def test_mentions_in_richtext(self):
+        sc = scrub.Scrubber({"accounts": [{"username": "mainaccount7"}, {"username": "SharedName42"}],
+                             "keep_text_subreddits": ["SharedName42"],
+                             "subreddit_renames": {"SharedName42": "TestSubreddit"}})
+        doc = json.dumps({"document": [{"e": "par", "c": [
+            {"e": "text", "t": "Hi &amp; | a | b |\n`code` \\*not italic\\* "},
+            {"e": "u/", "l": False, "t": "SomeOtherUser"}, {"e": "text", "t": " and "},
+            {"e": "r/", "l": False, "t": "SharedName42"}, {"e": "text", "t": " and "},
+            {"e": "r/", "l": False, "t": "pics"}]}]}, separators=(",", ":"))
+        post = {"id": "t3_md00001", "subreddit": {"name": "SharedName42"},
+                "content": {"richtext": doc, "markdown": "Hi u/SomeOtherUser"},
+                "parsed": {"document": [{"e": "u/", "l": False, "t": "SomeOtherUser"}]}}
+        sc.collect(post)
+        out = sc.scrub(post)
+        fake = sc.user_fake("SomeOtherUser")
+        self.assertTrue(fake.startswith("user_"))
+        expected = doc.replace('"t":"SomeOtherUser"', f'"t":"{fake}"').replace('"t":"SharedName42"', '"t":"TestSubreddit"')
+        self.assertEqual(out["content"]["richtext"], expected)  # everything else byte-for-byte
+        self.assertEqual(out["content"]["markdown"], f"Hi u/{fake}")
+        self.assertEqual(out["parsed"]["document"][0]["t"], fake)
+        escaped = json.dumps(doc)  # the same document one level deeper (escaped quotes)
+        self.assertNotIn("SomeOtherUser", sc.scrub_string(escaped))
+        for raw, n in ((post, 2), (out, 0)):
+            found = []
+            check._walk(raw, "f", "$", found, None)
+            self.assertEqual([x.label for x in found], ["real username in a rich-text mention"] * n)
+
+
 if __name__ == "__main__":
     unittest.main()

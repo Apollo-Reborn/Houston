@@ -127,6 +127,25 @@ FIXED_CREATED_EPOCH = 1577836800  # 2020-01-01T00:00:00Z
 FIXED_CREATED_ISO = "2020-01-01T00:00:00"
 # Keys whose value is a poll option ID (GraphQL PollVote input, PostPoll, legacy poll_data).
 POLL_OPTION_KEYS = ("optionId", "selectedOptionId", "user_selection", "resolved_option_id")
+# Rich-text mention elements inside a serialised document (plain or JSON-escaped quotes):
+# {"e":"u/","l":false,"t":"name"} and {"e":"r/","l":false,"t":"name"}.
+RT_ELEMENT_RE = re.compile(r'\{[^{}]*?\\?"e\\?":\s*\\?"[ur]/\\?"[^{}]*\}')
+RT_KIND_RE = re.compile(r'\\?"e\\?":\s*\\?"([ur]/)\\?"')
+RT_TEXT_RE = re.compile(r'(\\?"t\\?":\s*\\?")([A-Za-z0-9_-]{2,21})(\\?")')
+
+
+def richtext_mentions(s):
+    """(kind, name) for every u/ / r/ element in a serialised rich-text document."""
+    out = []
+    if '"e"' not in s and '\\"e\\"' not in s:
+        return out
+    for m in RT_ELEMENT_RE.finditer(s):
+        kind, t = RT_KIND_RE.search(m.group(0)), RT_TEXT_RE.search(m.group(0))
+        if kind and t:
+            out.append((kind.group(1), t.group(2)))
+    return out
+
+
 # Server-driven cells whose text field isn't in TEXT_KEYS. SubredditRule names are mod-written.
 CELL_TEXT_KEYS = {"PreviewTextCell": ("text",), "SubredditRule": ("name", "shortName", "violationReason")}
 # Containers whose posts come from other subreddits than the page's: subreddit context starts over.
@@ -393,6 +412,8 @@ class Scrubber:
                 self.register_more_stub(node["data"])
             for k in self.poll_option_keys(node, parent_key):
                 self.poll_option_fake(node[k])
+            if node.get("e") in ("u/", "r/") and isinstance(node.get("t"), str):  # parsed rich text
+                (self.register_user if node["e"] == "u/" else self.register_sub)(node["t"])
             if user_link_key(node):
                 self.register_user(node["detailsLink"])
             for k, v in node.items():
@@ -438,6 +459,11 @@ class Scrubber:
             self.register_id("t3", m.group(1))
         for m in USER_PATH_RE.finditer(s):
             self.register_user(m.group(2))
+        for kind, name in richtext_mentions(s):
+            if kind == "u/":
+                self.register_user(name)
+            else:
+                self.register_sub(name)
         for m in SUB_PATH_RE.finditer(s):
             self.register_sub(m.group(2))
         if depth < 2:
@@ -657,6 +683,25 @@ class Scrubber:
             return [self.fix_created(v) for v in node]
         return node
 
+    def mention_fake(self, kind, name):
+        if kind == "u/":
+            fake = self.user_fake(name)
+            return fake if fake else (name if name.lower() in KEEP_USERNAMES else PH_NAME)
+        return self.sub_fakes.get(name.lower(), name)  # subreddit names stay unless renamed
+
+    def scrub_richtext_mentions(self, s):
+        """Replace the `t` of u/ and r/ elements in a rich-text document serialised into a string,
+        editing only that value so the rest of the string stays byte-for-byte the same."""
+        def element(m):
+            obj = m.group(0)
+            kind = RT_KIND_RE.search(obj)
+            t = RT_TEXT_RE.search(obj)
+            if not kind or not t:
+                return obj
+            fake = self.mention_fake(kind.group(1), t.group(2))
+            return obj[:t.start(2)] + fake + obj[t.end(2):]
+        return RT_ELEMENT_RE.sub(element, s)
+
     def keep_text(self, sub):
         """Decided on the real subreddit name (case-insensitive); a placeholder name is mapped back."""
         if not sub:
@@ -690,6 +735,9 @@ class Scrubber:
             out = {}
             for k, v in node.items():
                 nk = norm_key(k)
+                if k == "t" and node.get("e") in ("u/", "r/") and isinstance(v, str):
+                    out[k] = self.mention_fake(node["e"], v)
+                    continue
                 if k in poll_keys and isinstance(v, (str, int)) and not isinstance(v, bool):
                     out[k] = self.poll_option_fake(v)
                     continue
@@ -816,6 +864,9 @@ class Scrubber:
         s = URL_RE.sub(lambda m: self.scrub_url(m.group(0)), s)
         if s.startswith(("/r/", "/user/", "/u/")):
             s = self.scrub_reddit_path(s)
+        # 3b. rich-text mention elements {"e":"u/","t":"name"} / {"e":"r/",...} inside JSON strings
+        if '"e":' in s or '\\"e\\":' in s:
+            s = self.scrub_richtext_mentions(s)
         # 4a. subreddits that need a placeholder, in r/Name form (before 4b, which would turn a
         #     subreddit named like an account into the account's user placeholder)
         if self.sub_fakes:

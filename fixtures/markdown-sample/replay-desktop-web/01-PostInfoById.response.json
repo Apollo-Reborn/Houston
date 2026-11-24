@@ -1,0 +1,303 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "2",
+    "x-ratelimit-remaining": "748.0",
+    "x-ratelimit-reset": "400"
+  },
+  "body": {
+    "data": {
+      "postInfoById": {
+        "__typename": "SubredditPost",
+        "authorCommunityBadge": null,
+        "authorFlair": {
+          "__typename": "AuthorFlair",
+          "richtext": null,
+          "template": {
+            "__typename": "FlairTemplate",
+            "allowableContent": "ALL",
+            "backgroundRGBA": "#FFD635FF",
+            "id": "d704a90e-5769-11eb-af62-0e3231e3aff5",
+            "isEditable": false,
+            "isModOnly": true,
+            "maxEmojis": 10,
+            "richtext": null,
+            "text": "Awarder",
+            "textColor": "DARK",
+            "type": "text"
+          },
+          "text": "Awarder",
+          "textColor": "DARK",
+          "type": "text"
+        },
+        "authorInfo": {
+          "__typename": "Redditor",
+          "accountType": "USER",
+          "attributes": {
+            "__typename": "RedditorAttributes",
+            "redditHandleInfo": {
+              "__typename": "RedditorHandleInfo",
+              "displayName": "houston_test_user",
+              "prefixedUsername": "u/houston_test_user",
+              "username": "houston_test_user"
+            },
+            "redditorType": "USER",
+            "verificationStatus": "NONE"
+          },
+          "displayName": "houston_test_user",
+          "id": "t2_000001",
+          "isBlocked": false,
+          "isCakeDayNow": false,
+          "profile": {
+            "__typename": "Profile",
+            "isNsfw": false,
+            "styles": {
+              "__typename": "ProfileStyles",
+              "legacyIcon": {
+                "__typename": "MediaSource",
+                "url": "[redacted]"
+              },
+              "legacyPrimaryColor": null
+            }
+          },
+          "profileExemptedExperiments": [],
+          "snoovatarIcon": null
+        },
+        "authorOnlyInfo": {
+          "__typename": "PostAuthorOnlyInfo",
+          "isReceivingPostReplies": true
+        },
+        "automatedFeedback": null,
+        "awardings": [],
+        "commentCount": 1,
+        "content": {
+          "__typename": "Content",
+          "markdown": "# Heading 1\n## Heading 2\n### Heading 3\n#### Heading 4\n##### Heading 5\n###### Heading 6\n\nPlain paragraph with **bold**, *italic*, ***bold italic***, ~~strikethrough~~, `inline code`, and **bold with *nested italic* inside**.\n\nUnderscore forms: __bold__, _italic_, and a snake_case_word that should stay plain.\n\nSuperscript: x^2 and ^(several words up) and nested^super^script.\n\nSpoiler: >!hidden text!< and a spoiler with **bold** inside: >!secret **bold** part!<\n\nLinks: [named link](https://example.com), [link with title-ish text](https://example.com/path?a=1&b=2), a bare URL https://example.org, and a relative one: [subreddit link](/r/TestSubreddit).\n\nMentions: r/TestSubreddit and u/user_1\n\nLine breaks: this line ends with two spaces  \nso this is a soft break.  \nAnd this line ends with a backslash\\\nfor the other break style.\n\n> A quote.\n>\n> A second paragraph in the same quote.\n>\n>> A nested quote.\n\n- Bullet one\n- Bullet two\n  - Nested bullet\n    - Doubly nested bullet\n- Bullet three with **bold** and `code`\n\n1. Numbered one\n2. Numbered two\n   1. Nested numbered\n   2. Nested numbered again\n3. Numbered three\n\n5. A list starting at five\n6. Then six\n\n* Asterisk bullet\n+ Plus bullet\n\nInline code with backticks inside: `` code with ` backtick ``\n\n```\nFenced code block\n    with indentation kept\nand **no formatting** applied\n```\n\n    Indented code block (four spaces)\n    second line\n\n| Left | Center | Right |\n|:-----|:------:|------:|\n| a | **b** | `c` |\n| longer cell | [link](https://example.com) | 123 |\n\nHorizontal rule below:\n\n***\n\nEscapes: \\*not italic\\*, \\# not a heading, \\> not a quote, 1\\. not a list, \\~~not struck\\~~, \\^not super\n\nEntities and symbols: &amp; &lt; &gt; &nbsp; &copy; © — – … “quotes” ‘single’\n\nUnicode and emoji: café, naïve, 日本語, 🙂👍\n\nTrailing text after everything.",
+          "preview": "Heading 1 Heading 2 Heading 3 Heading 4 Heading 5 Heading 6 Plain paragraph with bold, italic, bold italic, strikethrough, inline code, and bold with nested italic inside. Underscore forms: bold, italic, and a snake_case_word that should stay plain. Superscript: x2 and (several words up) and nesteds",
+          "richtext": "{\"document\":[{\"c\":[{\"e\":\"raw\",\"t\":\"Heading 1\"}],\"e\":\"h\",\"l\":1},{\"c\":[{\"e\":\"raw\",\"t\":\"Heading 2\"}],\"e\":\"h\",\"l\":2},{\"c\":[{\"e\":\"raw\",\"t\":\"Heading 3\"}],\"e\":\"h\",\"l\":3},{\"c\":[{\"e\":\"raw\",\"t\":\"Heading 4\"}],\"e\":\"h\",\"l\":4},{\"c\":[{\"e\":\"raw\",\"t\":\"Heading 5\"}],\"e\":\"h\",\"l\":5},{\"c\":[{\"e\":\"raw\",\"t\":\"Heading 6\"}],\"e\":\"h\",\"l\":6},{\"c\":[{\"e\":\"text\",\"f\":[[1,21,4],[2,27,6],[3,35,11],[8,48,13],[64,63,11],[1,80,10],[3,90,13],[1,103,7]],\"t\":\"Plain paragraph with bold, italic, bold italic, strikethrough, inline code, and bold with nested italic inside.\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"text\",\"f\":[[1,18,4],[2,24,6]],\"t\":\"Underscore forms: bold, italic, and a snake_case_word that should stay plain.\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"text\",\"f\":[[32,14,1],[32,20,16],[32,47,12]],\"t\":\"Superscript: x2 and several words up and nestedsuperscript.\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"text\",\"t\":\"Spoiler: \"},{\"c\":[{\"e\":\"text\",\"t\":\"hidden text\"}],\"e\":\"spoilertext\"},{\"e\":\"text\",\"f\":[[1,20,4]],\"t\":\" and a spoiler with bold inside: \"},{\"c\":[{\"e\":\"text\",\"f\":[[1,7,4]],\"t\":\"secret bold part\"}],\"e\":\"spoilertext\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"text\",\"t\":\"Links: \"},{\"e\":\"link\",\"t\":\"named link\",\"u\":\"https://example.com\"},{\"e\":\"text\",\"t\":\", \"},{\"e\":\"link\",\"t\":\"link with title-ish text\",\"u\":\"https://example.com/path?a=1\\u0026b=2\"},{\"e\":\"text\",\"t\":\", a bare URL \"},{\"e\":\"link\",\"t\":\"https://example.org\",\"u\":\"https://example.org\"},{\"e\":\"text\",\"t\":\", and a relative one: \"},{\"e\":\"link\",\"t\":\"subreddit link\",\"u\":\"/r/TestSubreddit\"},{\"e\":\"text\",\"t\":\".\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"text\",\"t\":\"Mentions: \"},{\"e\":\"r/\",\"l\":false,\"t\":\"TestSubreddit\"},{\"e\":\"text\",\"t\":\" and \"},{\"e\":\"u/\",\"l\":false,\"t\":\"user_1\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"text\",\"t\":\"Line breaks: this line ends with two spaces\"},{\"e\":\"br\"},{\"e\":\"text\",\"t\":\"so this is a soft break.\"},{\"e\":\"br\"},{\"e\":\"text\",\"t\":\"And this line ends with a backslash\"},{\"e\":\"br\"},{\"e\":\"text\",\"t\":\"for the other break style.\"}],\"e\":\"par\"},{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"A quote.\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"text\",\"t\":\"A second paragraph in the same quote.\"}],\"e\":\"par\"},{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"A nested quote.\"}],\"e\":\"par\"}],\"e\":\"blockquote\"}],\"e\":\"blockquote\"},{\"c\":[{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"Bullet one\"}],\"e\":\"par\"}],\"e\":\"li\"},{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"Bullet two\"}],\"e\":\"par\"},{\"c\":[{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"Nested bullet\"}],\"e\":\"par\"},{\"c\":[{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"Doubly nested bullet\"}],\"e\":\"par\"}],\"e\":\"li\"}],\"e\":\"list\",\"o\":false}],\"e\":\"li\"}],\"e\":\"list\",\"o\":false}],\"e\":\"li\"},{\"c\":[{\"c\":[{\"e\":\"text\",\"f\":[[1,18,4],[64,27,4]],\"t\":\"Bullet three with bold and code\"}],\"e\":\"par\"}],\"e\":\"li\"}],\"e\":\"list\",\"o\":false},{\"c\":[{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"Numbered one\"}],\"e\":\"par\"}],\"e\":\"li\"},{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"Numbered two\"}],\"e\":\"par\"},{\"c\":[{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"Nested numbered\"}],\"e\":\"par\"}],\"e\":\"li\"},{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"Nested numbered again\"}],\"e\":\"par\"}],\"e\":\"li\"}],\"e\":\"list\",\"o\":true}],\"e\":\"li\"},{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"Numbered three\"}],\"e\":\"par\"}],\"e\":\"li\"},{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"A list starting at five\"}],\"e\":\"par\"}],\"e\":\"li\"},{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"Then six\"}],\"e\":\"par\"}],\"e\":\"li\"}],\"e\":\"list\",\"o\":true},{\"c\":[{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"Asterisk bullet\"}],\"e\":\"par\"}],\"e\":\"li\"}],\"e\":\"list\",\"o\":false},{\"c\":[{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"Plus bullet\"}],\"e\":\"par\"}],\"e\":\"li\"}],\"e\":\"list\",\"o\":false},{\"c\":[{\"e\":\"text\",\"f\":[[64,35,20]],\"t\":\"Inline code with backticks inside: code with ` backtick\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"raw\",\"t\":\"Fenced code block\"},{\"e\":\"raw\",\"t\":\"    with indentation kept\"},{\"e\":\"raw\",\"t\":\"and **no formatting** applied\"}],\"e\":\"code\"},{\"c\":[{\"e\":\"raw\",\"t\":\"Indented code block (four spaces)\"},{\"e\":\"raw\",\"t\":\"second line\"}],\"e\":\"code\"},{\"c\":[[{\"c\":[{\"e\":\"text\",\"t\":\"a\"}]},{\"c\":[{\"e\":\"text\",\"f\":[[1,0,1]],\"t\":\"b\"}]},{\"c\":[{\"e\":\"text\",\"f\":[[64,0,1]],\"t\":\"c\"}]}],[{\"c\":[{\"e\":\"text\",\"t\":\"longer cell\"}]},{\"c\":[{\"e\":\"link\",\"t\":\"link\",\"u\":\"https://example.com\"}]},{\"c\":[{\"e\":\"text\",\"t\":\"123\"}]}]],\"e\":\"table\",\"h\":[{\"a\":\"L\",\"c\":[{\"e\":\"text\",\"t\":\"Left\"}]},{\"a\":\"C\",\"c\":[{\"e\":\"text\",\"t\":\"Center\"}]},{\"a\":\"R\",\"c\":[{\"e\":\"text\",\"t\":\"Right\"}]}]},{\"c\":[{\"e\":\"text\",\"t\":\"Horizontal rule below:\"}],\"e\":\"par\"},{\"e\":\"hr\"},{\"c\":[{\"e\":\"text\",\"t\":\"Escapes: *not italic*, # not a heading, \\u003e not a quote, 1. not a list, ~~not struck~~, ^not super\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"text\",\"t\":\"Entities and symbols: \\u0026 \\u003c \\u003e \\u00a0 \\u00a9 \\u00a9 \\u2014 \\u2013 \\u2026 \\u201cquotes\\u201d \\u2018single\\u2019\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"text\",\"t\":\"Unicode and emoji: caf\\u00e9, na\\u00efve, \\u65e5\\u672c\\u8a9e, \\ud83d\\ude42\\ud83d\\udc4d\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"text\",\"t\":\"Trailing text after everything.\"}],\"e\":\"par\"}]}",
+          "richtextMedia": [],
+          "translationInfo": {
+            "__typename": "TranslationInfo",
+            "isTranslated": false,
+            "translatedLanguage": null
+          }
+        },
+        "createdAt": "2026-11-24T23:09:14.112000+0000",
+        "crosspostCount": null,
+        "crosspostRoot": null,
+        "crowdControlLevel": "OFF",
+        "devvit": null,
+        "discussionType": "COMMENT",
+        "distinguishedAs": null,
+        "domain": "self.TestSubreddit",
+        "editedAt": null,
+        "flair": null,
+        "gallery": null,
+        "id": "t3_0000004",
+        "isActiveComments": false,
+        "isArchived": false,
+        "isAuthorBlocked": false,
+        "isCommercialCommunication": false,
+        "isContestMode": false,
+        "isCreatedFromAdsUi": false,
+        "isCrosspostable": false,
+        "isCrowdControlFilterEnabled": false,
+        "isFollowed": false,
+        "isGildable": false,
+        "isHidden": false,
+        "isLocked": false,
+        "isNsfw": false,
+        "isOriginalContent": false,
+        "isOwnPost": true,
+        "isPollIncluded": false,
+        "isSaved": false,
+        "isScoreHidden": false,
+        "isSelfPost": true,
+        "isSpoiler": false,
+        "isStickied": false,
+        "isTextEditable": true,
+        "isThumbnailEnabled": false,
+        "isTranslatable": false,
+        "isTranslated": false,
+        "languageCode": "en",
+        "linkedComment": null,
+        "liveCommentsWebsocket": "wss://k8s-lb.wss.redditmedia.com/link/0000004",
+        "media": null,
+        "moderationInfo": null,
+        "outboundLink": {
+          "__typename": "OutboundLink",
+          "expiresAt": "2026-11-25T00:13:19.341035+0000",
+          "url": "https://www.reddit.com/r/TestSubreddit/comments/0000004/markdown_test/"
+        },
+        "permalink": "/r/TestSubreddit/comments/0000004/markdown_test/",
+        "poll": null,
+        "postEventInfo": null,
+        "postStats": {
+          "__typename": "PostStatsPublic",
+          "shareAllTotal": 0
+        },
+        "postStatsPrivate": {
+          "__typename": "PostStats",
+          "viewCountTotals": {
+            "__typename": "CreatorStatsTotals",
+            "totalCount": 3
+          }
+        },
+        "removedByCategory": null,
+        "score": 1,
+        "subreddit": {
+          "__typename": "Subreddit",
+          "activeCount": 0,
+          "allowedMediaInComments": null,
+          "allowedPostTypes": [
+            "LINK",
+            "IMAGE",
+            "TEXT",
+            "SPOILER",
+            "POLL",
+            "GALLERY"
+          ],
+          "authorFlair": {
+            "__typename": "AuthorFlair",
+            "richtext": null,
+            "template": {
+              "__typename": "FlairTemplate",
+              "allowableContent": "ALL",
+              "backgroundRGBA": "#FFD635FF",
+              "id": "d704a90e-5769-11eb-af62-0e3231e3aff5",
+              "isEditable": false,
+              "isModOnly": true,
+              "maxEmojis": 10,
+              "richtext": null,
+              "text": "Awarder",
+              "textColor": "DARK",
+              "type": "text"
+            },
+            "text": "Awarder",
+            "textColor": "DARK",
+            "type": "text"
+          },
+          "authorFlairSettings": {
+            "__typename": "AuthorFlairSettings",
+            "isEnabled": true,
+            "isSelfAssignable": false
+          },
+          "communityPermissions": {
+            "__typename": "CommunityPermissions",
+            "isAppearanceEditingAllowed": false,
+            "isAutoModConfigReadAllowed": false,
+            "isAutoModConfigWriteAllowed": false,
+            "isChatChannelModOnlyReadAllowed": false,
+            "isChatChannelModOnlyWriteAllowed": false,
+            "isChatChannelReadAllowed": false,
+            "isChatChannelWriteAllowed": false,
+            "isModLogReadAllowed": false,
+            "isModMailAdminDiscussionsReadAllowed": false,
+            "isModMailAdminDiscussionsWriteAllowed": false,
+            "isModMailModDiscussionsReadAllowed": false,
+            "isModMailModDiscussionsWriteAllowed": false,
+            "isModMailModNoteReadAllowed": false,
+            "isModMailModNoteWriteAllowed": false,
+            "isModMailSubredditMessagesReadAllowed": false,
+            "isModMailSubredditMessagesWriteAllowed": false,
+            "isModMailUserMessagesReadAllowed": false,
+            "isModMailUserMessagesWriteAllowed": false,
+            "isModRemovedContentReadAllowed": false,
+            "isUserModNoteReadAllowed": false,
+            "isUserModNoteWriteAllowed": false,
+            "isWidgetEditingAllowed": false
+          },
+          "communityStatus": null,
+          "createdAt": "2021-01-15T19:28:00.908000+0000",
+          "description": {
+            "__typename": "Content",
+            "markdown": "My own Subreddit"
+          },
+          "detectedLanguage": "en",
+          "featureVariants": [
+            {
+              "__typename": "SubredditFeatureVariant",
+              "experimentName": "mod_guide_subreddit_rollout",
+              "id": "22351",
+              "name": "enabled",
+              "version": "4"
+            }
+          ],
+          "id": "t5_000005",
+          "interstitialWarningMessage": null,
+          "isChatPostCreationAllowed": false,
+          "isChatPostFeatureEnabled": false,
+          "isCommentingRestricted": false,
+          "isContributor": true,
+          "isCrosspostDestination": true,
+          "isCrosspostSource": false,
+          "isEmojisEnabled": false,
+          "isFavorite": false,
+          "isMediaInCommentsSettingShown": true,
+          "isMuted": false,
+          "isNsfw": false,
+          "isPostingRestricted": true,
+          "isPredictionAllowed": false,
+          "isPredictionsTournamentAllowed": false,
+          "isQuarantined": false,
+          "isSubredditChannelsEnabled": {
+            "__typename": "SubredditChannelsEnabledByType",
+            "isChatEnabled": false,
+            "isPostEnabled": false
+          },
+          "isSubscribed": true,
+          "isThumbnailsEnabled": true,
+          "isUserBanned": false,
+          "modPermissions": null,
+          "name": "TestSubreddit",
+          "notificationLevel": "LOW",
+          "path": "/r/TestSubreddit/",
+          "postFlairSettings": {
+            "__typename": "PostFlairSettings",
+            "isEnabled": true,
+            "isSelfAssignable": true
+          },
+          "predictionLeaderboardEntryType": "IN_FEED",
+          "prefixedName": "r/TestSubreddit",
+          "publicDescriptionText": "My own Subreddit",
+          "quarantineMessage": null,
+          "styles": {
+            "__typename": "SubredditStyles",
+            "bannerBackgroundColor": null,
+            "bannerBackgroundImage": null,
+            "icon": null,
+            "legacyBannerBackgroundImage": null,
+            "legacyIcon": null,
+            "legacyPrimaryColor": null,
+            "mobileBannerImage": null,
+            "primaryColor": null
+          },
+          "submitText": "",
+          "subscribersCount": 2,
+          "suggestedCommentSort": null,
+          "tippingStatus": null,
+          "title": "TestSubreddit",
+          "type": "PRIVATE",
+          "yearInReviewSettings": {
+            "__typename": "YearInReviewSettings",
+            "isEligible": false,
+            "isEnabled": false
+          }
+        },
+        "suggestedCommentSort": null,
+        "thumbnail": null,
+        "title": "markdown test",
+        "tombstone": null,
+        "translatedLanguage": null,
+        "trend": null,
+        "upvoteRatio": 1,
+        "url": "https://www.reddit.com/r/TestSubreddit/comments/0000004/markdown_test/",
+        "voteState": "UP"
+      }
+    },
+    "extensions": {
+      "traceID": "4cd60066779975d3a2f2081ebb606c03"
+    }
+  }
+}

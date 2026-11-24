@@ -1,0 +1,106 @@
+{
+  "name": "markdown-sample",
+  "description": "A post and a comment holding the full markdown sample (headings, emphasis, superscript, spoilers, links, quotes, lists, code, tables, escapes, entities), written as markdown through Apollo's legacy route: the post, the comment thread focused on the comment, and Apollo's legacy single-thread read. The GraphQL replies' richtext is the server's own markdown-to-rich-text conversion, the reference for Houston's write converter.",
+  "derived_from": [
+    "fixtures/edge-deleted-comment/ios-2026.46.0-2026-11-24"
+  ],
+  "targets": {
+    "post_id": "markdown_sample.post_id",
+    "comment_id": "markdown_sample.comment_id"
+  },
+  "steps": [
+    {
+      "name": "post",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "PostInfoById",
+      "sha256Hash": "6e540585f549b78b3653508a7b1e5792b6ad476ef424a7c433e7b0d5935743ef",
+      "variables": {
+        "featureVariantNames": [
+          "mod_guide_subreddit_rollout"
+        ],
+        "id": "{post_id}",
+        "includeAllowedMediaInComments": true,
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeAutomatedFeedback": true,
+        "includeCommunityPermissions": true,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostSharePermalink": true,
+        "includeDownloadCount": true,
+        "includeFeatureVariants": true,
+        "includeFeedTrend": true,
+        "includeIsTextEditable": true,
+        "includeLinkedCommentInfo": true,
+        "includeLinkTitle": false,
+        "includeLiveConversations": true,
+        "includeMediaAuth": false,
+        "includeMediaPermissions": true,
+        "includePlaybackMp4s": true,
+        "includePostAIDisclosure": false,
+        "includePostAIInfoSheetContent": false,
+        "includePostTombstone": true,
+        "includeProfileFlair": false,
+        "includePublisherAttribution": false,
+        "includeRepostCount": true,
+        "includeSocialProofViewCount": false,
+        "includeSubredditBackgroundColor": false,
+        "includeSubredditChannelsState": true
+      }
+    },
+    {
+      "name": "comment-focused",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "PostInfoByIdComments",
+      "sha256Hash": "20082dd8bfc1fdaa56d59699e3be1dd0a6230a405bb0d0782f20d3f95e05afc9",
+      "variables": {
+        "callerContext": {
+          "referrer": "SEO"
+        },
+        "count": 200,
+        "fetchAdEligibility": true,
+        "fetchForestLevelPostInfo": true,
+        "focusedCommentContext": {
+          "commentId": "{comment_id}"
+        },
+        "id": "{post_id}",
+        "includeAnnotationTypes": [
+          "RICH_ENTITY_HIGHLIGHT"
+        ],
+        "includeCommentAIDisclosure": false,
+        "includeCommentAIInfoSheetContent": false,
+        "includeCommentAnnotations": true,
+        "includeCommentAwardings": true,
+        "includeCommentSourceLanguage": false,
+        "includeCommentStats": true,
+        "includeCommentTombstone": true,
+        "includeConversationSummary": false,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostSharePermalink": false,
+        "includePlaybackMp4s": true,
+        "includePostVisits": false,
+        "includeSizedCommentAvatar": false,
+        "isPostModeratable": false,
+        "isTruncatedFetch": false,
+        "maxDepth": 10,
+        "numParents": 3,
+        "pdpConsistencyToken": "00000000-0000-4000-8000-000000000000",
+        "sort": "CONFIDENCE"
+      }
+    },
+    {
+      "name": "legacy-comment-thread",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}/_/{comment_id|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best",
+        "context": "3"
+      }
+    }
+  ]
+}
