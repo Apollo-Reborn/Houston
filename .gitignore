@@ -6,7 +6,9 @@ fixtures/**/.*.tmp-*/
 __pycache__/
 .DS_Store
 # Real target IDs for capture scenarios (see fixtures/SCENARIOS.md).
-fixtures/targets.local.md
+fixtures/targets.local.json
 .build/
 .swiftpm/
 Package.resolved
+# Fixture refresh: the alt account's cookie.
+tools/refresh/refresh.local.json

@@ -16,9 +16,11 @@ Copy `scrub.local.example.json` to `scrub.local.json` (gitignored) and fill in t
 | Key | Used for |
 |---|---|
 | `accounts[]` | `username`, `user_id` (`t2_…`), `email`, `display_name`, `extra_ids` (e.g. the profile subreddit's `t5_…`), `avatar_urls`. The first account becomes `houston_test_user` / `t2_000001`, the second `houston_test_alt` / `t2_000002`. |
-| `keep_text_subreddits` | Subreddits whose post and comment text is kept as is (your private test subreddit). Text everywhere else is replaced. |
-| `subreddit_renames` | Optional `{"RealName": "FakeName"}` if the test subreddit's name itself shouldn't be published. |
+| `keep_text_subreddits` | Real names (any case) of subreddits whose post and comment text is kept as is (your private test subreddit). Text everywhere else is replaced. |
+| `subreddit_renames` | Optional `{"RealName": "FakeName"}` if the test subreddit's name itself shouldn't be published. A subreddit named like one of the accounts gets `houston_test_sub` unless it's renamed here; plain-text mentions of that name (without `r/`) still become the account's placeholder. |
 | `extra_secrets` | Any other exact strings to remove (and to fail the check on). |
+
+Configured usernames, display names and `subreddit_renames` keys of 4 or more characters are matched anywhere, in any case, including inside words, URLs and title slugs (`r<name>_lounge`), both when importing and in `check`. In a lowercase slug the placeholder is lowercased too, and a subreddit placeholder wins over the account one. Names shorter than 4 characters are only matched as whole words, to avoid false positives; put such a name in `extra_secrets` if it must never appear (matched anywhere, any case).
 
 Without this file the import still runs, but the capturing account's name is only caught where it appears in a known field, and `check` can't look for it.
 
@@ -32,16 +34,16 @@ Without this file the import still runs, but the capturing account's name is onl
 - **People:** other users become `user_1`, `user_2`, … everywhere they appear (fields, `u/…`, `/user/…`, `u_…`). Profile display names, bios and user-chosen flair text are replaced.
 - **Text:** titles, bodies, markdown, richtext, HTML, previews, subreddit descriptions and permalink title slugs are replaced with placeholders unless the subreddit is on `keep_text_subreddits`. Inbox and chat messages are always replaced. When a reply doesn't say which subreddit it belongs to, the text is replaced.
 - **Account fields:** email, phone, country, geo and similar personal keys are redacted (`GetAccount`, `/api/me.json`, prefs).
-- **IDs:** every `t1_`–`t9_` ID seen in the scenario gets one fake base36 ID, used in every file (requests, replies, `expected/`), including bare IDs in `id` fields, permalinks, URLs and `morechildren`'s `children` list, and composite IDs such as `t3_<id>_comment_forest`. A bare ID with no `t1_`–`t9_` prefix followed by `_` is left alone, so snake_case words aren't touched. Base64 strings that decode to text (feed cursors) are decoded, rewritten and re-encoded; `commenttree:<post>,…` comment cursors are rewritten too.
+- **IDs:** every `t1_`–`t9_` ID seen in the scenario gets one fake base36 ID, used in every file (requests, replies, `expected/`), including bare IDs in `id` fields, permalinks, URLs, legacy `more` stubs (`children`, `id`, `name`, `parent_id`) and `morechildren`'s `children`, `id` and `link_id` (IDs listed only there are remapped too), and composite IDs such as `t3_<id>_comment_forest`. A bare ID with no `t1_`–`t9_` prefix followed by `_` is left alone, so snake_case words aren't touched. Base64 strings that decode to text (feed cursors) are decoded, rewritten and re-encoded; `commenttree:<post>,…` comment cursors are rewritten too.
 - **Media:** URLs on Reddit's media hosts keep their host, extension and `width`/`height`/`format`/`auto`/`crop` parameters; the path becomes `houstonmediaNNNN` and `s=` signatures are dropped. The same media ID in `previewMediaId`, `media_metadata` keys and similar fields gets the same placeholder.
 - **Debug table:** the real → placeholder table is written to `fixtures/<scenario>/<source>-<date>.map.local.json` (gitignored).
 - **Fails closed:** output goes to a temporary folder first; if `check` finds anything there, the folder is deleted and the import exits non-zero.
 
 ## What `check` does
 
-`check.py` shares no code with the import. It scans every file (JSON paths in the report) for JWTs, `Bearer`/`Basic` values, `token_v2`, `reddit_session`, `csrf_token`, `loid`, `session_tracker`, cookie headers, `Authorization`, device-ID and `x-reddit-*` headers, push tokens, email addresses, and any header outside the allowlist. It also decodes base64 strings and scans the result.
+`check.py` shares no code with the import. It scans every file (JSON paths in the report) for JWTs, `Bearer`/`Basic` values, `token_v2`, `reddit_session`, `csrf_token`, `loid`, `session_tracker`, cookie headers, `Authorization`, device-ID and `x-reddit-*` headers, push tokens, email addresses, and any header outside the allowlist. Comment IDs in a legacy `more` stub's `children` or a morechildren `form.children` must start with `0` (every fixture ID is a zero-padded counter); anything else is reported as an unscrubbed comment ID. It also decodes base64 strings and scans the result.
 
-If `scrub.local.json` exists it also fails on the real usernames, IDs, emails, display names and extra secrets listed there. **CI won't have that file**, so in CI only the pattern checks run. Run `check` locally with the config before opening a pull request.
+If `scrub.local.json` exists it also fails on the real usernames, IDs, emails, display names and extra secrets listed there (names of 4+ characters as substrings in any case, shorter ones as whole words). **CI won't have that file**, so in CI only the pattern checks run. Run `check` locally with the config before opening a pull request.
 
 `*.local.json` files are skipped with a note; pass `--strict` (as CI should) to fail if one is present.
 

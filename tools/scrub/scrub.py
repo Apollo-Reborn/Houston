@@ -104,6 +104,13 @@ LEGACY_USER_FIELDS = {"author", "dest", "link_author", "approved_by", "banned_by
 KEEP_USERNAMES = {"[deleted]", "[removed]", "automoderator", "reddit"}
 
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_-]{3,20}$")
+# Subreddit names in text and paths: r/Name, /r/Name.
+SUB_PATH_RE = re.compile(r"(?<![A-Za-z0-9_])(/?r/)([A-Za-z0-9_]{2,21})(?![A-Za-z0-9_])")
+# Keys whose whole value is a subreddit name ("Name" or "r/Name").
+SUB_VALUE_KEYS = {"subreddit", "subreddit_name_prefixed", "subredditName", "subreddit_name",
+                  "subredditPrefixedName"}
+# Inside a Subreddit object (GraphQL __typename Subreddit, legacy t5 data).
+SUB_OBJECT_NAME_KEYS = {"name", "prefixedName", "display_name", "display_name_prefixed", "displayName"}
 FULLNAME_RE = re.compile(r"(?<![A-Za-z0-9])(t[1-9])_([0-9a-z]{2,16})(?![A-Za-z0-9])")
 # Comment "more" cursors: commenttree:<post id>,...
 COMMENTTREE_RE = re.compile(r"commenttree:([0-9a-z]{4,16})(?![0-9a-z])")
@@ -127,6 +134,10 @@ PH_RICHTEXT = json.dumps({"document": [{"e": "par", "c": [{"e": "text", "t": "Pl
 PH_SLUG = "placeholder_title"
 PH_NAME = "Placeholder name"
 PH_FLAIR = "Placeholder flair"
+# Configured real names this long or longer are matched as substrings, not just whole words.
+NAME_SUBSTRING_MIN = 4
+PLACEHOLDER_WORDS = ("houston_test_user", "houston_test_alt", "houston_test_sub", "houstonmedia",
+                     PH_TITLE, PH_TEXT, PH_SLUG, PH_NAME, PH_FLAIR, "placeholder", "redacted", "user_")
 REDACTED = "[redacted]"
 FAKE_UUID = "00000000-0000-4000-8000-000000000000"
 
@@ -190,6 +201,11 @@ class Scrubber:
         self.cfg = cfg
         self.keep_subs = {s.lower() for s in cfg.get("keep_text_subreddits", [])}
         self.sub_renames = {k.lower(): v for k, v in cfg.get("subreddit_renames", {}).items()}
+        # real subreddit (lower) -> placeholder name. Starts with the configured renames; a subreddit
+        # named like one of the capturing accounts gets houston_test_sub[N] when first seen, so it
+        # isn't turned into the account's user placeholder.
+        self.sub_fakes = dict(self.sub_renames)
+        self.account_names = {a["username"].lower() for a in cfg.get("accounts", []) if a.get("username")}
         self.ids = {}          # real bare id -> fake bare id
         self.id_kinds = {}     # real bare id -> kind ('t3')
         self.used_fakes = set()
@@ -230,7 +246,19 @@ class Scrubber:
 
     @staticmethod
     def _word_re(value):
-        return re.compile(r"(?<![A-Za-z0-9_-])" + re.escape(value) + r"(?![A-Za-z0-9_-])", re.IGNORECASE)
+        """Matcher for a configured real name. Names of NAME_SUBSTRING_MIN+ characters match anywhere,
+        in any case (so 'r<name>_lounge' in a title slug is caught); shorter ones, and names that
+        occur inside our own placeholders, only as whole words."""
+        esc = re.escape(value)
+        low = value.lower()
+        if len(value) < NAME_SUBSTRING_MIN or any(low in p.lower() for p in PLACEHOLDER_WORDS):
+            esc = r"(?<![A-Za-z0-9_-])" + esc + r"(?![A-Za-z0-9_-])"
+        return re.compile(esc, re.IGNORECASE)
+
+    @staticmethod
+    def _name_sub(rx, fake, s):
+        """Replace with the placeholder; an all-lowercase match (a slug) gets the lowercase form."""
+        return rx.sub(lambda m: fake.lower() if m.group(0).islower() else fake, s)
 
     # ---- registries
     def register_id(self, kind, bare):
@@ -245,6 +273,24 @@ class Scrubber:
         self.id_kinds[bare] = kind
         self.used_fakes.add(fake)
         return fake
+
+    def register_bare_or_full(self, kind, value):
+        """Register 't1_abc' or bare 'abc' as an ID even if it appears nowhere else."""
+        if not isinstance(value, str):
+            return
+        m = re.fullmatch(r"(t[1-9])_([0-9a-z]{2,16})", value.strip())
+        if m:
+            self.register_id(m.group(1), m.group(2))
+        elif re.fullmatch(r"[0-9a-z]{2,16}", value.strip()):
+            self.register_id(kind, value.strip())
+
+    def register_more_stub(self, data):
+        """Legacy `kind: "more"` stub: its children are comment IDs that are often listed only here."""
+        for child in data.get("children") or []:
+            self.register_bare_or_full("t1", child)
+        self.register_bare_or_full("t1", data.get("id"))
+        for key in ("name", "parent_id"):
+            self.register_bare_or_full("t1", data.get(key))
 
     def register_user(self, name):
         if not isinstance(name, str):
@@ -274,6 +320,8 @@ class Scrubber:
             is_redditor = self.is_redditor(node, parent_key)
             if node.get("kind") == "t2" and isinstance(node.get("data"), dict):
                 self.register_user(node["data"].get("name"))
+            if node.get("kind") == "more" and isinstance(node.get("data"), dict):
+                self.register_more_stub(node["data"])
             for k, v in node.items():
                 nk = norm_key(k).replace("_", "")
                 if isinstance(v, str):
@@ -309,12 +357,61 @@ class Scrubber:
             self.register_id("t3", m.group(1))
         for m in USER_PATH_RE.finditer(s):
             self.register_user(m.group(2))
+        for m in SUB_PATH_RE.finditer(s):
+            self.register_sub(m.group(2))
         if depth < 2:
             dec = b64_decode_text(s)
             if dec:
                 self.collect_string(dec[0], depth + 1)
 
+    def register_sub(self, name):
+        if not isinstance(name, str):
+            return
+        n = name[2:] if name.lower().startswith("r/") else name
+        low = n.lower()
+        if low in self.account_names and low not in self.sub_fakes:
+            taken = {v.lower() for v in self.sub_fakes.values()}
+            i, fake = 1, "houston_test_sub"
+            while fake in taken:
+                i += 1
+                fake = f"houston_test_sub{i}"
+            self.sub_fakes[low] = fake
+
+    def sub_fake_value(self, v):
+        """Whole-value subreddit field ('Name' or 'r/Name') -> placeholder, or None."""
+        pre = v[:2] if v.lower().startswith("r/") else ""
+        fake = self.sub_fakes.get(v[len(pre):].lower())
+        return pre + fake if fake else None
+
+    def fix_sub_variables(self, req, sreq):
+        """A top-level GraphQL variable `name` is the subreddit's name in subreddit operations
+        (e.g. FetchStructuredStyleAndWidgets). It went through the account-name pass above; give it
+        the subreddit placeholder instead, unless the operation is about a user."""
+        ops = req.get("operations") if isinstance(req.get("operations"), list) else [req]
+        sops = sreq.get("operations") if isinstance(sreq.get("operations"), list) else [sreq]
+        for op, sop in zip(ops, sops):
+            opname = str(op.get("operationName") or "")
+            if re.search(r"(?i)redditor|user|profile|account", opname):
+                continue
+            for key, v in (op.get("variables") or {}).items():
+                if key in ("name", "subredditName", "subreddit") and isinstance(v, str):
+                    self.register_sub(v)
+                    fake = self.sub_fake_value(v)
+                    if fake and isinstance(sop.get("variables"), dict):
+                        sop["variables"][key] = fake
+
     def _collect_relations(self, d):
+        typename = str(d.get("__typename", ""))
+        for key in SUB_VALUE_KEYS:
+            self.register_sub(d.get(key))
+        if isinstance(d.get("subreddit"), dict):
+            self._collect_relations({**d["subreddit"], "__typename": "Subreddit"})
+        if typename == "Subreddit" or d.get("kind") == "t5":
+            inner = d.get("data", d) if isinstance(d.get("data"), dict) else d
+            for key in ("name", "display_name", "displayName", "prefixedName", "display_name_prefixed"):
+                v = inner.get(key)
+                if isinstance(v, str) and not v.startswith("t5_"):
+                    self.register_sub(v)
         # legacy listing children
         name, sub = d.get("name"), d.get("subreddit")
         if isinstance(name, str) and isinstance(sub, str):
@@ -368,9 +465,13 @@ class Scrubber:
         return subs.pop() if len(subs) == 1 else None
 
     def keep_text(self, sub):
+        """Decided on the real subreddit name (case-insensitive); a placeholder name is mapped back."""
         if not sub:
             return False
-        return sub in self.keep_subs or self.sub_renames.get(sub, "").lower() in self.keep_subs
+        sub = sub.lower()
+        if sub in self.keep_subs:
+            return True
+        return any(fake.lower() == sub and real in self.keep_subs for real, fake in self.sub_fakes.items())
 
     # ---- pass 2: rewrite
     def scrub(self, node, key="", sub=None, force_ph=False, in_flair=False, depth=0):
@@ -385,6 +486,7 @@ class Scrubber:
                 in_flair = "post"
             sub = self.sub_from_dict(node, sub)
             is_redditor = self.is_redditor(node, key)
+            is_sub = typename == "Subreddit" or node.get("kind") == "t5" or key == "subreddit"
             out = {}
             for k, v in node.items():
                 nk = norm_key(k)
@@ -393,6 +495,14 @@ class Scrubber:
                     continue
                 newk = self.scrub_string(str(k)) if isinstance(k, str) else k
                 child_key = "redditor" if (k == "data" and node.get("kind") == "t2") else k
+                if isinstance(v, str) and (k in SUB_VALUE_KEYS or (is_sub and k in SUB_OBJECT_NAME_KEYS)):
+                    fake = self.sub_fake_value(v)
+                    if fake:
+                        out[newk] = fake
+                        continue
+                if k == "data" and node.get("kind") == "t5" and isinstance(v, dict):
+                    v = {kk: (self.sub_fake_value(vv) or vv) if kk in SUB_OBJECT_NAME_KEYS and isinstance(vv, str) else vv
+                         for kk, vv in v.items()}
                 out[newk] = self.scrub_value(child_key, nk, v, sub, force_ph, in_flair, is_redditor, depth)
             return out
         if isinstance(node, list):
@@ -479,8 +589,7 @@ class Scrubber:
             return "[email removed]"
         s = EMAIL_RE.sub(email_sub, s)
         for secret in self.secrets:
-            if secret in s:
-                s = s.replace(secret, REDACTED)
+            s = re.sub(re.escape(secret), REDACTED, s, flags=re.IGNORECASE)
         # 2. base64 wrappers (feed cursors etc.)
         if depth < 2:
             dec = b64_decode_text(s)
@@ -492,9 +601,13 @@ class Scrubber:
         s = URL_RE.sub(lambda m: self.scrub_url(m.group(0)), s)
         if s.startswith(("/r/", "/user/", "/u/")):
             s = self.scrub_reddit_path(s)
-        # 4. capturing accounts' names anywhere
+        # 4a. subreddits that need a placeholder, in r/Name form (before 4b, which would turn a
+        #     subreddit named like an account into the account's user placeholder)
+        if self.sub_fakes:
+            s = SUB_PATH_RE.sub(lambda m: m.group(1) + self.sub_fakes.get(m.group(2).lower(), m.group(2)), s)
+        # 4b. capturing accounts' names anywhere
         for rx, fake in self.global_names:
-            s = rx.sub(fake, s)
+            s = self._name_sub(rx, fake, s)
         # 5. other users in /u/x, /user/x, u_x forms
         def user_sub(m):
             fake = self.user_fake(m.group(2))
@@ -515,12 +628,24 @@ class Scrubber:
             s = re.sub(r"[A-Za-z0-9]{10,}", lambda m: self.media.get(m.group(0), m.group(0)), s)
         # 8. renamed subreddits
         for real, fake in self.sub_renames.items():
-            s = re.sub(r"(?i)(?<![A-Za-z0-9_])" + re.escape(real) + r"(?![A-Za-z0-9_])", fake, s)
+            if real in self.account_names:
+                continue  # plain-text mentions of an account's name stay the user placeholder
+            s = self._name_sub(self._word_re(real), fake, s)
         return s
 
     def scrub_reddit_path(self, path):
         def slug_sub(m):
-            return m.group(1) + (m.group(3) if self.keep_text(m.group(2).lower()) else PH_SLUG)
+            if not self.keep_text(m.group(2).lower()):
+                return m.group(1) + PH_SLUG
+            # A kept title's slug can still hold a configured name glued to other letters
+            # ("r<name>_lounge"). Subreddit placeholders first: a slug names a subreddit more often
+            # than an account when the two share a name.
+            slug = m.group(3)
+            for real, fake in sorted(self.sub_fakes.items(), key=lambda kv: -len(kv[0])):
+                slug = self._name_sub(self._word_re(real), fake, slug)
+            for rx, fake in self.global_names:
+                slug = self._name_sub(rx, fake, slug)
+            return m.group(1) + slug
         return PERMALINK_SLUG_RE.sub(slug_sub, path)
 
     def scrub_query(self, query, media=False):
@@ -692,8 +817,10 @@ def import_har(har_path, scenario, source, date, account_type, out_root, config_
         sc.collect_string(req["path"] + "?" + req["query"])
         children = (req.get("form") or {}).get("children")
         if isinstance(children, str):
-            for bare in filter(None, (c.strip() for c in children.split(","))):
-                sc.register_id("t1", bare.split("_", 1)[1] if re.match(r"^t\d_", bare) else bare)
+            for child in filter(None, (c.strip() for c in children.split(","))):
+                sc.register_bare_or_full("t1", child)
+        for key in ("id", "link_id"):
+            sc.register_bare_or_full("t1" if key == "id" else "t3", (req.get("form") or {}).get(key))
 
     files, gql_n, expected_names, hosts = [], 0, {}, set()
     for kind, req, resp in picked:
@@ -705,6 +832,7 @@ def import_har(har_path, scenario, source, date, account_type, out_root, config_
         sreq["query"] = sc.scrub_query(req["query"])
         sresp = sc.scrub(resp, sub=ctx)
         if kind == "gql":
+            sc.fix_sub_variables(req, sreq)
             gql_n += 1
             stem = f"{gql_n:02d}-{safe_name(sreq.get('operationName'))}"
             files.append({"kind": "graphql", "request": stem + ".request.json", "response": stem + ".response.json",
@@ -753,7 +881,7 @@ def import_har(har_path, scenario, source, date, account_type, out_root, config_
         write_json(map_path, {
             "note": "Real -> placeholder table for debugging. Local only; never commit.",
             "ids": {f"{sc.id_kinds.get(k, '')}_{k}": v for k, v in sc.ids.items()},
-            "users": sc.users, "media": sc.media,
+            "users": sc.users, "subreddits": sc.sub_fakes, "media": sc.media,
             "media_paths": {f"{h}{p}": v for (h, p), v in sc.media_paths.items()},
             "counts": sc.counts,
         })

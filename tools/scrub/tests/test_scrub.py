@@ -496,5 +496,155 @@ class ScrubTest(unittest.TestCase):
         self.assertEqual(leftovers, [])
 
 
+class SubredditNamedLikeAccountTest(unittest.TestCase):
+    """A private test subreddit whose name equals a capturing account's username."""
+
+    SHARED = "SharedName42"
+    MAIN = "mainaccount7"
+
+    def run_scrub(self, renames=None):
+        cfg = {"accounts": [{"username": self.MAIN, "user_id": "t2_mainacct1"},
+                            {"username": self.SHARED, "user_id": "t2_sharedac1"}],
+               "keep_text_subreddits": [self.SHARED.lower()],  # different case on purpose
+               "subreddit_renames": renames or {}, "extra_secrets": []}
+        sc = scrub.Scrubber(cfg)
+        legacy = {"kind": "Listing", "data": {"children": [{"kind": "t3", "data": {
+            "name": "t3_sub0001", "id": "sub0001", "subreddit": self.SHARED,
+            "subreddit_name_prefixed": "r/" + self.SHARED, "author": self.MAIN,
+            "title": "Kept title by " + self.MAIN,
+            "selftext": "Kept **markdown**, see r/" + self.SHARED + " and u/" + self.MAIN,
+            "permalink": f"/r/{self.SHARED}/comments/sub0001/kept_title/",
+            "url": f"https://www.reddit.com/r/{self.SHARED}/comments/sub0001/kept_title/"}}]}}
+        graphql = {"data": {"postInfoById": {"__typename": "SubredditPost", "id": "t3_sub0002",
+                   "title": "Kept GraphQL title",
+                   "subreddit": {"__typename": "Subreddit", "id": "t5_subid01", "name": self.SHARED,
+                                 "prefixedName": "r/" + self.SHARED},
+                   "content": {"markdown": "Body mentioning " + self.SHARED}}}}
+        about = {"kind": "t5", "data": {"display_name": self.SHARED,
+                                        "display_name_prefixed": "r/" + self.SHARED}}
+        for node in (legacy, graphql, about):
+            sc.collect(node)
+        return [sc.scrub(n) for n in (legacy, graphql, about)]
+
+    def test_subreddit_gets_subreddit_placeholder_and_text_is_kept(self):
+        legacy, graphql, about = self.run_scrub()
+        post = legacy["data"]["children"][0]["data"]
+        self.assertEqual(post["subreddit"], "houston_test_sub")
+        self.assertEqual(post["subreddit_name_prefixed"], "r/houston_test_sub")
+        self.assertEqual(post["permalink"], "/r/houston_test_sub/comments/" + post["id"] + "/kept_title/")
+        self.assertIn("/r/houston_test_sub/", post["url"])
+        self.assertEqual(post["title"], "Kept title by houston_test_user")
+        self.assertEqual(post["selftext"], "Kept **markdown**, see r/houston_test_sub and u/houston_test_user")
+        gpost = graphql["data"]["postInfoById"]
+        self.assertEqual(gpost["title"], "Kept GraphQL title")
+        self.assertEqual(gpost["subreddit"]["name"], "houston_test_sub")
+        self.assertEqual(gpost["subreddit"]["prefixedName"], "r/houston_test_sub")
+        # A bare mention of the name is the account's, so it stays the user placeholder.
+        self.assertEqual(gpost["content"]["markdown"], "Body mentioning houston_test_alt")
+        self.assertEqual(about["data"]["display_name"], "houston_test_sub")
+        self.assertEqual(about["data"]["display_name_prefixed"], "r/houston_test_sub")
+        self.assertNotIn(self.SHARED.lower(), json.dumps([legacy, graphql, about]).lower())
+
+    def test_graphql_name_variable(self):
+        sc = scrub.Scrubber({"accounts": [{"username": self.SHARED}], "keep_text_subreddits": []})
+        for op, want in (("FetchStructuredStyleAndWidgets", "houston_test_sub"),
+                         ("RedditorInfoByName", "houston_test_user")):
+            req = {"operationName": op, "variables": {"name": self.SHARED}}
+            sreq = sc.scrub(req)
+            sc.fix_sub_variables(req, sreq)
+            self.assertEqual(sreq["variables"]["name"], want, op)
+
+    def test_names_glued_into_slugs_and_text(self):
+        for renames, slug_fake in (({}, "houston_test_sub"), ({self.SHARED: "HoustonPrivateTest"}, "houstonprivatetest")):
+            sc = scrub.Scrubber({"accounts": [{"username": self.MAIN}, {"username": self.SHARED}],
+                                 "keep_text_subreddits": [self.SHARED], "subreddit_renames": renames})
+            post = {"kind": "t3", "data": {"name": "t3_sub0003", "subreddit": self.SHARED,
+                    "title": "The r" + self.SHARED + " lounge",
+                    "permalink": f"/r/{self.SHARED}/comments/sub0003/r{self.SHARED.lower()}_lounge/",
+                    "selftext": "Hi from " + self.MAIN.upper() + "Fan"}}
+            sc.collect(post)
+            out = sc.scrub(post)["data"]
+            self.assertTrue(out["permalink"].endswith(f"/r{slug_fake}_lounge/"), out["permalink"])
+            self.assertEqual(out["selftext"], "Hi from houston_test_userFan")
+            self.assertNotIn(self.SHARED.lower(), json.dumps(out).lower())
+            self.assertNotIn(self.MAIN.lower(), json.dumps(out).lower())
+
+    def test_check_matches_names_as_substrings(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            cfg = os.path.join(tmp, "scrub.local.json")
+            with open(cfg, "w") as f:
+                json.dump({"accounts": [{"username": self.SHARED}, {"username": "abc"}],
+                           "subreddit_renames": {self.SHARED: "TestSubreddit"}}, f)
+            fx = os.path.join(tmp, "fx")
+            os.mkdir(fx)
+            with open(os.path.join(fx, "a.json"), "w") as f:
+                json.dump({"permalink": f"/r/TestSubreddit/comments/x1/r{self.SHARED.lower()}_lounge/",
+                           "other": "fabcd and abcde"}, f)  # 'abc' is under 4 characters: words only
+            labels = sorted({x.label for x in check.check_paths([fx], local_config=cfg, out=None)})
+            self.assertEqual(labels, ["real username", "renamed subreddit"])
+            findings = check.check_paths([fx], local_config=cfg, out=None)
+            self.assertTrue(all(x.path == "$.permalink" for x in findings))
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_configured_rename_wins(self):
+        legacy, graphql, _ = self.run_scrub(renames={self.SHARED: "HoustonPrivateTest"})
+        post = legacy["data"]["children"][0]["data"]
+        self.assertEqual(post["subreddit"], "HoustonPrivateTest")
+        self.assertEqual(post["title"], "Kept title by houston_test_user")
+        self.assertEqual(graphql["data"]["postInfoById"]["subreddit"]["prefixedName"], "r/HoustonPrivateTest")
+
+
+class MoreStubIdsTest(unittest.TestCase):
+    """Comment IDs listed only in a legacy `more` stub or a morechildren request."""
+
+    ONLY_HERE = ["19abcdefghijk", "19abcdefghijl", "q1w2e3r"]
+
+    def test_more_stub_children_remapped(self):
+        sc = scrub.Scrubber({"accounts": []})
+        listing = [{"kind": "Listing", "data": {"children": [
+            {"kind": "t1", "data": {"name": "t1_seen0001", "id": "seen0001", "link_id": "t3_post0001",
+                                    "body": "x", "replies": {"kind": "Listing", "data": {"children": [
+                                        {"kind": "more", "data": {"count": 4, "name": "t1_" + self.ONLY_HERE[0],
+                                                                   "id": self.ONLY_HERE[0],
+                                                                   "parent_id": "t1_seen0001",
+                                                                   "children": ["seen0001"] + self.ONLY_HERE}}]}}}},
+            {"kind": "more", "data": {"name": "t1__", "id": "_", "parent_id": "t1_unseen99", "children": []}}]}}]
+        sc.collect(listing)
+        out = sc.scrub(listing)
+        text = json.dumps(out)
+        for real in self.ONLY_HERE + ["seen0001", "unseen99"]:
+            self.assertNotIn(real, text)
+        stub = out[0]["data"]["children"][0]["data"]["replies"]["data"]["children"][0]["data"]
+        self.assertTrue(all(c.startswith("0") for c in stub["children"]), stub["children"])
+        self.assertEqual(stub["id"], stub["children"][1])
+        self.assertEqual(stub["name"], "t1_" + stub["id"])
+        self.assertEqual(out[0]["data"]["children"][1]["data"]["id"], "_")
+        tmp = tempfile.mkdtemp()
+        try:
+            for name, data in (("ok.json", out), ("bad.json", listing)):
+                with open(os.path.join(tmp, name), "w") as f:
+                    json.dump(data, f)
+            labels = [(os.path.basename(x.file), x.label) for x in check.check_paths([tmp], out=None)
+                      if x.label == "unscrubbed comment ID"]
+            self.assertEqual({f for f, _ in labels}, {"bad.json"})
+            self.assertEqual(len(labels), 4)  # seen0001 + the three listed only in the stub
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_morechildren_form_children_only_listed_there(self):
+        sc = scrub.Scrubber({"accounts": []})
+        req = {"method": "POST", "path": "/api/morechildren.json",
+               "form": {"children": ",".join(self.ONLY_HERE), "link_id": "t3_post0002", "id": "stub0001"}}
+        for child in req["form"]["children"].split(","):
+            sc.register_bare_or_full("t1", child)
+        out = sc.scrub(req)
+        self.assertTrue(all(c.startswith("0") for c in out["form"]["children"].split(",")), out)
+        findings = []
+        check._check_child_ids(req["form"]["children"].split(","), "f", "$", findings)
+        self.assertEqual(len(findings), 3)
+
+
 if __name__ == "__main__":
     unittest.main()

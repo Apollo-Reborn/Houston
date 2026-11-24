@@ -51,6 +51,11 @@ KEY_ONLY_PATTERNS = [
         r"(?i)^(access_?token|refresh_?token|id_?token|auth_?token|session_?id|password|secret|api_?key|device_?id|vendor_?id)$")),
 ]
 
+# Configured names (usernames, display names, renamed subreddits) at least this long are matched as
+# substrings in any case, so a name glued into a slug ("r<name>_lounge") is still caught. Shorter
+# names are matched as whole words only, to keep false positives down.
+NAME_SUBSTRING_MIN = 4
+
 B64_RE = re.compile(r"^[A-Za-z0-9+/_-]{12,}={0,2}$")
 
 
@@ -77,17 +82,19 @@ def load_local_identities(config_path):
         cfg = json.load(f)
     pats = []
 
-    def add(label, value, word=True):
+    def add(label, value, word=True, name=False):
         if not isinstance(value, str) or len(value) < 3:
             return
         esc = re.escape(value)
+        if name and len(value) >= NAME_SUBSTRING_MIN:
+            word = False
         if word:
             esc = r"(?<![A-Za-z0-9_-])" + esc + r"(?![A-Za-z0-9_-])"
         pats.append((label, re.compile(esc, re.IGNORECASE)))
 
     for acct in cfg.get("accounts", []):
-        add("real username", acct.get("username"))
-        add("real display name", acct.get("display_name"))
+        add("real username", acct.get("username"), name=True)
+        add("real display name", acct.get("display_name"), name=True)
         add("real email", acct.get("email"), word=False)
         uid = acct.get("user_id")
         if isinstance(uid, str):
@@ -100,7 +107,7 @@ def load_local_identities(config_path):
     for s in cfg.get("extra_secrets", []):
         add("configured secret", s, word=False)
     for real in cfg.get("subreddit_renames", {}):
-        add("renamed subreddit", real)
+        add("renamed subreddit", real, name=True)
     return pats
 
 
@@ -139,8 +146,28 @@ def _scan_string(s, file, path, findings, identities, is_key=False):
         _scan_string(decoded, file, path + " (base64-decoded)", findings, identities)
 
 
+# Fixture IDs are zero-padded base36 counters, so they start with "0". A real comment ID listed in a
+# `more` stub or a morechildren request rarely does.
+_FULLNAME_PREFIX = re.compile(r"^t[1-9]_")
+
+
+def _check_child_ids(ids, file, path, findings):
+    for i, cid in enumerate(ids):
+        if not isinstance(cid, str):
+            continue
+        bare = _FULLNAME_PREFIX.sub("", cid.strip())
+        if bare and bare != "_" and not bare.startswith("0"):
+            findings.append(Finding(file, f"{path}[{i}]", "unscrubbed comment ID", _mask(bare)))
+
+
 def _walk(node, file, path, findings, identities):
     if isinstance(node, dict):
+        data = node.get("data")
+        if node.get("kind") == "more" and isinstance(data, dict) and isinstance(data.get("children"), list):
+            _check_child_ids(data["children"], file, f"{path}.data.children", findings)
+        form = node.get("form")
+        if isinstance(form, dict) and isinstance(form.get("children"), str):
+            _check_child_ids(form["children"].split(","), file, f"{path}.form.children", findings)
         for k, v in node.items():
             kp = f"{path}.{k}"
             _scan_string(str(k), file, kp + " (key)", findings, identities, is_key=True)

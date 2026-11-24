@@ -14,6 +14,7 @@ Status: phase 1, capturing fixtures. There's no translation code yet.
 | `spec/` | Per-endpoint mapping from GraphQL replies to legacy JSON | CC0 |
 | `fixtures/` | Scrubbed captures, each with the legacy reply it should render to | CC0 |
 | `tools/scrub/` | Turns a Proxyman HAR export into a fixture, and checks fixtures for leaks | MPL-2.0 |
+| `tools/refresh/` | Refreshes fixtures by replaying a scenario's requests with an alt account | MPL-2.0 |
 
 The catalog, spec and fixtures are data, not code, so other clients can reuse them in any language.
 
@@ -25,6 +26,7 @@ Requires Swift 5.9 or later. Targets iOS 14 and later; tests run on macOS.
 swift build
 swift test
 python3 -m unittest discover tools/scrub/tests
+python3 -m unittest discover tools/refresh/tests
 ```
 
 Rules for the library, so it fits inside the Apollo-Reborn tweak:
