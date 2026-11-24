@@ -3,6 +3,7 @@ import io
 import json
 import os
 import sys
+import shutil
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -110,6 +111,21 @@ class TemplateTests(unittest.TestCase):
         b = sc.builtins()
         self.assertEqual(b["uuid"], b["uuid"].upper())
         self.assertEqual(len(b["uuid"]), 36)
+
+
+class FamilyTests(unittest.TestCase):
+    def test_families_can_share_a_name_pattern(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            for fn, items in (("a.json", {"one": {"x": "t.one"}}), ("b.json", {"two": {"x": "t.two"}})):
+                with open(os.path.join(tmp, fn), "w") as f:
+                    json.dump({"name": "fam-{item}", "items": items, "steps": []}, f)
+            self.assertEqual(sc.load_scenario("fam-two", tmp)["targets"], {"x": "t.two"})
+            self.assertEqual(sc.load_scenario("fam-one", tmp)["targets"], {"x": "t.one"})
+            with self.assertRaises(sc.ScenarioError):
+                sc.load_scenario("fam-three", tmp)
+        finally:
+            shutil.rmtree(tmp)
 
 
 class ExtractTests(unittest.TestCase):

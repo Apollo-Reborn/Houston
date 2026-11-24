@@ -165,6 +165,16 @@ One capture per item, all in the private test subreddit (or a public example whe
 
 Name each scenario `edge-<item>`, e.g. `edge-removed-comment`.
 
+The comment items can share one post: `edge-edited` (an edited post with an edited comment), `edge-deleted-comment` and `edge-removed-comment` were all captured on the same test-subreddit post.
+
+**Open deleted and removed comments from their own link** (the comment's permalink, or the app's URL scheme). On the post page, a deleted or removed comment with no replies isn't shown at all. Opened from its link, the app adds `focusedCommentContext: {commentId}` and `numParents: 3` to `PostInfoByIdComments`: the GraphQL form of Apollo's single-thread read, `/comments/<post>/_/<comment>.json?context=3`. Their replays (`edge-deleted-comment`, `edge-removed-comment`, defined in `tools/refresh/scenarios/edge-comment.json`) do the same.
+
+What they showed:
+- An edited post or comment has `editedAt` set; nothing else changes.
+- A deleted comment is a separate `DeletedComment` type with only `id`, `isRemoved: false`, `removedByCategory: "DELETED"` and the collapse fields.
+- A comment removed by a moderator stays a `Comment` with `isRemoved: true` and `removedByCategory: "MODERATOR"`; `authorInfo`, `content`, `authorFlair` and `commentStats` are `null`.
+- The legacy single-thread read leaves such a comment out: with no replies, `/comments/<post>/_/<comment>.json?context=3` returns the post and an empty comment listing, while GraphQL returns the tombstone. The spec has to choose which one Houston renders.
+
 ### direct-<feature>
 
 Direct operations: GraphQL calls that back one of the tweak's own features rather than a legacy endpoint. They have no `expected/` legacy reply; what Houston should return is defined in the feature's spec. Each one comes from the replay tool (`tools/refresh/refresh.py run direct-<feature>`), using a request already seen in a capture, so an iOS recording is only needed if the replay's reply looks different.

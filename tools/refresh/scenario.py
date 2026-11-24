@@ -56,7 +56,10 @@ def list_scenarios(scenario_dir=SCENARIO_DIR):
 
 
 def load_scenario(name, scenario_dir=SCENARIO_DIR):
-    """Return the resolved scenario dict for `name`, with `targets` holding its bindings."""
+    """Return the resolved scenario dict for `name`, with `targets` holding its bindings.
+
+    Several families may share a name pattern (e.g. `edge-{item}`); the one that has the item wins."""
+    missing = None
     for fn in sorted(os.listdir(scenario_dir)):
         if not fn.endswith(".json"):
             continue
@@ -68,7 +71,8 @@ def load_scenario(name, scenario_dir=SCENARIO_DIR):
                 continue
             item = m.group(1)
             if item not in d["items"]:
-                raise ScenarioError(f"{name}: no item '{item}' (have: {', '.join(d['items'])})")
+                missing = missing or f"{name}: no item '{item}' (have: {', '.join(d['items'])})"
+                continue
             out = copy.deepcopy(d)
             out["name"] = name
             out["targets"] = dict(d.get("targets", {}), **d["items"][item])
@@ -78,6 +82,8 @@ def load_scenario(name, scenario_dir=SCENARIO_DIR):
             out = copy.deepcopy(d)
             out.setdefault("targets", {})
             return out
+    if missing:
+        raise ScenarioError(missing)
     raise ScenarioError(f"unknown scenario '{name}' (have: {', '.join(list_scenarios(scenario_dir))})")
 
 
