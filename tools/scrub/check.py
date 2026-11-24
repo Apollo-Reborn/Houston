@@ -60,6 +60,11 @@ NAME_SUBSTRING_MIN = 4
 # IDs are zero-padded counters, so a real one shows up as not starting with "0".
 GLUED_FULLNAME = re.compile(r"[A-Z][a-z]+t[1-9]_([0-9a-z]{5,16})(?![A-Za-z0-9])")
 
+# GraphQL operations about one user: their name/username variable must be a placeholder.
+_USER_OPERATION = re.compile(r"^(Get)?(User|Redditor|Profile|Account|Identity)|Trophies")
+_USER_VARIABLES = ("name", "username", "userName", "redditorName")
+_PLACEHOLDER_USERNAME = re.compile(r"^(u/)?(user_\d+|houston_test_[a-z0-9_]*|\[deleted\]|\[removed\]|Placeholder name)$")
+
 B64_RE = re.compile(r"^[A-Za-z0-9+/_-]{12,}={0,2}$")
 
 
@@ -219,6 +224,12 @@ def _check_child_ids(ids, file, path, findings):
 
 def _walk(node, file, path, findings, identities):
     if isinstance(node, dict):
+        if isinstance(node.get("operationName"), str) and _USER_OPERATION.search(node["operationName"]) \
+                and isinstance(node.get("variables"), dict):
+            for key in _USER_VARIABLES:
+                v = node["variables"].get(key)
+                if isinstance(v, str) and not _PLACEHOLDER_USERNAME.match(v):
+                    findings.append(Finding(file, f"{path}.variables.{key}", "real username in a user operation", _mask(v)))
         if isinstance(node.get("cells"), list):
             _check_cell_group(node, file, path, findings)
         data = node.get("data")

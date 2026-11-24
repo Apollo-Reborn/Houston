@@ -142,16 +142,22 @@ Captured: all three, `ios-2026.46.0-2026-11-24`. What they showed:
 - **Home (For You) isn't Apollo's front page.** It's recommendation-driven: each post has a `recommendationContext` (`typeIdentifier` such as `user_post_cold_start_two_tower`, `global_good_visits`, `personalized_trending`, plus `isSubscribed`), and only 1 of about 63 captured posts was from a subscribed subreddit. `MetadataCell.isRecommended` was `false` on all of them.
 - **Following is the closest match to the front page.** With the alt subscribed to busy subreddits, every non-ad post in it came from a subscribed subreddit, and it pages (`hasNextPage: true`); with only quiet subscriptions it's empty. The order isn't `best.json`'s: some posts carry `typeIdentifier: subscribed_personalized_sort`, and in the replay it left out the quieter subscriptions (TestSubreddit, ApolloReborn) that `best.json` included. Whether that's ranking or a recency cutoff is still open.
 
-### user
+### user, user-self
 
 | Step | Reddit iOS app | Apollo |
 |---|---|---|
 | 1 | Open the active user's profile (search for them) | Same |
-| 2 | Wait for the overview / posts tab; scroll until the second page loads | Same, on Overview |
-| 3 | Open the Comments tab; wait | Same |
-| 4 | Open your own profile; wait | Same |
+| 2 | Wait for the posts tab; scroll until the second page loads | Same, on Overview |
+| 3 | Open the Comments tab; scroll until two more pages load | Same |
+| 4 | Open your own profile; wait, then open Comments | Same |
 
-Keep: profile, posts and comments operations for the target and for the alt. Apollo: `/user/<name>/about.json`, `overview.json`, `submitted.json`, `comments.json`.
+Import the other user as `user` and your own profile as `user-self`. Keep: `GetRedditorByNameApollo` (the header), `ProfileFeedSdui` and its `FeedPostDetailsByIds`, `UserComments`, `UserTrophies`, `UserPublicTrophies`. Leave out `GetProfilePostFlairTemplates`, `GetActiveSubreddits`, `ProfileImageByName` and achievements. Apollo: `/user/<name>/about.json`, `overview.json`, `submitted.json`, `comments.json`, `/api/v1/user/<name>/trophies`.
+
+Captured: both, `ios-2026.46.0-2026-11-24` (Reddit app only; the replays fetch Apollo's legacy replies). What they showed:
+- Posts come from `ProfileFeedSdui` (`username`, `sort: "NEW"`, `after`; reply root `profileFeed`, the same cell structure as the other feeds) and comments from `UserComments` (`name`, `sort: "NEW"`, `range: "ALL"`, `after`; reply root `redditorInfoByName.comments`, each comment with its `postInfo`).
+- **There's no overview operation.** Apollo's default tab, `overview.json`, mixes posts and comments; Houston has to merge the two lists by date and carry both cursors behind one legacy `after`. In both replays, merging `ProfileFeedSdui` (New) and `UserComments` (New) by `createdAt` reproduced `overview.json`'s first page exactly, same items in the same order.
+- Apollo's trophies read (`/api/v1/user/<name>/trophies`) returns 403 to cookie requests on both www and oauth.reddit.com, so the replays don't fetch it; for API-Key-Free accounts, `UserTrophies` is the only source.
+- The header is `GetRedditorByNameApollo` (`name`, `includeProfile`, `includeEntities`).
 
 ### search
 

@@ -1,0 +1,71 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "ProfileFeedSdui",
+  "variables": {
+    "feedContextInput": {
+      "contentType": "ALL",
+      "enabledFeatures": [],
+      "experimentOverrides": [
+        {
+          "experimentName": "polls_in_feeds_ios",
+          "experimentVariant": "enabled"
+        }
+      ],
+      "filterPosts": [],
+      "layout": "CARD",
+      "navigationSessionId": "00000000-0000-4000-8000-000000000000",
+      "recentlyCreatedPost": "",
+      "themeMode": "DARK"
+    },
+    "includeAuthorProfileExemptedExperiments": true,
+    "includeCarouselCommunityRecommendations": false,
+    "includeCommentCTA": false,
+    "includeCommunityRecommendations": false,
+    "includeContentForwardCommunityRecommendations": false,
+    "includeFeedAIInfo": false,
+    "includeFeedTrend": false,
+    "includeInterestTags": false,
+    "includeIsCrosspostable": true,
+    "includeLinkedComment": true,
+    "includeLinkTitle": false,
+    "includeMediaAuth": false,
+    "includeOnboardingFeedUnit": false,
+    "includePlaybackMp4s": true,
+    "includePodcast": false,
+    "includePollsInFeeds": true,
+    "includePostCarousel": false,
+    "includePostPreviewComponent": false,
+    "includePostPreviewContent": false,
+    "includePostPreviewTrend": false,
+    "includePostStatsCell": true,
+    "includeProfileAvailability": true,
+    "includeProfileFeedElements": true,
+    "includeProfileFeedUpsellUnit": false,
+    "includePublisherAttribution": false,
+    "includeRankedCommunityFeedElement": false,
+    "includeRankingMetadata": false,
+    "includeRepostCount": true,
+    "includeRepostInnerPostType": true,
+    "includeSearchTrendingFeedUnit": false,
+    "includeTaxonomyTopicsFeedElement": false,
+    "includeTopicGroupFeedElement": false,
+    "includeVideoRecommendationsCarousel": false,
+    "isLoggedIn": true,
+    "skipVerificationStatus": false,
+    "sort": "NEW",
+    "username": "user_1"
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "45d4a7c21e3aecf6a239f84bb90462fcd911aef590021302addb16fefd490f65"
+    }
+  }
+}

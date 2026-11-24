@@ -1,0 +1,21 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "UserPublicTrophies",
+  "variables": {
+    "imageMaxWidth": 400,
+    "username": "houston_test_user"
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "2eb81cae584b0d1d4f48d487b55bb6d20b0fdbead038e12ec9e85cfd48b2903f"
+    }
+  }
+}

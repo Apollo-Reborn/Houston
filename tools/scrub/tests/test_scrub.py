@@ -826,5 +826,53 @@ class LaunchAndFeedGapsTest(unittest.TestCase):
         self.assertEqual(oo["data"]["created"], 1610736738.0)  # other people's dates are left alone
 
 
+class ProfileFixturesGapsTest(unittest.TestCase):
+    ME, SHARED = "mainaccount7", "SharedName42"
+
+    def test_user_operation_name_variable(self):
+        sc = scrub.Scrubber({"accounts": []})
+        reply = {"data": {"redditorInfoByName": {"__typename": "Redditor", "name": "SomeOtherUser"}}}
+        reqs = [{"operationName": op, "variables": {"name": "SomeOtherUser"}}
+                for op in ("GetRedditorByNameApollo", "UserComments", "UserTrophies")]
+        sub_req = {"operationName": "SubredditUserFlairs", "variables": {"name": "SomeSubreddit"}}
+        for r in reqs + [sub_req]:
+            sc.collect_user_variables(r)
+        sc.collect(reply)
+        fake = sc.scrub(reply)["data"]["redditorInfoByName"]["name"]
+        self.assertTrue(fake.startswith("user_"))
+        for r in reqs:
+            sr = sc.scrub(r)
+            sc.fix_sub_variables(r, sr)
+            self.assertEqual(sr["variables"]["name"], fake, r["operationName"])
+        sr = sc.scrub(sub_req)
+        sc.fix_sub_variables(sub_req, sr)
+        self.assertEqual(sr["variables"]["name"], "SomeSubreddit")  # not a user operation
+        findings = []
+        check._walk(reqs[0], "f", "$", findings, None)
+        self.assertEqual([x.label for x in findings], ["real username in a user operation"])
+        findings = []
+        check._walk(sr, "f", "$", findings, None)
+        check._walk({"operationName": "UserComments", "variables": {"name": fake}}, "f", "$", findings, None)
+        self.assertEqual(findings, [])
+
+    def test_subreddit_named_like_account_in_profile_feed(self):
+        sc = scrub.Scrubber({"accounts": [{"username": self.ME}, {"username": self.SHARED}],
+                             "subreddit_renames": {self.SHARED: "TestSubreddit"}})
+        feed = {"cells": [{"__typename": "MetadataCell", "detailsString": "r/" + self.SHARED,
+                           "detailsLink": self.SHARED}],
+                "postRecoverySubredditName": self.SHARED}
+        post = {"id": "t3_abc12345", "domain": "self." + self.SHARED,
+                "subreddit": {"__typename": "Subreddit", "name": self.SHARED, "title": self.SHARED}}
+        for d in (feed, post):
+            sc.collect(d)
+        of, op = sc.scrub(feed), sc.scrub(post)
+        self.assertEqual(of["cells"][0]["detailsString"], "r/TestSubreddit")
+        self.assertEqual(of["cells"][0]["detailsLink"], "TestSubreddit")
+        self.assertEqual(of["postRecoverySubredditName"], "TestSubreddit")
+        self.assertEqual(op["domain"], "self.TestSubreddit")
+        self.assertEqual(op["subreddit"]["title"], "TestSubreddit")
+        self.assertEqual(op["subreddit"]["name"], "TestSubreddit")
+
+
 if __name__ == "__main__":
     unittest.main()

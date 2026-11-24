@@ -1,0 +1,64 @@
+{
+  "source": {
+    "client": "ios",
+    "version": "2026.46.0"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "cf.gql-fed.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-ProfileFeedSdui.request.json",
+      "response": "01-ProfileFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-GetRedditorByNameApollo.request.json",
+      "response": "02-GetRedditorByNameApollo.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-FeedPostDetailsByIds.request.json",
+      "response": "03-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-UserPublicTrophies.request.json",
+      "response": "04-UserPublicTrophies.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "05-ProfileFeedSdui.request.json",
+      "response": "05-ProfileFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "06-FeedPostDetailsByIds.request.json",
+      "response": "06-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "07-UserComments.request.json",
+      "response": "07-UserComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "08-UserComments.request.json",
+      "response": "08-UserComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "09-UserComments.request.json",
+      "response": "09-UserComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "10-UserTrophies.request.json",
+      "response": "10-UserTrophies.response.json"
+    }
+  ]
+}

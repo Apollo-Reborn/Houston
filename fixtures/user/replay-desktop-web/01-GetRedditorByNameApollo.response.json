@@ -1,0 +1,228 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "46",
+    "x-ratelimit-remaining": "704.0",
+    "x-ratelimit-reset": "284"
+  },
+  "body": {
+    "data": {
+      "redditorInfoByName": {
+        "__typename": "Redditor",
+        "accountType": "USER",
+        "attributes": {
+          "__typename": "RedditorAttributes",
+          "redditHandleInfo": {
+            "__typename": "RedditorHandleInfo",
+            "displayName": "user_1",
+            "prefixedUsername": "u/user_1",
+            "username": "user_1"
+          },
+          "redditorType": "USER",
+          "verificationStatus": "NONE"
+        },
+        "contributionStats": {
+          "__typename": "ContributionStats",
+          "commentCount": 38286,
+          "postCount": 1005
+        },
+        "icon": {
+          "__typename": "MediaSource",
+          "url": "https://styles.redditmedia.com/houstonmedia0001.png?frame=1&auto=webp&crop=256:256,smart"
+        },
+        "id": "t2_000005",
+        "isAcceptingChats": true,
+        "isAcceptingFollowers": true,
+        "isAcceptingPMs": true,
+        "isBlocked": false,
+        "isEmployee": false,
+        "isGilded": true,
+        "isVerified": true,
+        "karma": {
+          "__typename": "Karma",
+          "fromComments": 607666,
+          "fromPosts": 529042,
+          "total": 1136708.0
+        },
+        "moderatedSubreddits": {
+          "__typename": "SubredditConnection",
+          "edges": [
+            {
+              "__typename": "SubredditEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_000006"
+              }
+            },
+            {
+              "__typename": "SubredditEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_000007"
+              }
+            },
+            {
+              "__typename": "SubredditEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_000008"
+              }
+            },
+            {
+              "__typename": "SubredditEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_000009"
+              }
+            },
+            {
+              "__typename": "SubredditEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_00000a"
+              }
+            },
+            {
+              "__typename": "SubredditEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_00000b"
+              }
+            },
+            {
+              "__typename": "SubredditEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_00000c"
+              }
+            },
+            {
+              "__typename": "SubredditEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_00000d"
+              }
+            },
+            {
+              "__typename": "SubredditEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_00000e"
+              }
+            },
+            {
+              "__typename": "SubredditEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_00000f"
+              }
+            },
+            {
+              "__typename": "SubredditEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_00000g"
+              }
+            },
+            {
+              "__typename": "SubredditEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_00000h"
+              }
+            }
+          ]
+        },
+        "name": "user_1",
+        "profile": {
+          "__typename": "Profile",
+          "id": "t5_000004",
+          "isFavorite": false,
+          "socialLinks": [],
+          "styles": {
+            "__typename": "ProfileStyles",
+            "icon": "https://styles.redditmedia.com/houstonmedia0001.png?width=64&height=64&frame=1&auto=webp&crop=64:64,smart",
+            "legacyIcon": {
+              "__typename": "MediaSource",
+              "url": "https://styles.redditmedia.com/houstonmedia0001.png?width=256&height=256&frame=1&auto=webp&crop=256:256,smart"
+            },
+            "legacyPrimaryColor": null
+          }
+        },
+        "profileExemptedExperiments": [],
+        "profileInfo": {
+          "__typename": "Profile",
+          "advertiserRedirectUrl": null,
+          "allowedPostTypes": [
+            "LINK",
+            "IMAGE",
+            "VIDEO",
+            "TEXT",
+            "SPOILER",
+            "POLL",
+            "GALLERY"
+          ],
+          "authorFlairSettings": {
+            "__typename": "AuthorFlairSettings",
+            "isEnabled": true,
+            "isSelfAssignable": false
+          },
+          "createdAt": "2010-12-19T18:56:15.541000+0000",
+          "description": null,
+          "entities": null,
+          "id": "t5_000004",
+          "isChatPostCreationAllowed": false,
+          "isContributor": false,
+          "isCrosspostDestination": false,
+          "isDefaultBanner": true,
+          "isDefaultIcon": false,
+          "isEmojisEnabled": false,
+          "isNsfw": false,
+          "isPredictionAllowed": false,
+          "isPredictionsTournamentAllowed": false,
+          "isQuarantined": false,
+          "isSubscribed": false,
+          "isUserBanned": false,
+          "modPermissions": null,
+          "name": "u_user_1",
+          "postFlairSettings": {
+            "__typename": "PostFlairSettings",
+            "isEnabled": true,
+            "isSelfAssignable": false
+          },
+          "publicDescriptionText": "Placeholder text.",
+          "redditorInfo": {
+            "__typename": "Redditor",
+            "displayName": "user_1"
+          },
+          "stickyPosts": [
+            {
+              "__typename": "ProfilePost",
+              "id": "t3_00000i"
+            }
+          ],
+          "styles": {
+            "__typename": "ProfileStyles",
+            "icon": "https://styles.redditmedia.com/houstonmedia0001.png?width=64&height=64&frame=1&auto=webp&crop=64:64,smart",
+            "legacyIcon": {
+              "__typename": "MediaSource",
+              "url": "https://styles.redditmedia.com/houstonmedia0001.png?width=256&height=256&frame=1&auto=webp&crop=256:256,smart"
+            },
+            "legacyPrimaryColor": null,
+            "profileBanner": null
+          },
+          "submitText": "",
+          "subscribersCount": 0,
+          "suggestedCommentSort": "QA",
+          "title": "Placeholder text."
+        },
+        "snoovatarIcon": null,
+        "sublineText": ""
+      }
+    },
+    "extensions": {
+      "traceID": "454671ef28cbe59622686d7d66833c2b"
+    }
+  }
+}

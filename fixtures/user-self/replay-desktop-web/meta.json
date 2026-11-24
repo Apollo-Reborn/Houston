@@ -1,0 +1,113 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "desktop-web"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-GetRedditorByNameApollo.request.json",
+      "response": "01-GetRedditorByNameApollo.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-ProfileFeedSdui.request.json",
+      "response": "02-ProfileFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-FeedPostDetailsByIds.request.json",
+      "response": "03-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-UserComments.request.json",
+      "response": "04-UserComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "05-UserTrophies.request.json",
+      "response": "05-UserTrophies.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "06-UserPublicTrophies.request.json",
+      "response": "06-UserPublicTrophies.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/user-houston_test_user-about.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/user/houston_test_user/about.json",
+        "query": "raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "25",
+        "x-ratelimit-remaining": "75.0",
+        "x-ratelimit-reset": "253"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/user-houston_test_user-overview.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/user/houston_test_user/overview.json",
+        "query": "raw_json=1&limit=25&sort=new"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "26",
+        "x-ratelimit-remaining": "74.0",
+        "x-ratelimit-reset": "251"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/user-houston_test_user-submitted.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/user/houston_test_user/submitted.json",
+        "query": "raw_json=1&limit=25&sort=new"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "27",
+        "x-ratelimit-remaining": "73.0",
+        "x-ratelimit-reset": "250"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/user-houston_test_user-comments.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/user/houston_test_user/comments.json",
+        "query": "raw_json=1&limit=25&sort=new"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "28",
+        "x-ratelimit-remaining": "72.0",
+        "x-ratelimit-reset": "248"
+      }
+    }
+  ]
+}

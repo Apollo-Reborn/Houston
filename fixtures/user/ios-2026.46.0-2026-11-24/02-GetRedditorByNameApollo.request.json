@@ -1,0 +1,23 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "GetRedditorByNameApollo",
+  "variables": {
+    "includeEntities": true,
+    "includeIsActionNeeded": false,
+    "includeProfile": true,
+    "name": "user_1"
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "4bf158fbaf09b08c8a16bb89680cff67a160c369c00559271486d3cc33fd1200"
+    }
+  }
+}

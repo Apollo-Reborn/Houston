@@ -1,0 +1,221 @@
+{
+  "name": "user-self",
+  "description": "The signed-in account's own profile: header, one page of posts and comments, trophies, then the same legacy reads (legacy trophies return 403 to cookie requests on www and oauth, so they aren't fetched).",
+  "derived_from": [
+    "fixtures/user-self/ios-2026.46.0-2026-11-24"
+  ],
+  "targets": {
+    "user": "own_account.username"
+  },
+  "steps": [
+    {
+      "name": "profile",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "GetRedditorByNameApollo",
+      "sha256Hash": "4bf158fbaf09b08c8a16bb89680cff67a160c369c00559271486d3cc33fd1200",
+      "variables": {
+        "includeEntities": true,
+        "includeIsActionNeeded": false,
+        "includeProfile": true,
+        "name": "{user}"
+      }
+    },
+    {
+      "name": "posts-1",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "ProfileFeedSdui",
+      "sha256Hash": "45d4a7c21e3aecf6a239f84bb90462fcd911aef590021302addb16fefd490f65",
+      "variables": {
+        "feedContextInput": {
+          "contentType": "ALL",
+          "enabledFeatures": [],
+          "experimentOverrides": [
+            {
+              "experimentName": "polls_in_feeds_ios",
+              "experimentVariant": "enabled"
+            }
+          ],
+          "filterPosts": [],
+          "layout": "CARD",
+          "navigationSessionId": "{uuid}",
+          "recentlyCreatedPost": "",
+          "themeMode": "DARK"
+        },
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCarouselCommunityRecommendations": false,
+        "includeCommentCTA": false,
+        "includeCommunityRecommendations": false,
+        "includeContentForwardCommunityRecommendations": false,
+        "includeFeedAIInfo": false,
+        "includeFeedTrend": false,
+        "includeInterestTags": false,
+        "includeIsCrosspostable": true,
+        "includeLinkedComment": true,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includeOnboardingFeedUnit": false,
+        "includePlaybackMp4s": true,
+        "includePodcast": false,
+        "includePollsInFeeds": true,
+        "includePostCarousel": false,
+        "includePostPreviewComponent": false,
+        "includePostPreviewContent": false,
+        "includePostPreviewTrend": false,
+        "includePostStatsCell": true,
+        "includeProfileAvailability": true,
+        "includeProfileFeedElements": true,
+        "includeProfileFeedUpsellUnit": false,
+        "includePublisherAttribution": false,
+        "includeRankedCommunityFeedElement": false,
+        "includeRankingMetadata": false,
+        "includeRepostCount": true,
+        "includeRepostInnerPostType": true,
+        "includeSearchTrendingFeedUnit": false,
+        "includeTaxonomyTopicsFeedElement": false,
+        "includeTopicGroupFeedElement": false,
+        "includeVideoRecommendationsCarousel": false,
+        "isLoggedIn": true,
+        "skipVerificationStatus": false,
+        "sort": "NEW",
+        "username": "{user}"
+      },
+      "extract": {
+        "ids_1": {
+          "path": "data.profileFeed.elements.edges.*.node.id",
+          "map": "b64decode",
+          "filter_regex": "t3_[a-z0-9]+"
+        },
+        "after_1": {
+          "path": "data.profileFeed.elements.pageInfo.endCursor"
+        }
+      }
+    },
+    {
+      "name": "post-details-1",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "FeedPostDetailsByIds",
+      "sha256Hash": "9a850d8edd30f4753731249f1feb895afdc9c45963f84e4a953a297778e2b63c",
+      "variables": {
+        "featureVariantNames": [
+          "mod_guide_subreddit_rollout"
+        ],
+        "ids": "{ids_1}",
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentPostUnits": false,
+        "includeCommunityPermissions": true,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostInfo": true,
+        "includeDeletedPostSharePermalink": true,
+        "includeDownloadCount": true,
+        "includeFeatureVariants": true,
+        "includeFeedTrend": false,
+        "includeIsTextEditable": true,
+        "includeLinkedCommentInfo": true,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePlaybackMp4s": true,
+        "includePostAIDisclosure": false,
+        "includePostAIInfoSheetContent": false,
+        "includeProfileFlair": false,
+        "includePublisherAttribution": false,
+        "includeRepostCount": true,
+        "includeSocialProofViewCount": false,
+        "includeSubredditBackgroundColor": false,
+        "includeSubredditChannelsState": true
+      },
+      "skip_if_missing": [
+        "ids_1"
+      ]
+    },
+    {
+      "name": "comments-1",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "UserComments",
+      "sha256Hash": "cf4bab6f769915caffb2585331719bcab0aba30237e09d9b581839800fa936ed",
+      "variables": {
+        "includeCommentStats": true,
+        "includePlaybackMp4s": true,
+        "name": "{user}",
+        "range": "ALL",
+        "skipVerificationStatus": true,
+        "sort": "NEW"
+      },
+      "extract": {
+        "comments_after": {
+          "path": "data.redditorInfoByName.comments.pageInfo.endCursor"
+        }
+      }
+    },
+    {
+      "name": "trophies",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "UserTrophies",
+      "sha256Hash": "e47e509d63f27e2f854fd1e6f06c158b1f89da7b427428af940977611ad2548f",
+      "variables": {
+        "name": "{user}"
+      }
+    },
+    {
+      "name": "public-trophies",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "UserPublicTrophies",
+      "sha256Hash": "2eb81cae584b0d1d4f48d487b55bb6d20b0fdbead038e12ec9e85cfd48b2903f",
+      "variables": {
+        "imageMaxWidth": 400,
+        "username": "{user}"
+      }
+    },
+    {
+      "name": "legacy-about",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/user/{user}/about.json",
+      "query": {
+        "raw_json": "1"
+      }
+    },
+    {
+      "name": "legacy-overview",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/user/{user}/overview.json",
+      "query": {
+        "raw_json": "1",
+        "limit": "25",
+        "sort": "new"
+      }
+    },
+    {
+      "name": "legacy-submitted",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/user/{user}/submitted.json",
+      "query": {
+        "raw_json": "1",
+        "limit": "25",
+        "sort": "new"
+      }
+    },
+    {
+      "name": "legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/user/{user}/comments.json",
+      "query": {
+        "raw_json": "1",
+        "limit": "25",
+        "sort": "new"
+      }
+    }
+  ]
+}

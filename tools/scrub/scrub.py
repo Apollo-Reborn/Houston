@@ -126,6 +126,19 @@ CELL_TEXT_KEYS = {"PreviewTextCell": ("text",), "SubredditRule": ("name", "short
 # Containers whose posts come from other subreddits than the page's: subreddit context starts over.
 RESET_SUB_TYPENAMES = {"RelatedPostsFeedUnit", "CrossPostCell"}
 # Keys whose whole value is a subreddit name ("Name" or "r/Name").
+# Operations whose `name`/`username` variable is a username, not a subreddit name.
+# (Anchored, so a subreddit operation such as SubredditUserFlairs isn't caught.)
+USER_OPERATION_RE = re.compile(r"^(Get)?(User|Redditor|Profile|Account|Identity)|Trophies")
+USER_NAME_VARIABLES = {"name", "username", "userName", "redditorName"}
+# "self.<subreddit>" domains of text posts.
+SELF_DOMAIN_RE = re.compile(r"(?<![A-Za-z0-9_.])(self\.)([A-Za-z0-9_]{2,21})(?![A-Za-z0-9_])")
+
+
+def is_sub_value_key(key):
+    """Keys whose whole value is a subreddit name, incl. *SubredditName (postRecoverySubredditName)."""
+    return isinstance(key, str) and (key in SUB_VALUE_KEYS or key.lower().endswith("subredditname"))
+
+
 SUB_VALUE_KEYS = {"subreddit", "subreddit_name_prefixed", "subredditName", "subreddit_name",
                   "subredditPrefixedName"}
 # Inside a Subreddit object (GraphQL __typename Subreddit, legacy t5 data).
@@ -410,6 +423,15 @@ class Scrubber:
         fake = self.sub_fakes.get(v[len(pre):].lower())
         return pre + fake if fake else None
 
+    def collect_user_variables(self, req):
+        """Pass 1: usernames passed as `name` to user operations, so replies and requests agree."""
+        ops = req.get("operations") if isinstance(req.get("operations"), list) else [req]
+        for op in ops:
+            if USER_OPERATION_RE.search(str(op.get("operationName") or "")):
+                for key, v in (op.get("variables") or {}).items():
+                    if key in USER_NAME_VARIABLES:
+                        self.register_user(v)
+
     def fix_sub_variables(self, req, sreq):
         """A top-level GraphQL variable `name` (or list `names`) holds subreddit names in subreddit
         operations (e.g. FetchStructuredStyleAndWidgets, SubredditsForNames). It went through the account-name pass above; give it
@@ -418,10 +440,18 @@ class Scrubber:
         sops = sreq.get("operations") if isinstance(sreq.get("operations"), list) else [sreq]
         for op, sop in zip(ops, sops):
             opname = str(op.get("operationName") or "")
-            if re.search(r"(?i)redditor|user|profile|account", opname):
-                continue
             svars = sop.get("variables")
             if not isinstance(svars, dict):
+                continue
+            if USER_OPERATION_RE.search(opname):
+                # GetRedditorByNameApollo(name:), UserComments(name:), UserTrophies(name:): a username
+                for key, v in (op.get("variables") or {}).items():
+                    if key in USER_NAME_VARIABLES and isinstance(v, str):
+                        pre = v[:2] if v.lower().startswith("u/") else ""
+                        self.register_user(v)
+                        fake = self.user_fake(v[len(pre):])
+                        if fake:
+                            svars[key] = pre + fake
                 continue
             for key, v in (op.get("variables") or {}).items():
                 if key in SUB_NAME_VARIABLES and isinstance(v, str):
@@ -440,8 +470,9 @@ class Scrubber:
 
     def _collect_relations(self, d):
         typename = str(d.get("__typename", ""))
-        for key in SUB_VALUE_KEYS:
-            self.register_sub(d.get(key))
+        for key, v in d.items():
+            if is_sub_value_key(key):
+                self.register_sub(v)
         if isinstance(d.get("subreddit"), dict):
             self._collect_relations({**d["subreddit"], "__typename": "Subreddit"})
         if typename == "Subreddit" or d.get("kind") == "t5":
@@ -537,7 +568,7 @@ class Scrubber:
         ops = req.get("operations") if isinstance(req.get("operations"), list) else [req]
         names = set()
         for op in ops:
-            if re.search(r"(?i)redditor|user|profile|account", str(op.get("operationName") or "")):
+            if USER_OPERATION_RE.search(str(op.get("operationName") or "")):
                 continue
             for key, v in (op.get("variables") or {}).items():
                 if key in SUB_NAME_VARIABLES and isinstance(v, str) and v:
@@ -615,7 +646,9 @@ class Scrubber:
                     continue
                 newk = self.scrub_string(str(k)) if isinstance(k, str) else k
                 child_key = "redditor" if (k == "data" and node.get("kind") == "t2") else k
-                if isinstance(v, str) and (k in SUB_VALUE_KEYS or (is_sub and k in SUB_OBJECT_NAME_KEYS)):
+                if isinstance(v, str) and (is_sub_value_key(k) or (is_sub and k in SUB_OBJECT_NAME_KEYS)
+                                           or (is_sub and k == "title" and v.lower() in self.sub_fakes)
+                                           or (k == "detailsLink" and str(node.get("detailsString", "")).lower().startswith("r/"))):
                     fake = self.sub_fake_value(v)
                     if fake:
                         out[newk] = fake
@@ -727,6 +760,7 @@ class Scrubber:
         #     subreddit named like an account into the account's user placeholder)
         if self.sub_fakes:
             s = SUB_PATH_RE.sub(lambda m: m.group(1) + self.sub_fakes.get(m.group(2).lower(), m.group(2)), s)
+            s = SELF_DOMAIN_RE.sub(lambda m: m.group(1) + self.sub_fakes.get(m.group(2).lower(), m.group(2)), s)
         # 4b. capturing accounts' names anywhere
         for rx, fake in self.global_names:
             s = self._name_sub(rx, fake, s)
@@ -941,6 +975,7 @@ def import_har(har_path, scenario, source, date, account_type, out_root, config_
         sc.collect(req)
         sc.collect(resp["body"])
         sc.collect_string(req["path"] + "?" + req["query"])
+        sc.collect_user_variables(req)
         children = (req.get("form") or {}).get("children")
         if isinstance(children, str):
             for child in filter(None, (c.strip() for c in children.split(","))):

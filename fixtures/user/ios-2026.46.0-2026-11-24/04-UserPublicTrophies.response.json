@@ -1,0 +1,287 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-remaining": "453.0",
+    "x-ratelimit-reset": "29",
+    "x-ratelimit-used": "297"
+  },
+  "body": {
+    "data": {
+      "redditorInfoByName": {
+        "__typename": "Redditor",
+        "trophyCase": {
+          "__typename": "TrophyCase",
+          "categories": {
+            "__typename": "AchievementCategoryConnection",
+            "edges": [
+              {
+                "__typename": "AchievementCategoryEdge",
+                "node": {
+                  "__typename": "AchievementTrophyCategory",
+                  "trophies": {
+                    "__typename": "AchievementTrophyConnection",
+                    "edges": [
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementRepeatableImageTrophy",
+                          "id": "monthly-top-25-commenter",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0026.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Top 25% Commenter",
+                          "numUnlocked": 1
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementRepeatableImageTrophy",
+                          "id": "monthly-top-10-commenter",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0027.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Top 10% Commenter",
+                          "numUnlocked": 1
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementRepeatableImageTrophy",
+                          "id": "monthly-top-5-commenter",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0028.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Top 5% Commenter",
+                          "numUnlocked": 1
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementRepeatableImageTrophy",
+                          "id": "monthly-top-1-commenter",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0029.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Top 1% Commenter",
+                          "numUnlocked": 1
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementImageTrophy",
+                          "id": "banana-baby",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0030.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Banana Baby"
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementImageTrophy",
+                          "id": "banana-beginner",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0031.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Banana Beginner"
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementRepeatableImageTrophy",
+                          "id": "elder",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0032.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Elder",
+                          "numUnlocked": 342
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementImageTrophy",
+                          "id": "quality-comment",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0033.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Quality Comment"
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementImageTrophy",
+                          "id": "premiere-post",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0034.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Premiere Post"
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementImageTrophy",
+                          "id": "peak-post",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0035.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Peak Post"
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementImageTrophy",
+                          "id": "buzz-worthy-post",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0036.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Buzz-Worthy Post"
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementImageTrophy",
+                          "id": "popular-post",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0037.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Popular Post"
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementImageTrophy",
+                          "id": "13",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0038.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Cool Comment"
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementImageTrophy",
+                          "id": "12",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0039.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Nice Post"
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementImageTrophy",
+                          "id": "1",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0040.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Joined Reddit"
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementImageTrophy",
+                          "id": "2",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0041.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Secured Account"
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementRepeatableImageTrophy",
+                          "id": "weekly-visitors-100",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0042.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "100 Weekly Visitors",
+                          "numUnlocked": 1
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementRepeatableImageTrophy",
+                          "id": "weekly-visitors-25",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0043.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "25 Weekly Visitors",
+                          "numUnlocked": 1
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementRepeatableImageTrophy",
+                          "id": "weekly-visitors-5",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0044.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "5 Weekly Visitors",
+                          "numUnlocked": 1
+                        }
+                      },
+                      {
+                        "__typename": "AchievementTrophyEdge",
+                        "node": {
+                          "__typename": "AchievementRepeatableImageTrophy",
+                          "id": "picasso",
+                          "image": {
+                            "__typename": "MediaSource",
+                            "url": "https://preview.redd.it/houstonmedia0045.png?width=400&height=400&auto=webp"
+                          },
+                          "name": "Picasso",
+                          "numUnlocked": 1
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "extensions": {
+      "traceID": "43a86ff1fd62ab2fe7bb17156fd86f37"
+    }
+  }
+}

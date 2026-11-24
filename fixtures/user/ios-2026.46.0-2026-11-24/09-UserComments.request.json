@@ -1,0 +1,26 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "UserComments",
+  "variables": {
+    "after": "dDFfMDAwMDA2Yw==",
+    "includeCommentStats": true,
+    "includePlaybackMp4s": true,
+    "name": "user_1",
+    "range": "ALL",
+    "skipVerificationStatus": true,
+    "sort": "NEW"
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "cf4bab6f769915caffb2585331719bcab0aba30237e09d9b581839800fa936ed"
+    }
+  }
+}

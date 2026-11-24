@@ -1,0 +1,152 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-remaining": "746.0",
+    "x-ratelimit-reset": "598",
+    "x-ratelimit-used": "4"
+  },
+  "body": {
+    "data": {
+      "redditorInfoByName": {
+        "__typename": "Redditor",
+        "accountType": "USER",
+        "attributes": {
+          "__typename": "RedditorAttributes",
+          "isActionNeeded": false,
+          "redditHandleInfo": {
+            "__typename": "RedditorHandleInfo",
+            "displayName": "houston_test_user",
+            "prefixedUsername": "u/houston_test_user",
+            "username": "houston_test_user"
+          },
+          "redditorType": "USER",
+          "verificationStatus": "NONE"
+        },
+        "contributionStats": {
+          "__typename": "ContributionStats",
+          "commentCount": 2,
+          "postCount": 6
+        },
+        "icon": {
+          "__typename": "MediaSource",
+          "url": "[redacted]"
+        },
+        "id": "t2_000001",
+        "isAcceptingChats": true,
+        "isAcceptingFollowers": true,
+        "isAcceptingPMs": false,
+        "isBlocked": false,
+        "isEmployee": false,
+        "isGilded": false,
+        "isVerified": true,
+        "karma": {
+          "__typename": "Karma",
+          "fromComments": 0,
+          "fromPosts": 1,
+          "total": 1
+        },
+        "moderatedSubreddits": {
+          "__typename": "SubredditConnection",
+          "edges": []
+        },
+        "name": "houston_test_user",
+        "profile": {
+          "__typename": "Profile",
+          "id": "t5_000002",
+          "isFavorite": false,
+          "socialLinks": [],
+          "styles": {
+            "__typename": "ProfileStyles",
+            "icon": "[redacted]",
+            "legacyIcon": {
+              "__typename": "MediaSource",
+              "url": "[redacted]"
+            },
+            "legacyPrimaryColor": null
+          }
+        },
+        "profileExemptedExperiments": [],
+        "profileInfo": {
+          "__typename": "Profile",
+          "advertiserRedirectUrl": null,
+          "allowedPostTypes": [
+            "LINK",
+            "IMAGE",
+            "VIDEO",
+            "TEXT",
+            "SPOILER",
+            "POLL",
+            "GALLERY"
+          ],
+          "authorFlairSettings": {
+            "__typename": "AuthorFlairSettings",
+            "isEnabled": true,
+            "isSelfAssignable": false
+          },
+          "createdAt": "2021-01-15T18:52:18.016000+0000",
+          "description": null,
+          "entities": null,
+          "id": "t5_000002",
+          "isChatPostCreationAllowed": false,
+          "isContributor": false,
+          "isCrosspostDestination": true,
+          "isDefaultBanner": true,
+          "isDefaultIcon": true,
+          "isEmojisEnabled": false,
+          "isNsfw": false,
+          "isPredictionAllowed": false,
+          "isPredictionsTournamentAllowed": false,
+          "isQuarantined": false,
+          "isSubscribed": false,
+          "isUserBanned": false,
+          "modPermissions": {
+            "__typename": "ModPermissions",
+            "isAccessEnabled": true,
+            "isAllAllowed": true,
+            "isChannelsEditingAllowed": true,
+            "isChatConfigEditingAllowed": true,
+            "isChatOperator": true,
+            "isCommunityChatEditingAllowed": true,
+            "isConfigEditingAllowed": true,
+            "isFlairEditingAllowed": false,
+            "isMailEditingAllowed": true,
+            "isPostEditingAllowed": true,
+            "isWikiEditingAllowed": true
+          },
+          "name": "u_houston_test_user",
+          "postFlairSettings": {
+            "__typename": "PostFlairSettings",
+            "isEnabled": true,
+            "isSelfAssignable": false
+          },
+          "publicDescriptionText": null,
+          "redditorInfo": {
+            "__typename": "Redditor",
+            "displayName": "houston_test_user"
+          },
+          "stickyPosts": [],
+          "styles": {
+            "__typename": "ProfileStyles",
+            "icon": "[redacted]",
+            "legacyIcon": {
+              "__typename": "MediaSource",
+              "url": "[redacted]"
+            },
+            "legacyPrimaryColor": null,
+            "profileBanner": null
+          },
+          "submitText": "",
+          "subscribersCount": 0,
+          "suggestedCommentSort": "QA",
+          "title": ""
+        },
+        "snoovatarIcon": null,
+        "sublineText": ""
+      }
+    },
+    "extensions": {
+      "traceID": "32aea74feaa019e79e923514adebe6dc"
+    }
+  }
+}
