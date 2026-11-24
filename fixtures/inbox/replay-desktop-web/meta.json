@@ -1,0 +1,93 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "desktop-web"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-GetInboxNotificationFeedV2.request.json",
+      "response": "01-GetInboxNotificationFeedV2.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-BadgeCountsV2.request.json",
+      "response": "02-BadgeCountsV2.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/message-inbox.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/message/inbox.json",
+        "query": "limit=25&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "1",
+        "x-ratelimit-remaining": "99.0",
+        "x-ratelimit-reset": "390"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/message-unread.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/message/unread.json",
+        "query": "limit=25&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "2",
+        "x-ratelimit-remaining": "98.0",
+        "x-ratelimit-reset": "389"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/message-messages.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/message/messages.json",
+        "query": "limit=25&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "3",
+        "x-ratelimit-remaining": "97.0",
+        "x-ratelimit-reset": "387"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/message-sent.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/message/sent.json",
+        "query": "limit=25&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "4",
+        "x-ratelimit-remaining": "96.0",
+        "x-ratelimit-reset": "386"
+      }
+    }
+  ]
+}

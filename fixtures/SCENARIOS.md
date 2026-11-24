@@ -184,11 +184,19 @@ Captured: `search/ios-2026.46.0-2026-11-24` (Reddit app only; the replay fetches
 
 | Step | Reddit iOS app | Apollo |
 |---|---|---|
-| 1 | Open the inbox; wait | Same |
-| 2 | Open Messages; wait | Same |
-| 3 | Open one message thread | Same |
+| 1 | Force-quit and open the app; open the inbox and pull to refresh | Same |
+| 2 | Open Messages / Chats; wait | Same (Messages) |
+| 3 | Open one conversation | Same |
 
-Needs a few messages and replies on the alt first. Message bodies are always replaced on import. Keep: inbox and notification operations. Apollo: `/message/inbox.json`, `unread.json`, `messages.json`.
+Needs comment replies and mentions on the alt first (they're what fills the notification feed), plus a few messages. Proxyman's SSL proxying must also cover `matrix.redditspace.com`. Keep: `GetInboxNotificationFeedV2`, `BadgeCountsV2`. Apollo: `/message/inbox.json`, `unread.json`, `messages.json`.
+
+Captured: `inbox/ios-2026.46.0-2026-11-24`, with a username mention, a comment reply, a post reply and a reminder. What it showed:
+- Notifications are GraphQL: `GetInboxNotificationFeedV2` (`pageSize: 20`, `includeAnnouncement`), each item an `InboxNotificationV2` with a context type (`messageType`), `viewedAt` and a page cursor. Opening the inbox also sends `UpdateInboxActivitySeenStateV2`.
+- Each reply notification has a `context` (`CommentInboxNotificationContext` with `messageType: COMMENT_REPLY`, or `PostInboxNotificationContext` with `POST_REPLY`; non-reply types such as `GAMIFICATION_REMINDER` use `BasicInboxNotificationContext`), the reply's `comment.id` and its `parent`, a `body` preview, `sentAt`, `readAt` (null while unread) and a `deeplinkUrl` to the comment. The replay's legacy `/message/inbox.json` and `unread.json` held the same two replies with the same comment IDs (`type: comment_reply` / `post_reply`, `new: true`), so the mapping is `messageType` → `type`, `readAt == null` → `new`, with non-reply types left out.
+- A username mention (`messageType: USERNAME_MENTION`, `icon: REDDITOR`) uses the plain `BasicInboxNotificationContext` with `comment: null`: its post and comment IDs appear only in `deeplinkUrl` (`/r/<sub>/comments/<post>/<slug>/<comment>/`), so Houston has to parse them out of the URL. Legacy calls it `type: username_mention`.
+- A legacy inbox item also needs `author`, the full `body`, `link_title`, `subreddit`, `parent_id`, `context` and `num_comments`, which the notification doesn't carry: Houston needs a second lookup for each reply. Which operation fetches comments by ID in a batch is still open.
+- **Messages aren't GraphQL.** Chats and messages go to Reddit's chat server, `matrix.redditspace.com`, over the standard Matrix client API (`/_matrix/client/r0/sync`, `/rooms/<id>/members`, …), authenticated with the same kind of access token as the app's GraphQL calls. The app keeps its history on the device, so after a restart it only runs an incremental, streaming `/sync?since=…` and opening a conversation only fetches its members: message contents don't show up in a capture without signing out first. The chat calls aren't imported; the scrubber doesn't handle Matrix yet.
+- Apollo's legacy `messages.json` and `sent.json` returned empty lists for the alt, though it has chat conversations: chats never reach the legacy message API. Showing them in Apollo would be a new direct operation over the chat protocol, not a translation.
 
 ### edge-content
 

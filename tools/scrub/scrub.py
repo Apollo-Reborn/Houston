@@ -148,6 +148,10 @@ GLUED_FULLNAME_RE = re.compile(r"[A-Z][a-z]+(t[1-9]_)([0-9a-z]{5,16})(?![A-Za-z0
 # Pass 2: any fullname right after a letter; replaced only when the ID is known from pass 1.
 GLUED_ID_RE = re.compile(r"(?<=[A-Za-z])(t[1-9]_)([0-9a-z]{2,16})(?![A-Za-z0-9])")
 FULLNAME_RE = re.compile(r"(?<![A-Za-z0-9])(t[1-9])_([0-9a-z]{2,16})(?![A-Za-z0-9])")
+# Reddit permalinks: /comments/<post>[/<slug>/<comment>]. Only lowercase base36 IDs.
+PERMALINK_ID_RE = re.compile(r"/comments/([0-9a-z]{2,16})(?=[/?#\s\"]|$)(?:/[^/?#\s\"]*/([0-9a-z]{2,16})(?=[/?#\s\"]|$))?")
+# redd.it/<post> short links (not i.redd.it / v.redd.it media hosts).
+REDDIT_SHORTLINK_RE = re.compile(r"(?<![A-Za-z0-9.])redd\.it/([0-9a-z]{4,16})(?![A-Za-z0-9])")
 # Comment "more" cursors: commenttree:<post id>,...
 COMMENTTREE_RE = re.compile(r"commenttree:([0-9a-z]{4,16})(?![0-9a-z])")
 # A fullname may be followed by "_" (composite IDs such as t3_<id>_comment_forest); a bare ID may not,
@@ -393,6 +397,12 @@ class Scrubber:
             self.register_id(m.group(1), m.group(2))
         for m in GLUED_FULLNAME_RE.finditer(s):
             self.register_id(m.group(1)[:-1], m.group(2))
+        for m in PERMALINK_ID_RE.finditer(s):  # IDs that may appear only in a URL (inbox deeplinks)
+            self.register_id("t3", m.group(1))
+            if m.group(2):
+                self.register_id("t1", m.group(2))
+        for m in REDDIT_SHORTLINK_RE.finditer(s):
+            self.register_id("t3", m.group(1))
         for m in COMMENTTREE_RE.finditer(s):
             self.register_id("t3", m.group(1))
         for m in USER_PATH_RE.finditer(s):

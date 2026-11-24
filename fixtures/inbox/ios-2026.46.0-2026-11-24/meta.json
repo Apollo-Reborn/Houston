@@ -1,0 +1,24 @@
+{
+  "source": {
+    "client": "ios",
+    "version": "2026.46.0"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "cf.gql-fed.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-GetInboxNotificationFeedV2.request.json",
+      "response": "01-GetInboxNotificationFeedV2.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-BadgeCountsV2.request.json",
+      "response": "02-BadgeCountsV2.response.json"
+    }
+  ]
+}

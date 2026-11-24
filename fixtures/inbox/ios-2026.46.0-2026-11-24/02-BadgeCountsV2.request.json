@@ -1,0 +1,21 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "BadgeCountsV2",
+  "variables": {
+    "chatLastSeen": "1795540712451",
+    "isContributorSignalEnabled": true
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "580774ea54d6a6c0083f9c72b8980fbe5fb1f7b5421b8770fffda26e4cbae40e"
+    }
+  }
+}

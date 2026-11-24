@@ -1,0 +1,21 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "GetInboxNotificationFeedV2",
+  "variables": {
+    "includeAnnouncement": true,
+    "pageSize": 20
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "6cfa5370c71aed51b104097aec7971e12ed7e245cb51fded4c6257e17e5a5291"
+    }
+  }
+}

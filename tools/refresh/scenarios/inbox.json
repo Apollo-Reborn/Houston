@@ -1,0 +1,76 @@
+{
+  "name": "inbox",
+  "description": "The inbox: the notification feed and badge counts, then Apollo's legacy inbox, unread, messages and sent reads (to see what the legacy message endpoints still return now that the Reddit app keeps messages on its chat server).",
+  "derived_from": [
+    "fixtures/inbox/ios-2026.46.0-2026-11-24"
+  ],
+  "targets": {},
+  "steps": [
+    {
+      "name": "notifications",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "GetInboxNotificationFeedV2",
+      "sha256Hash": "6cfa5370c71aed51b104097aec7971e12ed7e245cb51fded4c6257e17e5a5291",
+      "variables": {
+        "includeAnnouncement": true,
+        "pageSize": 20
+      }
+    },
+    {
+      "name": "badges",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "BadgeCountsV2",
+      "sha256Hash": "580774ea54d6a6c0083f9c72b8980fbe5fb1f7b5421b8770fffda26e4cbae40e",
+      "variables": {
+        "chatLastSeen": "1795540584787",
+        "isContributorSignalEnabled": true
+      }
+    },
+    {
+      "name": "legacy-inbox",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/message/inbox.json",
+      "query": {
+        "limit": "25",
+        "raw_json": "1"
+      }
+    },
+    {
+      "name": "legacy-unread",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/message/unread.json",
+      "query": {
+        "limit": "25",
+        "raw_json": "1"
+      }
+    },
+    {
+      "name": "legacy-messages",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/message/messages.json",
+      "query": {
+        "limit": "25",
+        "raw_json": "1"
+      }
+    },
+    {
+      "name": "legacy-sent",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/message/sent.json",
+      "query": {
+        "limit": "25",
+        "raw_json": "1"
+      }
+    }
+  ]
+}

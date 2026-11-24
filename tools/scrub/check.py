@@ -65,6 +65,10 @@ _USER_OPERATION = re.compile(r"^(Get)?(User|Redditor|Profile|Account|Identity)|T
 _USER_VARIABLES = ("name", "username", "userName", "redditorName")
 _PLACEHOLDER_USERNAME = re.compile(r"^(u/)?(user_\d+|houston_test_[a-z0-9_]*|\[deleted\]|\[removed\]|Placeholder name)$")
 
+# Post/comment IDs in a Reddit permalink or redd.it short link; fixture IDs start with "0".
+PERMALINK_IDS = re.compile(r"/comments/([0-9a-z]{2,16})(?=[/?#\s\"]|$)(?:/[^/?#\s\"]*/([0-9a-z]{2,16})(?=[/?#\s\"]|$))?")
+SHORTLINK_ID = re.compile(r"(?<![A-Za-z0-9.])redd\.it/([0-9a-z]{4,16})(?![A-Za-z0-9])")
+
 B64_RE = re.compile(r"^[A-Za-z0-9+/_-]{12,}={0,2}$")
 
 
@@ -146,6 +150,13 @@ def _scan_string(s, file, path, findings, identities, is_key=False):
         for label, rx in KEY_ONLY_PATTERNS:
             if rx.search(s):
                 findings.append(Finding(file, path, label, s))
+    for m in PERMALINK_IDS.finditer(s):
+        for g in (m.group(1), m.group(2)):
+            if g and not g.startswith("0"):
+                findings.append(Finding(file, path, "unscrubbed ID in a permalink", _mask(g)))
+    for m in SHORTLINK_ID.finditer(s):
+        if not m.group(1).startswith("0"):
+            findings.append(Finding(file, path, "unscrubbed ID in a redd.it link", _mask(m.group(1))))
     for m in GLUED_FULLNAME.finditer(s):
         if not m.group(1).startswith("0"):
             findings.append(Finding(file, path, "unscrubbed ID glued to a word", _mask(m.group(0))))

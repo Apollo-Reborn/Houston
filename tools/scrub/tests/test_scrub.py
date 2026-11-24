@@ -2,6 +2,7 @@ import base64
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -579,7 +580,7 @@ class SubredditNamedLikeAccountTest(unittest.TestCase):
             fx = os.path.join(tmp, "fx")
             os.mkdir(fx)
             with open(os.path.join(fx, "a.json"), "w") as f:
-                json.dump({"permalink": f"/r/TestSubreddit/comments/x1/r{self.SHARED.lower()}_lounge/",
+                json.dump({"permalink": f"/r/TestSubreddit/comments/000001/r{self.SHARED.lower()}_lounge/",
                            "other": "fabcd and abcde"}, f)  # 'abc' is under 4 characters: words only
             labels = sorted({x.label for x in check.check_paths([fx], local_config=cfg, out=None)})
             self.assertEqual(labels, ["real username", "renamed subreddit"])
@@ -891,6 +892,31 @@ class SearchAuthorTest(unittest.TestCase):
         findings = []
         check._walk(node, "f", "$", findings, None)
         self.assertEqual([x.label for x in findings], ["real username in a search result"])
+        findings = []
+        check._walk(out, "f", "$", findings, None)
+        self.assertEqual(findings, [])
+
+
+class PermalinkOnlyIdsTest(unittest.TestCase):
+    def test_ids_only_in_urls(self):
+        sc = scrub.Scrubber({"accounts": []})
+        data = {"__typename": "InboxNotificationV2", "comment": None,
+                "deeplinkUrl": "https://www.reddit.com/r/SomeSub/comments/1abcdef/test/oxyz123/",
+                "context": "/r/SomeSub/comments/1abcdef/test/oxyz123/?context=1",
+                "short": "https://redd.it/1qwerty", "media": "https://i.redd.it/abcdefghij123.jpg"}
+        sc.collect(data)
+        out = sc.scrub(data)
+        text = json.dumps(out)
+        for real in ("1abcdef", "oxyz123", "1qwerty"):
+            self.assertNotIn(real, text)
+        post, slug, comment = re.search(r"/comments/(\w+)/([^/]+)/(\w+)/", out["deeplinkUrl"]).groups()
+        self.assertTrue(post.startswith("0") and comment.startswith("0"))
+        self.assertIn(f"/comments/{post}/{slug}/{comment}/", out["context"])  # same fakes everywhere
+        self.assertNotIn("abcdefghij123", sc.ids)  # i.redd.it media isn't a post ID
+        findings = []
+        check._walk(data, "f", "$", findings, None)
+        self.assertEqual(sorted({x.label for x in findings}),
+                         ["unscrubbed ID in a permalink", "unscrubbed ID in a redd.it link"])
         findings = []
         check._walk(out, "f", "$", findings, None)
         self.assertEqual(findings, [])
