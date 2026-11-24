@@ -37,6 +37,9 @@ GQL_HOSTS = {"gql-fed.reddit.com", "cf.gql-fed.reddit.com", "gql.reddit.com"}
 WEB_GQL_PATH = "/svc/shreddit/graphql"
 # POST endpoints that only read (Apollo's "load more comments").
 LEGACY_POST_READS = {"/api/morechildren.json", "/api/morechildren"}
+# Apollo's legacy writes (form-encoded POSTs with an X-Modhash header, which the header allowlist drops).
+LEGACY_POST_WRITES = {"/api/vote", "/api/save", "/api/unsave", "/api/comment", "/api/editusertext",
+                      "/api/del", "/api/submit"}
 LEGACY_HOSTS = {"www.reddit.com", "oauth.reddit.com", "old.reddit.com", "reddit.com", "api.reddit.com"}
 
 
@@ -52,7 +55,8 @@ def classify(entry):
     method = req.get("method", "GET").upper()
     if host in LEGACY_HOSTS and method == "GET" and u.path.endswith(".json"):
         return "legacy"
-    if host in LEGACY_HOSTS and method == "POST" and u.path.rstrip("/") in LEGACY_POST_READS:
+    if host in LEGACY_HOSTS and method == "POST" and (u.path.rstrip("/") in LEGACY_POST_READS
+                                                      or u.path.rstrip("/").removesuffix(".json") in LEGACY_POST_WRITES):
         return "legacy"
     return None
 
@@ -121,6 +125,8 @@ SUB_NAME_LIST_VARIABLES = {"names", "subredditNames", "subreddits"}
 # Creation time given to the capturing account (Identity.createdAt, its t2 created/created_utc).
 FIXED_CREATED_EPOCH = 1577836800  # 2020-01-01T00:00:00Z
 FIXED_CREATED_ISO = "2020-01-01T00:00:00"
+# Keys whose value is a poll option ID (GraphQL PollVote input, PostPoll, legacy poll_data).
+POLL_OPTION_KEYS = ("optionId", "selectedOptionId", "user_selection", "resolved_option_id")
 # Server-driven cells whose text field isn't in TEXT_KEYS. SubredditRule names are mod-written.
 CELL_TEXT_KEYS = {"PreviewTextCell": ("text",), "SubredditRule": ("name", "shortName", "violationReason")}
 # Containers whose posts come from other subreddits than the page's: subreddit context starts over.
@@ -139,7 +145,7 @@ def is_sub_value_key(key):
     return isinstance(key, str) and (key in SUB_VALUE_KEYS or key.lower().endswith("subredditname"))
 
 
-SUB_VALUE_KEYS = {"subreddit", "subreddit_name_prefixed", "subredditName", "subreddit_name",
+SUB_VALUE_KEYS = {"sr", "subreddit", "subreddit_name_prefixed", "subredditName", "subreddit_name",
                   "subredditPrefixedName"}
 # Inside a Subreddit object (GraphQL __typename Subreddit, legacy t5 data).
 SUB_OBJECT_NAME_KEYS = {"name", "prefixedName", "display_name", "display_name_prefixed", "displayName"}
@@ -156,7 +162,9 @@ REDDIT_SHORTLINK_RE = re.compile(r"(?<![A-Za-z0-9.])redd\.it/([0-9a-z]{4,16})(?!
 COMMENTTREE_RE = re.compile(r"commenttree:([0-9a-z]{4,16})(?![0-9a-z])")
 # A fullname may be followed by "_" (composite IDs such as t3_<id>_comment_forest); a bare ID may not,
 # so ordinary snake_case words are left alone.
-ID_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_])(?:(t[1-9]_)([0-9a-z]{2,16})(?![A-Za-z0-9])|()([0-9a-z]{2,16})(?![A-Za-z0-9_]))")
+# A fullname may follow "_" (old-reddit HTML: thing_t1_<id>); a bare ID may not (snake_case words).
+ID_TOKEN_RE = re.compile(r"(?:(?<![A-Za-z0-9])(t[1-9]_)([0-9a-z]{2,16})(?![A-Za-z0-9])"
+                         r"|(?<![A-Za-z0-9_])()([0-9a-z]{2,16})(?![A-Za-z0-9_]))")
 JWT_RE = re.compile(r"eyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]*)?")
 BEARER_RE = re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]+")
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,8}\.[A-Za-z]{2,24}")
@@ -256,6 +264,7 @@ class Scrubber:
         self.media_paths = {}  # (host, path) -> fake path
         self.media_counter = 0
         self.post_sub = {}     # post bare id -> subreddit name (lower)
+        self.poll_options = {}  # real poll option id -> zero-padded numeric placeholder
         self.comment_post = {}  # comment bare id -> post bare id
         self.counts = {"tokens": 0, "emails": 0, "text": 0, "headers_dropped": 0, "keys_dropped": 0}
         self.global_names = []  # (regex, replacement) for the capturing accounts
@@ -332,6 +341,26 @@ class Scrubber:
         for key in ("name", "parent_id"):
             self.register_bare_or_full("t1", data.get(key))
 
+    @staticmethod
+    def poll_option_keys(node, parent_key):
+        """Keys of `node` holding a poll option ID: optionId / selectedOptionId / user_selection anywhere,
+        and `id` of a GraphQL PostPollOption or a legacy poll_data option."""
+        keys = [k for k in POLL_OPTION_KEYS if k in node]
+        if "PollOption" in str(node.get("__typename", "")) or (
+                parent_key == "options" and ("vote_count" in node or "text" in node)):
+            keys.append("id")
+        return keys
+
+    def poll_option_fake(self, real):
+        if isinstance(real, bool) or not isinstance(real, (str, int)) or not str(real).isdigit():
+            return real
+        r = str(real)
+        if r not in self.poll_options:
+            n = str(len(self.poll_options) + 1)
+            self.poll_options[r] = n.rjust(max(len(r), len(n) + 1), "0")
+        fake = self.poll_options[r]
+        return int(fake) if isinstance(real, int) else fake
+
     def register_user(self, name):
         if not isinstance(name, str):
             return
@@ -362,6 +391,8 @@ class Scrubber:
                 self.register_user(node["data"].get("name"))
             if node.get("kind") == "more" and isinstance(node.get("data"), dict):
                 self.register_more_stub(node["data"])
+            for k in self.poll_option_keys(node, parent_key):
+                self.poll_option_fake(node[k])
             if user_link_key(node):
                 self.register_user(node["detailsLink"])
             for k, v in node.items():
@@ -499,6 +530,12 @@ class Scrubber:
         link_id = d.get("link_id")
         if isinstance(name, str) and name.startswith("t1_") and isinstance(link_id, str) and link_id.startswith("t3_"):
             self.comment_post[name[3:]] = link_id[3:]
+        # legacy /api/comment reply things (id + link) and GraphQL comments (id + postInfo.id)
+        cid, link = d.get("id"), d.get("link")
+        post_info = d.get("postInfo") if isinstance(d.get("postInfo"), dict) else {}
+        link = link if isinstance(link, str) else post_info.get("id")
+        if isinstance(cid, str) and cid.startswith("t1_") and isinstance(link, str) and link.startswith("t3_"):
+            self.comment_post[cid[3:]] = link[3:]
         # GraphQL post objects
         gid = d.get("id")
         gsub = d.get("subreddit")
@@ -575,6 +612,15 @@ class Scrubber:
                                    + " " + json.dumps(req.get("form", {})))
         if found:
             return found
+        form = req.get("form") or {}
+        if isinstance(form.get("sr"), str) and form["sr"]:  # /api/submit
+            return form["sr"].removeprefix("r/").lower()
+        for key in ("thing_id", "id", "parent"):  # /api/comment, editusertext, del, vote, save
+            v = form.get(key)
+            if isinstance(v, str) and v.startswith("t1_"):
+                post = self.comment_post.get(v[3:])
+                if post in self.post_sub:
+                    return self.post_sub[post]
         ops = req.get("operations") if isinstance(req.get("operations"), list) else [req]
         names = set()
         for op in ops:
@@ -640,9 +686,13 @@ class Scrubber:
             is_redditor = self.is_redditor(node, key)
             is_sub = typename == "Subreddit" or node.get("kind") == "t5" or key == "subreddit"
             link_key = user_link_key(node)
+            poll_keys = self.poll_option_keys(node, key)
             out = {}
             for k, v in node.items():
                 nk = norm_key(k)
+                if k in poll_keys and isinstance(v, (str, int)) and not isinstance(v, bool):
+                    out[k] = self.poll_option_fake(v)
+                    continue
                 if k == link_key:
                     fake = self.user_fake(v)
                     out[k] = fake if fake else (v if v.lower() in KEEP_USERNAMES else PH_NAME)
@@ -1051,7 +1101,7 @@ def import_har(har_path, scenario, source, date, account_type, out_root, config_
         write_json(map_path, {
             "note": "Real -> placeholder table for debugging. Local only; never commit.",
             "ids": {f"{sc.id_kinds.get(k, '')}_{k}": v for k, v in sc.ids.items()},
-            "users": sc.users, "subreddits": sc.sub_fakes, "media": sc.media,
+            "users": sc.users, "subreddits": sc.sub_fakes, "media": sc.media, "poll_options": sc.poll_options,
             "media_paths": {f"{h}{p}": v for (h, p), v in sc.media_paths.items()},
             "counts": sc.counts,
         })

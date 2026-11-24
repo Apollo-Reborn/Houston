@@ -1,0 +1,23 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "UpdatePostVoteState",
+  "variables": {
+    "input": {
+      "postId": "t3_0000004",
+      "voteState": "UP"
+    }
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "49522ec6a680fd4d932d5b2c3b6e3e076beabbf2f6cd6e7650050a06666f0ac5"
+    }
+  }
+}

@@ -69,6 +69,10 @@ _PLACEHOLDER_USERNAME = re.compile(r"^(u/)?(user_\d+|houston_test_[a-z0-9_]*|\[d
 PERMALINK_IDS = re.compile(r"/comments/([0-9a-z]{2,16})(?=[/?#\s\"]|$)(?:/[^/?#\s\"]*/([0-9a-z]{2,16})(?=[/?#\s\"]|$))?")
 SHORTLINK_ID = re.compile(r"(?<![A-Za-z0-9.])redd\.it/([0-9a-z]{4,16})(?![A-Za-z0-9])")
 
+# Fullnames in old-reddit HTML (/api/comment replies): thing_t1_<id>, id-t2_<id>, report-/form-t1_<id>,
+# data-fullname="t1_<id>" (possibly escaped). Fixture IDs start with "0".
+HTML_FULLNAME = re.compile(r"(?:thing_|id-|report-|form-|fullname=(?:\\?\"|'|&quot;|&#39;)?)t[1-9]_([0-9a-z]{4,16})")
+
 B64_RE = re.compile(r"^[A-Za-z0-9+/_-]{12,}={0,2}$")
 
 
@@ -150,6 +154,9 @@ def _scan_string(s, file, path, findings, identities, is_key=False):
         for label, rx in KEY_ONLY_PATTERNS:
             if rx.search(s):
                 findings.append(Finding(file, path, label, s))
+    for m in HTML_FULLNAME.finditer(s):
+        if not m.group(1).startswith("0"):
+            findings.append(Finding(file, path, "unscrubbed ID in HTML", _mask(m.group(0))))
     for m in PERMALINK_IDS.finditer(s):
         for g in (m.group(1), m.group(2)):
             if g and not g.startswith("0"):
@@ -242,6 +249,14 @@ def _walk(node, file, path, findings, identities):
                 if isinstance(v, str) and not _PLACEHOLDER_USERNAME.match(v):
                     findings.append(Finding(file, f"{path}.variables.{key}", "real username in a user operation", _mask(v)))
         tn = str(node.get("__typename", ""))
+        # Poll option IDs: fixture placeholders are zero-padded numbers.
+        poll_keys = [k for k in ("optionId", "selectedOptionId", "user_selection", "resolved_option_id") if k in node]
+        if "PollOption" in tn or (re.search(r"\.options\[\d+\]$", path) and ("vote_count" in node or "text" in node)):
+            poll_keys.append("id")
+        for k in poll_keys:
+            v = node.get(k)
+            if isinstance(v, (str, int)) and not isinstance(v, bool) and str(v).isdigit() and not str(v).startswith("0"):
+                findings.append(Finding(file, f"{path}.{k}", "unscrubbed poll option ID", _mask(str(v))))
         if tn.startswith("SearchAuthor") and tn.endswith("Presentation"):
             for key in ("name", "displayName"):
                 v = node.get(key)

@@ -1,0 +1,51 @@
+{
+  "source": {
+    "client": "ios",
+    "version": "2026.46.0"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "cf.gql-fed.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-CreateSubredditPost.request.json",
+      "response": "01-CreateSubredditPost.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-DeletePost.request.json",
+      "response": "02-DeletePost.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-submit.json",
+      "request": {
+        "method": "POST",
+        "host": "www.reddit.com",
+        "path": "/api/submit",
+        "query": "validate_on_submit=True",
+        "form": {
+          "api_type": "json",
+          "kind": "self",
+          "raw_json": "1",
+          "sendreplies": "true",
+          "sr": "TestSubreddit",
+          "text": "Body text posted in apollo",
+          "title": "Text post"
+        }
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "50",
+        "x-ratelimit-remaining": "550.0",
+        "x-ratelimit-reset": "93"
+      }
+    }
+  ]
+}

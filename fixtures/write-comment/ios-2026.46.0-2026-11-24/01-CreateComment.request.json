@@ -1,0 +1,28 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "CreateComment",
+  "variables": {
+    "includeCommentAIDisclosure": false,
+    "includePlaybackMp4s": true,
+    "includeVideoThumbnail": false,
+    "input": {
+      "content": {
+        "richText": "{\"document\":[{\"c\":[{\"t\":\"Reply\",\"e\":\"text\"}],\"e\":\"par\"}]}"
+      },
+      "postId": "t3_0000004"
+    }
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "796ed11134460ce2bb02d36301a5425ad2742ec75bccc2a5142647b7567e9bb8"
+    }
+  }
+}

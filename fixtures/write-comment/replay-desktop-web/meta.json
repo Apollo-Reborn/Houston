@@ -1,0 +1,39 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "desktop-web"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-CreateComment.request.json",
+      "response": "01-CreateComment.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-UpdateComment.request.json",
+      "response": "02-UpdateComment.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-DeleteComment.request.json",
+      "response": "03-DeleteComment.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-CreateComment.request.json",
+      "response": "04-CreateComment.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "05-DeleteComment.request.json",
+      "response": "05-DeleteComment.response.json"
+    }
+  ]
+}

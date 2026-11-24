@@ -1,0 +1,54 @@
+{
+  "name": "write-submit",
+  "description": "Submit a text post to the test subreddit, then delete it (CreateSubredditPost, DeletePost). Makes real changes to the alt's own content in the private test subreddit: run only with the user's go-ahead.",
+  "derived_from": [
+    "fixtures/write-submit/ios-2026.46.0-2026-11-24"
+  ],
+  "targets": {
+    "subreddit": "writes.subreddit"
+  },
+  "steps": [
+    {
+      "name": "submit",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "CreateSubredditPost",
+      "sha256Hash": "3482c8507b27aadc0b6eb1bdbcf9cfa5da6028af7a3cc49f0c2513fe905cbdea",
+      "variables": {
+        "includeCommentPostUnits": false,
+        "includeMediaAuth": false,
+        "input": {
+          "content": {
+            "richText": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Replay test post body\"}]}]}"
+          },
+          "correlationId": "{uuid}",
+          "discussionType": "COMMENT",
+          "isCommercialCommunication": false,
+          "isNsfw": false,
+          "isSendReplies": true,
+          "isSpoiler": false,
+          "subredditName": "{subreddit}",
+          "title": "Replay test post"
+        }
+      },
+      "extract": {
+        "new_post_id": {
+          "path": "data.createSubredditPost.post.id"
+        }
+      }
+    },
+    {
+      "name": "delete-post",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "DeletePost",
+      "sha256Hash": "c620bfe29575eed8c5d09fddfe3491fbafee942158b4b95af97f68e7a0d2087b",
+      "variables": {
+        "pk": "{new_post_id}"
+      },
+      "skip_if_missing": [
+        "new_post_id"
+      ]
+    }
+  ]
+}

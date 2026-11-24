@@ -1,0 +1,99 @@
+{
+  "source": {
+    "client": "ios",
+    "version": "2026.46.0"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "cf.gql-fed.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-UpdatePostVoteState.request.json",
+      "response": "01-UpdatePostVoteState.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-UpdatePostVoteState.request.json",
+      "response": "02-UpdatePostVoteState.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-UpdatePostVoteState.request.json",
+      "response": "03-UpdatePostVoteState.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-vote.json",
+      "request": {
+        "method": "POST",
+        "host": "www.reddit.com",
+        "path": "/api/vote",
+        "query": "",
+        "form": {
+          "api_type": "json",
+          "dir": "1",
+          "id": "t3_0000004",
+          "raw_json": "1"
+        }
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-remaining": "575.0",
+        "x-ratelimit-reset": "169",
+        "x-ratelimit-used": "25"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-vote-2.json",
+      "request": {
+        "method": "POST",
+        "host": "www.reddit.com",
+        "path": "/api/vote",
+        "query": "",
+        "form": {
+          "api_type": "json",
+          "dir": "-1",
+          "id": "t3_0000004",
+          "raw_json": "1"
+        }
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-remaining": "574.0",
+        "x-ratelimit-reset": "167",
+        "x-ratelimit-used": "26"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-vote-3.json",
+      "request": {
+        "method": "POST",
+        "host": "www.reddit.com",
+        "path": "/api/vote",
+        "query": "",
+        "form": {
+          "api_type": "json",
+          "dir": "0",
+          "id": "t3_0000004",
+          "raw_json": "1"
+        }
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-remaining": "573.0",
+        "x-ratelimit-reset": "165",
+        "x-ratelimit-used": "27"
+      }
+    }
+  ]
+}

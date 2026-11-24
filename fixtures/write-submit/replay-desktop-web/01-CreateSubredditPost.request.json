@@ -1,0 +1,34 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "CreateSubredditPost",
+  "variables": {
+    "includeCommentPostUnits": false,
+    "includeMediaAuth": false,
+    "input": {
+      "content": {
+        "richText": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}"
+      },
+      "correlationId": "E167EC36-543C-4E4D-AD1A-51DB5EE4E6AD",
+      "discussionType": "COMMENT",
+      "isCommercialCommunication": false,
+      "isNsfw": false,
+      "isSendReplies": true,
+      "isSpoiler": false,
+      "subredditName": "TestSubreddit",
+      "title": "Placeholder title"
+    }
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "3482c8507b27aadc0b6eb1bdbcf9cfa5da6028af7a3cc49f0c2513fe905cbdea"
+    }
+  }
+}

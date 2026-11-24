@@ -1,0 +1,51 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-remaining": "620.0",
+    "x-ratelimit-reset": "218",
+    "x-ratelimit-used": "130"
+  },
+  "body": {
+    "data": {
+      "updatePostPollVoteState": {
+        "__typename": "UpdatePostPollVoteStatePayload",
+        "ok": true,
+        "poll": {
+          "__typename": "PostPoll",
+          "totalVoteCount": 1,
+          "selectedOptionId": "00000001",
+          "votingEndsAt": "2026-11-27T04:44:04.568000+0000",
+          "options": [
+            {
+              "__typename": "PostPollOption",
+              "id": "00000001",
+              "text": "Option 1",
+              "voteCount": 1,
+              "activeCommunityMemberCount": 0
+            },
+            {
+              "__typename": "PostPollOption",
+              "id": "00000002",
+              "text": "Second option",
+              "voteCount": 0,
+              "activeCommunityMemberCount": 0
+            },
+            {
+              "__typename": "PostPollOption",
+              "id": "00000003",
+              "text": "Option three",
+              "voteCount": 0,
+              "activeCommunityMemberCount": 0
+            }
+          ]
+        },
+        "errors": null,
+        "fieldErrors": null
+      }
+    },
+    "extensions": {
+      "traceID": "e5e4c68605ecc528115c515de46bb939"
+    }
+  }
+}

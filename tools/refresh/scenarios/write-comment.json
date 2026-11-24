@@ -1,0 +1,105 @@
+{
+  "name": "write-comment",
+  "description": "Reply to the test post, edit and delete the reply; reply to a test comment and delete that (CreateComment, UpdateComment, DeleteComment). Makes real changes to the alt's own content in the private test subreddit: run only with the user's go-ahead.",
+  "derived_from": [
+    "fixtures/write-comment/ios-2026.46.0-2026-11-24"
+  ],
+  "targets": {
+    "post_id": "writes.post_id",
+    "comment_id": "writes.comment_id"
+  },
+  "steps": [
+    {
+      "name": "reply-to-post",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "CreateComment",
+      "sha256Hash": "796ed11134460ce2bb02d36301a5425ad2742ec75bccc2a5142647b7567e9bb8",
+      "variables": {
+        "includeCommentAIDisclosure": false,
+        "includePlaybackMp4s": true,
+        "includeVideoThumbnail": false,
+        "input": {
+          "content": {
+            "richText": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Replay test reply\"}]}]}"
+          },
+          "postId": "{post_id}"
+        }
+      },
+      "extract": {
+        "reply_id": {
+          "path": "data.createComment.commentInfo.id"
+        }
+      }
+    },
+    {
+      "name": "edit-reply",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "UpdateComment",
+      "sha256Hash": "08cb7ceb37428e1d2454194974daf228fcdd475b9638bbf09d25ce7249ddee48",
+      "variables": {
+        "includePlaybackMp4s": true,
+        "includeVideoThumbnail": false,
+        "input": {
+          "commentId": "{reply_id}",
+          "content": {
+            "richText": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Replay test reply, edited\"}]}]}"
+          }
+        }
+      },
+      "skip_if_missing": [
+        "reply_id"
+      ]
+    },
+    {
+      "name": "delete-reply",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "DeleteComment",
+      "sha256Hash": "22d0419dd5c0906ba2ec83dd41afac1acb0b8b91058872c0a4db5b346a155385",
+      "variables": {
+        "pk": "{reply_id}"
+      },
+      "skip_if_missing": [
+        "reply_id"
+      ]
+    },
+    {
+      "name": "reply-to-comment",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "CreateComment",
+      "sha256Hash": "796ed11134460ce2bb02d36301a5425ad2742ec75bccc2a5142647b7567e9bb8",
+      "variables": {
+        "includeCommentAIDisclosure": false,
+        "includePlaybackMp4s": true,
+        "includeVideoThumbnail": false,
+        "input": {
+          "content": {
+            "richText": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Replay test reply to a comment\"}]}]}"
+          },
+          "parentId": "{comment_id}"
+        }
+      },
+      "extract": {
+        "reply2_id": {
+          "path": "data.createComment.commentInfo.id"
+        }
+      }
+    },
+    {
+      "name": "delete-reply-to-comment",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "DeleteComment",
+      "sha256Hash": "22d0419dd5c0906ba2ec83dd41afac1acb0b8b91058872c0a4db5b346a155385",
+      "variables": {
+        "pk": "{reply2_id}"
+      },
+      "skip_if_missing": [
+        "reply2_id"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "write-poll",
+  "description": "Vote in the test post's poll (PollVote). The alt has already voted in it, so expect an error reply; what matters is whether it's an auth error. Makes real changes to the alt's own content in the private test subreddit: run only with the user's go-ahead.",
+  "derived_from": [
+    "fixtures/write-poll/ios-2026.46.0-2026-11-24"
+  ],
+  "targets": {
+    "post_id": "writes.post_id",
+    "poll_option_id": "writes.poll_option_id"
+  },
+  "steps": [
+    {
+      "name": "poll-vote",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "PollVote",
+      "sha256Hash": "170d24d223648ea66f5499da52ce72401a5acab1c1d681d5051742a339c88936",
+      "variables": {
+        "input": {
+          "optionId": "{poll_option_id}",
+          "postId": "{post_id}"
+        }
+      }
+    }
+  ]
+}

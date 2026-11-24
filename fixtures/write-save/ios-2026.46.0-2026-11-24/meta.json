@@ -1,0 +1,123 @@
+{
+  "source": {
+    "client": "ios",
+    "version": "2026.46.0"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "cf.gql-fed.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-UpdatePostSaveState.request.json",
+      "response": "01-UpdatePostSaveState.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-UpdatePostSaveState.request.json",
+      "response": "02-UpdatePostSaveState.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-UpdateCommentSaveState.request.json",
+      "response": "03-UpdateCommentSaveState.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-UpdateCommentSaveState.request.json",
+      "response": "04-UpdateCommentSaveState.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-save.json",
+      "request": {
+        "method": "POST",
+        "host": "www.reddit.com",
+        "path": "/api/save",
+        "query": "",
+        "form": {
+          "api_type": "json",
+          "id": "t3_0000004",
+          "raw_json": "1"
+        }
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "40",
+        "x-ratelimit-remaining": "60.0",
+        "x-ratelimit-reset": "163"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-unsave.json",
+      "request": {
+        "method": "POST",
+        "host": "www.reddit.com",
+        "path": "/api/unsave",
+        "query": "",
+        "form": {
+          "api_type": "json",
+          "id": "t3_0000004",
+          "raw_json": "1"
+        }
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "41",
+        "x-ratelimit-remaining": "59.0",
+        "x-ratelimit-reset": "161"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-save-2.json",
+      "request": {
+        "method": "POST",
+        "host": "www.reddit.com",
+        "path": "/api/save",
+        "query": "",
+        "form": {
+          "api_type": "json",
+          "id": "t1_0000000000005",
+          "raw_json": "1"
+        }
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "42",
+        "x-ratelimit-remaining": "58.0",
+        "x-ratelimit-reset": "157"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-unsave-2.json",
+      "request": {
+        "method": "POST",
+        "host": "www.reddit.com",
+        "path": "/api/unsave",
+        "query": "",
+        "form": {
+          "api_type": "json",
+          "id": "t1_0000000000005",
+          "raw_json": "1"
+        }
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "43",
+        "x-ratelimit-remaining": "57.0",
+        "x-ratelimit-reset": "155"
+      }
+    }
+  ]
+}

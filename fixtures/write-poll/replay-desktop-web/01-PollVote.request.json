@@ -1,0 +1,23 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "PollVote",
+  "variables": {
+    "input": {
+      "optionId": "00000001",
+      "postId": "t3_0000004"
+    }
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "170d24d223648ea66f5499da52ce72401a5acab1c1d681d5051742a339c88936"
+    }
+  }
+}

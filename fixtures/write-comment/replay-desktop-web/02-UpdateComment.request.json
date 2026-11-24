@@ -1,0 +1,27 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "UpdateComment",
+  "variables": {
+    "includePlaybackMp4s": true,
+    "includeVideoThumbnail": false,
+    "input": {
+      "commentId": "t1_0000000000005",
+      "content": {
+        "richText": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}"
+      }
+    }
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "08cb7ceb37428e1d2454194974daf228fcdd475b9638bbf09d25ce7249ddee48"
+    }
+  }
+}

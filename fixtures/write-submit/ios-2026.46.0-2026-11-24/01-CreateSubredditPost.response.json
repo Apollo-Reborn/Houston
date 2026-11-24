@@ -1,0 +1,160 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-remaining": "654.0",
+    "x-ratelimit-reset": "240",
+    "x-ratelimit-used": "96"
+  },
+  "body": {
+    "data": {
+      "createSubredditPost": {
+        "__typename": "CreateSubredditPostPayload",
+        "errors": null,
+        "fieldErrors": null,
+        "ok": true,
+        "post": {
+          "__typename": "SubredditPost",
+          "authorFlair": {
+            "__typename": "AuthorFlair",
+            "richtext": null,
+            "template": {
+              "__typename": "FlairTemplate",
+              "allowableContent": "ALL",
+              "backgroundRGBA": "#FFD635FF",
+              "id": "d704a90e-5769-11eb-af62-0e3231e3aff5",
+              "isEditable": false,
+              "isModOnly": true,
+              "maxEmojis": 10,
+              "richtext": null,
+              "text": "Awarder",
+              "textColor": "DARK",
+              "type": "text"
+            },
+            "text": "Awarder",
+            "textColor": "DARK",
+            "type": "text"
+          },
+          "authorInfo": {
+            "__typename": "Redditor",
+            "accountType": "USER",
+            "displayName": "houston_test_user",
+            "id": "t2_000001",
+            "isBlocked": false,
+            "isCakeDayNow": false,
+            "profile": {
+              "__typename": "Profile",
+              "isNsfw": false,
+              "styles": {
+                "__typename": "ProfileStyles",
+                "legacyIcon": {
+                  "__typename": "MediaSource",
+                  "url": "[redacted]"
+                },
+                "legacyPrimaryColor": null
+              }
+            },
+            "snoovatarIcon": null
+          },
+          "authorOnlyInfo": {
+            "__typename": "PostAuthorOnlyInfo",
+            "isReceivingPostReplies": true
+          },
+          "awardings": [],
+          "commentCount": 0,
+          "content": {
+            "__typename": "Content",
+            "markdown": "Body text in text post",
+            "preview": "Body text in text post",
+            "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"t\":\"Body text in text post\"}],\"e\":\"par\"}]}",
+            "richtextMedia": [],
+            "translationInfo": {
+              "__typename": "TranslationInfo",
+              "isTranslated": false,
+              "translatedLanguage": null
+            }
+          },
+          "createdAt": "2026-11-24T19:56:00.032000+0000",
+          "crosspostRoot": null,
+          "crowdControlLevel": "OFF",
+          "discussionType": "COMMENT",
+          "distinguishedAs": null,
+          "domain": "self.TestSubreddit",
+          "editedAt": null,
+          "flair": null,
+          "gallery": null,
+          "id": "t3_0000004",
+          "isArchived": false,
+          "isAuthorBlocked": false,
+          "isCommercialCommunication": false,
+          "isContestMode": false,
+          "isCreatedFromAdsUi": false,
+          "isCrosspostable": false,
+          "isCrowdControlFilterEnabled": false,
+          "isFollowed": false,
+          "isGildable": false,
+          "isHidden": false,
+          "isLocked": false,
+          "isNsfw": false,
+          "isOriginalContent": false,
+          "isOwnPost": true,
+          "isPollIncluded": false,
+          "isSaved": false,
+          "isScoreHidden": false,
+          "isSelfPost": true,
+          "isSpoiler": false,
+          "isStickied": false,
+          "isThumbnailEnabled": false,
+          "isTranslatable": false,
+          "isTranslated": false,
+          "languageCode": null,
+          "liveCommentsWebsocket": "wss://k8s-lb.wss.redditmedia.com/link/0000004",
+          "location": null,
+          "media": null,
+          "moderationInfo": null,
+          "outboundLink": {
+            "__typename": "OutboundLink",
+            "expiresAt": "2026-11-25T00:56:00.091333+0000",
+            "url": "https://www.reddit.com/r/TestSubreddit/comments/0000004/text_post/"
+          },
+          "permalink": "/r/TestSubreddit/comments/0000004/text_post/",
+          "poll": null,
+          "postEventInfo": null,
+          "postStats": {
+            "__typename": "PostStatsPublic",
+            "shareAllTotal": 0
+          },
+          "postStatsPrivate": {
+            "__typename": "PostStats",
+            "viewCountTotals": {
+              "__typename": "CreatorStatsTotals",
+              "totalCount": 0
+            }
+          },
+          "removedByCategory": null,
+          "score": 1,
+          "subreddit": {
+            "__typename": "Subreddit",
+            "allowedMediaInComments": null,
+            "id": "t5_000005",
+            "isQuarantined": false,
+            "name": "TestSubreddit",
+            "prefixedName": "r/TestSubreddit",
+            "tippingStatus": null
+          },
+          "suggestedCommentSort": null,
+          "thumbnail": null,
+          "title": "Text post",
+          "translatedLanguage": null,
+          "upvoteRatio": 1,
+          "url": "https://www.reddit.com/r/TestSubreddit/comments/0000004/text_post/",
+          "voteState": "NONE"
+        },
+        "websocketUrl": null
+      }
+    },
+    "extensions": {
+      "traceID": "301e35a20e3160a32fb568cd0c244af3"
+    }
+  }
+}

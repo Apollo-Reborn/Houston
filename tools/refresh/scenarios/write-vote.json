@@ -1,0 +1,51 @@
+{
+  "name": "write-vote",
+  "description": "Upvote, downvote and clear the vote on the test post (UpdatePostVoteState). Makes real changes to the alt's own content in the private test subreddit: run only with the user's go-ahead.",
+  "derived_from": [
+    "fixtures/write-vote/ios-2026.46.0-2026-11-24"
+  ],
+  "targets": {
+    "post_id": "writes.post_id"
+  },
+  "steps": [
+    {
+      "name": "vote-up",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "UpdatePostVoteState",
+      "sha256Hash": "49522ec6a680fd4d932d5b2c3b6e3e076beabbf2f6cd6e7650050a06666f0ac5",
+      "variables": {
+        "input": {
+          "postId": "{post_id}",
+          "voteState": "UP"
+        }
+      }
+    },
+    {
+      "name": "vote-down",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "UpdatePostVoteState",
+      "sha256Hash": "49522ec6a680fd4d932d5b2c3b6e3e076beabbf2f6cd6e7650050a06666f0ac5",
+      "variables": {
+        "input": {
+          "postId": "{post_id}",
+          "voteState": "DOWN"
+        }
+      }
+    },
+    {
+      "name": "vote-none",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "UpdatePostVoteState",
+      "sha256Hash": "49522ec6a680fd4d932d5b2c3b6e3e076beabbf2f6cd6e7650050a06666f0ac5",
+      "variables": {
+        "input": {
+          "postId": "{post_id}",
+          "voteState": "NONE"
+        }
+      }
+    }
+  ]
+}

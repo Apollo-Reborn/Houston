@@ -1,0 +1,30 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "17",
+    "x-ratelimit-remaining": "733.0",
+    "x-ratelimit-reset": "39"
+  },
+  "body": {
+    "data": {
+      "updatePostPollVoteState": {
+        "__typename": "UpdatePostPollVoteStatePayload",
+        "errors": [
+          {
+            "__typename": "OperationError",
+            "code": null,
+            "errorInputArgs": null,
+            "message": "Can't vote twice on a poll"
+          }
+        ],
+        "fieldErrors": null,
+        "ok": false,
+        "poll": null
+      }
+    },
+    "extensions": {
+      "traceID": "e5a7f946dcda40fbe7107ca297e453d8"
+    }
+  }
+}

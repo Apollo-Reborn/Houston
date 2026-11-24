@@ -1,0 +1,29 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "9",
+    "x-ratelimit-remaining": "741.0",
+    "x-ratelimit-reset": "80"
+  },
+  "body": {
+    "data": {
+      "updateComment": {
+        "__typename": "UpdateCommentPayload",
+        "content": {
+          "__typename": "Content",
+          "markdown": "Placeholder text.",
+          "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+          "richtextMedia": [],
+          "translationInfo": null
+        },
+        "errors": null,
+        "fieldErrors": null,
+        "ok": true
+      }
+    },
+    "extensions": {
+      "traceID": "9be0a2f65f42ff3539b83d98e26dd485"
+    }
+  }
+}

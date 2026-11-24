@@ -1,0 +1,23 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "UpdatePostSaveState",
+  "variables": {
+    "input": {
+      "postId": "t3_0000004",
+      "saveState": "SAVED"
+    }
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "1c3a9f5393fbc28fa8d8450b7d8939a6efa929244db2d2bc627290c3b0ca2392"
+    }
+  }
+}

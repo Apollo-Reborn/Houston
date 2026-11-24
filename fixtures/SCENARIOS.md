@@ -240,3 +240,15 @@ Later, after the read scenarios. In the private test subreddit only, on the alt.
 - Vote in a poll
 
 Name each scenario `write-<action>`. These answer whether writes accept the desktop-web token.
+
+Captured: `write-vote`, `write-save`, `write-comment`, `write-submit` and `write-poll`, `ios-2026.46.0-2026-11-24`, all on one test-subreddit post (the poll post) and one of its comments. What they showed:
+- Each write is its own mutation with an `input` object, and replies with `ok` and `errors` (plus `fieldErrors` for creates):
+  - votes: `UpdatePostVoteState` with `postId`, `voteState` (`UP`, `DOWN`, `NONE`);
+  - saves: `UpdatePostSaveState` with `postId`, `saveState` (`SAVED`, `NONE`), and `UpdateCommentSaveState` with `commentId`;
+  - comments: `CreateComment` with `postId` (top level) or `parentId` (a reply), `UpdateComment` with `commentId`, and `DeleteComment` with `pk` (not `input`);
+  - posts: `CreateSubredditPost` with `subredditName`, `title`, `discussionType: COMMENT`, `isNsfw`, `isSpoiler`, `isSendReplies`, `isCommercialCommunication` and a `correlationId` UUID; `DeletePost` with `pk`;
+  - polls: `PollVote` with `postId`, `optionId` (reply root `updatePostPollVoteState`, with the poll's counts and `selectedOptionId`).
+- **Comment and post bodies are sent as `content.richText`**, a rich-text JSON document, not markdown. Apollo sends markdown (`text`), so Houston needs either a markdown-to-richtext conversion or another content field the mutation accepts; still open.
+- `CreateComment` and `CreateSubredditPost` return the new comment or post in full (`commentInfo`, `post`), enough to render Apollo's legacy reply without another read.
+- **Apollo's submit failed on the alt:** its `/api/submit` on www (cookie and modhash) returned `{"json": {"errors": [["BAD_CAPTCHA", …, "captcha"]]}}`, while the app's `CreateSubredditPost` succeeded. The user's main account (the one with no rate-limit headers) submits fine from Apollo, so the captcha depends on the account (likely age, karma or standing), not on the route alone. Apollo's other writes all worked on www (cookie and `X-Modhash`); their `expected/api-<endpoint>.json` files are Apollo's replies. Vote, save, unsave and del reply `{}`; comment and editusertext reply with old-reddit HTML in `json.data.things[].data` (`content`, `contentHTML`, plus `contentText`, `id`, `parent`, `link`). Their rate-limit headers count against a 600 budget (the website's), not the 100 of cookie `.json` reads.
+- **The desktop-web token can write.** The replays (`tools/refresh/scenarios/write-*.json`, run 5 s apart on the alt) got `ok: true` for every vote, save, unsave, comment, edit, delete, submit and post delete, with the same reply shapes as the app. The submit went through on the alt, the account whose cookie `/api/submit` gets `BAD_CAPTCHA`. The poll vote replied `ok: false` with `Can't vote twice on a poll` (an `OperationError`; the alt had already voted), a business error rather than an auth one.

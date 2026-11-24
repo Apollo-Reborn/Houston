@@ -1,0 +1,22 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "2",
+    "x-ratelimit-remaining": "748.0",
+    "x-ratelimit-reset": "133"
+  },
+  "body": {
+    "data": {
+      "updatePostVoteState": {
+        "__typename": "UpdatePostVoteStatePayload",
+        "errors": null,
+        "ok": true,
+        "voteState": "DOWN"
+      }
+    },
+    "extensions": {
+      "traceID": "8931ad74d22eab3ab76d34421a29fb66"
+    }
+  }
+}

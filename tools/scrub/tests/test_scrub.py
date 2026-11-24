@@ -922,5 +922,121 @@ class PermalinkOnlyIdsTest(unittest.TestCase):
         self.assertEqual(findings, [])
 
 
+class LegacyWritesTest(unittest.TestCase):
+    """Apollo's legacy write POSTs (form body, X-Modhash header) and the old-reddit HTML they return."""
+
+    ME, SUB, POST, CMT = "writeracct1", "MyTestSub", "1wpost9", "1wcmt0000099z"
+
+    def comment_reply(self):
+        content = (f'&lt;div class="thing id-t1_{self.CMT} comment" id="thing_t1_{self.CMT}" '
+                   f'data-fullname="t1_{self.CMT}" data-author="{self.ME}"&gt;'
+                   f'&lt;a href="https://www.reddit.com/user/{self.ME}" class="author may-blank id-t2_writer01"&gt;'
+                   f'{self.ME}&lt;/a&gt;&lt;a href="/r/{self.SUB}/comments/{self.POST}/my_test/{self.CMT}/" '
+                   f'class="bylink"&gt;permalink&lt;/a&gt;&lt;form id="form-t1_{self.CMT}"&gt;&lt;/form&gt;&lt;/div&gt;')
+        return {"json": {"errors": [], "data": {"things": [{"kind": "t1", "data": {
+            "parent": f"t3_{self.POST}", "link": f"t3_{self.POST}", "id": f"t1_{self.CMT}",
+            "content": content, "contentText": "My own reply", "replies": "",
+            "contentHTML": '<div class="md"><p>My own reply</p>\n</div>'}}]}}}
+
+    def har(self):
+        modhash = {"X-Modhash": "abcdef0123456789abcdef", "Content-Type": "application/x-www-form-urlencoded"}
+        create = {"data": {"createComment": {"ok": True, "comment": {
+            "id": f"t1_{self.CMT}", "postInfo": {"id": f"t3_{self.POST}",
+                                                 "subreddit": {"name": self.SUB}}}}}}
+        captcha = {"json": {"errors": [["BAD_CAPTCHA", "That was a tricky one.", "captcha"]]}}
+        return {"log": {"entries": [
+            entry("POST", "https://gql-fed.reddit.com/", gql("CreateComment", {"input": {"postId": f"t3_{self.POST}"}}), create),
+            entry("POST", "https://www.reddit.com/api/comment", None, self.comment_reply(), req_headers=modhash,
+                  raw_body=f"api_type=json&raw_json=1&text=My+own+reply&thing_id=t3_{self.POST}&uh=abcdef0123456789abcdef"),
+            entry("POST", "https://www.reddit.com/api/vote", None, {}, req_headers=modhash,
+                  raw_body=f"api_type=json&dir=1&id=t3_{self.POST}&raw_json=1"),
+            entry("POST", "https://www.reddit.com/api/submit", None, captcha, req_headers=modhash,
+                  raw_body=f"api_type=json&kind=self&sr={self.SUB}&text=Body&title=Kept+title&sendreplies=true"),
+        ]}}
+
+    def test_import_writes(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            har_path = os.path.join(tmp, "w.har")
+            with open(har_path, "w") as f:
+                json.dump(self.har(), f)
+            cfg = os.path.join(tmp, "scrub.local.json")
+            with open(cfg, "w") as f:
+                json.dump({"accounts": [{"username": self.ME, "user_id": "t2_writer01"}],
+                           "keep_text_subreddits": [self.SUB]}, f)
+            out = scrub.import_har(har_path, "write-x", "ios-2026.47", "2026-11-24", "x", tmp, cfg, log=io.StringIO())
+            with open(os.path.join(out, "meta.json")) as f:
+                meta = json.load(f)
+            legacy = [c for c in meta["calls"] if c.get("kind") != "graphql"]
+            self.assertEqual([c["expected"] for c in legacy],
+                             ["expected/api-comment.json", "expected/api-vote.json", "expected/api-submit.json"])
+            forms = [c["request"]["form"] for c in legacy]
+            self.assertNotIn("uh", forms[0])
+            self.assertEqual(forms[0]["text"], "My own reply")
+            post_fake = forms[0]["thing_id"]
+            self.assertTrue(post_fake.startswith("t3_0"))
+            self.assertEqual(forms[1], {"api_type": "json", "dir": "1", "id": post_fake, "raw_json": "1"})
+            self.assertEqual(forms[2]["sr"], self.SUB)
+            self.assertEqual(forms[2]["title"], "Kept title")
+            everything = ""
+            for root, _, names in os.walk(out):
+                for n in names:
+                    with open(os.path.join(root, n)) as f:
+                        everything += f.read()
+            for real in (self.ME, self.POST, self.CMT, "writer01", "abcdef0123456789"):
+                self.assertNotIn(real, everything)
+            self.assertNotIn("modhash", everything.lower())
+            with open(os.path.join(out, "expected", "api-comment.json")) as f:
+                thing = json.load(f)["json"]["data"]["things"][0]["data"]
+            cmt_fake = thing["id"]
+            self.assertIn(f"thing_{cmt_fake}", thing["content"])
+            self.assertIn(f"data-fullname=\"{cmt_fake}\"", thing["content"])
+            self.assertIn("/user/houston_test_user", thing["content"])
+            self.assertIn(f"/r/{self.SUB}/comments/{post_fake[3:]}/my_test/{cmt_fake[3:]}/", thing["content"])
+            with open(os.path.join(out, "expected", "api-submit.json")) as f:
+                self.assertEqual(json.load(f)["json"]["errors"][0][0], "BAD_CAPTCHA")
+            with open(os.path.join(out, "expected", "api-vote.json")) as f:
+                self.assertEqual(json.load(f), {})
+            self.assertEqual(check.check_paths([out], local_config=cfg, out=None), [])
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_check_flags_real_ids_in_html(self):
+        findings = []
+        check._walk(self.comment_reply(), "f", "$", findings, None)
+        self.assertIn("unscrubbed ID in HTML", {x.label for x in findings})
+
+
+class PollOptionIdsTest(unittest.TestCase):
+    def test_poll_option_ids(self):
+        sc = scrub.Scrubber({"accounts": []})
+        req = {"operationName": "PollVote", "variables": {"input": {"postId": "t3_poll001", "optionId": "48213977"}}}
+        reply = {"data": {"updatePostPollVoteState": {"poll": {
+            "__typename": "PostPoll", "selectedOptionId": "48213977", "totalVoteCount": 1,
+            "options": [{"__typename": "PostPollOption", "id": "48213977", "text": "Option 1", "voteCount": 1},
+                        {"__typename": "PostPollOption", "id": "48213978", "text": "Option 2", "voteCount": 0}]}}}}
+        legacy = {"poll_data": {"user_selection": None, "resolved_option_id": None, "total_vote_count": 1,
+                                "voting_end_timestamp": 1764000000000,
+                                "options": [{"text": "Option 1", "id": "48213977"},
+                                            {"text": "Option 2", "id": "48213978", "vote_count": 0}]}}
+        for d in (req, reply, legacy):
+            sc.collect(d)
+        oreq, orep, oleg = (sc.scrub(d) for d in (req, reply, legacy))
+        poll = orep["data"]["updatePostPollVoteState"]["poll"]
+        first = oreq["variables"]["input"]["optionId"]
+        self.assertTrue(first.startswith("0") and len(first) == 8 and first.isdigit())
+        self.assertEqual(poll["selectedOptionId"], first)
+        self.assertEqual([o["id"] for o in poll["options"]], [o["id"] for o in oleg["poll_data"]["options"]])
+        self.assertEqual(poll["options"][0]["id"], first)
+        self.assertEqual(oleg["poll_data"]["voting_end_timestamp"], 1764000000000)  # not an option ID
+        for raw, clean in ((req, oreq), (reply, orep), (legacy, oleg)):
+            found = []
+            check._walk(raw, "f", "$", found, None)
+            self.assertTrue(found and all(x.label == "unscrubbed poll option ID" for x in found))
+            found = []
+            check._walk(clean, "f", "$", found, None)
+            self.assertEqual(found, [])
+
+
 if __name__ == "__main__":
     unittest.main()

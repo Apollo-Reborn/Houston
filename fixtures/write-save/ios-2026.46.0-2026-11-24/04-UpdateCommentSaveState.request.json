@@ -1,0 +1,23 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "UpdateCommentSaveState",
+  "variables": {
+    "input": {
+      "commentId": "t1_0000000000005",
+      "saveState": "NONE"
+    }
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "3b4d8e8f1775eba05ce1bbd7304c704a48da28ddc3ae38c7b0b7987055078fb0"
+    }
+  }
+}
