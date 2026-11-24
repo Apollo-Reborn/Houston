@@ -1,0 +1,599 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "20",
+    "x-ratelimit-remaining": "730.0",
+    "x-ratelimit-reset": "546"
+  },
+  "body": {
+    "data": {
+      "postInfoById": {
+        "__typename": "SubredditPost",
+        "authorCommunityBadge": null,
+        "commentForest": {
+          "__typename": "CommentForest",
+          "adEligibility": {
+            "__typename": "PostAdEligibility",
+            "adEligibility": "ELIGIBLE",
+            "expiresAt": "2026-11-24T06:25:53.330000+0000"
+          },
+          "appliedSort": "CONFIDENCE",
+          "pageInfo": {
+            "__typename": "CommentForestPageInfo",
+            "consistencyToken": null
+          },
+          "trees": [
+            {
+              "__typename": "CommentTree",
+              "childCount": 0,
+              "depth": 0,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "displayName": "user_2",
+                  "icon": {
+                    "__typename": "MediaSource",
+                    "url": "https://styles.redditmedia.com/houstonmedia0007.png?frame=1&auto=webp&crop=256:256,smart"
+                  },
+                  "id": "t2_0000000z",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "profile": {
+                    "__typename": "Profile",
+                    "isNsfw": false,
+                    "isQuarantined": false
+                  }
+                },
+                "commentPrivateInfo": null,
+                "commentStats": null,
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "__typename": "TranslationInfo",
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  }
+                },
+                "createdAt": "2026-10-25T18:32:30.547000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_0000000000010",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isGildable": true,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isOwnComment": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "permalink": "/r/apolloapp/comments/0000004/placeholder_title/0000000000010/",
+                "removedByCategory": null,
+                "score": 65,
+                "tombstone": null,
+                "voteState": "NONE"
+              },
+              "parentId": null
+            },
+            {
+              "__typename": "CommentTree",
+              "childCount": 3,
+              "depth": 0,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "displayName": "user_3",
+                  "icon": {
+                    "__typename": "MediaSource",
+                    "url": "https://styles.redditmedia.com/houstonmedia0008.png?frame=1&auto=webp&crop=256:256,smart"
+                  },
+                  "id": "t2_00000012",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "profile": {
+                    "__typename": "Profile",
+                    "isNsfw": true,
+                    "isQuarantined": false
+                  }
+                },
+                "commentPrivateInfo": null,
+                "commentStats": null,
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "__typename": "TranslationInfo",
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  }
+                },
+                "createdAt": "2026-10-25T18:25:15.536000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_0000000000013",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isGildable": true,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isOwnComment": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "permalink": "/r/apolloapp/comments/0000004/placeholder_title/0000000000013/",
+                "removedByCategory": null,
+                "score": 52,
+                "tombstone": null,
+                "voteState": "NONE"
+              },
+              "parentId": null
+            },
+            {
+              "__typename": "CommentTree",
+              "childCount": 1,
+              "depth": 1,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "displayName": "user_1",
+                  "icon": {
+                    "__typename": "MediaSource",
+                    "url": "https://styles.redditmedia.com/houstonmedia0001.jpg?frame=1&auto=webp&crop=256:256,smart"
+                  },
+                  "id": "t2_000005",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "profile": {
+                    "__typename": "Profile",
+                    "isNsfw": false,
+                    "isQuarantined": false
+                  }
+                },
+                "commentPrivateInfo": null,
+                "commentStats": null,
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "__typename": "TranslationInfo",
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  }
+                },
+                "createdAt": "2026-10-25T18:29:42.081000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_0000000000014",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isGildable": true,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": true,
+                "isOwnComment": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "permalink": "/r/apolloapp/comments/0000004/placeholder_title/0000000000014/",
+                "removedByCategory": null,
+                "score": 42,
+                "tombstone": null,
+                "voteState": "NONE"
+              },
+              "parentId": "t1_0000000000013"
+            },
+            {
+              "__typename": "CommentTree",
+              "childCount": 0,
+              "depth": 2,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "displayName": "user_3",
+                  "icon": {
+                    "__typename": "MediaSource",
+                    "url": "https://styles.redditmedia.com/houstonmedia0008.png?frame=1&auto=webp&crop=256:256,smart"
+                  },
+                  "id": "t2_00000012",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "profile": {
+                    "__typename": "Profile",
+                    "isNsfw": true,
+                    "isQuarantined": false
+                  }
+                },
+                "commentPrivateInfo": null,
+                "commentStats": null,
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "__typename": "TranslationInfo",
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  }
+                },
+                "createdAt": "2026-10-25T23:38:10.429000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_0000000000015",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isGildable": true,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isOwnComment": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "permalink": "/r/apolloapp/comments/0000004/placeholder_title/0000000000015/",
+                "removedByCategory": null,
+                "score": 7,
+                "tombstone": null,
+                "voteState": "NONE"
+              },
+              "parentId": "t1_0000000000014"
+            },
+            {
+              "__typename": "CommentTree",
+              "childCount": 0,
+              "depth": 1,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "displayName": "user_4",
+                  "icon": {
+                    "__typename": "MediaSource",
+                    "url": "https://styles.redditmedia.com/houstonmedia0009.png?frame=1&auto=webp&crop=256:256,smart"
+                  },
+                  "id": "t2_000017",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "profile": {
+                    "__typename": "Profile",
+                    "isNsfw": false,
+                    "isQuarantined": false
+                  }
+                },
+                "commentPrivateInfo": null,
+                "commentStats": null,
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "__typename": "TranslationInfo",
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  }
+                },
+                "createdAt": "2026-10-27T05:05:10.190000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_0000000000018",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isGildable": true,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isOwnComment": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "permalink": "/r/apolloapp/comments/0000004/placeholder_title/0000000000018/",
+                "removedByCategory": null,
+                "score": 2,
+                "tombstone": null,
+                "voteState": "NONE"
+              },
+              "parentId": "t1_0000000000013"
+            },
+            {
+              "__typename": "CommentTree",
+              "childCount": 5,
+              "depth": 0,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "displayName": "user_5",
+                  "icon": {
+                    "__typename": "MediaSource",
+                    "url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_4.png"
+                  },
+                  "id": "t2_000019",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "profile": {
+                    "__typename": "Profile",
+                    "isNsfw": false,
+                    "isQuarantined": false
+                  }
+                },
+                "commentPrivateInfo": null,
+                "commentStats": null,
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "__typename": "TranslationInfo",
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  }
+                },
+                "createdAt": "2026-10-26T20:14:47.303000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_000000000001a",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isGildable": true,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isOwnComment": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "permalink": "/r/apolloapp/comments/0000004/placeholder_title/000000000001a/",
+                "removedByCategory": null,
+                "score": 5,
+                "tombstone": null,
+                "voteState": "NONE"
+              },
+              "parentId": null
+            },
+            {
+              "__typename": "CommentTree",
+              "childCount": 1,
+              "depth": 1,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "displayName": "user_6",
+                  "icon": {
+                    "__typename": "MediaSource",
+                    "url": "https://styles.redditmedia.com/houstonmedia0010.png?frame=1&auto=webp&crop=256:256,smart"
+                  },
+                  "id": "t2_00001c",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "profile": {
+                    "__typename": "Profile",
+                    "isNsfw": false,
+                    "isQuarantined": false
+                  }
+                },
+                "commentPrivateInfo": null,
+                "commentStats": null,
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "__typename": "TranslationInfo",
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  }
+                },
+                "createdAt": "2026-10-28T07:47:57.248000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_000000000001d",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isGildable": true,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isOwnComment": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "permalink": "/r/apolloapp/comments/0000004/placeholder_title/000000000001d/",
+                "removedByCategory": null,
+                "score": 3,
+                "tombstone": null,
+                "voteState": "NONE"
+              },
+              "parentId": "t1_000000000001a"
+            },
+            {
+              "__typename": "CommentTree",
+              "childCount": 0,
+              "depth": 2,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "displayName": "user_5",
+                  "icon": {
+                    "__typename": "MediaSource",
+                    "url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_4.png"
+                  },
+                  "id": "t2_000019",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "profile": {
+                    "__typename": "Profile",
+                    "isNsfw": false,
+                    "isQuarantined": false
+                  }
+                },
+                "commentPrivateInfo": null,
+                "commentStats": null,
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "__typename": "TranslationInfo",
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  }
+                },
+                "createdAt": "2026-10-28T18:52:24.489000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_000000000001e",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isGildable": true,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isOwnComment": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "permalink": "/r/apolloapp/comments/0000004/placeholder_title/000000000001e/",
+                "removedByCategory": null,
+                "score": 1,
+                "tombstone": null,
+                "voteState": "NONE"
+              },
+              "parentId": "t1_000000000001d"
+            },
+            {
+              "__typename": "CommentTree",
+              "childCount": 3,
+              "depth": 1,
+              "more": {
+                "__typename": "MoreComments",
+                "count": 3,
+                "cursor": "commenttree:0000001f,::1:ex:,WZf?+HG7H"
+              },
+              "node": null,
+              "parentId": "t1_000000000001a"
+            },
+            {
+              "__typename": "CommentTree",
+              "childCount": 21,
+              "depth": 0,
+              "more": {
+                "__typename": "MoreComments",
+                "count": 21,
+                "cursor": "commenttree:0000001g,::0:ex:,WS$)5c9t^:p:\"H-M58)$5z3B)%f"
+              },
+              "node": null,
+              "parentId": null
+            }
+          ]
+        },
+        "id": "t3_0000004",
+        "isNsfw": false,
+        "subreddit": {
+          "__typename": "Subreddit",
+          "id": "t5_000009",
+          "isQuarantined": false,
+          "name": "apolloapp",
+          "prefixedName": "r/apolloapp",
+          "tippingStatus": null,
+          "type": "PUBLIC"
+        },
+        "suggestedCommentSort": null
+      }
+    },
+    "extensions": {
+      "traceID": "6a59e6b403748a78e20ec337d4c76c23"
+    }
+  }
+}

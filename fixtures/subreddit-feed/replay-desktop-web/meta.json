@@ -1,0 +1,79 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "desktop-web"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-SubredditsForNames.request.json",
+      "response": "01-SubredditsForNames.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-FetchStructuredStyleAndWidgets.request.json",
+      "response": "02-FetchStructuredStyleAndWidgets.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-SubredditFeedSdui.request.json",
+      "response": "03-SubredditFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-FeedPostDetailsByIds.request.json",
+      "response": "04-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "05-SubredditFeedSdui.request.json",
+      "response": "05-SubredditFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "06-FeedPostDetailsByIds.request.json",
+      "response": "06-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/r-testsubreddit-best.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/r/TestSubreddit/best.json",
+        "query": "api_type=json&limit=25&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "1",
+        "x-ratelimit-remaining": "99.0",
+        "x-ratelimit-reset": "89"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/r-testsubreddit-about.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/r/TestSubreddit/about.json",
+        "query": "api_type=json&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "2",
+        "x-ratelimit-remaining": "98.0",
+        "x-ratelimit-reset": "88"
+      }
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "17",
+    "x-ratelimit-remaining": "733.0",
+    "x-ratelimit-reset": "55"
+  },
+  "body": {
+    "data": {
+      "postInfoById": {
+        "__typename": "DeletedSubredditPost",
+        "detailComponents": {
+          "__typename": "DetailComponents",
+          "components": {
+            "__typename": "FeedElementConnection",
+            "edges": [
+              {
+                "__typename": "FeedElementEdge",
+                "node": {
+                  "__typename": "CommentForestPlaceholderFeedElement",
+                  "id": "t3_0000004_comment_forest"
+                }
+              },
+              {
+                "__typename": "FeedElementEdge",
+                "node": {
+                  "__typename": "RelatedPostsFeedUnit",
+                  "components": {
+                    "__typename": "FeedElementConnection",
+                    "dist": null,
+                    "edges": [
+                      {
+                        "__typename": "FeedElementEdge",
+                        "node": {
+                          "__typename": "SubredditPost",
+                          "id": "t3_0000006"
+                        }
+                      },
+                      {
+                        "__typename": "FeedElementEdge",
+                        "node": {
+                          "__typename": "SubredditPost",
+                          "id": "t3_0000007"
+                        }
+                      },
+                      {
+                        "__typename": "FeedElementEdge",
+                        "node": {
+                          "__typename": "SubredditPost",
+                          "id": "t3_0000008"
+                        }
+                      },
+                      {
+                        "__typename": "FeedElementEdge",
+                        "node": {
+                          "__typename": "SubredditPost",
+                          "id": "t3_0000009"
+                        }
+                      },
+                      {
+                        "__typename": "FeedElementEdge",
+                        "node": {
+                          "__typename": "SubredditPost",
+                          "id": "t3_000000a"
+                        }
+                      },
+                      {
+                        "__typename": "FeedElementEdge",
+                        "node": {
+                          "__typename": "SubredditPost",
+                          "id": "t3_000000b"
+                        }
+                      },
+                      {
+                        "__typename": "FeedElementEdge",
+                        "node": {
+                          "__typename": "SubredditPost",
+                          "id": "t3_000000c"
+                        }
+                      }
+                    ],
+                    "pageInfo": {
+                      "__typename": "PageInfo",
+                      "endCursor": "t3_000000c",
+                      "hasNextPage": false
+                    },
+                    "prefetchContext": null
+                  },
+                  "id": "t3_0000004_related",
+                  "title": null
+                }
+              }
+            ],
+            "pageInfo": {
+              "__typename": "PageInfo",
+              "endCursor": "",
+              "hasNextPage": false
+            }
+          },
+          "configuration": {
+            "__typename": "DetailComponentsConfig",
+            "isCommentsInfiniteScrollEnabled": true
+          }
+        }
+      }
+    },
+    "extensions": {
+      "traceID": "1a34e585675a418fe5e529e570f8378c"
+    }
+  }
+}

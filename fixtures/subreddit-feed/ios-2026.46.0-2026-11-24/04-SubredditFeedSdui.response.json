@@ -1,0 +1,767 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-remaining": "660.0",
+    "x-ratelimit-reset": "18",
+    "x-ratelimit-used": "90"
+  },
+  "body": {
+    "data": {
+      "subredditV3": {
+        "__typename": "SDSubredditFeed",
+        "elements": {
+          "__typename": "FeedElementConnection",
+          "dist": null,
+          "edges": [
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": null,
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "SortCell"
+                  }
+                ],
+                "groupId": "sortcell",
+                "id": "c29ydGNlbGw=",
+                "recommendationContext": null
+              }
+            },
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": null,
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "MetadataCell",
+                    "authorName": "u/houston_test_alt",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "createdAt": "2021-01-15T19:28:01.220000+0000",
+                    "detailsLink": "houston_test_alt",
+                    "detailsString": "u/houston_test_alt",
+                    "iconPath": "https://styles.redditmedia.com/houstonmedia0015]-headshot.png?width=64&height=64&frame=1&auto=webp&crop=64:64,smart&s=b30f8fe9afd43193566541e63a0ef0d57af3f302",
+                    "iconShape": "ROUND",
+                    "id": "TWV0YWRhdGFDZWxsLXQzXzAwMDAxag==",
+                    "isBrandAffiliate": false,
+                    "isJoinButtonShown": false,
+                    "isOverflowButtonHidden": false,
+                    "isRecommended": false,
+                    "joinSubredditId": null,
+                    "mediaDomain": null,
+                    "mediaPath": null,
+                    "statusIndicators": [
+                      "PINNED"
+                    ]
+                  },
+                  {
+                    "__typename": "TitleCell",
+                    "id": "VGl0bGVDZWxsLXQzXzAwMDAxag==",
+                    "isVisited": false,
+                    "title": "Placeholder title"
+                  },
+                  {
+                    "__typename": "EmptyContentCell",
+                    "id": "RW1wdHlDb250ZW50Q2VsbC10M18wMDAwMWo="
+                  },
+                  {
+                    "__typename": "ActionCell",
+                    "commentCount": 0,
+                    "id": "QWN0aW9uQ2VsbC10M18wMDAwMWo=",
+                    "isCrosspostable": false,
+                    "isInteractionDisabled": false,
+                    "isModeratable": false,
+                    "isScoreHidden": false,
+                    "isTranslatable": false,
+                    "isTranslated": false,
+                    "repostCount": null,
+                    "score": 2,
+                    "shareCount": 0,
+                    "shareImagePath": null,
+                    "translatedLanguage": null,
+                    "voteState": "UP"
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "height": 8,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMWo="
+                  }
+                ],
+                "groupId": "t3_00001j",
+                "id": "dDNfMDAwMDFq",
+                "recommendationContext": null
+              }
+            },
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": null,
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "MetadataCell",
+                    "authorName": "u/houston_test_user",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "createdAt": "2026-11-24T04:50:44.373000+0000",
+                    "detailsLink": "houston_test_user",
+                    "detailsString": "u/houston_test_user",
+                    "iconPath": "[redacted]",
+                    "iconShape": "ROUND",
+                    "id": "TWV0YWRhdGFDZWxsLXQzXzAwMDAwMWs=",
+                    "isBrandAffiliate": false,
+                    "isJoinButtonShown": false,
+                    "isOverflowButtonHidden": false,
+                    "isRecommended": false,
+                    "joinSubredditId": null,
+                    "mediaDomain": null,
+                    "mediaPath": null,
+                    "statusIndicators": [
+                      "LOCKED"
+                    ]
+                  },
+                  {
+                    "__typename": "TitleCell",
+                    "id": "VGl0bGVDZWxsLXQzXzAwMDAwMWs=",
+                    "isVisited": false,
+                    "title": "Placeholder title"
+                  },
+                  {
+                    "__typename": "EmptyContentCell",
+                    "id": "RW1wdHlDb250ZW50Q2VsbC10M18wMDAwMDFr"
+                  },
+                  {
+                    "__typename": "ActionCell",
+                    "commentCount": 0,
+                    "id": "QWN0aW9uQ2VsbC10M18wMDAwMDFr",
+                    "isCrosspostable": false,
+                    "isInteractionDisabled": false,
+                    "isModeratable": false,
+                    "isScoreHidden": false,
+                    "isTranslatable": false,
+                    "isTranslated": false,
+                    "repostCount": null,
+                    "score": 1,
+                    "shareCount": 0,
+                    "shareImagePath": null,
+                    "translatedLanguage": null,
+                    "voteState": "UP"
+                  },
+                  {
+                    "__typename": "PostStatsCell",
+                    "id": "UG9zdFN0YXRzQ2VsbC10M18wMDAwMDFr",
+                    "isPromotablePost": false,
+                    "moreInsightsPostID": "t3_000001k",
+                    "viewsCount": 9
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "height": 8,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDFr"
+                  }
+                ],
+                "groupId": "t3_000001k",
+                "id": "dDNfMDAwMDAxaw==",
+                "recommendationContext": null
+              }
+            },
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": null,
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "MetadataCell",
+                    "authorName": "u/houston_test_user",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "createdAt": "2026-11-24T04:49:49.638000+0000",
+                    "detailsLink": "houston_test_user",
+                    "detailsString": "u/houston_test_user",
+                    "iconPath": "[redacted]",
+                    "iconShape": "ROUND",
+                    "id": "TWV0YWRhdGFDZWxsLXQzXzAwMDAwMWw=",
+                    "isBrandAffiliate": false,
+                    "isJoinButtonShown": false,
+                    "isOverflowButtonHidden": false,
+                    "isRecommended": false,
+                    "joinSubredditId": null,
+                    "mediaDomain": null,
+                    "mediaPath": null,
+                    "statusIndicators": []
+                  },
+                  {
+                    "__typename": "TitleWithThumbnailCell",
+                    "id": "VGl0bGVBbmRUaHVtYm5haWxDZWxsLXQzXzAwMDAwMWw=",
+                    "indicatorsCell": null,
+                    "previewTextCell": null,
+                    "thumbnail": {
+                      "__typename": "CellMedia",
+                      "sourceData": {
+                        "__typename": "CellMediaSource",
+                        "isObfuscated": false,
+                        "obfuscatedPath": null,
+                        "path": "https://external-preview.redd.it/houstonmedia0002.jpeg?width=480&auto=webp",
+                        "size": {
+                          "__typename": "Dimensions",
+                          "height": 788,
+                          "width": 480
+                        }
+                      },
+                      "type": "IMAGE"
+                    },
+                    "titleCell": {
+                      "__typename": "TitleCell",
+                      "id": "VGl0bGVDZWxsLXQzXzAwMDAwMWw=",
+                      "isVisited": false,
+                      "title": "Placeholder title"
+                    }
+                  },
+                  {
+                    "__typename": "FlairCell",
+                    "flair": {
+                      "__typename": "PostFlair",
+                      "richtext": null,
+                      "template": {
+                        "__typename": "FlairTemplate",
+                        "backgroundColor": null,
+                        "textColor": "DARK",
+                        "type": "text"
+                      },
+                      "text": "Posts",
+                      "textColor": "DARK",
+                      "type": "text"
+                    },
+                    "id": "RmxhaXJDZWxsLXQzXzAwMDAwMWw="
+                  },
+                  {
+                    "__typename": "ActionCell",
+                    "commentCount": 0,
+                    "id": "QWN0aW9uQ2VsbC10M18wMDAwMDFs",
+                    "isCrosspostable": false,
+                    "isInteractionDisabled": false,
+                    "isModeratable": false,
+                    "isScoreHidden": false,
+                    "isTranslatable": false,
+                    "isTranslated": false,
+                    "repostCount": null,
+                    "score": 1,
+                    "shareCount": 0,
+                    "shareImagePath": "https://external-preview.redd.it/houstonmedia0002.jpeg?width=1080&auto=webp",
+                    "translatedLanguage": null,
+                    "voteState": "UP"
+                  },
+                  {
+                    "__typename": "PostStatsCell",
+                    "id": "UG9zdFN0YXRzQ2VsbC10M18wMDAwMDFs",
+                    "isPromotablePost": false,
+                    "moreInsightsPostID": "t3_000001l",
+                    "viewsCount": 10
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "height": 8,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDFs"
+                  }
+                ],
+                "groupId": "t3_000001l",
+                "id": "dDNfMDAwMDAxbA==",
+                "recommendationContext": null
+              }
+            },
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": null,
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "MetadataCell",
+                    "authorName": "u/houston_test_user",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "createdAt": "2026-11-24T04:47:09.150000+0000",
+                    "detailsLink": "houston_test_user",
+                    "detailsString": "u/houston_test_user",
+                    "iconPath": "[redacted]",
+                    "iconShape": "ROUND",
+                    "id": "TWV0YWRhdGFDZWxsLXQzXzAwMDAwMW0=",
+                    "isBrandAffiliate": false,
+                    "isJoinButtonShown": false,
+                    "isOverflowButtonHidden": false,
+                    "isRecommended": false,
+                    "joinSubredditId": null,
+                    "mediaDomain": null,
+                    "mediaPath": null,
+                    "statusIndicators": []
+                  },
+                  {
+                    "__typename": "IndicatorsCell",
+                    "appCategories": null,
+                    "id": "SW5kaWNhdG9yc0NlbGwtdDNfMDAwMDAxbQ==",
+                    "indicators": [
+                      "NSFW"
+                    ],
+                    "isShowDevPlatformPrivacyLink": false
+                  },
+                  {
+                    "__typename": "TitleCell",
+                    "id": "VGl0bGVDZWxsLXQzXzAwMDAwMW0=",
+                    "isVisited": false,
+                    "title": "Placeholder title"
+                  },
+                  {
+                    "__typename": "EmptyContentCell",
+                    "id": "RW1wdHlDb250ZW50Q2VsbC10M18wMDAwMDFt"
+                  },
+                  {
+                    "__typename": "ActionCell",
+                    "commentCount": 0,
+                    "id": "QWN0aW9uQ2VsbC10M18wMDAwMDFt",
+                    "isCrosspostable": false,
+                    "isInteractionDisabled": false,
+                    "isModeratable": false,
+                    "isScoreHidden": false,
+                    "isTranslatable": false,
+                    "isTranslated": false,
+                    "repostCount": null,
+                    "score": 1,
+                    "shareCount": 0,
+                    "shareImagePath": null,
+                    "translatedLanguage": null,
+                    "voteState": "UP"
+                  },
+                  {
+                    "__typename": "PostStatsCell",
+                    "id": "UG9zdFN0YXRzQ2VsbC10M18wMDAwMDFt",
+                    "isPromotablePost": false,
+                    "moreInsightsPostID": "t3_000001m",
+                    "viewsCount": 3
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "height": 8,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDFt"
+                  }
+                ],
+                "groupId": "t3_000001m",
+                "id": "dDNfMDAwMDAxbQ==",
+                "recommendationContext": null
+              }
+            },
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CarouselCommunityRecommendationsFeedUnit",
+                "communityRecommendations": [
+                  {
+                    "__typename": "CarouselCommunityRecommendation",
+                    "recommendationSource": "user_post_rfe|user-post.rfe-v1-top5-posts-per-subreddit-7d",
+                    "subreddit": {
+                      "__typename": "Subreddit",
+                      "communityStats": {
+                        "__typename": "SubredditStats",
+                        "weeklyActiveUsersCount": 2460
+                      },
+                      "id": "t5_00001n",
+                      "isSubscribed": false,
+                      "name": "LongIslandIRL",
+                      "publicDescriptionText": "Placeholder text.",
+                      "styles": {
+                        "__typename": "SubredditStyles",
+                        "icon": "https://styles.redditmedia.com/houstonmedia0003.png?width=256&height=256&frame=1&auto=webp",
+                        "legacyIcon": null,
+                        "primaryColor": "#B85C38"
+                      },
+                      "subscribersCount": 5345,
+                      "taxonomy": {
+                        "__typename": "Taxonomy",
+                        "generatedDescription": ""
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CarouselCommunityRecommendation",
+                    "recommendationSource": "user_post_rfe|user-post.rfe-v1-top5-posts-per-subreddit-7d",
+                    "subreddit": {
+                      "__typename": "Subreddit",
+                      "communityStats": {
+                        "__typename": "SubredditStats",
+                        "weeklyActiveUsersCount": 109
+                      },
+                      "id": "t5_00001o",
+                      "isSubscribed": false,
+                      "name": "AHRBathroomRemodels",
+                      "publicDescriptionText": "Placeholder text.",
+                      "styles": {
+                        "__typename": "SubredditStyles",
+                        "icon": "https://styles.redditmedia.com/houstonmedia0004.jpg?width=256&height=256&frame=1&auto=webp",
+                        "legacyIcon": null,
+                        "primaryColor": "#4CAF50"
+                      },
+                      "subscribersCount": 2616,
+                      "taxonomy": {
+                        "__typename": "Taxonomy",
+                        "generatedDescription": ""
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CarouselCommunityRecommendation",
+                    "recommendationSource": "user_post_rfe|user-post.rfe-v1-top5-posts-per-subreddit-7d",
+                    "subreddit": {
+                      "__typename": "Subreddit",
+                      "communityStats": {
+                        "__typename": "SubredditStats",
+                        "weeklyActiveUsersCount": 37884
+                      },
+                      "id": "t5_00001p",
+                      "isSubscribed": false,
+                      "name": "iPhoneTipsTricks",
+                      "publicDescriptionText": "Placeholder text.",
+                      "styles": {
+                        "__typename": "SubredditStyles",
+                        "icon": "https://styles.redditmedia.com/houstonmedia0005.png?width=256&height=256&frame=1&auto=webp",
+                        "legacyIcon": null,
+                        "primaryColor": null
+                      },
+                      "subscribersCount": 2280,
+                      "taxonomy": {
+                        "__typename": "Taxonomy",
+                        "generatedDescription": ""
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CarouselCommunityRecommendation",
+                    "recommendationSource": "user_post_rfe|user-post.rfe-v1-top5-posts-per-subreddit-7d",
+                    "subreddit": {
+                      "__typename": "Subreddit",
+                      "communityStats": {
+                        "__typename": "SubredditStats",
+                        "weeklyActiveUsersCount": 38
+                      },
+                      "id": "t5_00001q",
+                      "isSubscribed": false,
+                      "name": "Hotrodporn",
+                      "publicDescriptionText": "Placeholder text.",
+                      "styles": {
+                        "__typename": "SubredditStyles",
+                        "icon": null,
+                        "legacyIcon": null,
+                        "primaryColor": null
+                      },
+                      "subscribersCount": 887,
+                      "taxonomy": {
+                        "__typename": "Taxonomy",
+                        "generatedDescription": ""
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CarouselCommunityRecommendation",
+                    "recommendationSource": "user_post_rfe|user-post.rfe-v1-top5-posts-per-subreddit-7d",
+                    "subreddit": {
+                      "__typename": "Subreddit",
+                      "communityStats": {
+                        "__typename": "SubredditStats",
+                        "weeklyActiveUsersCount": 59
+                      },
+                      "id": "t5_00001r",
+                      "isSubscribed": false,
+                      "name": "dutchbrostickers",
+                      "publicDescriptionText": "Placeholder text.",
+                      "styles": {
+                        "__typename": "SubredditStyles",
+                        "icon": "https://styles.redditmedia.com/houstonmedia0006.png?width=256&height=256&frame=1&auto=webp",
+                        "legacyIcon": null,
+                        "primaryColor": null
+                      },
+                      "subscribersCount": 550,
+                      "taxonomy": {
+                        "__typename": "Taxonomy",
+                        "generatedDescription": ""
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CarouselCommunityRecommendation",
+                    "recommendationSource": "user_post_rfe|user-post.rfe-v1-top5-posts-per-subreddit-7d",
+                    "subreddit": {
+                      "__typename": "Subreddit",
+                      "communityStats": {
+                        "__typename": "SubredditStats",
+                        "weeklyActiveUsersCount": 166
+                      },
+                      "id": "t5_00001s",
+                      "isSubscribed": false,
+                      "name": "RateMyPaperPlate",
+                      "publicDescriptionText": "Placeholder text.",
+                      "styles": {
+                        "__typename": "SubredditStyles",
+                        "icon": "https://styles.redditmedia.com/houstonmedia0007.png?width=256&height=256&frame=1&auto=webp",
+                        "legacyIcon": null,
+                        "primaryColor": "#FF914D"
+                      },
+                      "subscribersCount": 603,
+                      "taxonomy": {
+                        "__typename": "Taxonomy",
+                        "generatedDescription": ""
+                      }
+                    }
+                  }
+                ],
+                "destination": {
+                  "__typename": "UnavailableDestination",
+                  "reason": "destination_type_null"
+                },
+                "id": "community_recommendation_v3:_recommendations_dDVfaTEybHJ4dDVfaWR0NndhdDVfNDFlMDF5dDVfMzJocDV0NV9idm9ia2p0NV9qc2JrYXg=",
+                "intro": null,
+                "isVertical": false,
+                "model": "related_community_recommendations",
+                "title": "Placeholder title",
+                "version": "cr3"
+              }
+            },
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": null,
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "MetadataCell",
+                    "authorName": "u/houston_test_user",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "createdAt": "2026-11-24T04:46:21.731000+0000",
+                    "detailsLink": "houston_test_user",
+                    "detailsString": "u/houston_test_user",
+                    "iconPath": "[redacted]",
+                    "iconShape": "ROUND",
+                    "id": "TWV0YWRhdGFDZWxsLXQzXzAwMDAwMXQ=",
+                    "isBrandAffiliate": false,
+                    "isJoinButtonShown": false,
+                    "isOverflowButtonHidden": false,
+                    "isRecommended": false,
+                    "joinSubredditId": null,
+                    "mediaDomain": null,
+                    "mediaPath": null,
+                    "statusIndicators": []
+                  },
+                  {
+                    "__typename": "IndicatorsCell",
+                    "appCategories": null,
+                    "id": "SW5kaWNhdG9yc0NlbGwtdDNfMDAwMDAxdA==",
+                    "indicators": [
+                      "SPOILER"
+                    ],
+                    "isShowDevPlatformPrivacyLink": false
+                  },
+                  {
+                    "__typename": "TitleCell",
+                    "id": "VGl0bGVDZWxsLXQzXzAwMDAwMXQ=",
+                    "isVisited": false,
+                    "title": "Placeholder title"
+                  },
+                  {
+                    "__typename": "EmptyContentCell",
+                    "id": "RW1wdHlDb250ZW50Q2VsbC10M18wMDAwMDF0"
+                  },
+                  {
+                    "__typename": "ActionCell",
+                    "commentCount": 0,
+                    "id": "QWN0aW9uQ2VsbC10M18wMDAwMDF0",
+                    "isCrosspostable": false,
+                    "isInteractionDisabled": false,
+                    "isModeratable": false,
+                    "isScoreHidden": false,
+                    "isTranslatable": false,
+                    "isTranslated": false,
+                    "repostCount": null,
+                    "score": 1,
+                    "shareCount": 0,
+                    "shareImagePath": null,
+                    "translatedLanguage": null,
+                    "voteState": "UP"
+                  },
+                  {
+                    "__typename": "PostStatsCell",
+                    "id": "UG9zdFN0YXRzQ2VsbC10M18wMDAwMDF0",
+                    "isPromotablePost": false,
+                    "moreInsightsPostID": "t3_000001t",
+                    "viewsCount": 5
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "height": 8,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDF0"
+                  }
+                ],
+                "groupId": "t3_000001t",
+                "id": "dDNfMDAwMDAxdA==",
+                "recommendationContext": null
+              }
+            },
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": null,
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "MetadataCell",
+                    "authorName": "u/houston_test_alt",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "createdAt": "2026-11-24T04:44:04.543000+0000",
+                    "detailsLink": "houston_test_alt",
+                    "detailsString": "u/houston_test_alt",
+                    "iconPath": "https://styles.redditmedia.com/houstonmedia0015]-headshot.png?width=64&height=64&frame=1&auto=webp&crop=64:64,smart&s=b30f8fe9afd43193566541e63a0ef0d57af3f302",
+                    "iconShape": "ROUND",
+                    "id": "TWV0YWRhdGFDZWxsLXQzXzAwMDAwMXU=",
+                    "isBrandAffiliate": false,
+                    "isJoinButtonShown": false,
+                    "isOverflowButtonHidden": false,
+                    "isRecommended": false,
+                    "joinSubredditId": null,
+                    "mediaDomain": null,
+                    "mediaPath": null,
+                    "statusIndicators": []
+                  },
+                  {
+                    "__typename": "TitleCell",
+                    "id": "VGl0bGVDZWxsLXQzXzAwMDAwMXU=",
+                    "isVisited": false,
+                    "title": "Placeholder title"
+                  },
+                  {
+                    "__typename": "PollPostComponent",
+                    "id": "UG9sbFBvc3RDb21wb25lbnQtdDNfMDAwMDAxdQ==",
+                    "post": {
+                      "__typename": "SubredditPost",
+                      "id": "t3_000001u",
+                      "poll": {
+                        "__typename": "PostPoll",
+                        "options": [
+                          {
+                            "__typename": "PostPollOption",
+                            "activeCommunityMemberCount": null,
+                            "id": "00000001",
+                            "text": "Option 1",
+                            "voteCount": null
+                          },
+                          {
+                            "__typename": "PostPollOption",
+                            "activeCommunityMemberCount": null,
+                            "id": "00000002",
+                            "text": "Second option",
+                            "voteCount": null
+                          },
+                          {
+                            "__typename": "PostPollOption",
+                            "activeCommunityMemberCount": null,
+                            "id": "00000003",
+                            "text": "Option three",
+                            "voteCount": null
+                          }
+                        ],
+                        "selectedOptionId": null,
+                        "totalVoteCount": 0,
+                        "votingEndsAt": "2026-11-27T04:44:04.568000+0000"
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "ActionCell",
+                    "commentCount": 0,
+                    "id": "QWN0aW9uQ2VsbC10M18wMDAwMDF1",
+                    "isCrosspostable": false,
+                    "isInteractionDisabled": false,
+                    "isModeratable": false,
+                    "isScoreHidden": false,
+                    "isTranslatable": false,
+                    "isTranslated": false,
+                    "repostCount": null,
+                    "score": 1,
+                    "shareCount": 0,
+                    "shareImagePath": null,
+                    "translatedLanguage": null,
+                    "voteState": "NONE"
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "height": 8,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDF1"
+                  }
+                ],
+                "groupId": "t3_000001u",
+                "id": "dDNfMDAwMDAxdQ==",
+                "recommendationContext": null
+              }
+            }
+          ],
+          "pageInfo": {
+            "__typename": "PageInfo",
+            "endCursor": "dDNfMDAwMDAxdQ==",
+            "hasNextPage": true
+          },
+          "prefetchContext": {
+            "__typename": "PrefetchContext",
+            "prefetchDistance": 7
+          }
+        }
+      }
+    },
+    "extensions": {
+      "traceID": "9cd7d825739d6db38c6761918feb165d"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "PostDetailComponents",
+  "variables": {
+    "id": "t3_0000004",
+    "includeAuthorProfileExemptedExperiments": true,
+    "includeCarouselCommunityRecommendations": false,
+    "includeCommentCTA": false,
+    "includeCommunityRecommendations": false,
+    "includeContentForwardCommunityRecommendations": false,
+    "includeFeedAIInfo": false,
+    "includeFeedTrend": false,
+    "includeInterestTags": false,
+    "includeIsCrosspostable": false,
+    "includeLinkedComment": false,
+    "includeLinkTitle": false,
+    "includeMediaAuth": false,
+    "includeOnboardingFeedUnit": false,
+    "includePlaybackMp4s": true,
+    "includePodcast": false,
+    "includePollsInFeeds": false,
+    "includePostCarousel": false,
+    "includePostPreviewComponent": false,
+    "includePostPreviewContent": false,
+    "includePostPreviewTrend": false,
+    "includePostStatsCell": false,
+    "includeProfileFeedElements": false,
+    "includeProfileFeedUpsellUnit": false,
+    "includePublisherAttribution": false,
+    "includeRankedCommunityFeedElement": false,
+    "includeRankingMetadata": false,
+    "includeRepostCount": false,
+    "includeRepostInnerPostType": true,
+    "includeSearchTrendingFeedUnit": false,
+    "includeTaxonomyTopicsFeedElement": false,
+    "includeTopicGroupFeedElement": false,
+    "includeVideoRecommendationsCarousel": false,
+    "isLoggedIn": true,
+    "navigationSessionId": "00000000-0000-4000-8000-000000000000",
+    "pdpReferrerType": "SEO",
+    "skipVerificationStatus": false
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "52f3a2fb9257c79bbe173e4fa5c44d878dfa437d035fa140362869740ad13f52"
+    }
+  }
+}

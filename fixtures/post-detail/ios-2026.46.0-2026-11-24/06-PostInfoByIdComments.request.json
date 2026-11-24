@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "PostInfoByIdComments",
+  "variables": {
+    "after": "commenttree:000000aw,::0:ex:,WRuX%swTF:[v8VcXP^)EkYVg3(=HUQ-f6\"6S^sY3=&^:Q_>bU$pbjMK\".m+-t\\\"?LT\"o&\"\"fuw1k\\qycr(5Da,ED$AtCToS\"#9J%U#M9I)hE%E6isDT|'|~*Ox]Ykh<|buaD&Y~ze`#Z;=Cl`#Q46J6yD|R3Xz%*/zo{y(2$p\\#}\"-2>kfx%G(\\9\"r\"P\\fdP7;B#er)\"?bafj&__jMv.%kXzfqD#'33mx2\"P(*1XeB7/ctt/~FwLY#.\"l>`!{473J#'p/)t@z$%Zfob_.ry+udq\".A'08p$\\p//@J),=+5zB4H;\\rsP9cI9V#68shHa\"RCicHi$$F3Q\\^\"/gdi*k#<?CM0Y)dF)g}x%\"Cl{>a$y|\"geG.0I0@={$t&f)F+r\",/@$`EwmWZ%twBh<h'Q1OA36bd$U>C]*ghe%y*(+p3=cX-?!ghR`+rw)rsM,1{roR#RTP+V\"4.9<(QV{\"mn@P-p;m85H3oU",
+    "count": 200,
+    "fetchAdEligibility": false,
+    "fetchForestLevelPostInfo": true,
+    "id": "t3_0000004",
+    "includeAnnotationTypes": [
+      "RICH_ENTITY_HIGHLIGHT"
+    ],
+    "includeCommentAIDisclosure": false,
+    "includeCommentAIInfoSheetContent": false,
+    "includeCommentAnnotations": true,
+    "includeCommentAwardings": true,
+    "includeCommentSourceLanguage": false,
+    "includeCommentStats": true,
+    "includeCommentTombstone": true,
+    "includeConversationSummary": false,
+    "includeCurrentUserAwards": true,
+    "includeDeletedPostSharePermalink": false,
+    "includePlaybackMp4s": true,
+    "includePostVisits": false,
+    "includeSizedCommentAvatar": false,
+    "isPostModeratable": false,
+    "isTruncatedFetch": false,
+    "maxDepth": 10,
+    "pdpConsistencyToken": "00000000-0000-4000-8000-000000000000",
+    "sort": "CONFIDENCE"
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "20082dd8bfc1fdaa56d59699e3be1dd0a6230a405bb0d0782f20d3f95e05afc9"
+    }
+  }
+}

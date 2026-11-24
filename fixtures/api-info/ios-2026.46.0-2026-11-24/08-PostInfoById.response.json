@@ -1,0 +1,301 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-remaining": "726.0",
+    "x-ratelimit-reset": "591",
+    "x-ratelimit-used": "24"
+  },
+  "body": {
+    "data": {
+      "postInfoById": {
+        "__typename": "SubredditPost",
+        "authorCommunityBadge": null,
+        "authorFlair": null,
+        "authorInfo": {
+          "__typename": "Redditor",
+          "accountType": "USER",
+          "attributes": {
+            "__typename": "RedditorAttributes",
+            "redditHandleInfo": {
+              "__typename": "RedditorHandleInfo",
+              "displayName": "houston_test_alt",
+              "prefixedUsername": "u/houston_test_alt",
+              "username": "houston_test_alt"
+            },
+            "redditorType": "USER",
+            "verificationStatus": "NONE"
+          },
+          "displayName": "houston_test_alt",
+          "id": "t2_000002",
+          "isBlocked": false,
+          "isCakeDayNow": false,
+          "profile": {
+            "__typename": "Profile",
+            "isNsfw": false,
+            "styles": {
+              "__typename": "ProfileStyles",
+              "legacyIcon": {
+                "__typename": "MediaSource",
+                "url": "https://styles.redditmedia.com/houstonmedia0016]-headshot.png?width=256&height=256&frame=1&auto=webp&crop=256:256,smart&s=4011236ae8688cd3d65850af5b2698968058b96c"
+              },
+              "legacyPrimaryColor": null
+            }
+          },
+          "profileExemptedExperiments": [],
+          "snoovatarIcon": {
+            "__typename": "MediaSource",
+            "url": "https://i.redd.it/houstonmedia0017].png"
+          }
+        },
+        "authorOnlyInfo": null,
+        "automatedFeedback": null,
+        "awardings": [],
+        "commentCount": 0,
+        "content": null,
+        "createdAt": "2026-11-24T04:44:04.543000+0000",
+        "crosspostCount": null,
+        "crosspostRoot": null,
+        "crowdControlLevel": "OFF",
+        "devvit": null,
+        "discussionType": "COMMENT",
+        "distinguishedAs": null,
+        "domain": "self.houston_test_alt",
+        "editedAt": null,
+        "flair": null,
+        "gallery": null,
+        "id": "t3_0000008",
+        "isActiveComments": false,
+        "isArchived": false,
+        "isAuthorBlocked": false,
+        "isCommercialCommunication": false,
+        "isContestMode": false,
+        "isCreatedFromAdsUi": false,
+        "isCrosspostable": false,
+        "isCrowdControlFilterEnabled": false,
+        "isFollowed": false,
+        "isGildable": false,
+        "isHidden": false,
+        "isLocked": false,
+        "isNsfw": false,
+        "isOriginalContent": false,
+        "isOwnPost": false,
+        "isPollIncluded": false,
+        "isSaved": false,
+        "isScoreHidden": false,
+        "isSelfPost": true,
+        "isSpoiler": false,
+        "isStickied": false,
+        "isTextEditable": false,
+        "isThumbnailEnabled": false,
+        "isTranslatable": false,
+        "isTranslated": false,
+        "languageCode": "und",
+        "linkedComment": null,
+        "liveCommentsWebsocket": "wss://k8s-lb.wss.redditmedia.com/link/0000008",
+        "media": null,
+        "moderationInfo": null,
+        "outboundLink": {
+          "__typename": "OutboundLink",
+          "expiresAt": "2026-11-24T10:00:08.840808+0000",
+          "url": "https://www.reddit.com/r/TestSubreddit/comments/0000008/poll/"
+        },
+        "permalink": "/r/TestSubreddit/comments/0000008/poll/",
+        "poll": {
+          "__typename": "PostPoll",
+          "options": [
+            {
+              "__typename": "PostPollOption",
+              "activeCommunityMemberCount": null,
+              "id": "00000001",
+              "imageUrl": null,
+              "text": "Option 1",
+              "voteCount": null
+            },
+            {
+              "__typename": "PostPollOption",
+              "activeCommunityMemberCount": null,
+              "id": "00000002",
+              "imageUrl": null,
+              "text": "Second option",
+              "voteCount": null
+            },
+            {
+              "__typename": "PostPollOption",
+              "activeCommunityMemberCount": null,
+              "id": "00000003",
+              "imageUrl": null,
+              "text": "Option three",
+              "voteCount": null
+            }
+          ],
+          "selectedOptionId": null,
+          "totalVoteCount": 0,
+          "votingEndsAt": "2026-11-27T04:44:04.568000+0000"
+        },
+        "postEventInfo": null,
+        "postStats": {
+          "__typename": "PostStatsPublic",
+          "shareAllTotal": 0
+        },
+        "postStatsPrivate": {
+          "__typename": "PostStats",
+          "viewCountTotals": null
+        },
+        "removedByCategory": null,
+        "score": 1,
+        "subreddit": {
+          "__typename": "Subreddit",
+          "activeCount": 0,
+          "allowedMediaInComments": null,
+          "allowedPostTypes": [
+            "LINK",
+            "IMAGE",
+            "TEXT",
+            "SPOILER",
+            "POLL",
+            "GALLERY"
+          ],
+          "authorFlair": {
+            "__typename": "AuthorFlair",
+            "richtext": null,
+            "template": {
+              "__typename": "FlairTemplate",
+              "allowableContent": "ALL",
+              "backgroundRGBA": "#FFD635FF",
+              "id": "d704a90e-5769-11eb-af62-0e3231e3aff5",
+              "isEditable": false,
+              "isModOnly": true,
+              "maxEmojis": 10,
+              "richtext": null,
+              "text": "Awarder",
+              "textColor": "DARK",
+              "type": "text"
+            },
+            "text": "Awarder",
+            "textColor": "DARK",
+            "type": "text"
+          },
+          "authorFlairSettings": {
+            "__typename": "AuthorFlairSettings",
+            "isEnabled": true,
+            "isSelfAssignable": false
+          },
+          "communityPermissions": {
+            "__typename": "CommunityPermissions",
+            "isAppearanceEditingAllowed": false,
+            "isAutoModConfigReadAllowed": false,
+            "isAutoModConfigWriteAllowed": false,
+            "isChatChannelModOnlyReadAllowed": false,
+            "isChatChannelModOnlyWriteAllowed": false,
+            "isChatChannelReadAllowed": false,
+            "isChatChannelWriteAllowed": false,
+            "isModLogReadAllowed": false,
+            "isModMailAdminDiscussionsReadAllowed": false,
+            "isModMailAdminDiscussionsWriteAllowed": false,
+            "isModMailModDiscussionsReadAllowed": false,
+            "isModMailModDiscussionsWriteAllowed": false,
+            "isModMailModNoteReadAllowed": false,
+            "isModMailModNoteWriteAllowed": false,
+            "isModMailSubredditMessagesReadAllowed": false,
+            "isModMailSubredditMessagesWriteAllowed": false,
+            "isModMailUserMessagesReadAllowed": false,
+            "isModMailUserMessagesWriteAllowed": false,
+            "isModRemovedContentReadAllowed": false,
+            "isUserModNoteReadAllowed": false,
+            "isUserModNoteWriteAllowed": false,
+            "isWidgetEditingAllowed": false
+          },
+          "communityStatus": null,
+          "createdAt": "2021-01-15T19:28:00.908000+0000",
+          "description": {
+            "__typename": "Content",
+            "markdown": "My own Subreddit"
+          },
+          "detectedLanguage": "en",
+          "featureVariants": [
+            {
+              "__typename": "SubredditFeatureVariant",
+              "experimentName": "mod_guide_subreddit_rollout",
+              "id": "22351",
+              "name": "enabled",
+              "version": "4"
+            }
+          ],
+          "id": "t5_000009",
+          "interstitialWarningMessage": null,
+          "isChatPostCreationAllowed": false,
+          "isChatPostFeatureEnabled": false,
+          "isCommentingRestricted": false,
+          "isContributor": true,
+          "isCrosspostDestination": true,
+          "isCrosspostSource": false,
+          "isEmojisEnabled": false,
+          "isFavorite": false,
+          "isMediaInCommentsSettingShown": true,
+          "isMuted": false,
+          "isNsfw": false,
+          "isPostingRestricted": true,
+          "isPredictionAllowed": false,
+          "isPredictionsTournamentAllowed": false,
+          "isQuarantined": false,
+          "isSubredditChannelsEnabled": {
+            "__typename": "SubredditChannelsEnabledByType",
+            "isChatEnabled": false,
+            "isPostEnabled": false
+          },
+          "isSubscribed": true,
+          "isThumbnailsEnabled": true,
+          "isUserBanned": false,
+          "modPermissions": null,
+          "name": "TestSubreddit",
+          "notificationLevel": "LOW",
+          "path": "/r/TestSubreddit/",
+          "postFlairSettings": {
+            "__typename": "PostFlairSettings",
+            "isEnabled": true,
+            "isSelfAssignable": true
+          },
+          "predictionLeaderboardEntryType": "IN_FEED",
+          "prefixedName": "r/TestSubreddit",
+          "publicDescriptionText": "My own Subreddit",
+          "quarantineMessage": null,
+          "styles": {
+            "__typename": "SubredditStyles",
+            "bannerBackgroundColor": null,
+            "bannerBackgroundImage": null,
+            "icon": null,
+            "legacyBannerBackgroundImage": null,
+            "legacyIcon": null,
+            "legacyPrimaryColor": null,
+            "mobileBannerImage": null,
+            "primaryColor": null
+          },
+          "submitText": "",
+          "subscribersCount": 2,
+          "suggestedCommentSort": null,
+          "tippingStatus": null,
+          "title": "houston_test_alt",
+          "type": "PRIVATE",
+          "yearInReviewSettings": {
+            "__typename": "YearInReviewSettings",
+            "isEligible": false,
+            "isEnabled": false
+          }
+        },
+        "suggestedCommentSort": null,
+        "thumbnail": null,
+        "title": "Poll",
+        "tombstone": null,
+        "translatedLanguage": null,
+        "trend": null,
+        "upvoteRatio": 1,
+        "url": "https://www.reddit.com/r/TestSubreddit/comments/0000008/poll/",
+        "voteState": "NONE"
+      }
+    },
+    "extensions": {
+      "traceID": "9e15c7277c8f2627d78bc1108fa6ab1f"
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "SubredditFeedSdui",
+  "variables": {
+    "adContextInput": {
+      "appTrackingTransparencyStatus": "RESTRICTED",
+      "clientSignalSessionData": {
+        "adsSeenCount": 2,
+        "sessionStartTime": "2026-11-24T15:18:19.437189+0000",
+        "totalPostsSeenCount": 9
+      },
+      "deviceAdId": "00000000-0000-0000-0000-000000000000",
+      "displaySource": "ONBOARDING",
+      "feedSlotIndexData": {
+        "adsSeenCount": 0,
+        "feedCorrelationId": "ECC44CE1-EBD9-49E5-9267-C9B5459A5E8A",
+        "postsSeenCount": 0
+      },
+      "forceAds": {},
+      "layout": "CARD"
+    },
+    "feedContextInput": {
+      "enabledFeatures": [],
+      "experimentOverrides": [
+        {
+          "experimentName": "polls_in_feeds_ios",
+          "experimentVariant": "enabled"
+        }
+      ],
+      "filterPosts": [],
+      "layout": "CARD",
+      "navigationSessionId": "00000000-0000-4000-8000-000000000000",
+      "recentlyCreatedPost": "",
+      "themeMode": "DARK"
+    },
+    "includeAuthorProfileExemptedExperiments": true,
+    "includeCarouselCommunityRecommendations": true,
+    "includeCommentCTA": false,
+    "includeCommunityRecommendations": true,
+    "includeContentForwardCommunityRecommendations": true,
+    "includeFeedAIInfo": false,
+    "includeFeedTrend": false,
+    "includeInterestTags": false,
+    "includeIsCrosspostable": true,
+    "includeLinkedComment": true,
+    "includeLinkTitle": false,
+    "includeMediaAuth": false,
+    "includeOnboardingFeedUnit": false,
+    "includePlaybackMp4s": true,
+    "includePodcast": false,
+    "includePollsInFeeds": true,
+    "includePostCarousel": false,
+    "includePostPreviewComponent": false,
+    "includePostPreviewContent": false,
+    "includePostPreviewTrend": false,
+    "includePostStatsCell": true,
+    "includeProfileFeedElements": false,
+    "includeProfileFeedUpsellUnit": false,
+    "includePublisherAttribution": false,
+    "includeRankedCommunityFeedElement": false,
+    "includeRankingMetadata": false,
+    "includeRepostCount": true,
+    "includeRepostInnerPostType": true,
+    "includeSearchTrendingFeedUnit": false,
+    "includeTaxonomyTopicsFeedElement": false,
+    "includeTopicGroupFeedElement": false,
+    "includeVideoRecommendationsCarousel": false,
+    "isLoggedIn": true,
+    "mobileContextInput": {
+      "autoplay": true
+    },
+    "skipVerificationStatus": false,
+    "sort": "BEST",
+    "subredditName": "TestSubreddit"
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "0b4c990579233fff26215d822bef88e8a1db39ee670a3025fd6864e930e82477"
+    }
+  }
+}

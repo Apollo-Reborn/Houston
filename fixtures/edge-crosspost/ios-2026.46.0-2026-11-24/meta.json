@@ -1,0 +1,106 @@
+{
+  "source": {
+    "client": "ios",
+    "version": "2026.46.0"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "cf.gql-fed.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-PostInfoByIdComments.request.json",
+      "response": "01-PostInfoByIdComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-PostInfoByIdComments.request.json",
+      "response": "02-PostInfoByIdComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-PostInfoById.request.json",
+      "response": "03-PostInfoById.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-PostDetailComponents.request.json",
+      "response": "04-PostDetailComponents.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "05-PostDetailComponents.request.json",
+      "response": "05-PostDetailComponents.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "06-PostInfoByIdComments.request.json",
+      "response": "06-PostInfoByIdComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "07-PostInfoByIdComments.request.json",
+      "response": "07-PostInfoByIdComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "08-PostInfoById.request.json",
+      "response": "08-PostInfoById.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-0000004.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/0000004.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=top"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "82",
+        "x-ratelimit-remaining": "18.0",
+        "x-ratelimit-reset": "403"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/user-user_3-about.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/user/user_3/about.json",
+        "query": "api_type=json&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "83",
+        "x-ratelimit-remaining": "17.0",
+        "x-ratelimit-reset": "403"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-0000023.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/0000023.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=top"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "86",
+        "x-ratelimit-remaining": "14.0",
+        "x-ratelimit-reset": "401"
+      }
+    }
+  ]
+}

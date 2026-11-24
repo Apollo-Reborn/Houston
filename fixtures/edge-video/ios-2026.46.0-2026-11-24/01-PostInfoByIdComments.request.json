@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "PostInfoByIdComments",
+  "variables": {
+    "callerContext": {
+      "referrer": "SEO"
+    },
+    "count": 200,
+    "fetchAdEligibility": true,
+    "fetchForestLevelPostInfo": true,
+    "id": "t3_000004",
+    "includeAnnotationTypes": [],
+    "includeCommentAIDisclosure": false,
+    "includeCommentAIInfoSheetContent": false,
+    "includeCommentAnnotations": false,
+    "includeCommentAwardings": true,
+    "includeCommentSourceLanguage": false,
+    "includeCommentStats": true,
+    "includeCommentTombstone": true,
+    "includeConversationSummary": false,
+    "includeCurrentUserAwards": false,
+    "includeDeletedPostSharePermalink": false,
+    "includePlaybackMp4s": true,
+    "includePostVisits": false,
+    "includeSizedCommentAvatar": false,
+    "isPostModeratable": true,
+    "isTruncatedFetch": true,
+    "maxDepth": 10,
+    "pdpConsistencyToken": "00000000-0000-4000-8000-000000000000",
+    "truncate": 8
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "20082dd8bfc1fdaa56d59699e3be1dd0a6230a405bb0d0782f20d3f95e05afc9"
+    }
+  }
+}

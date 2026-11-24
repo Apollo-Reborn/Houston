@@ -1,0 +1,35 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "SubredditsForNames",
+  "variables": {
+    "featureVariantNames": [
+      "mod_guide_subreddit_rollout"
+    ],
+    "includeCommunityPermissions": true,
+    "includeCommunityStats": true,
+    "includeContentRecommendations": false,
+    "includeFeatureVariants": true,
+    "includeManuallyExposedFeatureVariants": true,
+    "manuallyExposedFeatureVariantNames": [
+      "cbf_nov26_apr27_subreddit_experiment_holdout",
+      "new_community_guidance_checklists_m1",
+      "member_invite_flow_recommendations"
+    ],
+    "names": [
+      "TestSubreddit"
+    ]
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "5350dc6a2c35da419f49a981620f2e01a5f285d6be58967dbbd396394091ee17"
+    }
+  }
+}

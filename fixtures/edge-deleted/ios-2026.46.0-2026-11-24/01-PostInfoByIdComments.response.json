@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-remaining": "745.0",
+    "x-ratelimit-reset": "576",
+    "x-ratelimit-used": "5"
+  },
+  "body": {
+    "data": {
+      "postInfoById": {
+        "__typename": "DeletedSubredditPost",
+        "commentCount": 0,
+        "commentForest": {
+          "__typename": "CommentForest",
+          "adEligibility": {
+            "__typename": "PostAdEligibility",
+            "adEligibility": "UNKNOWN",
+            "expiresAt": null
+          },
+          "appliedSort": "CONFIDENCE",
+          "pageInfo": {
+            "__typename": "CommentForestPageInfo",
+            "consistencyToken": null
+          },
+          "trees": []
+        },
+        "createdAt": "2026-11-24T04:52:41.351000+0000",
+        "discussionType": "COMMENT",
+        "editedAt": null,
+        "id": "t3_0000004",
+        "isSelfPost": true,
+        "isTranslatable": false,
+        "isTranslated": false,
+        "subreddit": {
+          "__typename": "Subreddit",
+          "id": "t5_000005",
+          "modPermissions": null,
+          "name": "TestSubreddit"
+        },
+        "suggestedCommentSort": null,
+        "title": "deleted post",
+        "url": "https://www.reddit.com/r/TestSubreddit/comments/0000004/deleted_post/"
+      }
+    },
+    "extensions": {
+      "traceID": "6f0550228abdd839fb693c51cd492976"
+    }
+  }
+}

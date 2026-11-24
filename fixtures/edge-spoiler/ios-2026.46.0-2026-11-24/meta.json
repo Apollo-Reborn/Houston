@@ -1,0 +1,69 @@
+{
+  "source": {
+    "client": "ios",
+    "version": "2026.46.0"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "cf.gql-fed.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-PostDetailComponents.request.json",
+      "response": "01-PostDetailComponents.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-PostInfoByIdComments.request.json",
+      "response": "02-PostInfoByIdComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-PostInfoByIdComments.request.json",
+      "response": "03-PostInfoByIdComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-PostInfoById.request.json",
+      "response": "04-PostInfoById.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-0000004.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/0000004.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=top"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "66",
+        "x-ratelimit-remaining": "34.0",
+        "x-ratelimit-reset": "427"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/user-houston_test_user-about.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/user/houston_test_user/about.json",
+        "query": "api_type=json&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "67",
+        "x-ratelimit-remaining": "33.0",
+        "x-ratelimit-reset": "427"
+      }
+    }
+  ]
+}

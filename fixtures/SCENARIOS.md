@@ -18,7 +18,7 @@ Reddit's Android app is optional: it pins its certificates.
 1. **Account:** the alt account, on every client in the capture. Note whether it's currently rate-limited (`--account-type api-key-free-ratelimited` or `api-key-free`).
 2. **Sort:** comments on **Best**, feeds on **Hot**, unless a scenario says otherwise. The iOS app sends Best as `CONFIDENCE`; Apollo's default comment sort may differ, so set it before you start.
 3. **Proxyman:** clear the session, so the export only holds this capture. SSL proxying must cover `gql-fed.reddit.com`, `cf.gql-fed.reddit.com`, `www.reddit.com` and `oauth.reddit.com`.
-4. **Targets:** pick the content from the targets list (below) and write its real IDs in `fixtures/targets.local.md` (gitignored), so every source of a scenario uses the same post, subreddit or user. Real IDs never go in this file.
+4. **Targets:** pick the content from the targets list (below) and write its real IDs in `fixtures/targets.local.json` (gitignored), so every source of a scenario uses the same post, subreddit or user. Real IDs never go in this file.
 5. **Cold start where the scenario says so:** force-quit the app first.
 6. **Wait for each screen to finish loading** before the next step. Don't touch anything a step doesn't mention: every tap fires more calls.
 

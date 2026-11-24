@@ -1,0 +1,46 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-remaining": "746.0",
+    "x-ratelimit-reset": "599",
+    "x-ratelimit-used": "4"
+  },
+  "body": {
+    "data": {
+      "postInfoById": {
+        "__typename": "SubredditPost",
+        "authorCommunityBadge": null,
+        "commentForest": {
+          "__typename": "CommentForest",
+          "adEligibility": {
+            "__typename": "PostAdEligibility",
+            "adEligibility": "UNKNOWN",
+            "expiresAt": null
+          },
+          "appliedSort": "CONFIDENCE",
+          "pageInfo": {
+            "__typename": "CommentForestPageInfo",
+            "consistencyToken": null
+          },
+          "trees": []
+        },
+        "id": "t3_0000004",
+        "isNsfw": true,
+        "subreddit": {
+          "__typename": "Subreddit",
+          "id": "t5_000005",
+          "isQuarantined": false,
+          "name": "TestSubreddit",
+          "prefixedName": "r/TestSubreddit",
+          "tippingStatus": null,
+          "type": "PRIVATE"
+        },
+        "suggestedCommentSort": null
+      }
+    },
+    "extensions": {
+      "traceID": "724041946b8c37d99371dd3ecf4c42f9"
+    }
+  }
+}

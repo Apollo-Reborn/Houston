@@ -1,0 +1,461 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "8",
+    "x-ratelimit-remaining": "742.0",
+    "x-ratelimit-reset": "78"
+  },
+  "body": {
+    "data": {
+      "postInfoById": {
+        "__typename": "SubredditPost",
+        "authorCommunityBadge": null,
+        "authorFlair": {
+          "__typename": "AuthorFlair",
+          "richtext": null,
+          "template": {
+            "__typename": "FlairTemplate",
+            "allowableContent": "ALL",
+            "backgroundRGBA": "#FFD635FF",
+            "id": "d704a90e-5769-11eb-af62-0e3231e3aff5",
+            "isEditable": false,
+            "isModOnly": true,
+            "maxEmojis": 10,
+            "richtext": null,
+            "text": "Awarder",
+            "textColor": "DARK",
+            "type": "text"
+          },
+          "text": "Awarder",
+          "textColor": "DARK",
+          "type": "text"
+        },
+        "authorInfo": {
+          "__typename": "Redditor",
+          "accountType": "USER",
+          "attributes": {
+            "__typename": "RedditorAttributes",
+            "redditHandleInfo": {
+              "__typename": "RedditorHandleInfo",
+              "displayName": "houston_test_user",
+              "prefixedUsername": "u/houston_test_user",
+              "username": "houston_test_user"
+            },
+            "redditorType": "USER",
+            "verificationStatus": "NONE"
+          },
+          "displayName": "houston_test_user",
+          "id": "t2_000001",
+          "isBlocked": false,
+          "isCakeDayNow": false,
+          "profile": {
+            "__typename": "Profile",
+            "isNsfw": false,
+            "styles": {
+              "__typename": "ProfileStyles",
+              "legacyIcon": {
+                "__typename": "MediaSource",
+                "url": "[redacted]"
+              },
+              "legacyPrimaryColor": null
+            }
+          },
+          "profileExemptedExperiments": [],
+          "snoovatarIcon": null
+        },
+        "authorOnlyInfo": {
+          "__typename": "PostAuthorOnlyInfo",
+          "isReceivingPostReplies": true
+        },
+        "automatedFeedback": null,
+        "awardings": [],
+        "commentCount": 0,
+        "content": {
+          "__typename": "Content",
+          "markdown": "selftext in gallery post",
+          "preview": "selftext in gallery post",
+          "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"t\":\"selftext in gallery post\"}],\"e\":\"par\"}]}",
+          "richtextMedia": [],
+          "translationInfo": {
+            "__typename": "TranslationInfo",
+            "isTranslated": false,
+            "translatedLanguage": null
+          }
+        },
+        "createdAt": "2026-11-24T04:28:28.325000+0000",
+        "crosspostCount": null,
+        "crosspostRoot": null,
+        "crowdControlLevel": "OFF",
+        "devvit": null,
+        "discussionType": "COMMENT",
+        "distinguishedAs": null,
+        "domain": "reddit.com",
+        "editedAt": null,
+        "flair": null,
+        "gallery": {
+          "__typename": "PostGallery",
+          "items": [
+            {
+              "__typename": "PostGalleryItem",
+              "adEvents": null,
+              "adUrl": null,
+              "callToAction": null,
+              "caption": "first image has a caption",
+              "displayAddress": "[redacted]",
+              "id": "1103710085",
+              "media": {
+                "__typename": "ImageAsset",
+                "height": 1024,
+                "id": "houstonmedia0005",
+                "large": {
+                  "__typename": "MediaSource",
+                  "dimensions": {
+                    "__typename": "Dimensions",
+                    "height": 320,
+                    "width": 320
+                  },
+                  "url": "https://preview.redd.it/houstonmedia0005.png?width=320&auto=webp"
+                },
+                "medium": {
+                  "__typename": "MediaSource",
+                  "dimensions": {
+                    "__typename": "Dimensions",
+                    "height": 216,
+                    "width": 216
+                  },
+                  "url": "https://preview.redd.it/houstonmedia0005.png?width=216&auto=webp"
+                },
+                "mimetype": "image/png",
+                "obfuscated_large": null,
+                "obfuscated_medium": null,
+                "obfuscated_small": null,
+                "obfuscated_xlarge": null,
+                "obfuscated_xxlarge": null,
+                "obfuscated_xxxlarge": null,
+                "small": {
+                  "__typename": "MediaSource",
+                  "dimensions": {
+                    "__typename": "Dimensions",
+                    "height": 108,
+                    "width": 108
+                  },
+                  "url": "https://preview.redd.it/houstonmedia0005.png?width=108&auto=webp"
+                },
+                "status": "VALID",
+                "url": "https://i.redd.it/houstonmedia0005.png",
+                "width": 1024,
+                "xlarge": {
+                  "__typename": "MediaSource",
+                  "dimensions": {
+                    "__typename": "Dimensions",
+                    "height": 640,
+                    "width": 640
+                  },
+                  "url": "https://preview.redd.it/houstonmedia0005.png?width=640&auto=webp"
+                },
+                "xxlarge": {
+                  "__typename": "MediaSource",
+                  "dimensions": {
+                    "__typename": "Dimensions",
+                    "height": 960,
+                    "width": 960
+                  },
+                  "url": "https://preview.redd.it/houstonmedia0005.png?width=960&auto=webp"
+                },
+                "xxxlarge": null
+              },
+              "outboundUrl": "https://apolloreborn.app",
+              "overlayData": null,
+              "subcaptionStrikethrough": null
+            },
+            {
+              "__typename": "PostGalleryItem",
+              "adEvents": null,
+              "adUrl": null,
+              "callToAction": null,
+              "caption": null,
+              "displayAddress": null,
+              "id": "1103710086",
+              "media": {
+                "__typename": "ImageAsset",
+                "height": 1024,
+                "id": "houstonmedia0006",
+                "large": {
+                  "__typename": "MediaSource",
+                  "dimensions": {
+                    "__typename": "Dimensions",
+                    "height": 320,
+                    "width": 320
+                  },
+                  "url": "https://preview.redd.it/houstonmedia0006.png?width=320&auto=webp"
+                },
+                "medium": {
+                  "__typename": "MediaSource",
+                  "dimensions": {
+                    "__typename": "Dimensions",
+                    "height": 216,
+                    "width": 216
+                  },
+                  "url": "https://preview.redd.it/houstonmedia0006.png?width=216&auto=webp"
+                },
+                "mimetype": "image/png",
+                "obfuscated_large": null,
+                "obfuscated_medium": null,
+                "obfuscated_small": null,
+                "obfuscated_xlarge": null,
+                "obfuscated_xxlarge": null,
+                "obfuscated_xxxlarge": null,
+                "small": {
+                  "__typename": "MediaSource",
+                  "dimensions": {
+                    "__typename": "Dimensions",
+                    "height": 108,
+                    "width": 108
+                  },
+                  "url": "https://preview.redd.it/houstonmedia0006.png?width=108&auto=webp"
+                },
+                "status": "VALID",
+                "url": "https://i.redd.it/houstonmedia0006.png",
+                "width": 1024,
+                "xlarge": {
+                  "__typename": "MediaSource",
+                  "dimensions": {
+                    "__typename": "Dimensions",
+                    "height": 640,
+                    "width": 640
+                  },
+                  "url": "https://preview.redd.it/houstonmedia0006.png?width=640&auto=webp"
+                },
+                "xxlarge": {
+                  "__typename": "MediaSource",
+                  "dimensions": {
+                    "__typename": "Dimensions",
+                    "height": 960,
+                    "width": 960
+                  },
+                  "url": "https://preview.redd.it/houstonmedia0006.png?width=960&auto=webp"
+                },
+                "xxxlarge": null
+              },
+              "outboundUrl": null,
+              "overlayData": null,
+              "subcaptionStrikethrough": null
+            }
+          ]
+        },
+        "id": "t3_000000a",
+        "isActiveComments": false,
+        "isArchived": false,
+        "isAuthorBlocked": false,
+        "isCommercialCommunication": false,
+        "isContestMode": false,
+        "isCreatedFromAdsUi": false,
+        "isCrosspostable": false,
+        "isCrowdControlFilterEnabled": false,
+        "isFollowed": false,
+        "isGildable": false,
+        "isHidden": false,
+        "isLocked": false,
+        "isNsfw": false,
+        "isOriginalContent": false,
+        "isOwnPost": true,
+        "isPollIncluded": false,
+        "isSaved": false,
+        "isScoreHidden": false,
+        "isSelfPost": false,
+        "isSpoiler": false,
+        "isStickied": false,
+        "isTextEditable": true,
+        "isThumbnailEnabled": true,
+        "isTranslatable": false,
+        "isTranslated": false,
+        "languageCode": "und",
+        "linkedComment": null,
+        "liveCommentsWebsocket": "wss://k8s-lb.wss.redditmedia.com/link/000000a",
+        "media": null,
+        "moderationInfo": null,
+        "outboundLink": {
+          "__typename": "OutboundLink",
+          "expiresAt": "2026-11-24T07:08:41.585398+0000",
+          "url": "https://www.reddit.com/gallery/000000a"
+        },
+        "permalink": "/r/TestSubreddit/comments/000000a/gallery_post/",
+        "poll": null,
+        "postEventInfo": null,
+        "postStats": {
+          "__typename": "PostStatsPublic",
+          "shareAllTotal": 0
+        },
+        "postStatsPrivate": {
+          "__typename": "PostStats",
+          "viewCountTotals": {
+            "__typename": "CreatorStatsTotals",
+            "totalCount": 14
+          }
+        },
+        "removedByCategory": null,
+        "score": 1,
+        "subreddit": {
+          "__typename": "Subreddit",
+          "activeCount": 0,
+          "allowedMediaInComments": null,
+          "allowedPostTypes": [
+            "LINK",
+            "IMAGE",
+            "TEXT",
+            "SPOILER",
+            "POLL",
+            "GALLERY"
+          ],
+          "authorFlair": {
+            "__typename": "AuthorFlair",
+            "richtext": null,
+            "template": {
+              "__typename": "FlairTemplate",
+              "allowableContent": "ALL",
+              "backgroundRGBA": "#FFD635FF",
+              "id": "d704a90e-5769-11eb-af62-0e3231e3aff5",
+              "isEditable": false,
+              "isModOnly": true,
+              "maxEmojis": 10,
+              "richtext": null,
+              "text": "Awarder",
+              "textColor": "DARK",
+              "type": "text"
+            },
+            "text": "Awarder",
+            "textColor": "DARK",
+            "type": "text"
+          },
+          "authorFlairSettings": {
+            "__typename": "AuthorFlairSettings",
+            "isEnabled": true,
+            "isSelfAssignable": false
+          },
+          "communityPermissions": {
+            "__typename": "CommunityPermissions",
+            "isAppearanceEditingAllowed": false,
+            "isAutoModConfigReadAllowed": false,
+            "isAutoModConfigWriteAllowed": false,
+            "isChatChannelModOnlyReadAllowed": false,
+            "isChatChannelModOnlyWriteAllowed": false,
+            "isChatChannelReadAllowed": false,
+            "isChatChannelWriteAllowed": false,
+            "isModLogReadAllowed": false,
+            "isModMailAdminDiscussionsReadAllowed": false,
+            "isModMailAdminDiscussionsWriteAllowed": false,
+            "isModMailModDiscussionsReadAllowed": false,
+            "isModMailModDiscussionsWriteAllowed": false,
+            "isModMailModNoteReadAllowed": false,
+            "isModMailModNoteWriteAllowed": false,
+            "isModMailSubredditMessagesReadAllowed": false,
+            "isModMailSubredditMessagesWriteAllowed": false,
+            "isModMailUserMessagesReadAllowed": false,
+            "isModMailUserMessagesWriteAllowed": false,
+            "isModRemovedContentReadAllowed": false,
+            "isUserModNoteReadAllowed": false,
+            "isUserModNoteWriteAllowed": false,
+            "isWidgetEditingAllowed": false
+          },
+          "communityStatus": null,
+          "createdAt": "2021-01-15T19:28:00.908000+0000",
+          "description": {
+            "__typename": "Content",
+            "markdown": "My own Subreddit"
+          },
+          "detectedLanguage": "en",
+          "featureVariants": [
+            {
+              "__typename": "SubredditFeatureVariant",
+              "experimentName": "mod_guide_subreddit_rollout",
+              "id": "22351",
+              "name": "enabled",
+              "version": "4"
+            }
+          ],
+          "id": "t5_00000e",
+          "interstitialWarningMessage": null,
+          "isChatPostCreationAllowed": false,
+          "isChatPostFeatureEnabled": false,
+          "isCommentingRestricted": false,
+          "isContributor": true,
+          "isCrosspostDestination": true,
+          "isCrosspostSource": false,
+          "isEmojisEnabled": false,
+          "isFavorite": false,
+          "isMediaInCommentsSettingShown": true,
+          "isMuted": false,
+          "isNsfw": false,
+          "isPostingRestricted": true,
+          "isPredictionAllowed": false,
+          "isPredictionsTournamentAllowed": false,
+          "isQuarantined": false,
+          "isSubredditChannelsEnabled": {
+            "__typename": "SubredditChannelsEnabledByType",
+            "isChatEnabled": false,
+            "isPostEnabled": false
+          },
+          "isSubscribed": true,
+          "isThumbnailsEnabled": true,
+          "isUserBanned": false,
+          "modPermissions": null,
+          "name": "TestSubreddit",
+          "notificationLevel": "LOW",
+          "path": "/r/TestSubreddit/",
+          "postFlairSettings": {
+            "__typename": "PostFlairSettings",
+            "isEnabled": true,
+            "isSelfAssignable": true
+          },
+          "predictionLeaderboardEntryType": "IN_FEED",
+          "prefixedName": "r/TestSubreddit",
+          "publicDescriptionText": "My own Subreddit",
+          "quarantineMessage": null,
+          "styles": {
+            "__typename": "SubredditStyles",
+            "bannerBackgroundColor": null,
+            "bannerBackgroundImage": null,
+            "icon": null,
+            "legacyBannerBackgroundImage": null,
+            "legacyIcon": null,
+            "legacyPrimaryColor": null,
+            "mobileBannerImage": null,
+            "primaryColor": null
+          },
+          "submitText": "",
+          "subscribersCount": 2,
+          "suggestedCommentSort": null,
+          "tippingStatus": null,
+          "title": "houston_test_alt",
+          "type": "PRIVATE",
+          "yearInReviewSettings": {
+            "__typename": "YearInReviewSettings",
+            "isEligible": false,
+            "isEnabled": false
+          }
+        },
+        "suggestedCommentSort": null,
+        "thumbnail": {
+          "__typename": "MediaSource",
+          "dimensions": {
+            "__typename": "Dimensions",
+            "height": 140,
+            "width": 140
+          },
+          "url": "https://preview.redd.it/houstonmedia0005.png?width=140&height=140&auto=webp"
+        },
+        "title": "gallery post",
+        "tombstone": null,
+        "translatedLanguage": null,
+        "trend": null,
+        "upvoteRatio": 1,
+        "url": "https://www.reddit.com/gallery/000000a",
+        "voteState": "UP"
+      }
+    },
+    "extensions": {
+      "traceID": "e3b05eb33d3a9f48a9389e5cb4dfa167"
+    }
+  }
+}

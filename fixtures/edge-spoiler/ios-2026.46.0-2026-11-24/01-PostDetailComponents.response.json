@@ -1,0 +1,48 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-remaining": "741.0",
+    "x-ratelimit-reset": "595",
+    "x-ratelimit-used": "9"
+  },
+  "body": {
+    "data": {
+      "postInfoById": {
+        "__typename": "SubredditPost",
+        "detailComponents": {
+          "__typename": "DetailComponents",
+          "components": {
+            "__typename": "FeedElementConnection",
+            "edges": [
+              {
+                "__typename": "FeedElementEdge",
+                "node": {
+                  "__typename": "CommentForestPlaceholderFeedElement",
+                  "id": "t3_0000004_comment_forest"
+                }
+              }
+            ],
+            "pageInfo": {
+              "__typename": "PageInfo",
+              "endCursor": "",
+              "hasNextPage": false
+            }
+          },
+          "configuration": {
+            "__typename": "DetailComponentsConfig",
+            "isCommentsInfiniteScrollEnabled": true
+          }
+        },
+        "subreddit": {
+          "__typename": "Subreddit",
+          "id": "t5_000005",
+          "name": "TestSubreddit"
+        }
+      }
+    },
+    "extensions": {
+      "traceID": "c0a1eef6dd565f8ccb29397b8999f3a8"
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "source": {
+    "client": "ios",
+    "version": "2026.46.0"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "cf.gql-fed.reddit.com",
+    "oauth.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-PostInfoByIdComments.request.json",
+      "response": "01-PostInfoByIdComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-PostDetailComponents.request.json",
+      "response": "02-PostDetailComponents.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-PostInfoByIdComments.request.json",
+      "response": "03-PostInfoByIdComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-PostInfoById.request.json",
+      "response": "04-PostInfoById.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "05-PostInfoByIdComments.request.json",
+      "response": "05-PostInfoByIdComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "06-PostInfoByIdComments.request.json",
+      "response": "06-PostInfoByIdComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-0000004.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/0000004.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "20",
+        "x-ratelimit-remaining": "80.0",
+        "x-ratelimit-reset": "423"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/user-user_1-about.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/user/user_1/about.json",
+        "query": "api_type=json&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "21",
+        "x-ratelimit-remaining": "79.0",
+        "x-ratelimit-reset": "422"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-morechildren.json",
+      "request": {
+        "method": "POST",
+        "host": "oauth.reddit.com",
+        "path": "/api/morechildren.json",
+        "query": "",
+        "form": {
+          "api_type": "json",
+          "children": "00000000000am",
+          "id": "t1_00000000000am",
+          "limit_children": "0",
+          "link_id": "t3_0000004",
+          "raw_json": "1",
+          "sort": "best"
+        }
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "30",
+        "x-ratelimit-remaining": "70.0",
+        "x-ratelimit-reset": "418"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-morechildren-2.json",
+      "request": {
+        "method": "POST",
+        "host": "oauth.reddit.com",
+        "path": "/api/morechildren.json",
+        "query": "",
+        "form": {
+          "api_type": "json",
+          "children": "00000000000a8,00000000000ab,00000000000dn,00000000000ae,00000000000ah,00000000000bw,00000000000b8,00000000000c5,00000000000b3,00000000000az,00000000000bb,00000000000bz,00000000000bf,00000000000bi,00000000000b1,00000000000b5,00000000000bk,00000000000cc,00000000000c2,00000000000c9,00000000000d4,00000000000bq,00000000000bo,00000000000bu,00000000000do,00000000000cg,00000000000d6,00000000000ci,00000000000d9,00000000000d0,00000000000ck,00000000000cu,00000000000ce",
+          "id": "t1_00000000000a8",
+          "limit_children": "0",
+          "link_id": "t3_0000004",
+          "raw_json": "1",
+          "sort": "best"
+        }
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "34",
+        "x-ratelimit-remaining": "66.0",
+        "x-ratelimit-reset": "343"
+      }
+    }
+  ]
+}

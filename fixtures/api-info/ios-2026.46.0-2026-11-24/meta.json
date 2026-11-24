@@ -1,0 +1,92 @@
+{
+  "source": {
+    "client": "ios",
+    "version": "2026.46.0"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "cf.gql-fed.reddit.com",
+    "oauth.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-FeedPostDetailsByIds.request.json",
+      "response": "01-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-FeedPostDetailsByIds.request.json",
+      "response": "02-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-FeedPostDetailsByIds.request.json",
+      "response": "03-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-PostInfoById.request.json",
+      "response": "04-PostInfoById.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "05-PostInfoById.request.json",
+      "response": "05-PostInfoById.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "06-PostInfoById.request.json",
+      "response": "06-PostInfoById.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "07-PostInfoById.request.json",
+      "response": "07-PostInfoById.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "08-PostInfoById.request.json",
+      "response": "08-PostInfoById.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "09-PostInfoById.request.json",
+      "response": "09-PostInfoById.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "10-PostInfoById.request.json",
+      "response": "10-PostInfoById.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "11-PostInfoById.request.json",
+      "response": "11-PostInfoById.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "12-PostInfoById.request.json",
+      "response": "12-PostInfoById.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-info.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/api/info.json",
+        "query": "id=t3_0000004,t3_0000005,t3_0000007,t3_0000006,t3_000000l,t3_000000c,t3_000000k,t3_000000m,t3_0000008"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "94",
+        "x-ratelimit-remaining": "6.0",
+        "x-ratelimit-reset": "220"
+      }
+    }
+  ]
+}
