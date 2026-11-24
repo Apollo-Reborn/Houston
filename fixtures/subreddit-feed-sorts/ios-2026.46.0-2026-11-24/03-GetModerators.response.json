@@ -1,0 +1,31 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-remaining": "647.0",
+    "x-ratelimit-reset": "105",
+    "x-ratelimit-used": "103"
+  },
+  "body": {
+    "data": {
+      "subredditInfoByName": {
+        "__typename": "Subreddit",
+        "id": "t5_000004",
+        "moderatorMembers": {
+          "__typename": "ModeratorMemberConnection",
+          "edges": [],
+          "pageInfo": {
+            "__typename": "PageInfo",
+            "endCursor": null,
+            "hasNextPage": false,
+            "hasPreviousPage": false,
+            "startCursor": null
+          }
+        }
+      }
+    },
+    "extensions": {
+      "traceID": "105ab331c6ee6ac1343c3a678f2187e2"
+    }
+  }
+}

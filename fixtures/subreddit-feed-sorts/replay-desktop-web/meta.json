@@ -1,0 +1,141 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "desktop-web"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com",
+    "oauth.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-SubredditFeedSdui.request.json",
+      "response": "01-SubredditFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-FeedPostDetailsByIds.request.json",
+      "response": "02-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-SubredditFeedSdui.request.json",
+      "response": "03-SubredditFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-FeedPostDetailsByIds.request.json",
+      "response": "04-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "05-SubredditFeedSdui.request.json",
+      "response": "05-SubredditFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "06-FeedPostDetailsByIds.request.json",
+      "response": "06-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "07-SubredditFeedSdui.request.json",
+      "response": "07-SubredditFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "08-FeedPostDetailsByIds.request.json",
+      "response": "08-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/r-oddlysatisfying-hot.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/r/oddlysatisfying/hot.json",
+        "query": "api_type=json&limit=25&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "10",
+        "x-ratelimit-remaining": "90.0",
+        "x-ratelimit-reset": "336"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/r-oddlysatisfying-hot-2.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/r/oddlysatisfying/hot.json",
+        "query": "api_type=json&limit=25&raw_json=1&after=t3_000001u"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "12",
+        "x-ratelimit-remaining": "88.0",
+        "x-ratelimit-reset": "333"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/r-oddlysatisfying-new.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/r/oddlysatisfying/new.json",
+        "query": "api_type=json&limit=25&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "14",
+        "x-ratelimit-remaining": "86.0",
+        "x-ratelimit-reset": "330"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/r-oddlysatisfying-top.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/r/oddlysatisfying/top.json",
+        "query": "api_type=json&limit=25&raw_json=1&t=week"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "15",
+        "x-ratelimit-remaining": "85.0",
+        "x-ratelimit-reset": "328"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/r-oddlysatisfying-about.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/r/oddlysatisfying/about.json",
+        "query": "api_type=json&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "16",
+        "x-ratelimit-remaining": "84.0",
+        "x-ratelimit-reset": "327"
+      }
+    }
+  ]
+}

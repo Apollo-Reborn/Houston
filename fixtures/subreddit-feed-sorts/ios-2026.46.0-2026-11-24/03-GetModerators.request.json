@@ -1,0 +1,21 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "GetModerators",
+  "variables": {
+    "subreddit": "oddlysatisfying",
+    "userName": "houston_test_user"
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "3bf48b095a0c97c1702433e7092d676aa4e0e3111719b3dbb493731378dd8fc5"
+    }
+  }
+}

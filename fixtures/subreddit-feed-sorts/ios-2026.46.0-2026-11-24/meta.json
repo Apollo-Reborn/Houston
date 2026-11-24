@@ -1,0 +1,129 @@
+{
+  "source": {
+    "client": "ios",
+    "version": "2026.46.0"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "cf.gql-fed.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-SubredditsForNames.request.json",
+      "response": "01-SubredditsForNames.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-FetchStructuredStyleAndWidgets.request.json",
+      "response": "02-FetchStructuredStyleAndWidgets.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-GetModerators.request.json",
+      "response": "03-GetModerators.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-SubredditFeedSdui.request.json",
+      "response": "04-SubredditFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "05-SubredditTaxonomyTopics.request.json",
+      "response": "05-SubredditTaxonomyTopics.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "06-GetCommunityHighlights.request.json",
+      "response": "06-GetCommunityHighlights.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "07-FeedPostDetailsByIds.request.json",
+      "response": "07-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "08-SubredditFeedSdui.request.json",
+      "response": "08-SubredditFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "09-SubredditFeedSdui.request.json",
+      "response": "09-SubredditFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "10-GetCommunityHighlights.request.json",
+      "response": "10-GetCommunityHighlights.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "11-FeedPostDetailsByIds.request.json",
+      "response": "11-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "12-SubredditFeedSdui.request.json",
+      "response": "12-SubredditFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "13-FeedPostDetailsByIds.request.json",
+      "response": "13-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "14-FeedPostDetailsByIds.request.json",
+      "response": "14-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "15-SubredditFeedSdui.request.json",
+      "response": "15-SubredditFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "16-GetCommunityHighlights.request.json",
+      "response": "16-GetCommunityHighlights.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "17-FeedPostDetailsByIds.request.json",
+      "response": "17-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "18-SubredditFeedSdui.request.json",
+      "response": "18-SubredditFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "19-SubredditFeedSdui.request.json",
+      "response": "19-SubredditFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "20-GetCommunityHighlights.request.json",
+      "response": "20-GetCommunityHighlights.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "21-FeedPostDetailsByIds.request.json",
+      "response": "21-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "22-SubredditFeedSdui.request.json",
+      "response": "22-SubredditFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "23-FeedPostDetailsByIds.request.json",
+      "response": "23-FeedPostDetailsByIds.response.json"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-remaining": "650.0",
+    "x-ratelimit-reset": "105",
+    "x-ratelimit-used": "100"
+  },
+  "body": {
+    "data": {
+      "subredditInfoByName": {
+        "__typename": "Subreddit",
+        "taxonomy": {
+          "__typename": "Taxonomy",
+          "taxonomyTopics": [
+            {
+              "__typename": "SubredditTaxonomyRelation",
+              "displayCopy": "#1 in Oddly Satisfying",
+              "taxonomyTopic": {
+                "__typename": "TaxonomyTopic",
+                "displayName": "Oddly Satisfying",
+                "id": "Oddly Satisfying"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "extensions": {
+      "traceID": "2438c35ba0de1c92f4a06bc44631f5b1"
+    }
+  }
+}

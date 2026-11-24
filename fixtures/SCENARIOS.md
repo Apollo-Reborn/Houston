@@ -80,17 +80,36 @@ Captured: `post-detail/ios-2026.46.0-2026-11-23` (Apollo used `sort=top` and the
 
 ### subreddit-feed
 
+The small subreddit on the app's default sort, with its sidebar.
+
+| Step | Reddit iOS app | Apollo |
+|---|---|---|
+| 1 | Open the small subreddit (search for it, don't come from the home feed) | Same |
+| 2 | Wait for the first page | Same |
+| 3 | Scroll until the second page loads, then stop | Same |
+
+Keep: `SubredditFeedSdui`, `FeedPostDetailsByIds`, `SubredditsForNames`, `FetchStructuredStyleAndWidgets` (sidebar), `GetModerators`, `GetCommunityHighlights`, `SubredditTaxonomyTopics`. Apollo: `/r/<sub>/best.json` (both pages), `about.json`.
+
+Captured: `subreddit-feed/ios-2026.46.0-2026-11-24`. The app's default subreddit sort is `BEST`.
+
+### subreddit-feed-sorts
+
+The busy subreddit: two pages of Hot, then New and Top for the week. Ads show up here, which the test subreddit doesn't have.
+
 | Step | Reddit iOS app | Apollo |
 |---|---|---|
 | 1 | Open the busy subreddit (search for it, don't come from the home feed) | Same |
-| 2 | Wait for the first page | Same |
+| 2 | Switch the sort to Hot; wait | Same |
 | 3 | Scroll until the second page loads, then stop | Same |
 | 4 | Switch the sort to New; wait | Same |
 | 5 | Switch the sort to Top → This Week; wait | Same |
 
-Keep: `SubredditFeedSdui`, `FeedPostDetailsByIds`, `SubredditsForNames`, `FetchStructuredStyleAndWidgets` (sidebar), `GetCommunityHighlights`. Apollo: `/r/<sub>/hot.json` (both pages), `new.json`, `top.json?t=week`, `about.json`.
+Keep: the same operations as `subreddit-feed`. Leave out the `PostInfoByIdComments` calls the app makes while you scroll: it prefetches comments for posts on screen. Apollo: `/r/<sub>/hot.json` (both pages), `new.json`, `top.json?t=week`, `about.json`.
 
-Fills the gaps: `SubredditFeedSdui`'s variables, and whether pages round-trip through the base64 cursor.
+Captured: `subreddit-feed-sorts/ios-2026.46.0-2026-11-24` (Reddit app only; the replay fetches Apollo's legacy replies). What it showed:
+- `sort` is `BEST`, `HOT`, `NEW` or `TOP`; Top's range is a separate `time` variable (`ALL`, `WEEK`, …). Switching to Top first fires a call with no `time`, then one with the range.
+- Page 2 adds `after` (the base64 fullname cursor) and `distance: 3`.
+- Ad units' feed IDs look like `t3_<id>-<uuid>`. `FeedPostDetailsByIds` rejects a batch that contains one, so only plain post IDs go in.
 
 ### home-feed
 

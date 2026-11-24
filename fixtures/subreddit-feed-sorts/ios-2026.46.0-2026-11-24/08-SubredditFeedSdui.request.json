@@ -1,0 +1,141 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "SubredditFeedSdui",
+  "variables": {
+    "adContextInput": {
+      "appTrackingTransparencyStatus": "RESTRICTED",
+      "clientSignalSessionData": {
+        "adsSeenCount": 2,
+        "sessionStartTime": "2026-11-24T14:57:01.968000+0000",
+        "totalPostsSeenCount": 17
+      },
+      "deviceAdId": "00000000-0000-0000-0000-000000000000",
+      "displaySource": "ONBOARDING",
+      "feedSlotIndexData": {
+        "adsSeenCount": 0,
+        "feedCorrelationId": "2FCD774C-DE87-4655-B3B3-7FFA36A1C344",
+        "postsSeenCount": 0
+      },
+      "forceAds": {},
+      "layout": "CARD"
+    },
+    "feedContextInput": {
+      "communityAnchorSource": "hourly_trending_discussion",
+      "enabledFeatures": [],
+      "experimentOverrides": [
+        {
+          "experimentName": "polls_in_feeds_ios",
+          "experimentVariant": "enabled"
+        }
+      ],
+      "filterPosts": [
+        "t3_000000c",
+        "t3_000000d",
+        "t3_000000e",
+        "t3_000000f",
+        "t3_000000g",
+        "t3_000000h",
+        "t3_000000i",
+        "t3_000000j",
+        "t3_000000k",
+        "t3_000000l",
+        "t3_000000m",
+        "t3_000000n",
+        "t3_000000o",
+        "t3_000000p",
+        "t3_000000q",
+        "t3_000000r",
+        "t3_000000s",
+        "t3_000000t",
+        "t3_000000u",
+        "t3_00000v",
+        "t3_000000w",
+        "t3_000000x",
+        "t3_000000y",
+        "t3_000000z",
+        "t3_0000010",
+        "t3_0000011",
+        "t3_0000012",
+        "t3_0000013",
+        "t3_0000014",
+        "t3_0000015",
+        "t3_0000016",
+        "t3_0000017",
+        "t3_0000018",
+        "t3_0000019",
+        "t3_000001a",
+        "t3_000001b",
+        "t3_000001c",
+        "t3_000001d",
+        "t3_000001e",
+        "t3_000001f",
+        "t3_000001g",
+        "t3_000001h",
+        "t3_000001i",
+        "t3_000001o",
+        "t3_000001p",
+        "t3_000001r",
+        "t3_0000021",
+        "t3_0000022",
+        "t3_000001k",
+        "t3_000001l"
+      ],
+      "layout": "CARD",
+      "navigationSessionId": "00000000-0000-4000-8000-000000000000",
+      "recentlyCreatedPost": "",
+      "themeMode": "DARK"
+    },
+    "includeAuthorProfileExemptedExperiments": true,
+    "includeCarouselCommunityRecommendations": true,
+    "includeCommentCTA": false,
+    "includeCommunityRecommendations": true,
+    "includeContentForwardCommunityRecommendations": true,
+    "includeFeedAIInfo": false,
+    "includeFeedTrend": false,
+    "includeInterestTags": false,
+    "includeIsCrosspostable": true,
+    "includeLinkedComment": true,
+    "includeLinkTitle": false,
+    "includeMediaAuth": false,
+    "includeOnboardingFeedUnit": false,
+    "includePlaybackMp4s": true,
+    "includePodcast": false,
+    "includePollsInFeeds": true,
+    "includePostCarousel": false,
+    "includePostPreviewComponent": false,
+    "includePostPreviewContent": false,
+    "includePostPreviewTrend": false,
+    "includePostStatsCell": true,
+    "includeProfileFeedElements": false,
+    "includeProfileFeedUpsellUnit": false,
+    "includePublisherAttribution": false,
+    "includeRankedCommunityFeedElement": false,
+    "includeRankingMetadata": false,
+    "includeRepostCount": true,
+    "includeRepostInnerPostType": true,
+    "includeSearchTrendingFeedUnit": false,
+    "includeTaxonomyTopicsFeedElement": false,
+    "includeTopicGroupFeedElement": false,
+    "includeVideoRecommendationsCarousel": false,
+    "isLoggedIn": true,
+    "mobileContextInput": {
+      "autoplay": true
+    },
+    "skipVerificationStatus": false,
+    "sort": "HOT",
+    "subredditName": "oddlysatisfying"
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "0b4c990579233fff26215d822bef88e8a1db39ee670a3025fd6864e930e82477"
+    }
+  }
+}

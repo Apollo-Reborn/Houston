@@ -1,0 +1,25 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "FetchStructuredStyleAndWidgets",
+  "variables": {
+    "headerIconSize": null,
+    "includeHeaderIcon": false,
+    "name": "oddlysatisfying",
+    "subredditIconSize": {
+      "width": 256
+    }
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "22090e17338fcc31f3b7a43d95fc18d0c16fe8d03205d026e3c7d1ef76e78553"
+    }
+  }
+}
