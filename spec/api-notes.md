@@ -63,7 +63,7 @@ Sources: the Reddit iOS app 2026.46.0, captured 2026-11-23 and 2026-11-24, and r
   - a deleted comment is a separate `DeletedComment` type with `isRemoved: false` and `removedByCategory: "DELETED"`;
   - a comment removed by a moderator stays a `Comment` with `isRemoved: true`, `removedByCategory: "MODERATOR"`, and null author, content, flair and stats.
 
-  The legacy single-thread read leaves such a comment out when it has no replies, while GraphQL returns the tombstone.
+  A normal thread read leaves out a deleted or removed comment that has no replies: on the same post, `edge-edited`'s thread had only the live comments. Only a read focused on that comment (`focusedCommentContext`) returns the tombstone, where the legacy single-thread read returns an empty comment listing.
 - Edited posts and comments have `editedAt` set; nothing else changes.
 
 ## Search

@@ -2,7 +2,7 @@
 
 Houston translates the legacy Reddit API requests that [Apollo-Reborn](https://github.com/Apollo-Reborn/Apollo-Reborn) makes into calls to Reddit's GraphQL API, and renders the replies back into the legacy JSON Apollo expects. It's a pure Swift library: no networking, no hooks, nothing specific to Apollo. The app decides when to call it and makes the network calls itself.
 
-Status: phase 1, capturing fixtures. There's no translation code yet.
+Status: phase 2, the mapping spec ([`spec/README.md`](spec/README.md)), drafted. There's no translation code yet.
 
 ## Layout
 

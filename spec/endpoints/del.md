@@ -1,0 +1,22 @@
+# `/api/del`
+
+Deletes the user's own post or comment. Legacy form parameter: `id` (a fullname).
+
+## Calls
+
+| `id` | Mutation |
+|---|---|
+| `t1_…` | `DeleteComment` with `pk: <id>` |
+| `t3_…` | `DeletePost` with `pk: <id>` |
+
+`pk` is a top-level variable, not inside `input`. Replies carry `ok` and `errors`.
+
+## Reply
+
+`{}` on `ok: true` (`write-comment/ios-2026.46.0-2026-11-24/expected/api-del*.json`). On `ok: false`, decline.
+
+Store: drop the comment from its thread, or mark the post deleted.
+
+## Fixtures
+
+`write-comment/*` (two comment deletes, with Apollo's replies) and `write-submit/*` (a post delete; Apollo's own delete wasn't captured because its submit failed).
