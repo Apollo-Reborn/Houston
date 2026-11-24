@@ -1,0 +1,167 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "250",
+    "x-ratelimit-remaining": "500.0",
+    "x-ratelimit-reset": "188"
+  },
+  "body": {
+    "data": {
+      "identity": {
+        "__typename": "Identity",
+        "createdAt": "2020-01-01T00:00:00.000000+0000",
+        "email": "[redacted]",
+        "inbox": {
+          "__typename": "Inbox",
+          "unreadCount": 0
+        },
+        "isEmailPermissionRequired": false,
+        "isEmailVerified": true,
+        "isForcePasswordReset": false,
+        "isModerator": false,
+        "isNameEditable": false,
+        "isPasswordSet": true,
+        "isPermanentlySuspended": false,
+        "isSubredditCreationAllowed": true,
+        "isSuspended": false,
+        "linkedIdentities": [],
+        "modMail": {
+          "__typename": "ModMail",
+          "isUnread": false
+        },
+        "paymentSubscriptions": [],
+        "phoneNumber": {
+          "__typename": "[redacted]",
+          "code": null,
+          "number": null
+        },
+        "preferences": {
+          "__typename": "IdentityPreferences",
+          "isMachineTranslationImmersive": "ENABLED",
+          "isTopKarmaSubredditsShown": true,
+          "preferredLanguages": [
+            "en-US"
+          ]
+        },
+        "redditor": {
+          "__typename": "Redditor",
+          "accountType": "USER",
+          "attributes": {
+            "__typename": "RedditorAttributes",
+            "isActionNeeded": false,
+            "redditHandleInfo": {
+              "__typename": "RedditorHandleInfo",
+              "displayName": "houston_test_user",
+              "prefixedUsername": "u/houston_test_user",
+              "username": "houston_test_user"
+            },
+            "redditorType": "USER",
+            "verificationStatus": "NONE"
+          },
+          "id": "t2_000001",
+          "isAcceptingChats": true,
+          "isAcceptingFollowers": true,
+          "isAcceptingPMs": false,
+          "isBlocked": false,
+          "isEmployee": false,
+          "isVerified": true,
+          "karma": {
+            "__typename": "Karma",
+            "fromComments": 0,
+            "fromPosts": 1,
+            "total": 1
+          },
+          "name": "houston_test_user",
+          "profile": {
+            "__typename": "Profile",
+            "allowedMediaInComments": [
+              "STATIC",
+              "ANIMATED",
+              "VIDEO"
+            ],
+            "allowedPostTypes": [
+              "LINK",
+              "IMAGE",
+              "VIDEO",
+              "TEXT",
+              "SPOILER",
+              "POLL",
+              "GALLERY"
+            ],
+            "communityIcon": "",
+            "description": null,
+            "id": "t5_000002",
+            "isCommentingRestricted": false,
+            "isContributor": false,
+            "isDefaultBanner": true,
+            "isDefaultIcon": true,
+            "isNsfw": false,
+            "isPostingRestricted": true,
+            "isQuarantined": false,
+            "isSubscribed": false,
+            "isUserBanned": false,
+            "modPermissions": {
+              "__typename": "ModPermissions",
+              "isAccessEnabled": true,
+              "isAllAllowed": true,
+              "isChannelsEditingAllowed": true,
+              "isChatConfigEditingAllowed": true,
+              "isChatOperator": true,
+              "isCommunityChatEditingAllowed": true,
+              "isConfigEditingAllowed": true,
+              "isFlairEditingAllowed": false,
+              "isMailEditingAllowed": true,
+              "isPostEditingAllowed": true,
+              "isWikiEditingAllowed": true
+            },
+            "moderatorsInfo": {
+              "__typename": "RedditorInfoConnection",
+              "edges": [
+                {
+                  "__typename": "RedditorInfoEdge",
+                  "node": {
+                    "__typename": "Redditor",
+                    "id": "t2_000001"
+                  }
+                }
+              ]
+            },
+            "name": "u_houston_test_user",
+            "path": "/user/houston_test_user/",
+            "postFlairSettings": {
+              "__typename": "PostFlairSettings",
+              "isEnabled": true,
+              "isSelfAssignable": false
+            },
+            "prefixedName": "u/houston_test_user",
+            "publicDescriptionText": null,
+            "styles": {
+              "__typename": "ProfileStyles",
+              "icon": "[redacted]",
+              "legacyIcon": {
+                "__typename": "MediaSource",
+                "dimensions": {
+                  "__typename": "Dimensions",
+                  "height": 256,
+                  "width": 256
+                },
+                "url": "[redacted]"
+              },
+              "legacyPrimaryColor": null,
+              "profileBanner": null
+            },
+            "submitText": "",
+            "subscribersCount": 0,
+            "title": ""
+          },
+          "snoovatarIcon": null
+        },
+        "suspensionExpiresAt": null
+      }
+    },
+    "extensions": {
+      "traceID": "59cfda5aa481c7f2e0aa6713948a617d"
+    }
+  }
+}

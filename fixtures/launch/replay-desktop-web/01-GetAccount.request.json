@@ -1,0 +1,21 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "GetAccount",
+  "variables": {
+    "environment": "PRODUCTION",
+    "includeIsActionNeeded": true
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "d803fc080e5c056ed84b269ebf6497313a5fabb5cb32b9855431087c99ed2e9b"
+    }
+  }
+}

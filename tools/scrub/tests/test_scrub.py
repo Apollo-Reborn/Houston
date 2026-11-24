@@ -771,5 +771,60 @@ class CellGroupTextTest(unittest.TestCase):
             shutil.rmtree(tmp)
 
 
+class LaunchAndFeedGapsTest(unittest.TestCase):
+    ME = "realcaptureacct"
+
+    def scrubber(self):
+        return scrub.Scrubber({"accounts": [{"username": self.ME, "user_id": "t2_realme01"}]})
+
+    def test_fullname_glued_to_word(self):
+        sc = self.scrubber()
+        data = {"posts": [{"id": "t3_abc12345"}],
+                "carousel": [{"id": "CarouselVideoPostComponentt3_abc12345"},
+                             {"id": "CarouselVideoPostComponentt3_onlyhere9"}]}
+        sc.collect(data)
+        out = sc.scrub(data)
+        fake = out["posts"][0]["id"]
+        self.assertEqual(out["carousel"][0]["id"], "CarouselVideoPostComponent" + fake)
+        self.assertNotIn("onlyhere9", json.dumps(out))
+        findings = []
+        check._scan_string("CarouselVideoPostComponentt3_abc12345", "f", "$", findings, None)
+        self.assertEqual([x.label for x in findings], ["unscrubbed ID glued to a word"])
+        findings = []
+        check._scan_string(out["carousel"][0]["id"], "f", "$", findings, None)
+        check._scan_string("Eid_jYlfZZDRt6_abcde", "f", "$", findings, None)  # random token, not a word
+        self.assertEqual(findings, [])
+
+    def test_emoji_name_is_not_a_media_id(self):
+        sc = self.scrubber()
+        data = {"subreddit": {"name": "popculturechat", "prefixedName": "r/popculturechat",
+                              "communityStatus": {"emoji": {"name": "popculturechat",
+                                                            "url": "https://emoji.redditmedia.com/i7wzsqk6cjuf1_t5_5rj68d/popculturechat"}}},
+                "media": "https://i.redd.it/VWRkRiegQQq.gif", "previewMediaId": "VWRkRiegQQq"}
+        sc.collect(data)
+        out = sc.scrub(data)
+        self.assertEqual(out["subreddit"]["name"], "popculturechat")
+        self.assertEqual(out["subreddit"]["communityStatus"]["emoji"]["name"], "popculturechat")
+        self.assertIn("houstonmedia", out["subreddit"]["communityStatus"]["emoji"]["url"])
+        self.assertEqual(out["previewMediaId"] + ".gif", out["media"].rsplit("/", 1)[1])  # mixed-case IDs still map
+
+    def test_identity_profile_name_and_creation_time(self):
+        sc = self.scrubber()
+        ident = {"data": {"identity": {"__typename": "Identity", "createdAt": "2021-01-15T18:52:18.016000+0000",
+                 "redditor": {"__typename": "Redditor", "name": self.ME, "profile": {
+                     "__typename": "Profile", "name": "u_" + self.ME, "prefixedName": "u/" + self.ME}}}}}
+        about = {"kind": "t2", "data": {"name": self.ME, "created": 1610736738.0, "created_utc": 1610736738.0}}
+        other = {"kind": "t2", "data": {"name": "SomeoneElse", "created": 1610736738.0}}
+        for d in (ident, about, other):
+            sc.collect(d)
+        oi, oa, oo = (sc.scrub(d) for d in (ident, about, other))
+        i = oi["data"]["identity"]
+        self.assertEqual(i["createdAt"], "2020-01-01T00:00:00.000000+0000")
+        self.assertEqual(i["redditor"]["profile"]["name"], "u_houston_test_user")
+        self.assertEqual(oa["data"]["created"], scrub.FIXED_CREATED_EPOCH)
+        self.assertEqual(oa["data"]["created_utc"], scrub.FIXED_CREATED_EPOCH)
+        self.assertEqual(oo["data"]["created"], 1610736738.0)  # other people's dates are left alone
+
+
 if __name__ == "__main__":
     unittest.main()

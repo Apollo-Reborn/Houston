@@ -1,0 +1,197 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "252",
+    "x-ratelimit-remaining": "498.0",
+    "x-ratelimit-reset": "185"
+  },
+  "body": {
+    "data": {
+      "identity": {
+        "__typename": "Identity",
+        "followedRedditorsInfo": {
+          "__typename": "RedditorInfoConnection",
+          "edges": [],
+          "pageInfo": {
+            "__typename": "PageInfo",
+            "endCursor": null,
+            "hasNextPage": false
+          }
+        },
+        "redditor": {
+          "__typename": "Redditor",
+          "moderatedSubreddits": {
+            "__typename": "SubredditConnection",
+            "edges": [],
+            "pageInfo": {
+              "__typename": "PageInfo",
+              "endCursor": null,
+              "hasNextPage": false
+            }
+          }
+        },
+        "subscribedSubredditInfos": {
+          "__typename": "SubredditInfoConnection",
+          "edges": [
+            {
+              "__typename": "SubredditInfoEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_000004",
+                "isFavorite": false,
+                "isNsfw": false,
+                "isQuarantined": false,
+                "isSubscribed": true,
+                "modPermissions": null,
+                "name": "apolloapp",
+                "prefixedName": "r/apolloapp",
+                "styles": {
+                  "__typename": "SubredditStyles",
+                  "bannerBackgroundColor": null,
+                  "bannerBackgroundImage": null,
+                  "icon": "https://styles.redditmedia.com/houstonmedia0001.png?width=64&frame=1&auto=webp",
+                  "legacyBannerBackgroundImage": null,
+                  "legacyIcon": null,
+                  "legacyPrimaryColor": null,
+                  "mobileBannerImage": null,
+                  "primaryColor": null
+                },
+                "type": "PUBLIC"
+              }
+            },
+            {
+              "__typename": "SubredditInfoEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_000005",
+                "isFavorite": false,
+                "isNsfw": false,
+                "isQuarantined": false,
+                "isSubscribed": true,
+                "modPermissions": null,
+                "name": "ApolloReborn",
+                "prefixedName": "r/ApolloReborn",
+                "styles": {
+                  "__typename": "SubredditStyles",
+                  "bannerBackgroundColor": null,
+                  "bannerBackgroundImage": "https://styles.redditmedia.com/houstonmedia0002.png?frame=1&auto=webp",
+                  "icon": "https://styles.redditmedia.com/houstonmedia0003.png?width=64&frame=1&auto=webp",
+                  "legacyBannerBackgroundImage": null,
+                  "legacyIcon": null,
+                  "legacyPrimaryColor": null,
+                  "mobileBannerImage": "https://styles.redditmedia.com/houstonmedia0004.png?frame=1&auto=webp",
+                  "primaryColor": "#8400FF"
+                },
+                "type": "PUBLIC"
+              }
+            },
+            {
+              "__typename": "SubredditInfoEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_000006",
+                "isFavorite": false,
+                "isNsfw": false,
+                "isQuarantined": false,
+                "isSubscribed": true,
+                "modPermissions": null,
+                "name": "TestSubreddit",
+                "prefixedName": "r/TestSubreddit",
+                "styles": {
+                  "__typename": "SubredditStyles",
+                  "bannerBackgroundColor": null,
+                  "bannerBackgroundImage": null,
+                  "icon": null,
+                  "legacyBannerBackgroundImage": null,
+                  "legacyIcon": null,
+                  "legacyPrimaryColor": null,
+                  "mobileBannerImage": null,
+                  "primaryColor": null
+                },
+                "type": "PRIVATE"
+              }
+            },
+            {
+              "__typename": "SubredditInfoEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_000007",
+                "isFavorite": false,
+                "isNsfw": false,
+                "isQuarantined": false,
+                "isSubscribed": true,
+                "modPermissions": null,
+                "name": "oddlysatisfying",
+                "prefixedName": "r/oddlysatisfying",
+                "styles": {
+                  "__typename": "SubredditStyles",
+                  "bannerBackgroundColor": "#0AA18F",
+                  "bannerBackgroundImage": null,
+                  "icon": "https://styles.redditmedia.com/houstonmedia0005.png?width=64&frame=1&auto=webp",
+                  "legacyBannerBackgroundImage": "https://b.thumbs.redditmedia.com/houstonmedia0006.png",
+                  "legacyIcon": {
+                    "__typename": "MediaSource",
+                    "dimensions": {
+                      "__typename": "Dimensions",
+                      "height": 256,
+                      "width": 256
+                    },
+                    "url": "https://b.thumbs.redditmedia.com/houstonmedia0007.png"
+                  },
+                  "legacyPrimaryColor": "#FF66AC",
+                  "mobileBannerImage": null,
+                  "primaryColor": "#00A6A5"
+                },
+                "type": "PUBLIC"
+              }
+            },
+            {
+              "__typename": "SubredditInfoEdge",
+              "node": {
+                "__typename": "Subreddit",
+                "id": "t5_000008",
+                "isFavorite": false,
+                "isNsfw": false,
+                "isQuarantined": false,
+                "isSubscribed": true,
+                "modPermissions": null,
+                "name": "pics",
+                "prefixedName": "r/pics",
+                "styles": {
+                  "__typename": "SubredditStyles",
+                  "bannerBackgroundColor": "#5A74CC",
+                  "bannerBackgroundImage": "https://styles.redditmedia.com/houstonmedia0008.jpg?frame=1&auto=webp&format=pjpg",
+                  "icon": "https://b.thumbs.redditmedia.com/houstonmedia0009.png",
+                  "legacyBannerBackgroundImage": null,
+                  "legacyIcon": {
+                    "__typename": "MediaSource",
+                    "dimensions": {
+                      "__typename": "Dimensions",
+                      "height": 256,
+                      "width": 256
+                    },
+                    "url": "https://b.thumbs.redditmedia.com/houstonmedia0009.png"
+                  },
+                  "legacyPrimaryColor": "#24A0ED",
+                  "mobileBannerImage": "https://styles.redditmedia.com/houstonmedia0010.jpg?frame=1&auto=webp&format=pjpg",
+                  "primaryColor": "#553200"
+                },
+                "type": "PUBLIC"
+              }
+            }
+          ],
+          "pageInfo": {
+            "__typename": "PageInfo",
+            "endCursor": "dDVfMDAwMDA4",
+            "hasNextPage": false
+          }
+        }
+      },
+      "recentlyVisitedSubreddits": []
+    },
+    "extensions": {
+      "traceID": "39102fdc6b2ed074c794ff4176a6c48e"
+    }
+  }
+}

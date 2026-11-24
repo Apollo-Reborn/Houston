@@ -1,0 +1,70 @@
+{
+  "name": "launch",
+  "description": "Signed-in start-up: the account, badge counts and community list (subscribed and moderated subreddits, followed users), then Apollo's legacy me.json and subreddits/mine/subscriber.json.",
+  "derived_from": [
+    "fixtures/launch/ios-2026.46.0-2026-11-24"
+  ],
+  "targets": {},
+  "steps": [
+    {
+      "name": "account",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "GetAccount",
+      "sha256Hash": "d803fc080e5c056ed84b269ebf6497313a5fabb5cb32b9855431087c99ed2e9b",
+      "variables": {
+        "environment": "PRODUCTION",
+        "includeIsActionNeeded": true
+      }
+    },
+    {
+      "name": "badges",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "BadgeCountsV2",
+      "sha256Hash": "580774ea54d6a6c0083f9c72b8980fbe5fb1f7b5421b8770fffda26e4cbae40e",
+      "variables": {
+        "chatLastSeen": "1795538470762",
+        "isContributorSignalEnabled": true
+      }
+    },
+    {
+      "name": "communities",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "CommunityDrawerItemsV2",
+      "sha256Hash": "f2682222156780bfe1fa0faa2427aa8cf64ce9c705c8721af7f4de79f1fa2631",
+      "variables": {
+        "followedRedditorsPageCursor": "",
+        "moderatedSubredditsPageCursor": "",
+        "pageSize": 1000,
+        "recentlyVisitedSubredditIds": [],
+        "shouldIncludeFollowedRedditors": true,
+        "shouldIncludeModeratedSubreddits": true,
+        "shouldIncludeSubscribedSubreddits": true,
+        "subscribedSubredditsPageCursor": ""
+      }
+    },
+    {
+      "name": "legacy-me",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/api/me.json",
+      "query": {
+        "raw_json": "1"
+      }
+    },
+    {
+      "name": "legacy-subscriber",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/subreddits/mine/subscriber.json",
+      "query": {
+        "limit": "100",
+        "raw_json": "1"
+      }
+    }
+  ]
+}

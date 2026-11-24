@@ -56,6 +56,10 @@ KEY_ONLY_PATTERNS = [
 # names are matched as whole words only, to keep false positives down.
 NAME_SUBSTRING_MIN = 4
 
+# A post/comment fullname glued to a CamelCase word ("CarouselVideoPostComponentt3_<id>"). Fixture
+# IDs are zero-padded counters, so a real one shows up as not starting with "0".
+GLUED_FULLNAME = re.compile(r"[A-Z][a-z]+t[1-9]_([0-9a-z]{5,16})(?![A-Za-z0-9])")
+
 B64_RE = re.compile(r"^[A-Za-z0-9+/_-]{12,}={0,2}$")
 
 
@@ -137,6 +141,9 @@ def _scan_string(s, file, path, findings, identities, is_key=False):
         for label, rx in KEY_ONLY_PATTERNS:
             if rx.search(s):
                 findings.append(Finding(file, path, label, s))
+    for m in GLUED_FULLNAME.finditer(s):
+        if not m.group(1).startswith("0"):
+            findings.append(Finding(file, path, "unscrubbed ID glued to a word", _mask(m.group(0))))
     for label, rx in identities or []:
         m = rx.search(s)
         if m:

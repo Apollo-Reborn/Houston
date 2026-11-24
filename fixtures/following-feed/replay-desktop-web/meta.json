@@ -1,0 +1,69 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "desktop-web"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-FollowingFeed.request.json",
+      "response": "01-FollowingFeed.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-FeedPostDetailsByIds.request.json",
+      "response": "02-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-FollowingFeed.request.json",
+      "response": "03-FollowingFeed.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-FeedPostDetailsByIds.request.json",
+      "response": "04-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/best.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/best.json",
+        "query": "raw_json=1&limit=25"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "12",
+        "x-ratelimit-remaining": "88.0",
+        "x-ratelimit-reset": "174"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/best-2.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/best.json",
+        "query": "raw_json=1&limit=25&after=t3_000001l"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "13",
+        "x-ratelimit-remaining": "87.0",
+        "x-ratelimit-reset": "172"
+      }
+    }
+  ]
+}

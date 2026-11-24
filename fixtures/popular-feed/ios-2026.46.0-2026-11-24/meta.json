@@ -1,0 +1,34 @@
+{
+  "source": {
+    "client": "ios",
+    "version": "2026.46.0"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "cf.gql-fed.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-PopularFeedSdui.request.json",
+      "response": "01-PopularFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-FeedPostDetailsByIds.request.json",
+      "response": "02-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-PopularFeedSdui.request.json",
+      "response": "03-PopularFeedSdui.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-FeedPostDetailsByIds.request.json",
+      "response": "04-FeedPostDetailsByIds.response.json"
+    }
+  ]
+}

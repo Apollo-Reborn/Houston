@@ -1,0 +1,27 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "CommunityDrawerItemsV2",
+  "variables": {
+    "followedRedditorsPageCursor": "",
+    "moderatedSubredditsPageCursor": "",
+    "pageSize": 1000,
+    "recentlyVisitedSubredditIds": [],
+    "shouldIncludeFollowedRedditors": true,
+    "shouldIncludeModeratedSubreddits": true,
+    "shouldIncludeSubscribedSubreddits": true,
+    "subscribedSubredditsPageCursor": ""
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "f2682222156780bfe1fa0faa2427aa8cf64ce9c705c8721af7f4de79f1fa2631"
+    }
+  }
+}

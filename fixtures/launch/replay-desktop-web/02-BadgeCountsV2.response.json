@@ -1,0 +1,51 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "251",
+    "x-ratelimit-remaining": "499.0",
+    "x-ratelimit-reset": "187"
+  },
+  "body": {
+    "data": {
+      "badgeIndicators": {
+        "__typename": "BadgeIndicators",
+        "appBadge": {
+          "__typename": "BadgeIndicator",
+          "count": 0,
+          "style": "NUMBERED"
+        },
+        "chatInboxTab": {
+          "__typename": "InboxBadgeIndicator",
+          "count": 0,
+          "lastActivityAt": null,
+          "style": "NUMBERED"
+        },
+        "commentActivityIndicator": {
+          "__typename": "BadgeIndicator",
+          "count": 0,
+          "style": "NUMBERED"
+        },
+        "notificationInboxTab": {
+          "__typename": "InboxBadgeIndicator",
+          "count": 0,
+          "lastActivityAt": "1970-01-01T00:00:00.000000+0000",
+          "style": "NUMBERED"
+        },
+        "unifiedInboxTab": {
+          "__typename": "BadgeIndicator",
+          "count": 0,
+          "style": "NUMBERED"
+        },
+        "upvoteActivityIndicator": {
+          "__typename": "BadgeIndicator",
+          "count": 0,
+          "style": "NUMBERED"
+        }
+      }
+    },
+    "extensions": {
+      "traceID": "72d79c219a3fc5e2697088ca1000c9f4"
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "HomeFeedSdui",
+  "variables": {
+    "adContextInput": {
+      "appTrackingTransparencyStatus": "RESTRICTED",
+      "clientSignalSessionData": {
+        "adsSeenCount": 0,
+        "sessionStartTime": "2026-11-24T16:48:10.023699+0000",
+        "totalPostsSeenCount": 0
+      },
+      "deviceAdId": "00000000-0000-0000-0000-000000000000",
+      "displaySource": "ONBOARDING",
+      "feedSlotIndexData": {
+        "adsSeenCount": 0,
+        "feedCorrelationId": "457402F5-291C-43A3-A40B-ACDD01D1B58C",
+        "postsSeenCount": 0
+      },
+      "forceAds": {},
+      "layout": "CARD"
+    },
+    "feedContextInput": {
+      "contentType": "ALL",
+      "enabledFeatures": [],
+      "experimentOverrides": [
+        {
+          "experimentName": "polls_in_feeds_ios",
+          "experimentVariant": "enabled"
+        },
+        {
+          "experimentName": "ios_sdc_text_migration",
+          "experimentVariant": "enabled"
+        }
+      ],
+      "filterPosts": [],
+      "homeVariant": "FOR_YOU",
+      "layout": "CARD",
+      "navigationSessionId": "00000000-0000-4000-8000-000000000000",
+      "recentlyCreatedPost": "",
+      "themeMode": "DARK"
+    },
+    "filterPosts": [],
+    "includeAuthorProfileExemptedExperiments": true,
+    "includeCarouselCommunityRecommendations": true,
+    "includeCommentCTA": false,
+    "includeCommunityRecommendations": true,
+    "includeContentForwardCommunityRecommendations": true,
+    "includeFeedTrend": true,
+    "includeInterestTags": false,
+    "includeIsCrosspostable": true,
+    "includeLinkedComment": true,
+    "includeLinkTitle": false,
+    "includeMediaAuth": false,
+    "includeOnboardingFeedUnit": true,
+    "includePlaybackMp4s": true,
+    "includePodcast": false,
+    "includePollsInFeeds": true,
+    "includePostCarousel": true,
+    "includePostPreviewComponent": true,
+    "includePostPreviewContent": true,
+    "includePostPreviewTrend": true,
+    "includePostStatsCell": false,
+    "includeProfileFeedElements": false,
+    "includeProfileFeedUpsellUnit": false,
+    "includePublisherAttribution": false,
+    "includeRankedCommunityFeedElement": true,
+    "includeRankingMetadata": false,
+    "includeRepostCount": true,
+    "includeRepostInnerPostType": true,
+    "includeSearchTrendingFeedUnit": true,
+    "includeTaxonomyTopicsFeedElement": true,
+    "includeTopicGroupFeedElement": true,
+    "includeVideoRecommendationsCarousel": true,
+    "isLoggedIn": true,
+    "mobileContextInput": {
+      "autoplay": true
+    },
+    "skipVerificationStatus": false,
+    "sort": "BEST"
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "cec147b41f75cf719a13d5fa4cc5b35e1ab95d4c8a4c2a76b1370e59193d883e"
+    }
+  }
+}

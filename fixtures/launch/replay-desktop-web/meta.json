@@ -1,0 +1,64 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "desktop-web"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-GetAccount.request.json",
+      "response": "01-GetAccount.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-BadgeCountsV2.request.json",
+      "response": "02-BadgeCountsV2.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-CommunityDrawerItemsV2.request.json",
+      "response": "03-CommunityDrawerItemsV2.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-me.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/api/me.json",
+        "query": "raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "10",
+        "x-ratelimit-remaining": "90.0",
+        "x-ratelimit-reset": "184"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/subreddits-mine-subscriber.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/subreddits/mine/subscriber.json",
+        "query": "limit=100&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "11",
+        "x-ratelimit-remaining": "89.0",
+        "x-ratelimit-reset": "182"
+      }
+    }
+  ]
+}

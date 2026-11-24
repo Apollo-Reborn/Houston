@@ -52,16 +52,21 @@ Pick once and reuse for every source. Public content is fine (its text and other
 
 ### launch
 
-Signed-in start-up: account, subscriptions, unread counts, first home feed page.
+Signed-in start-up: account and unread counts. The first home feed page is imported as `home-feed`.
 
 | Step | Reddit iOS app | Apollo |
 |---|---|---|
 | 1 | Force-quit, then open the app | Force-quit, then open Apollo |
 | 2 | Wait for the home feed to load; don't scroll | Same |
+| 3 | Open the community list (the subscriptions drawer); wait | Same (the subreddits tab) |
 
-Keep: `GetAccount`, `HomeFeedSdui`, `FeedPostDetailsByIds`, `CommunityDrawerItemsV2` (or whichever operation lists subscriptions), `BadgeCountsV2`. Apollo: `me.json`, `subscriber.json` and other `/subreddits/mine/*`, `best.json` (or the front page it loads), `prefs`.
+Keep: `GetAccount`, `BadgeCountsV2`, and whichever operation lists subscriptions. Apollo: `me.json`, `/subreddits/mine/*`, `prefs`.
 
-Note: `/api/v1/me` (no `.json`) isn't imported by the scrubber yet.
+Captured: `launch/ios-2026.46.0-2026-11-24` (opening on Following, then the community drawer). What it showed:
+- `GetAccount` takes only `environment: "PRODUCTION"` and `includeIsActionNeeded: true`.
+- `CommunityDrawerItemsV2` is the community list: one call (`pageSize: 1000`, a page cursor per list) returning subscribed subreddits, moderated subreddits, followed users and recently visited subreddits (`recentlyVisitedSubredditIds` is sent by the app; the replay sends it empty). Its subscribed list matched Apollo's `/subreddits/mine/subscriber.json` (same 5 subreddits, different order), so it backs `subscriber.json` and `moderator.json`.
+
+Note: `/api/v1/me` (no `.json`) isn't imported by the scrubber yet; the replay reads `/api/me.json`.
 
 ### post-detail
 
@@ -111,14 +116,31 @@ Captured: `subreddit-feed-sorts/ios-2026.46.0-2026-11-24` (Reddit app only; the 
 - Page 2 adds `after` (the base64 fullname cursor) and `distance: 3`.
 - Ad units' feed IDs look like `t3_<id>-<uuid>`. `FeedPostDetailsByIds` rejects a batch that contains one, so only plain post IDs go in.
 
-### home-feed
+### home-feed, following-feed, popular-feed
+
+The three tabs at the top of the Reddit app's home screen.
 
 | Step | Reddit iOS app | Apollo |
 |---|---|---|
-| 1 | From a started app, pull to refresh the home feed | Same, on the front page |
+| 1 | From a started app, on For You, wait for the first page | Same, on the front page |
 | 2 | Scroll until the second page loads, then stop | Same |
+| 3 | Switch to Following; wait | — (the front page is the closest match) |
+| 4 | Switch to Popular; wait, then scroll until the second page loads | Open r/popular; same |
 
-Keep: `HomeFeedSdui`, `FeedPostDetailsByIds`. Apollo: `best.json` (or `/.json`), both pages.
+| Scenario | Operation | Reply root | Apollo |
+|---|---|---|---|
+| `home-feed` | `HomeFeedSdui` | `homeV3` | `best.json`, both pages |
+| `following-feed` | `FollowingFeed` | `homeV3` | `best.json`, both pages (closest match; see below) |
+| `popular-feed` | `PopularFeedSdui` | `popularV3` | `/r/popular/hot.json`, both pages |
+
+Keep the feed operation and `FeedPostDetailsByIds` for each tab; leave out the comment and post prefetches.
+
+Captured: all three, `ios-2026.46.0-2026-11-24`. What they showed:
+- All three take the subreddit feed's variables minus `subredditName`, with `sort: "BEST"`; page 2 adds `after`.
+- `filterPosts` lists posts the app has already shown (about 50, even on page 1), so the server leaves them out. The replays send it empty.
+- Feeds mix post cells with other units: `PostCarousel` (video carousel) on Home; `PostPreviewComponent` and `CarouselCommunityRecommendationsFeedUnit` on Following.
+- **Home (For You) isn't Apollo's front page.** It's recommendation-driven: each post has a `recommendationContext` (`typeIdentifier` such as `user_post_cold_start_two_tower`, `global_good_visits`, `personalized_trending`, plus `isSubscribed`), and only 1 of about 63 captured posts was from a subscribed subreddit. `MetadataCell.isRecommended` was `false` on all of them.
+- **Following is the closest match to the front page.** With the alt subscribed to busy subreddits, every non-ad post in it came from a subscribed subreddit, and it pages (`hasNextPage: true`); with only quiet subscriptions it's empty. The order isn't `best.json`'s: some posts carry `typeIdentifier: subscribed_personalized_sort`, and in the replay it left out the quieter subscriptions (TestSubreddit, ApolloReborn) that `best.json` included. Whether that's ranking or a recency cutoff is still open.
 
 ### user
 

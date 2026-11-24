@@ -1,0 +1,1477 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "253",
+    "x-ratelimit-remaining": "497.0",
+    "x-ratelimit-reset": "180"
+  },
+  "body": {
+    "data": {
+      "homeV3": {
+        "__typename": "SDHomeFeed",
+        "elements": {
+          "__typename": "FeedElementConnection",
+          "dist": 3,
+          "edges": [
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": null,
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "MetadataCell",
+                    "authorName": "u/user_1",
+                    "color": {
+                      "__typename": "CustomCellColor",
+                      "rgbaColor": "#00A6A5FF"
+                    },
+                    "createdAt": "2026-11-19T05:40:07.516000+0000",
+                    "detailsLink": "oddlysatisfying",
+                    "detailsString": "r/oddlysatisfying",
+                    "iconPath": "https://styles.redditmedia.com/houstonmedia0001.png?width=64&height=64&frame=1&auto=webp&crop=64:64,smart",
+                    "iconShape": "ROUND",
+                    "id": "TWV0YWRhdGFDZWxsLXQzXzAwMDAwMDU=",
+                    "isBrandAffiliate": false,
+                    "isJoinButtonShown": false,
+                    "isOverflowButtonHidden": false,
+                    "isRecommended": false,
+                    "joinSubredditId": null,
+                    "mediaDomain": null,
+                    "mediaPath": null,
+                    "statusIndicators": [],
+                    "trend": null
+                  },
+                  {
+                    "__typename": "TitleCell",
+                    "id": "VGl0bGVDZWxsLXQzXzAwMDAwMDU=",
+                    "isVisited": false,
+                    "title": "Placeholder title"
+                  },
+                  {
+                    "__typename": "LegacyVideoCell",
+                    "callToAction": "",
+                    "id": "TGVnYWN5VmlkZW9DZWxsLXQzXzAwMDAwMDU=",
+                    "isAdPost": false,
+                    "isAutoplayAllowed": false,
+                    "isGif": false,
+                    "isLiveVideoPostOrCrosspost": false,
+                    "isOverlayControlHidden": false,
+                    "isVideoButtonExpanded": true,
+                    "media": {
+                      "__typename": "CellMediaSource",
+                      "isObfuscated": false,
+                      "obfuscatedPath": null,
+                      "path": "https://cf.v.redd.it/houstonmedia0043/HLSPlaylist.m3u8",
+                      "size": {
+                        "__typename": "Dimensions",
+                        "height": 638,
+                        "width": 360
+                      }
+                    },
+                    "packagedMedia": null,
+                    "preview": {
+                      "__typename": "CellMediaSource",
+                      "isObfuscated": false,
+                      "obfuscatedPath": null,
+                      "path": "https://external-preview.redd.it/houstonmedia0002.png?width=320&auto=webp",
+                      "size": {
+                        "__typename": "Dimensions",
+                        "height": 570,
+                        "width": 320
+                      }
+                    },
+                    "subredditId": "t5_000004",
+                    "subredditVisualName": "oddlysatisfying",
+                    "title": "Placeholder title",
+                    "type": "HLS",
+                    "videoIdentifier": "0000005"
+                  },
+                  {
+                    "__typename": "ActionCell",
+                    "commentCount": 84,
+                    "id": "QWN0aW9uQ2VsbC10M18wMDAwMDA1",
+                    "isCrosspostable": true,
+                    "isInteractionDisabled": false,
+                    "isModeratable": false,
+                    "isScoreHidden": false,
+                    "isTranslatable": false,
+                    "isTranslated": false,
+                    "repostCount": 2,
+                    "score": 5628,
+                    "shareCount": 334,
+                    "shareImagePath": "https://external-preview.redd.it/houstonmedia0002.png?width=320&auto=webp",
+                    "translatedLanguage": null,
+                    "voteState": "NONE"
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "height": 8,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDA1"
+                  }
+                ],
+                "groupId": "t3_0000005",
+                "id": "dDNfMDAwMDAwNQ==",
+                "recommendationContext": null
+              }
+            },
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": {
+                  "__typename": "AdPayload",
+                  "adEvents": [
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": null,
+                      "type": "IMPRESSION",
+                      "url": "https://alb.reddit.com/i.gif?za=r7f7qIq3tz8HvSHsGV9TZVnzV3tddlv1z8TcEc_6B_pFbGU20Lh18FqPDVxucK4ZvZrAHVnT-Gf9nivaKQUwT4PhNfUxQqdHGbAg7R1K-nmwxGAw3g0oEk6ar909fk0g7O5Mq-uZu5nws3RgmTxYCBzWShetzSMQaPtyLCBmtb7rSd0kQSYKbLXfw9nnmTGD7cJ3ZHjDrEsDN0bZdXvbBk8WAAzf7wcfI84QC7e73ZN-X1vtX4wkNVMZazQqHVYRK8cbDQHXMGmaN6ezjii269Tdsn94Ehiyc0TYgZTQjnDL9kAMGxvx-3Bylddye7sQg-kquHt0wss19tosGKfp4mETWRDKZrRBDj3C-aXgWTU7c1qCCr4YTaj_CrSLz-2H1Qd5wOKz6-vYOK2hqN3m-NUhly5Ow0THdHAej4CMw1VwbwManrjRdklcFKapp89C3_nfRlUJdaqDd6BFkN95QiraQiqM-17L5ZO8LuGHQ2-D_uC6exyEDEOQBgi_P2ziNY12_ywIK0w-kwqfNC1TNANPe9s46UhcY02NSPxURHfv1eO7tdSj4OItKAHJRlS7Wda27Fox6DDVO1xzqDqWPu77I4O_9P7YbNVRbwYtdRNh1ZPvsgzrT9CSN9-ZzFYrFFqZ96vftL8APP_WXzZkkno27KICbUFLI5EylPMMXSEFRAtXguIncgbp9SQt&zp=a5xsfxXaryjEsnY5nrl_tnvWMyU5f-Cq2x30adGV6w-ZDu2_fdWPnLqHf-qxK6yQBlK3aK8xSMWt9QE3jXgeWOSg_FYFR1Ud1U8tUspWKsqvrIoJzHVY1JJXhK0ADw"
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": null,
+                      "type": "VIDEO_VIEWABLE_IMPRESSION",
+                      "url": "https://alb.reddit.com/i.gif?za=r7f7qIq3tz8HvSHsGV9TZVnzV3tddlv1z8TcEc_6B_pFbGU20Lh18FqPDVxucK4ZvZrAHVnT-Gf9nivaKQUwT4PhNfUxQqdHGbAg7R1K-nmwxGAw3g0oEk6ar909fk0g7O5Mq-uZu5nws3RgmTxYCBzWShetzSMQaPtyLCBmtb7rSd0kQSYKbLXfw9nnmTGD7cJ3ZHjDrEsDN0bZdXvbBk8WAAzf7wcfI84QC7e73ZN-X1vtX4wkNVMZazQqHVYRK8cbDQHXMGmaN6ezjii269Tdsn94Ehiyc0TYgZTQjnDL9kAMGxvx-3Bylddye7sQg-kquHt0wss19tosGKfp4mETWRDKZrRBDj3C-aXgWTU7c1qCCr4YTaj_CrSLz-2H1Qd5wOKz6-vYOK2hqN3m-NUhly5Ow0THdHAej4CMw1VwbwManrjRdklcFKapp89C3_nfRlUJdaqDd6BFkN95QiraQiqM-17L5ZO8LuGHQ2-D_uC6exyEDEOQBgi_P2ziNY12_ywIK0w-kwqfNC1TNANPe9s46UhcY02NSPxURHfv1eO7tdSj4OItKAHJRlS7Wda27Fox6DDVO1xzqDqWPu77I4O_9P7YbNVRbwYtdRNh1ZPvsgzrT9CSN9-ZzFYrFFqZ96vftL8APP_WXzZkkno27KICbUFLI5EylPMMXSEFRAtXguIncgbp9SQt&zp=RnWRcXxv0zLNAShHt4fTnPgGd0MmzpkvhLrWW26c5A_bZqN_ooGZpxGwpMquHQT7X1boJ5PptXKvW1IDvDg5TsQwC-M13UULZuRLNJwkAakv0dh-yTydPOf6HSfzYhiaQJGj6yVAuSxoVtuxvoogVI8WpGh9PlZzGXKaiH4enYICnwZuTdC5QPzy3qS_hypv"
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": null,
+                      "type": "VIDEO_VIEWABLE_WATCHED_6_SECS",
+                      "url": "https://alb.reddit.com/i.gif?za=r7f7qIq3tz8HvSHsGV9TZVnzV3tddlv1z8TcEc_6B_pFbGU20Lh18FqPDVxucK4ZvZrAHVnT-Gf9nivaKQUwT4PhNfUxQqdHGbAg7R1K-nmwxGAw3g0oEk6ar909fk0g7O5Mq-uZu5nws3RgmTxYCBzWShetzSMQaPtyLCBmtb7rSd0kQSYKbLXfw9nnmTGD7cJ3ZHjDrEsDN0bZdXvbBk8WAAzf7wcfI84QC7e73ZN-X1vtX4wkNVMZazQqHVYRK8cbDQHXMGmaN6ezjii269Tdsn94Ehiyc0TYgZTQjnDL9kAMGxvx-3Bylddye7sQg-kquHt0wss19tosGKfp4mETWRDKZrRBDj3C-aXgWTU7c1qCCr4YTaj_CrSLz-2H1Qd5wOKz6-vYOK2hqN3m-NUhly5Ow0THdHAej4CMw1VwbwManrjRdklcFKapp89C3_nfRlUJdaqDd6BFkN95QiraQiqM-17L5ZO8LuGHQ2-D_uC6exyEDEOQBgi_P2ziNY12_ywIK0w-kwqfNC1TNANPe9s46UhcY02NSPxURHfv1eO7tdSj4OItKAHJRlS7Wda27Fox6DDVO1xzqDqWPu77I4O_9P7YbNVRbwYtdRNh1ZPvsgzrT9CSN9-ZzFYrFFqZ96vftL8APP_WXzZkkno27KICbUFLI5EylPMMXSEFRAtXguIncgbp9SQt&zp=CxAHbRpbnJPfqWUZLu8rS5u0F93sSijQf0qj2I8aO0HFY1J-dXAgpSkOI4yWZFA4bvxX3_dHCcPegUrFEdOOUNT0oLn7S1FkFU6jcrtaDyATAc2G-82BPgNgjMavW-3uVMoRcClRDESz9rMkHZ6K1iGEk4TxP52VEh5vPz0WMQ1XgmPbD0sV1myKaBuvi3G7"
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": null,
+                      "type": "VIDEO_VIEWABLE_WATCHED_15_SECS",
+                      "url": "https://alb.reddit.com/i.gif?za=r7f7qIq3tz8HvSHsGV9TZVnzV3tddlv1z8TcEc_6B_pFbGU20Lh18FqPDVxucK4ZvZrAHVnT-Gf9nivaKQUwT4PhNfUxQqdHGbAg7R1K-nmwxGAw3g0oEk6ar909fk0g7O5Mq-uZu5nws3RgmTxYCBzWShetzSMQaPtyLCBmtb7rSd0kQSYKbLXfw9nnmTGD7cJ3ZHjDrEsDN0bZdXvbBk8WAAzf7wcfI84QC7e73ZN-X1vtX4wkNVMZazQqHVYRK8cbDQHXMGmaN6ezjii269Tdsn94Ehiyc0TYgZTQjnDL9kAMGxvx-3Bylddye7sQg-kquHt0wss19tosGKfp4mETWRDKZrRBDj3C-aXgWTU7c1qCCr4YTaj_CrSLz-2H1Qd5wOKz6-vYOK2hqN3m-NUhly5Ow0THdHAej4CMw1VwbwManrjRdklcFKapp89C3_nfRlUJdaqDd6BFkN95QiraQiqM-17L5ZO8LuGHQ2-D_uC6exyEDEOQBgi_P2ziNY12_ywIK0w-kwqfNC1TNANPe9s46UhcY02NSPxURHfv1eO7tdSj4OItKAHJRlS7Wda27Fox6DDVO1xzqDqWPu77I4O_9P7YbNVRbwYtdRNh1ZPvsgzrT9CSN9-ZzFYrFFqZ96vftL8APP_WXzZkkno27KICbUFLI5EylPMMXSEFRAtXguIncgbp9SQt&zp=7BI4kbl1mmPe5Tc05Qaj62djms-EsUzpj1XzXdnMHgMCzM5ibtFEKfr9och47YHSqXdHlQE52UqFkv3egisv-8Fju94STaZ5-xeFWD_m4Ydsfjq1VGHVg4TXUHeNjf8QYXb0-ApjRYijHQEK9xljO6jmMnYdoPbyplB6Q1Hcv41uMM47fcYtYEQd80U0aY8W"
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "5fjHQ8XWToQz847lH5eghTiekyiNv-CKCrZdUo0qztR3Y3dk5Tfu77IPl5rxwcW_xanAa8zSgnOkalG5Ritbcw95aSuOxHObhpBhBerHI3KJa8xa7L1qnvrcAX50hXhCnwKE4_AAHKDxDISEfhnAkDtuie-JJ17V4dzwGyNVEryl_kuPxtEckE2D9FC1VibQ",
+                      "type": "VIDEO_WATCHED_3_SECS",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "Qd5LEtIYAW8YsmFY-OdLwEYLOJvNl5F5qW8ktq4cVedwdOKTmtXOHjVYgJsd9CCetLnmNCwbQDk0xLYTlsw_QtBiMc-aB5OX_0HCW5qrG_EEhs9wEkVnLzBP8rW1hLaodb3Tk0H0pbSU_G3V_BWVkCzWMh894VgIroJnitsITMe1G9Rynci48VZqlFwdHXE",
+                      "type": "COMMENT",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "OjXTtsh9XHaY5T0AKxJj6Gd0diqzvoXVGNUybUuJzsg7ZAfZlXLEbFWNoyH-j361TlWWdtC1FgDs0wsJ12LIWO-j_LEfsVT1JLxWYE7INEhnpYfw_xhX-cUq0JsXoLpDWNGkHppqW7OsAWyenqJ2sebUt8GgOgIVx_EA4gNafD1qE09H8b0TWS1qQujlPWka",
+                      "type": "VIDEO_WATCHED_25",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "285YL4k4mg33tp1JGJ8gRVyPMEl98ONZMLgCbqoYCPqU4ZQStInj_5fruOdUnRvaIgk8fPX6dPN_Y0CtOHDhpyFYBc03hBVohSuJi0E6SbrUS1Lz3eaIC9moxTBOXMi4IcWiLpDdGe9NbWMqFtfi_lcmYP3Bu4a79G1G1dIbTZrCsDnOXu2rlgFnnaeBn31a",
+                      "type": "VIDEO_PLAYED_EXPANDED",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "93Cp1rsVgOI_OOR_iB8Mgkiz0VFdRuE_5axeVGzFwYp8q5VkYjVto2HmZnCdW4YhH1iwizlt4vMZYD4FVjAjp5tdju05h3gyPS49_lH7s327fy34pMjA20m_2e1JtcOb52sUwIti-UaKm0by7ZTV-Crxwc_krxtDHx6wHxwFN87_yHqjIqniy2ojoR6U28Xr",
+                      "type": "VIDEO_WATCHED_100",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "kb6megNnhhfr94SzOTqtfbM1L9WoxVd4FWEs-ZQKWQJkmM4r5kGyyeRMQfnMcFH1UWVz3Y2UJjOqA0eZhieCj9XWaU498miGvq1vUO0hBf_cp8DzO1uK3J4BFbWk9Ee_a7vnX-bDZIlXK-Pt1TQNi4lWBavFIjTilwqbREofg7QfER7jFn5LUUd3ojTNJSA",
+                      "type": "VENDOR_FULLY_IN_VIEW_5_SECS",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "fWMzbcfDqnaaHk6uGvuymDAVX6st-MYDiFqTOV3jbho0BeSXPue5xpIzVpAaH2m3fz4nJQ7Ba2L7pFsBd5SqCfQ3-Z83HDoZK0wQUECUIoARePntzhobhnJZOjoWqArYr-k0jU1xuHcLPcIdeIc9_ORsNpygQlQLMvLb8tio_ab8CVUDNwWqXNpvtzT9Nv9g",
+                      "type": "VIDEO_WATCHED_50",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "Z9MzzLedEWMJvzITN2GbUDr96NCs4mMHyd2xz1PtZ4kVX-3OQaX1Y_b9S9seWtY3Sngmaln4pwaZpSEQDeDk9HCyhbbtK4QoOi8LWE4lSa_edmbv8auf-AwwZohuO6jwTwqb2s17mRr9iYeawlfzbvjvc43YOuasRFsah0VPAtiLDHCIJXEXHPD1snRuWtc",
+                      "type": "VENDOR_FULLY_IN_VIEW",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "ib857wxIoOMEPOYkvbpzqEaSzcIXJorrpVV-_H1Q3AGR_eRPwRjFUnjCa_8C3a4U8ND5AP0GTx4cTQmORqo4OBUOMjehSu8_LRhqbTZ2gM0Qz-t4t5lHC5WdboeLQ5jgs5s8ZnzzXhPTZyM3d6YfrZeCGXe4YZaT4OhjXJTLi9jTMe_Jdw_r9b8uNWqulHox",
+                      "type": "VIDEO_FULLY_VIEWABLE_IMPRESSION",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "qImM6qzjwZCchA7f4HXm5Iz9NtYg_Z9oVZXfUuBHX_V-QYuv-qwG8JJWWUxs1I6nTMIrPNqn5vjPrqGzoUP8NQZinj4azdvtd4vThPafl6jOabJGvANBHCniytx_c_Qsn1Y0bVm9aclsXuFtOCnyys9VMqq8xD8WOlJKiqxbWi4hN0mpwpxDV5VB6RJHN5fR",
+                      "type": "VIDEO_GROUP_M_VIEWABLE",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "ChfJe9OJswZepi96mumBgMOMzIMLtcNOEiCMU6Q7Bld_7bJxP9MRRwcevTPUWDsHT5HjywDHz8Y0LVkjbV7I8fmh3AzP9jVCRkKOyEDdDorTYznXe4hHhB5nsGSmE2XcF5AHoDTlqquQX3mgkOx22vhfzYwdEBlRXEPJ9PRJFAy4HkWy3ugmJQy_MDDsK-Y",
+                      "type": "GROUP_M_VIEWABLE",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "0WCqUGre982WHodXUpXvljuid8Vts0KtDFFICNaCWt-hb_jcxYmYwwsBWMvaTxJdvs1ucQT0CtUO4LUJhVQIXRoZes0_ftTiIe1iEV81ZkNugLjWpBBET2d07OeSBCyf-FOg5UDsT9rzlYk3zR2RLrdu-7FvSpDJOabL4w4u4ALO3GlSFgDO0N8yVlgjW1Sm",
+                      "type": "VIDEO_WATCHED_5_SECS",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "J-ZqRy1Dclfw9lvZNv8bp6MsBDSH9ml_XtCZcxMHWFRFUVBc_6VcazOkcQ1SdVPHxs3Yu5Mkbzcszn2Die-q-3o3L3QVZhkA6dueHRxmYKz3IEgo-64UX-yZeT22WIwn67edIVArC7oWlgLFX6J1D282xmEktVMuCByAP6fp3FMOcEjLfcvYbHQb1DpHqBI",
+                      "type": "ENGAGED_CLICK",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "T5romYqwskelOgLGjmNRX6wd5hW8gRBlwDy6V0_SGHaNNglk1X6y69_OormxRRgqyt0Rb20p9m4RXWa0XYFhSLtbSfCAdr5uOlePBk9WQ2xEo7NL3w0e7y9WIjfT1nrHAZVl92iFlLPWQvWe8posfIqWYBlSLmUi0FPOtg0j4AZK9hiPuY7xDnrvfs4qI3d_",
+                      "type": "VIDEO_WATCHED_75",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "Mms2l2JVL-7uhSiZ78JjeCLPwqT7OGXZxDi9tB-2y8jMkwoahOTs9zCsWx0hL2e3tk19RGiKwFfBS99z8-huOf0e_LSTtrWgWyL4DXo8Nf_N9kl0AheCj5PwZRV1ra6OiL2_ab67k6wjh7SwzFZiIRBNFho_LRomrte72_2sVnMHg3rGMyYgEGX1G6cZWXo",
+                      "type": "UPVOTE",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "US5e20-Jyy0N3_1-a-kk2r5i7EQKAugtZWMdqoREusxh96Qe_cfW_H1W2yXgRgNkDMmA9LILtXfywbdaKMrYOiStUL_528K0C_2LIn4e0ipivJtDZ_RHqUX7R1VAn_78U-LUJF-DwmjlMxXAoblg9m-j5PD29BKVy-Z7DFH_67v75cbqxJ_DX6XFZaYHz9U",
+                      "type": "VENDOR_FULLY_IN_VIEW_15_SECS",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "m_wkUKkL4JQk27ghjeKc6GP1yYeVnyweIyaPnUJCWodl65PQj_jv6KHkniY2fonBeirjif0K4uB2fB6_TapRWDG2dMMP04htbP5cp36sBzESFupQGEWWP7U-0EAx7rrYi6o-CJF50GJlpgG8Erq6j47uwjLfZka1P64NaF15skWZxSPWqxx3gXELIR9Bz0H-",
+                      "type": "VIDEO_WATCHED_95",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "sz3kGjXr0eYSLG_zYti92H8OzxZHITcCPvsbri2iwIBlbb-uWfR_QI0ZfpBARWb3UyVQC_F1B4Uiqkg1MJmbtQZONMGHpFPRS0C8Efl-xroBYbq0QTGQNuljhvluRWlzZKM3SwxvlbTBSHtjIR_P4bhrqxfbfElO4xzroE_1xAOxV1qcGtWjXHh3I1l4-El6",
+                      "type": "VIDEO_PLAYED_WITH_SOUND",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "SSgjA05ZuQe7A1LZE5EQsOM20PQn_IK8fJbs1Hk6gPAl78QjDUssgEq_XkMoP39nOf8-YAqRDP5En-Jq4MkziFjvWAjelVqw4Ww-KR0vrsP7vRvx_M282r3DFxHse90wO24LXNLWWrSOYSdaCp9SFLktSUx4ibo7F96xJT0CML8RSMf1oZxNqR6ZONxPdo4",
+                      "type": "COMMENT_DOWNVOTE",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "K0y8l9eOIrie2z605LHxeyO754-AUoU2y3XxqMwrGjZ3NCfdaANsYWnhy-J-DO4I8wQOf4fPjKrf0Hlh_lHdnGEyUFmIWMpnmeKLQanzpxrcLasB6TvaIuf3I63iX-rALLUZACArm2oE7Sj9WuboFxW-dFZ2h2795a4Y_yU54i5gsEXqMbz9kc8wn-gaa0Y",
+                      "type": "VIEWABLE_IMPRESSION",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "wHI8VTkAqf9M6Egt0dFsaIQ7zrY3cJWO04lssHXHXRNFhrlRjuFUDm9wypo-DUupSpTIwv5fX2NBqiC5X39nNRhqXwdnEyAzMIaEQaBBOafBrjaiT4bWL9IWAb9TciJn7jzaEUOK-rLtJU33vvMqx7Hv6vEbYAGRJDRoq86rzq67-24OxmzvkXOjStx_Gz7e",
+                      "type": "VIDEO_VENDOR_FULLY_VIEWABLE_50",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "vQptBxiwswtAjLWIRL4mIADch5ggeAibxmtmW_2ok_WtiKAK2RX4ImHNzQr95aOIg1RyPFuTQZ-IJb6-cRFLNzgKfoOwy7oZvUHOOVRj0peGGV-U7x_SwLo9G3cgPEeUsIcHVeCL981PKI4uQ_DRGQk49-uEScPpJQiR2zjWpnQ-xTJFmbkJreCNSN4u5HE",
+                      "type": "UNLOAD",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "CBJ55at_VCBg5-cILvflY6UrDR1YXH_4SrvrZeli2BrGr2KuKUZltjg5msWdak_mCmbFJssTApGfY-2N_oqvzGQT5lLH4UZvA0NGyDGm1kGgd0cjBJRJANGB7ADnU2EePM4VYn2JoLXI_Odw_qe90mApOXOp4H4IUsu94pT4r2jDZxOoXeyqvDH--8H696o7",
+                      "type": "VIDEO_STARTED",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "DgM961wlNkvUlTE52r0dDsGwLBOQiOvxBePHha9tWoPxAQ4Uwwk75gF8xaYmwccOTFJmbrbMAwz6jYyMviNEfaGbxv08eVTMJKMAIRxf6VWU8qcB6wk3Qjn4d_m5dJuiDH_o-l-DUriD828-UFx0nrTbyppmE60788cVC8IYYosWaR8TkhQUWnSl02hpwwM",
+                      "type": "COMMENT_UPVOTE",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "YHDyWNikVbZ66tdnFXAV-SkTrqyU9tcjr7OiiR-dEvyLczKpRDx95_dw_LfJuLRJRrUJEenkTeusEsDKCa3FctydQfLEobOCZp8h61c0-6PNJ_FCnheGyuFjtZQSMpMf7jJUzkCj9idHArNw2IY1AMtndkZAkAoI0T2Jt3ikfUq-VB8fYpPsMzBFCOOe-A8",
+                      "type": "DOWNVOTE",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "ln3splJYiZfjuH_bhfdzoPrjiUclvT56-ziV-9bKFfAVDG4muwv2HGvRKjb9kNt_i-LD4iQXygkRNgQUMDNx4b9lRX3Cnu-7kgoCsfgmObZWupJabg6Z_YHvdqmcBwql6Nbf939w3HlN5B7Ohw-0widMUtU4sZztSXI0JmG0K79iq7uAp5K94s5Xi20_tQ0",
+                      "type": "COMMENTS_VIEW",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "_rxMeLvIT41u7tVyBAdaITRVDLwa2Hs7oKz2UPPB7iXeRqckwY3Xh66nyx72d3UqyW9OLUOpB4180oMZdaeUPUc2uq0U3OdOhhQIfHS4dybFUIJlnp3cBQrdQsxHV3GWEux9fT0pCKproWz7dhmVSb9MhUMUuUV3bb5x3bNtpPMvE0zayYILasL7V9pEhxv7",
+                      "type": "MRC_VIDEO_VIEWABLE_IMPRESSION",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "rtbaP1wc-_CYDjr4anPyF134qx12J-ddeSs07CF9FuOjUl2SzoVYOgl_9I5yXsDE5_JTSSreNPRSAaExp_RdeDlJI3BP6zRNtCSC5F9agDTWy2aMXHUsRFUdrjfEkDRyOyLm3qoZo9UyjjzUrU8QDNw5xHJ4mmJCplh7KcJ042c9V9kLHHAWOf3-WewL461j",
+                      "type": "VIDEO_WATCHED_10_SECS",
+                      "url": null
+                    }
+                  ],
+                  "adInstanceId": "t3_0000006-https://alb.reddit.com/i.gif?za=r7f7qIq3tz8HvSHsGV9TZVnzV3tddlv1z8TcEc_6B_pFbGU20Lh18FqPDVxucK4ZvZrAHVnT-Gf9nivaKQUwT4PhNfUxQqdHGbAg7R1K-nmwxGAw3g0oEk6ar909fk0g7O5Mq-uZu5nws3RgmTxYCBzWShetzSMQaPtyLCBmtb7rSd0kQSYKbLXfw9nnmTGD7cJ3ZHjDrEsDN0bZdXvbBk8WAAzf7wcfI84QC7e73ZN-X1vtX4wkNVMZazQqHVYRK8cbDQHXMGmaN6ezjii269Tdsn94Ehiyc0TYgZTQjnDL9kAMGxvx-3Bylddye7sQg-kquHt0wss19tosGKfp4mETWRDKZrRBDj3C-aXgWTU7c1qCCr4YTaj_CrSLz-2H1Qd5wOKz6-vYOK2hqN3m-NUhly5Ow0THdHAej4CMw1VwbwManrjRdklcFKapp89C3_nfRlUJdaqDd6BFkN95QiraQiqM-17L5ZO8LuGHQ2-D_uC6exyEDEOQBgi_P2ziNY12_ywIK0w-kwqfNC1TNANPe9s46UhcY02NSPxURHfv1eO7tdSj4OItKAHJRlS7Wda27Fox6DDVO1xzqDqWPu77I4O_9P7YbNVRbwYtdRNh1ZPvsgzrT9CSN9-ZzFYrFFqZ96vftL8APP_WXzZkkno27KICbUFLI5EylPMMXSEFRAtXguIncgbp9SQt&zp=a5xsfxXaryjEsnY5nrl_tnvWMyU5f-Cq2x30adGV6w-ZDu2_fdWPnLqHf-qxK6yQBlK3aK8xSMWt9QE3jXgeWOSg_FYFR1Ud1U8tUspWKsqvrIoJzHVY1JJXhK0ADw",
+                  "adLinkUrl": "https://alb.reddit.com/cr?za=r7f7qIq3tz8HvSHsGV9TZVnzV3tddlv1z8TcEc_6B_pFbGU20Lh18FqPDVxucK4ZvZrAHVnT-Gf9nivaKQUwT4PhNfUxQqdHGbAg7R1K-nmwxGAw3g0oEk6ar909fk0g7O5Mq-uZu5nws3RgmTxYCBzWShetzSMQaPtyLCBmtb7rSd0kQSYKbLXfw9nnmTGD7cJ3ZHjDrEsDN0bZdXvbBk8WAAzf7wcfI84QC7e73ZN-X1vtX4wkNVMZazQqHVYRK8cbDQHXMGmaN6ezjii269Tdsn94Ehiyc0TYgZTQjnDL9kAMGxvx-3Bylddye7sQg-kquHt0wss19tosGKfp4mETWRDKZrRBDj3C-aXgWTU7c1qCCr4YTaj_CrSLz-2H1Qd5wOKz6-vYOK2hqN3m-NUhly5Ow0THdHAej4CMw1VwbwManrjRdklcFKapp89C3_nfRlUJdaqDd6BFkN95QiraQiqM-17L5ZO8LuGHQ2-D_uC6exyEDEOQBgi_P2ziNY12_ywIK0w-kwqfNC1TNANPe9s46UhcY02NSPxURHfv1eO7tdSj4OItKAHJRlS7Wda27Fox6DDVO1xzqDqWPu77I4O_9P7YbNVRbwYtdRNh1ZPvsgzrT9CSN9-ZzFYrFFqZ96vftL8APP_WXzZkkno27KICbUFLI5EylPMMXSEFRAtXguIncgbp9SQt&zp=1_UwASvZpaBfAIZCiF10CQRDcwrDduRmESiyX4utU7QlsQkZXkCFWbArzalpvTG8mTndyVRb3LZkL0_DRuTpKUp1-IDer38dpbK9rjm5hh8ZJlTcHeLcgnOfmifQuvDtaqGFCU-sLgW6c6EaV7K8vGUzjlFYBNTBA7S_XwWIo9Wdad2hN-Qu0-xKMywUYMzRorhNKXcq73RtoNBNyRj4CHk2Lqd4D7wFkMXtafoG0J_QxTwUAysxNqzHbfbowZj9DzzgHbVXGOIAULFZrTC3hn368hmdThSpXpmKMAt0SdUg4bf6WBUsMECH0uUd2eCOcHFiiFViyjE8G__NCkB0giyRHe_E98T-rJPM-mu_4aZTUflzKqK7paGJo5Iqw3j7jlmOBL9xg9rcEsn6UBuwexSMIKYFZfYeOXmc3eYq_e-ADHhQANfjClYxxZ1n7ATdWeS8QtHHoR6hLTZi7C7jBgnQJ2wzw0PSjym5iJtiBc6qyaJIzSMNcYv90Awd5hiMRD8y5k9l5h3--FWiKNRJ4q-App5SyR7MUt7Uuy2ffG549GCNo20jtMS1QDTiZPjgs7O11iBQgkDBxklXImsbwVcSDJLhaeH_2m-wOdJE_6Ape1Ah7Wn_qP2vM2mQ6sdCYrgqeLy34bnJXWO8bQYU",
+                  "adNetworkData": null,
+                  "adTakeover": null,
+                  "adUrl": {
+                    "__typename": "AdURL",
+                    "adBrowserDestination": "IN_APP_BROWSER",
+                    "isMmpLink": false,
+                    "isPrefetchEligible": false,
+                    "url": "https://alb.reddit.com/cr?za=r7f7qIq3tz8HvSHsGV9TZVnzV3tddlv1z8TcEc_6B_pFbGU20Lh18FqPDVxucK4ZvZrAHVnT-Gf9nivaKQUwT4PhNfUxQqdHGbAg7R1K-nmwxGAw3g0oEk6ar909fk0g7O5Mq-uZu5nws3RgmTxYCBzWShetzSMQaPtyLCBmtb7rSd0kQSYKbLXfw9nnmTGD7cJ3ZHjDrEsDN0bZdXvbBk8WAAzf7wcfI84QC7e73ZN-X1vtX4wkNVMZazQqHVYRK8cbDQHXMGmaN6ezjii269Tdsn94Ehiyc0TYgZTQjnDL9kAMGxvx-3Bylddye7sQg-kquHt0wss19tosGKfp4mETWRDKZrRBDj3C-aXgWTU7c1qCCr4YTaj_CrSLz-2H1Qd5wOKz6-vYOK2hqN3m-NUhly5Ow0THdHAej4CMw1VwbwManrjRdklcFKapp89C3_nfRlUJdaqDd6BFkN95QiraQiqM-17L5ZO8LuGHQ2-D_uC6exyEDEOQBgi_P2ziNY12_ywIK0w-kwqfNC1TNANPe9s46UhcY02NSPxURHfv1eO7tdSj4OItKAHJRlS7Wda27Fox6DDVO1xzqDqWPu77I4O_9P7YbNVRbwYtdRNh1ZPvsgzrT9CSN9-ZzFYrFFqZ96vftL8APP_WXzZkkno27KICbUFLI5EylPMMXSEFRAtXguIncgbp9SQt&zp=1_UwASvZpaBfAIZCiF10CQRDcwrDduRmESiyX4utU7QlsQkZXkCFWbArzalpvTG8mTndyVRb3LZkL0_DRuTpKUp1-IDer38dpbK9rjm5hh8ZJlTcHeLcgnOfmifQuvDtaqGFCU-sLgW6c6EaV7K8vGUzjlFYBNTBA7S_XwWIo9Wdad2hN-Qu0-xKMywUYMzRorhNKXcq73RtoNBNyRj4CHk2Lqd4D7wFkMXtafoG0J_QxTwUAysxNqzHbfbowZj9DzzgHbVXGOIAULFZrTC3hn368hmdThSpXpmKMAt0SdUg4bf6WBUsMECH0uUd2eCOcHFiiFViyjE8G__NCkB0giyRHe_E98T-rJPM-mu_4aZTUflzKqK7paGJo5Iqw3j7jlmOBL9xg9rcEsn6UBuwexSMIKYFZfYeOXmc3eYq_e-ADHhQANfjClYxxZ1n7ATdWeS8QtHHoR6hLTZi7C7jBgnQJ2wzw0PSjym5iJtiBc6qyaJIzSMNcYv90Awd5hiMRD8y5k9l5h3--FWiKNRJ4q-App5SyR7MUt7Uuy2ffG549GCNo20jtMS1QDTiZPjgs7O11iBQgkDBxklXImsbwVcSDJLhaeH_2m-wOdJE_6Ape1Ah7Wn_qP2vM2mQ6sdCYrgqeLy34bnJXWO8bQYU"
+                  },
+                  "adUserTargeting": {
+                    "__typename": "AdUserTargeting",
+                    "adTransparencyEncodedData": "GQgsGA1Vbml0ZWQgU3RhdGVzABkFAA=="
+                  },
+                  "additionalEventMetadata": [],
+                  "adsCorrelationId": "8157ce15-9eb4-4480-b963-73318eeff493",
+                  "appStoreData": null,
+                  "callToAction": "Sign Up",
+                  "campaign": {
+                    "__typename": "AdCampaign",
+                    "id": "2458696135887760294"
+                  },
+                  "collectionsHeroCard": null,
+                  "domain": "ads.reddit.com",
+                  "encryptedTrackingPayload": "r7f7qIq3tz8HvSHsGV9TZVnzV3tddlv1z8TcEc_6B_pFbGU20Lh18FqPDVxucK4ZvZrAHVnT-Gf9nivaKQUwT4PhNfUxQqdHGbAg7R1K-nmwxGAw3g0oEk6ar909fk0g7O5Mq-uZu5nws3RgmTxYCBzWShetzSMQaPtyLCBmtb7rSd0kQSYKbLXfw9nnmTGD7cJ3ZHjDrEsDN0bZdXvbBk8WAAzf7wcfI84QC7e73ZN-X1vtX4wkNVMZazQqHVYRK8cbDQHXMGmaN6ezjii269Tdsn94Ehiyc0TYgZTQjnDL9kAMGxvx-3Bylddye7sQg-kquHt0wss19tosGKfp4mETWRDKZrRBDj3C-aXgWTU7c1qCCr4YTaj_CrSLz-2H1Qd5wOKz6-vYOK2hqN3m-NUhly5Ow0THdHAej4CMw1VwbwManrjRdklcFKapp89C3_nfRlUJdaqDd6BFkN95QiraQiqM-17L5ZO8LuGHQ2-D_uC6exyEDEOQBgi_P2ziNY12_ywIK0w-kwqfNC1TNANPe9s46UhcY02NSPxURHfv1eO7tdSj4OItKAHJRlS7Wda27Fox6DDVO1xzqDqWPu77I4O_9P7YbNVRbwYtdRNh1ZPvsgzrT9CSN9-ZzFYrFFqZ96vftL8APP_WXzZkkno27KICbUFLI5EylPMMXSEFRAtXguIncgbp9SQt",
+                  "excludedExperiments": null,
+                  "gallery": null,
+                  "galleryLayout": null,
+                  "hasCsa": false,
+                  "impressionId": "5649786611110571950",
+                  "isBlankAd": false,
+                  "isCreatedFromAdsUi": true,
+                  "isInAppBrowserOverride": false,
+                  "isSurveyAd": false,
+                  "isVideo": false,
+                  "overlayData": null,
+                  "promoLayout": null
+                },
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "AdMetadataCell",
+                    "authorName": "u/user_2",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "createdAt": "2026-11-19T21:25:45.079000+0000",
+                    "iconPath": "https://styles.redditmedia.com/houstonmedia0003.png?width=64&height=64&frame=1&auto=webp&crop=64:64,smart",
+                    "id": "QWRNZXRhZGF0YUNlbGwtdDNfMDAwMDAwNi1kODVlMTY4OC0zYTczLTQ2ODctOWQ3OC0wYzBjMGVjODE4ODQ=",
+                    "statusIndicators": [],
+                    "subredditName": "u_user_2"
+                  },
+                  {
+                    "__typename": "TitleCell",
+                    "id": "VGl0bGVDZWxsLXQzXzAwMDAwMDYtZGFhYzkxY2EtYjc1ZC00YWQ4LTljZDAtZGNjMTgyZGE4ZjYz",
+                    "isVisited": false,
+                    "title": "Placeholder title"
+                  },
+                  {
+                    "__typename": "ImageCell",
+                    "id": "SW1hZ2VDZWxsLXQzXzAwMDAwMDYtOGU3MjdhZWItOTNhYS00YTllLTliYjItYmEyMDMyM2ZmZDZk",
+                    "media": {
+                      "__typename": "CellMediaSource",
+                      "isObfuscated": false,
+                      "obfuscatedPath": null,
+                      "path": "https://preview.redd.it/houstonmedia0004.png?width=1080&auto=webp",
+                      "size": {
+                        "__typename": "Dimensions",
+                        "height": 1080,
+                        "width": 1080
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CallToActionCell",
+                    "callToAction": "Sign Up",
+                    "caption": null,
+                    "displayAddress": "[redacted]",
+                    "id": "Q2FsbFRvQWN0aW9uQ2VsbC10M18wMDAwMDA2LTcyNzQ4MzQ3LTUwZjctNGZhNS04NzNkLTZiMzIxNTdhMGQ2NQ==",
+                    "outboundUrl": "https://alb.reddit.com/cr?za=r7f7qIq3tz8HvSHsGV9TZVnzV3tddlv1z8TcEc_6B_pFbGU20Lh18FqPDVxucK4ZvZrAHVnT-Gf9nivaKQUwT4PhNfUxQqdHGbAg7R1K-nmwxGAw3g0oEk6ar909fk0g7O5Mq-uZu5nws3RgmTxYCBzWShetzSMQaPtyLCBmtb7rSd0kQSYKbLXfw9nnmTGD7cJ3ZHjDrEsDN0bZdXvbBk8WAAzf7wcfI84QC7e73ZN-X1vtX4wkNVMZazQqHVYRK8cbDQHXMGmaN6ezjii269Tdsn94Ehiyc0TYgZTQjnDL9kAMGxvx-3Bylddye7sQg-kquHt0wss19tosGKfp4mETWRDKZrRBDj3C-aXgWTU7c1qCCr4YTaj_CrSLz-2H1Qd5wOKz6-vYOK2hqN3m-NUhly5Ow0THdHAej4CMw1VwbwManrjRdklcFKapp89C3_nfRlUJdaqDd6BFkN95QiraQiqM-17L5ZO8LuGHQ2-D_uC6exyEDEOQBgi_P2ziNY12_ywIK0w-kwqfNC1TNANPe9s46UhcY02NSPxURHfv1eO7tdSj4OItKAHJRlS7Wda27Fox6DDVO1xzqDqWPu77I4O_9P7YbNVRbwYtdRNh1ZPvsgzrT9CSN9-ZzFYrFFqZ96vftL8APP_WXzZkkno27KICbUFLI5EylPMMXSEFRAtXguIncgbp9SQt&zp=1_UwASvZpaBfAIZCiF10CQRDcwrDduRmESiyX4utU7QlsQkZXkCFWbArzalpvTG8mTndyVRb3LZkL0_DRuTpKUp1-IDer38dpbK9rjm5hh8ZJlTcHeLcgnOfmifQuvDtaqGFCU-sLgW6c6EaV7K8vGUzjlFYBNTBA7S_XwWIo9Wdad2hN-Qu0-xKMywUYMzRorhNKXcq73RtoNBNyRj4CHk2Lqd4D7wFkMXtafoG0J_QxTwUAysxNqzHbfbowZj9DzzgHbVXGOIAULFZrTC3hn368hmdThSpXpmKMAt0SdUg4bf6WBUsMECH0uUd2eCOcHFiiFViyjE8G__NCkB0giyRHe_E98T-rJPM-mu_4aZTUflzKqK7paGJo5Iqw3j7jlmOBL9xg9rcEsn6UBuwexSMIKYFZfYeOXmc3eYq_e-ADHhQANfjClYxxZ1n7ATdWeS8QtHHoR6hLTZi7C7jBgnQJ2wzw0PSjym5iJtiBc6qyaJIzSMNcYv90Awd5hiMRD8y5k9l5h3--FWiKNRJ4q-App5SyR7MUt7Uuy2ffG549GCNo20jtMS1QDTiZPjgs7O11iBQgkDBxklXImsbwVcSDJLhaeH_2m-wOdJE_6Ape1Ah7Wn_qP2vM2mQ6sdCYrgqeLy34bnJXWO8bQYU",
+                    "subcaption": "ads.reddit.com",
+                    "subcaptionStrikethrough": null
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "DARK"
+                    },
+                    "height": 1,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDA2LTQ0ZjlkYjkwLTE0NjItNDQwNy1iMjUyLTdlYTM5MzhiMmNiZA=="
+                  },
+                  {
+                    "__typename": "ActionCell",
+                    "commentCount": 0,
+                    "id": "QWN0aW9uQ2VsbC10M18wMDAwMDA2LTY0MzA4MDEzLWI0ODYtNDdhZi1hMTI5LWViZmVjZjkzMzdjMA==",
+                    "isCrosspostable": false,
+                    "isInteractionDisabled": false,
+                    "isModeratable": false,
+                    "isScoreHidden": false,
+                    "isTranslatable": false,
+                    "isTranslated": false,
+                    "repostCount": null,
+                    "score": 8,
+                    "shareCount": null,
+                    "shareImagePath": "https://preview.redd.it/houstonmedia0004.png?width=1080&auto=webp",
+                    "translatedLanguage": null,
+                    "voteState": "NONE"
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "height": 8,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDA2LWRlYjNmMmNjLTZhZWUtNDg4MC1hZGQ1LWY3N2U2ZWVmOTE2Yw=="
+                  }
+                ],
+                "groupId": "t3_0000006",
+                "id": "dDNfMDAwMDAwNi03YmI5ZTNkNy0zMGVmLTQ5MGItOWQ5ZC0wNWY1ZTQ5NmVmNmI=",
+                "recommendationContext": null
+              }
+            },
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": null,
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "MetadataCell",
+                    "authorName": "u/user_3",
+                    "color": {
+                      "__typename": "CustomCellColor",
+                      "rgbaColor": "#00A6A5FF"
+                    },
+                    "createdAt": "2026-11-20T15:05:52.967000+0000",
+                    "detailsLink": "oddlysatisfying",
+                    "detailsString": "r/oddlysatisfying",
+                    "iconPath": "https://styles.redditmedia.com/houstonmedia0001.png?width=64&height=64&frame=1&auto=webp&crop=64:64,smart",
+                    "iconShape": "ROUND",
+                    "id": "TWV0YWRhdGFDZWxsLXQzXzAwMDAwMDg=",
+                    "isBrandAffiliate": false,
+                    "isJoinButtonShown": false,
+                    "isOverflowButtonHidden": false,
+                    "isRecommended": false,
+                    "joinSubredditId": null,
+                    "mediaDomain": null,
+                    "mediaPath": null,
+                    "statusIndicators": [],
+                    "trend": null
+                  },
+                  {
+                    "__typename": "TitleCell",
+                    "id": "VGl0bGVDZWxsLXQzXzAwMDAwMDg=",
+                    "isVisited": false,
+                    "title": "Placeholder title"
+                  },
+                  {
+                    "__typename": "LegacyVideoCell",
+                    "callToAction": "",
+                    "id": "TGVnYWN5VmlkZW9DZWxsLXQzXzAwMDAwMDg=",
+                    "isAdPost": false,
+                    "isAutoplayAllowed": false,
+                    "isGif": false,
+                    "isLiveVideoPostOrCrosspost": false,
+                    "isOverlayControlHidden": false,
+                    "isVideoButtonExpanded": true,
+                    "media": {
+                      "__typename": "CellMediaSource",
+                      "isObfuscated": false,
+                      "obfuscatedPath": null,
+                      "path": "https://cf.v.redd.it/houstonmedia0070/HLSPlaylist.m3u8",
+                      "size": {
+                        "__typename": "Dimensions",
+                        "height": 1920,
+                        "width": 1080
+                      }
+                    },
+                    "packagedMedia": null,
+                    "preview": {
+                      "__typename": "CellMediaSource",
+                      "isObfuscated": false,
+                      "obfuscatedPath": null,
+                      "path": "https://external-preview.redd.it/houstonmedia0005.png?width=320&auto=webp",
+                      "size": {
+                        "__typename": "Dimensions",
+                        "height": 568,
+                        "width": 320
+                      }
+                    },
+                    "subredditId": "t5_000004",
+                    "subredditVisualName": "oddlysatisfying",
+                    "title": "Placeholder title",
+                    "type": "HLS",
+                    "videoIdentifier": "0000008"
+                  },
+                  {
+                    "__typename": "ActionCell",
+                    "commentCount": 216,
+                    "id": "QWN0aW9uQ2VsbC10M18wMDAwMDA4",
+                    "isCrosspostable": true,
+                    "isInteractionDisabled": false,
+                    "isModeratable": false,
+                    "isScoreHidden": false,
+                    "isTranslatable": false,
+                    "isTranslated": false,
+                    "repostCount": 28,
+                    "score": 23753,
+                    "shareCount": 1367,
+                    "shareImagePath": "https://external-preview.redd.it/houstonmedia0005.png?width=320&auto=webp",
+                    "translatedLanguage": null,
+                    "voteState": "NONE"
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "height": 8,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDA4"
+                  }
+                ],
+                "groupId": "t3_0000008",
+                "id": "dDNfMDAwMDAwOA==",
+                "recommendationContext": null
+              }
+            },
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": null,
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "MetadataCell",
+                    "authorName": "u/user_4",
+                    "color": {
+                      "__typename": "CustomCellColor",
+                      "rgbaColor": "#553200FF"
+                    },
+                    "createdAt": "2026-11-24T13:38:52.517000+0000",
+                    "detailsLink": "pics",
+                    "detailsString": "r/pics",
+                    "iconPath": "https://b.thumbs.redditmedia.com/houstonmedia0006.png",
+                    "iconShape": "ROUND",
+                    "id": "TWV0YWRhdGFDZWxsLXQzXzAwMDAwMDk=",
+                    "isBrandAffiliate": false,
+                    "isJoinButtonShown": false,
+                    "isOverflowButtonHidden": false,
+                    "isRecommended": false,
+                    "joinSubredditId": null,
+                    "mediaDomain": null,
+                    "mediaPath": null,
+                    "statusIndicators": [],
+                    "trend": null
+                  },
+                  {
+                    "__typename": "TitleCell",
+                    "id": "VGl0bGVDZWxsLXQzXzAwMDAwMDk=",
+                    "isVisited": false,
+                    "title": "Placeholder title"
+                  },
+                  {
+                    "__typename": "GalleryCell",
+                    "height": 500,
+                    "id": "R2FsbGVyeUNlbGwtdDNfMDAwMDAwOQ==",
+                    "pages": [
+                      {
+                        "__typename": "GalleryCellPage",
+                        "image": {
+                          "__typename": "CellMediaSource",
+                          "isObfuscated": false,
+                          "obfuscatedPath": null,
+                          "path": "https://preview.redd.it/houstonmedia0007.jpeg?width=1080&auto=webp",
+                          "size": {
+                            "__typename": "Dimensions",
+                            "height": 1350,
+                            "width": 1080
+                          }
+                        }
+                      },
+                      {
+                        "__typename": "GalleryCellPage",
+                        "image": {
+                          "__typename": "CellMediaSource",
+                          "isObfuscated": false,
+                          "obfuscatedPath": null,
+                          "path": "https://preview.redd.it/houstonmedia0008.jpeg?width=1080&auto=webp",
+                          "size": {
+                            "__typename": "Dimensions",
+                            "height": 1350,
+                            "width": 1080
+                          }
+                        }
+                      },
+                      {
+                        "__typename": "GalleryCellPage",
+                        "image": {
+                          "__typename": "CellMediaSource",
+                          "isObfuscated": false,
+                          "obfuscatedPath": null,
+                          "path": "https://preview.redd.it/houstonmedia0009.jpeg?width=1080&auto=webp",
+                          "size": {
+                            "__typename": "Dimensions",
+                            "height": 1350,
+                            "width": 1080
+                          }
+                        }
+                      },
+                      {
+                        "__typename": "GalleryCellPage",
+                        "image": {
+                          "__typename": "CellMediaSource",
+                          "isObfuscated": false,
+                          "obfuscatedPath": null,
+                          "path": "https://preview.redd.it/houstonmedia0010.jpeg?width=1080&auto=webp",
+                          "size": {
+                            "__typename": "Dimensions",
+                            "height": 720,
+                            "width": 1080
+                          }
+                        }
+                      },
+                      {
+                        "__typename": "GalleryCellPage",
+                        "image": {
+                          "__typename": "CellMediaSource",
+                          "isObfuscated": false,
+                          "obfuscatedPath": null,
+                          "path": "https://preview.redd.it/houstonmedia0011.jpeg?width=1080&auto=webp",
+                          "size": {
+                            "__typename": "Dimensions",
+                            "height": 864,
+                            "width": 1080
+                          }
+                        }
+                      },
+                      {
+                        "__typename": "GalleryCellPage",
+                        "image": {
+                          "__typename": "CellMediaSource",
+                          "isObfuscated": false,
+                          "obfuscatedPath": null,
+                          "path": "https://preview.redd.it/houstonmedia0012.jpeg?width=1080&auto=webp",
+                          "size": {
+                            "__typename": "Dimensions",
+                            "height": 720,
+                            "width": 1080
+                          }
+                        }
+                      },
+                      {
+                        "__typename": "GalleryCellPage",
+                        "image": {
+                          "__typename": "CellMediaSource",
+                          "isObfuscated": false,
+                          "obfuscatedPath": null,
+                          "path": "https://preview.redd.it/houstonmedia0013.jpeg?width=1080&auto=webp",
+                          "size": {
+                            "__typename": "Dimensions",
+                            "height": 864,
+                            "width": 1080
+                          }
+                        }
+                      },
+                      {
+                        "__typename": "GalleryCellPage",
+                        "image": {
+                          "__typename": "CellMediaSource",
+                          "isObfuscated": false,
+                          "obfuscatedPath": null,
+                          "path": "https://preview.redd.it/houstonmedia0014.jpeg?width=1080&auto=webp",
+                          "size": {
+                            "__typename": "Dimensions",
+                            "height": 607,
+                            "width": 1080
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "__typename": "ActionCell",
+                    "commentCount": 350,
+                    "id": "QWN0aW9uQ2VsbC10M18wMDAwMDA5",
+                    "isCrosspostable": true,
+                    "isInteractionDisabled": false,
+                    "isModeratable": false,
+                    "isScoreHidden": false,
+                    "isTranslatable": false,
+                    "isTranslated": false,
+                    "repostCount": null,
+                    "score": 214,
+                    "shareCount": 3,
+                    "shareImagePath": null,
+                    "translatedLanguage": null,
+                    "voteState": "NONE"
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "height": 8,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDA5"
+                  }
+                ],
+                "groupId": "t3_0000009",
+                "id": "dDNfMDAwMDAwOQ==",
+                "recommendationContext": null
+              }
+            },
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": null,
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "MetadataCell",
+                    "authorName": "u/user_5",
+                    "color": {
+                      "__typename": "CustomCellColor",
+                      "rgbaColor": "#00A6A5FF"
+                    },
+                    "createdAt": "2026-11-22T07:20:20.446000+0000",
+                    "detailsLink": "oddlysatisfying",
+                    "detailsString": "r/oddlysatisfying",
+                    "iconPath": "https://styles.redditmedia.com/houstonmedia0001.png?width=64&height=64&frame=1&auto=webp&crop=64:64,smart",
+                    "iconShape": "ROUND",
+                    "id": "TWV0YWRhdGFDZWxsLXQzXzAwMDAwMGE=",
+                    "isBrandAffiliate": false,
+                    "isJoinButtonShown": false,
+                    "isOverflowButtonHidden": false,
+                    "isRecommended": false,
+                    "joinSubredditId": null,
+                    "mediaDomain": null,
+                    "mediaPath": null,
+                    "statusIndicators": [],
+                    "trend": null
+                  },
+                  {
+                    "__typename": "TitleCell",
+                    "id": "VGl0bGVDZWxsLXQzXzAwMDAwMGE=",
+                    "isVisited": false,
+                    "title": "Placeholder title"
+                  },
+                  {
+                    "__typename": "GalleryCell",
+                    "height": 500,
+                    "id": "R2FsbGVyeUNlbGwtdDNfMDAwMDAwYQ==",
+                    "pages": [
+                      {
+                        "__typename": "GalleryCellPage",
+                        "image": {
+                          "__typename": "CellMediaSource",
+                          "isObfuscated": false,
+                          "obfuscatedPath": null,
+                          "path": "https://preview.redd.it/houstonmedia0015.jpeg?width=720&auto=webp",
+                          "size": {
+                            "__typename": "Dimensions",
+                            "height": 1047,
+                            "width": 720
+                          }
+                        }
+                      },
+                      {
+                        "__typename": "GalleryCellPage",
+                        "image": {
+                          "__typename": "CellMediaSource",
+                          "isObfuscated": false,
+                          "obfuscatedPath": null,
+                          "path": "https://preview.redd.it/houstonmedia0016.jpeg?width=1080&auto=webp",
+                          "size": {
+                            "__typename": "Dimensions",
+                            "height": 1350,
+                            "width": 1080
+                          }
+                        }
+                      },
+                      {
+                        "__typename": "GalleryCellPage",
+                        "image": {
+                          "__typename": "CellMediaSource",
+                          "isObfuscated": false,
+                          "obfuscatedPath": null,
+                          "path": "https://preview.redd.it/houstonmedia0017.jpeg?width=640&auto=webp",
+                          "size": {
+                            "__typename": "Dimensions",
+                            "height": 360,
+                            "width": 640
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "__typename": "ActionCell",
+                    "commentCount": 143,
+                    "id": "QWN0aW9uQ2VsbC10M18wMDAwMDBh",
+                    "isCrosspostable": true,
+                    "isInteractionDisabled": false,
+                    "isModeratable": false,
+                    "isScoreHidden": false,
+                    "isTranslatable": false,
+                    "isTranslated": false,
+                    "repostCount": 15,
+                    "score": 32879,
+                    "shareCount": 1122,
+                    "shareImagePath": null,
+                    "translatedLanguage": null,
+                    "voteState": "NONE"
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "height": 8,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDBh"
+                  }
+                ],
+                "groupId": "t3_000000a",
+                "id": "dDNfMDAwMDAwYQ==",
+                "recommendationContext": null
+              }
+            },
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": {
+                  "__typename": "AdPayload",
+                  "adEvents": [
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": null,
+                      "type": "IMPRESSION",
+                      "url": "https://alb.reddit.com/i.gif?za=IT5wOpXdEQDZyRPw0W7EuZfXGj2dMEOKqSyKWO-z_9WbE161vmDzGua9CKg7WuSiJAgcmwtZYmHj1CUkvBc5K8AicfcZWK9qvqqqQSMvQU0dfegfoV9S75XCdbEE0pdwWYFpaoT-BHBAXdSO67n6jd1E_a3P03SBc8WCb1dxnmEPgfATamPRzWxxAG3ykk6Sr0TvTMAULJsC6Aob7lQ39vNzdZ-7Q2Fv-EIgGySuFAYROV1cM38ZeoqzVo3rh4PBClCNGcKw8Bo8-M87jueCrfBqDJa3sSaByMVz6pRUEhERaF6BtLos13wK8OqX6qHVvI9KDIEyoH2ujmVTYvuAJEncCw56tRiU75m8cS-s7vL8JDfYYgfgiKx95tDoayh63BI72oJIC8Am0__Ot7FBMLyl5K6BYf-b8PLh2NDC2fNYCLEfIBvDZVZIkCpf5kZxFQOvt6ZJduiSHv3pVV-YXinWPxVh24p9xuiw85bX0OqnezOEPBArFwJm7ECEL7bFRY9JMOO7jyg7FbfPtWk6DvP88Cj8EFrWdtwoBMuU9LAHBtimP8p8eIgN-iNuS5MDIiqTDZdb2I9mRt4HkhLuYGTO3Mri3fVDuRLvGPppoydw6hRCTgYj7x_hOgPnTmbL6zaG5niR0wnWYSBijNnleKjDa2nuUZueih_lIRv2aEPN46zWsVJDTD2I-xw&zp=jjH4jVwGqjBWaI4r2YItnoEZ8TH-2xWeD3krDvwoLLVDHekASQNXkqJ7JAXuOUWgbW8KTrS4MtAmnYb4rOKyU-AAaihxWK7Xyq8zIaTtqe9qgd5yZb4SYiS7ouWarw"
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": null,
+                      "type": "VIDEO_VIEWABLE_IMPRESSION",
+                      "url": "https://alb.reddit.com/i.gif?za=IT5wOpXdEQDZyRPw0W7EuZfXGj2dMEOKqSyKWO-z_9WbE161vmDzGua9CKg7WuSiJAgcmwtZYmHj1CUkvBc5K8AicfcZWK9qvqqqQSMvQU0dfegfoV9S75XCdbEE0pdwWYFpaoT-BHBAXdSO67n6jd1E_a3P03SBc8WCb1dxnmEPgfATamPRzWxxAG3ykk6Sr0TvTMAULJsC6Aob7lQ39vNzdZ-7Q2Fv-EIgGySuFAYROV1cM38ZeoqzVo3rh4PBClCNGcKw8Bo8-M87jueCrfBqDJa3sSaByMVz6pRUEhERaF6BtLos13wK8OqX6qHVvI9KDIEyoH2ujmVTYvuAJEncCw56tRiU75m8cS-s7vL8JDfYYgfgiKx95tDoayh63BI72oJIC8Am0__Ot7FBMLyl5K6BYf-b8PLh2NDC2fNYCLEfIBvDZVZIkCpf5kZxFQOvt6ZJduiSHv3pVV-YXinWPxVh24p9xuiw85bX0OqnezOEPBArFwJm7ECEL7bFRY9JMOO7jyg7FbfPtWk6DvP88Cj8EFrWdtwoBMuU9LAHBtimP8p8eIgN-iNuS5MDIiqTDZdb2I9mRt4HkhLuYGTO3Mri3fVDuRLvGPppoydw6hRCTgYj7x_hOgPnTmbL6zaG5niR0wnWYSBijNnleKjDa2nuUZueih_lIRv2aEPN46zWsVJDTD2I-xw&zp=1PFitcqoKPmsBufcl3flJO8V7E1Kxy2D4l73IbqKhgAyXeZ5e0Z8lhMYrKGQwNdl3hlrwu8ujhmWFAkRlXmOTw2IaLo2MRRuNZjPHWOf_N_prktfJSXWfuSYja1j0s2pCaamEbNrCFn6iDNDjn_qFpWNbuyGJ9D6hc4ywQngJT1SdzMVs9XIVlqAruoDLSC5"
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": null,
+                      "type": "VIDEO_VIEWABLE_WATCHED_6_SECS",
+                      "url": "https://alb.reddit.com/i.gif?za=IT5wOpXdEQDZyRPw0W7EuZfXGj2dMEOKqSyKWO-z_9WbE161vmDzGua9CKg7WuSiJAgcmwtZYmHj1CUkvBc5K8AicfcZWK9qvqqqQSMvQU0dfegfoV9S75XCdbEE0pdwWYFpaoT-BHBAXdSO67n6jd1E_a3P03SBc8WCb1dxnmEPgfATamPRzWxxAG3ykk6Sr0TvTMAULJsC6Aob7lQ39vNzdZ-7Q2Fv-EIgGySuFAYROV1cM38ZeoqzVo3rh4PBClCNGcKw8Bo8-M87jueCrfBqDJa3sSaByMVz6pRUEhERaF6BtLos13wK8OqX6qHVvI9KDIEyoH2ujmVTYvuAJEncCw56tRiU75m8cS-s7vL8JDfYYgfgiKx95tDoayh63BI72oJIC8Am0__Ot7FBMLyl5K6BYf-b8PLh2NDC2fNYCLEfIBvDZVZIkCpf5kZxFQOvt6ZJduiSHv3pVV-YXinWPxVh24p9xuiw85bX0OqnezOEPBArFwJm7ECEL7bFRY9JMOO7jyg7FbfPtWk6DvP88Cj8EFrWdtwoBMuU9LAHBtimP8p8eIgN-iNuS5MDIiqTDZdb2I9mRt4HkhLuYGTO3Mri3fVDuRLvGPppoydw6hRCTgYj7x_hOgPnTmbL6zaG5niR0wnWYSBijNnleKjDa2nuUZueih_lIRv2aEPN46zWsVJDTD2I-xw&zp=oxvASHt0_koSHkqmpJCXrVGqcYFOnFC_KkiSnKcbpsjRpTTMTaTf-uMsXRJA2JAOUkDRa1DiFkcaeQfybfupwLiDG_lvu9F99xTneVkI-lj2bGqBPVpYC-jrILAsah4pHk04CgU1flZbQhNpWeAvjIssu0xk4zKFGFhMGe361ggYu3ooOBUWdiMcXLlBQhDg"
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": null,
+                      "type": "VIDEO_VIEWABLE_WATCHED_15_SECS",
+                      "url": "https://alb.reddit.com/i.gif?za=IT5wOpXdEQDZyRPw0W7EuZfXGj2dMEOKqSyKWO-z_9WbE161vmDzGua9CKg7WuSiJAgcmwtZYmHj1CUkvBc5K8AicfcZWK9qvqqqQSMvQU0dfegfoV9S75XCdbEE0pdwWYFpaoT-BHBAXdSO67n6jd1E_a3P03SBc8WCb1dxnmEPgfATamPRzWxxAG3ykk6Sr0TvTMAULJsC6Aob7lQ39vNzdZ-7Q2Fv-EIgGySuFAYROV1cM38ZeoqzVo3rh4PBClCNGcKw8Bo8-M87jueCrfBqDJa3sSaByMVz6pRUEhERaF6BtLos13wK8OqX6qHVvI9KDIEyoH2ujmVTYvuAJEncCw56tRiU75m8cS-s7vL8JDfYYgfgiKx95tDoayh63BI72oJIC8Am0__Ot7FBMLyl5K6BYf-b8PLh2NDC2fNYCLEfIBvDZVZIkCpf5kZxFQOvt6ZJduiSHv3pVV-YXinWPxVh24p9xuiw85bX0OqnezOEPBArFwJm7ECEL7bFRY9JMOO7jyg7FbfPtWk6DvP88Cj8EFrWdtwoBMuU9LAHBtimP8p8eIgN-iNuS5MDIiqTDZdb2I9mRt4HkhLuYGTO3Mri3fVDuRLvGPppoydw6hRCTgYj7x_hOgPnTmbL6zaG5niR0wnWYSBijNnleKjDa2nuUZueih_lIRv2aEPN46zWsVJDTD2I-xw&zp=JoO2sZORmLXwcnYLM0r-QzEKetqMn5idoSdTcRKub65afmnOnVED2UWrOMEoBD8pqn1ixfIIWFLc8mRdqV-MMBIK9F6htehbXWD3SEMpx62O-MHLOQxh0L660BReqFdglazd-g530hpgtslr3Jph9bhCGTONoEeCLp9yKYtjoN-2sYAtMsquzVj2gwDouRAj"
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "I-5PEX2ceaD8OxjeVlvLJdgltREuNgZzXGDVrNZD-ttPYMAVINrpVaEQIDlWkhqJHeSDPbG4Jia2XaU-TN8J18rq77wUBe6nTYJtwJVjIU2ipHXYki1t9Rs1vpq1og79GOgg3FqEi6rnWRDdlmylB8jLn9zzPoRPfGw4gwY7BpFga4QbFytUNwbOlHGza2eV",
+                      "type": "VIDEO_WATCHED_75",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "2Uw3iSz7--h6tT53U50ltUSG3B1vQ8lK6D4RqSdV_uFNyn1WXsFAX6Fyqyt2uECMY5egBHkb3f12v_QXSTvdvdyx0EcIymHZluEEypRPsk87-_-Bpc6zcFlSRs1QeEkBvlfD8QWDmIlTXpGMIzmQ_E7jcDGe0atujJWzQamTVXGRG3Bswmvl--BrIJW4ZBtz",
+                      "type": "VIDEO_WATCHED_25",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "bnJd7l1BfgC_cKwMMT93f92KC0WJzWDDhxx76r46rJtvNzzb7f9xz692L5SbiKX2t7WG1pVcYFvdzrwFFjIWjlJQCbZG2puEpIJcR34BKSSCztAFtNEuz1bwudn7HVeBDWGpLs5seFO3dPOFzYrQsTDQ1F5_GjQbmz29spUX4IO6TM1FHaVvSTaThCeLAnM",
+                      "type": "UNLOAD",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "1BaXvKvMhOvOV_hYxeQhPESELqeFVku08J2tNhTGGE41IfIlbJvig1FYvvdKD03IVq60-NyF7ZeaBUuuMHGBBt483XyXodrQMfyr7eqPdCKrHzhvdxX3OFjwVI13ybOr3Oyu9iX84vsZwSnaPAVWNkmikDv3nahGJhdoMX82xrLhqD_ya9rkNOcFan-ZoFQ",
+                      "type": "VENDOR_FULLY_IN_VIEW_5_SECS",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "oGNli4bq8prZwuL2ufSli2Bk3SSDrf-spV8Wmv-iYy3ZPuvhPN2BSmvb4ydVoF-_RQEJP1esrx2EXe0tdl9ynULWA4KSiMEq7aHvxe3U_cdlSuDPeo49gQrwlyW6YTNI8SbJSbLTHJ6DIN_s166AALPjNdlywXzXA6oexdcXczIbnsvdGuHSGnfJwaSRuAjc",
+                      "type": "VIDEO_WATCHED_50",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "mQKAt6_6_qbLZcYGdQq87VQB3jKgGzgr8SjYNrpda7rmarRgZQ19Jh0C1cjMG_J35BL5CXJMTGp43OHI6cv9Uk7AL69U2BZttLOmdpEWhouXXiap6GnE9fMqCLlxGJ6sSk0xFn47H-mX2XBG1DcLsiABixB-mA6bjdWzjsCdmbmz15YMaK4Ov7JySbpeVPI",
+                      "type": "COMMENT_DOWNVOTE",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "DqUTnOMrPpYFm4oZlerBWgVtwOD7H1yYo2nxWwwu5JjTk8rXMXgtLsstwVbIcmDLxAEhIOSZt8WbgexqxCOXiZhmMYM0tDjUHp3Fz800-W1kvRUb_hSGBC8qx2-e1SNsnigG0w4ldf_EZYgHV656JsyY4sN8-OAypV80HEt2oCpj1DvZP9g0TRk5jW_xedNy",
+                      "type": "VIDEO_VENDOR_FULLY_VIEWABLE_50",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "tLa1yy6bgkSLibDDYhcDupRz3UNLJs21AVXKSJXy8ZhnjK6gZMw4SAnmZqcKOz-KvvwKOImnRlQodLXjoza2Q5bH_RC-Z3KDCr7COyKW4e15epq3PkOpf23Mss7ML1I9SiqmGBIX6wuIubeINmlmPWx4lb152kvhR-6aaXqVE7YJpiGVtoJhL4p6q3YoRIM",
+                      "type": "VIEWABLE_IMPRESSION",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "0-oUHdZNg3L0Dqpw2RmcEyGkqS8EZs3EHCwGPe573K4X8VH_Bp_l_NUfQvUVhJIKYez0doAhq_cocGlUVNAdGLjmPyB-wCs0XsYk4xLqA2SRMKznL-ij4bYydGlsjFocm71mRLcyg0V8eNFiP138itwpn58g9AYZl7mgZ3X8YqkTugimp4uykb4-rsqcVHcs",
+                      "type": "VIDEO_PLAYED_WITH_SOUND",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "0TdkNYMmA2Y45OAazgYgKsztaYdboSAKOzfw3chtDyxq4J9-J-QdGo6-NF_UrvP5-tYMh_pF6fevpRGNVe0yhMDIK8yxg77XNXNJbuKJ1EI4rfJigyR-393u6n-dmfSYYn--9kdLZwAsS47UBRZVWEZmSe-6dSkF7vvtlHKjsVV7thFMZ4jEhm_Y2AdraIjZ",
+                      "type": "VIDEO_GROUP_M_VIEWABLE",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "6_7fm1hJKCVY1ZbKnFK7JRHrEHpbL_-hEyaml72bHIfgqlVjvZOvSrdmB5YClD9qBSIaudVBEz1IjH2yIL0g8I_FOMNcbsxVFDFENenb6pYoR5MzGeyedAPjPrFFfTBH0H1Hll0s60lPS4dV1y4Ehp6r6BQo2jUPS_1VV3VF8WPlckJfap_s1gDrixg0QnU",
+                      "type": "ENGAGED_CLICK",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "g944ozcxiUBG7zpa9XbFdOOY3T0bqNqKF5iOtuafF01H68RvS_a9yVB7P9z6ToPDHRsqGh-Uz2IGrdvHVHJdzGQznKV29mc4xQhgIy6G_5jjTWqRK77CqOYuPJKzvXZVpDjriMIgmxxxRzkxBF8y-1H9FE1ZopB2coxF48AcXe_cDYjvsGaz1QHZTd4S0c3Y",
+                      "type": "VIDEO_WATCHED_100",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "lTn5qRkvj8o5gOfEv_IAKckVN0YsjaW7HDdC2HIB19ioAfGXDRPU9Tao3Wo_P_NbrcqCfexkMWvCdNg2WHDN4w2RFqAoaw8rpk4GwKVdfBgjpHAIyuyEkAUJtnRpziFL3gWAQDB7NV9GgSQ-hoOB_HUguoW8nSsUVO9OY9YhRvmtgipAhm49ekYquNqCnF-X",
+                      "type": "VIDEO_FULLY_VIEWABLE_IMPRESSION",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "zR72Rn-BzHy9fKXUVr75YH8fKT-nYe7T0GbknjT3kLyozB4gHLlzkIE58BXsS8fMgYjhwpvK9JwJkogyI2TXwq6iovu7ELGRnhy19vtPM8dAtMbREN6mmr4uNPBX3ZEJJF5mUE_RX3FyoVX8ApYPI1AZzKGIC8keTCQvBkZkGPXPpl2IVVnIbFfQ1zeHkDaa",
+                      "type": "VIDEO_WATCHED_10_SECS",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "c7jFEDXh0Z20BoXwxYnXmez2-mLxTnlS_js2WZLjeeiuOVO5P8nzmQLunjgiNqBhpqH1m4VMj53GXlPrQx-6aSewU6FqmMPxUZOGUBD8X1oq0qWv3ZoIWTr0Mw5Wq993OUkT8W8ljS5Xvh29NwfMd6tkg2fjB7xAzbLXPYB8cL308dFy--83n8zy3zL3GIY",
+                      "type": "DOWNVOTE",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "QrXmcQXu1GJFfJF4fsLK4sR1BCE0n6Coso8okXc0bgWY9jPAgAls8j1XWDjPgd6M5dBKlqBncT-t5vf0MIkgyNYFZ4Y0jM2M1TRB8Sgt2qc_cpMHZyP6hK8XR4bqlp9TnZJU3gk1eD4lrbq5F207XMH8ed7B0oAPKV_0hBOJABwkQHu85RbhPFfkk-V3vCGk",
+                      "type": "VIDEO_STARTED",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "CIay_AknDEfqgY3e3jDQNXvlE5M0wUM2K_SmCCiDgOvEjbfnjYoiLNitUAwFj03TBiG1Slab4q40wYCeyV5DxXDGBFdtwyG8KuMGarTlU8v_MKYcgxg6Qc9PDs1cnCphjyhC1Ac8-qatas6L-85S43JZghmc7C7KtbQ195QdGSKhAWcsc1Q6vZCmDYCg-_0",
+                      "type": "UPVOTE",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "2DyhxQjhPE2xdHO5XRPDqBhEUBRMdHeM6cUQNGhVxakAuklu5m5QIHK1x7wCPF2HGfSWfd7ROPrdAcL84N4CvOj9VwB47PAhQ9Iwgt7yIJ2315uM8I6bKG5ORY2jF5_ULjokgN3GnBmr5Gb-5k7neczfgj0oc7Cr1s1I1tFPx3zSTD28YiEzX_3J72oF6Hc",
+                      "type": "GROUP_M_VIEWABLE",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "F-OV3DJB_DG5goMG0KeBrR57uEOZm1h2O6QpffIiS1PYitP_T1b4nhUDF5fviDWjSiv306ejkZYk3atP-2OWO2Jdl8itOUDvtUCjyBvzOahac_XAGPFUdJlLUI_ML8bWkl5oeczVMFprF2M0O5_2K803SIb8N7agsB8hgGXSRrw1xbOoXJ8rQq31g64GF3v4",
+                      "type": "VIDEO_WATCHED_95",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "ecqmidNeyQUSbk6OnOqpkb06poXwTivhqH63hy9Mmal_sHzqjzRSdy3H2Nzo7e5aCTuGQgbTvazrn-7_nUT8kh4evdnBrN1WeTMhxV36cSj5ET3La8kq_adBQAxAaDtFieDluH2nvAlA3csG_lCxVEx3dQ6tFFWqmHr2dt42bfDtjvppnFLGLPPlB6bOuzk2",
+                      "type": "MRC_VIDEO_VIEWABLE_IMPRESSION",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "5ZGlfMGtuDMciEXxpr2n8Tsqgs_mHk2Apqaf5hRS5Ibcc_WGQlBLW5-hTU3Brx5Opm9shqRRe78xMLaB41eM0AclLT6DFOx7TAW7pTz7WMhNAAijCZI67oXOThOT2-OSSHEIxjE7csHVXXSocC6sko3yCwe2OKAGzfjIQvHjiTcLG9Mi_J05aiQ0rhofqEk",
+                      "type": "VENDOR_FULLY_IN_VIEW_15_SECS",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "J_n0NMz-RIIFQNpOdXEdJSBLDzLorEaDItMsVvJ9YKmhM5QTCWKssai19J7aGtqTWWZppn8y_WzCWvFUZjpyaw9QHHe87ZAJMSEXU0IhdvuUKkVypknr4MCdPN0zaa5wFgsLOv9KY78yS9QCq2jB_8sgkdBVlMoSBNBo0MFSbuwTNbuKbdqhyQ7H1t5Ksctf",
+                      "type": "VIDEO_WATCHED_3_SECS",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "mzgO3vGkRSccej2TZ_GLumFZXovD5__Ner3t57S71v2WuaFxCYyvglWvbhnHvG3k3qGvuUk0QHS4OKzMEPEnEaxSNgtZM6tp8xxkZZ2k7npRAS3TjsIUYF172YMX4lyAc3j5zfLCbraM3dQIyymRT1ewVNC2fXVUo4iLc5uQW-ppCK9W7iSqt22DFz1Y5uY",
+                      "type": "COMMENT_UPVOTE",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "IY4-SgbLXLQPlUy-6suBx3FpkPywpMPDII6V7ED4IgFQB3rgBXvPxUuq70x4uazNaJ7_MxHG-SP0fDrtY9JTJz3aDVctSbOMya-UzwVe0Qi1KcbKaT5lsh94LYBl3jwJw-sZtWH1J-cmgky7qFosHpfprbPjYG3zvM0ceHNl-c3TkHOwz0dFgfd2KY9c0xM",
+                      "type": "COMMENT",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "RopuVMm5pwOmsxrFjn0ya6f8icP1XdeKovJOEvehZm7KYQvGc1_co2EDAtlpMB4momRtbSlZdADItMtynm2Rk_1lb-bmGBVm5GiOQa4Q4pD6tIRN-0afdXiVLsYFBkbRj9jWXss0BjVOqG3eKp9-07G2qTEPYRdt5Myaxb1J6Okw3iwM1-Q6ZxrU6AHhdNCN",
+                      "type": "VIDEO_PLAYED_EXPANDED",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "GIiw_HdfZcbYP7BiCl3x7ZlS-yvYMs9HfRyFpUF5OmrdE_Q5VADzOXoXYvN0-7-actuP0V0pqju4riahQjqU5ru_L8X6XvlTu8gyZ8sYmEVLGn2WVPZtdXBYBK4KOQCOIPYl3Dd82XiMZFdDQCUIFv-84skT_8f8E_zpCmvD-7DkOrBJSY9FRC30ev6b2-fu",
+                      "type": "VIDEO_WATCHED_5_SECS",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "eRU0MFXsQBtG3Ld39vKcbLVYuGfIs1TEh7Gd07eVfwfY3RGrjskS9RRMoxzOVGImLf787jqpmJL8uJPEjpLHXVlgRQmCapHM7ruxf-kbzX8H_QyxirL5EefOaxz0rxUSOzpU9NgdnFXt8QG0p5JRyIBMKyOnglykvZjjSNvD44Rb42AFhqNonlS6vMEwaVI",
+                      "type": "VENDOR_FULLY_IN_VIEW",
+                      "url": null
+                    },
+                    {
+                      "__typename": "AdEvent",
+                      "encryptedTrackingId": "Uzg_si3LBXMGbw-8JO9mBSF1cXSR8snqyfozNRJjxfR1HV5MFUdn21h6sXwkIEx9DENfIWQfvUgzL2aeOHhXe9oqpY2uFSQjmw5xpkK-znPjpg7YZLjTxRPujgu53k8rx56XK0aFw7YfRQneGtJ9oqgSH6kBKyqZMI7BNvlhQ4GyNBammWEEMY9RyXixbrM",
+                      "type": "COMMENTS_VIEW",
+                      "url": null
+                    }
+                  ],
+                  "adInstanceId": "t3_000000b-https://alb.reddit.com/i.gif?za=IT5wOpXdEQDZyRPw0W7EuZfXGj2dMEOKqSyKWO-z_9WbE161vmDzGua9CKg7WuSiJAgcmwtZYmHj1CUkvBc5K8AicfcZWK9qvqqqQSMvQU0dfegfoV9S75XCdbEE0pdwWYFpaoT-BHBAXdSO67n6jd1E_a3P03SBc8WCb1dxnmEPgfATamPRzWxxAG3ykk6Sr0TvTMAULJsC6Aob7lQ39vNzdZ-7Q2Fv-EIgGySuFAYROV1cM38ZeoqzVo3rh4PBClCNGcKw8Bo8-M87jueCrfBqDJa3sSaByMVz6pRUEhERaF6BtLos13wK8OqX6qHVvI9KDIEyoH2ujmVTYvuAJEncCw56tRiU75m8cS-s7vL8JDfYYgfgiKx95tDoayh63BI72oJIC8Am0__Ot7FBMLyl5K6BYf-b8PLh2NDC2fNYCLEfIBvDZVZIkCpf5kZxFQOvt6ZJduiSHv3pVV-YXinWPxVh24p9xuiw85bX0OqnezOEPBArFwJm7ECEL7bFRY9JMOO7jyg7FbfPtWk6DvP88Cj8EFrWdtwoBMuU9LAHBtimP8p8eIgN-iNuS5MDIiqTDZdb2I9mRt4HkhLuYGTO3Mri3fVDuRLvGPppoydw6hRCTgYj7x_hOgPnTmbL6zaG5niR0wnWYSBijNnleKjDa2nuUZueih_lIRv2aEPN46zWsVJDTD2I-xw&zp=jjH4jVwGqjBWaI4r2YItnoEZ8TH-2xWeD3krDvwoLLVDHekASQNXkqJ7JAXuOUWgbW8KTrS4MtAmnYb4rOKyU-AAaihxWK7Xyq8zIaTtqe9qgd5yZb4SYiS7ouWarw",
+                  "adLinkUrl": "https://alb.reddit.com/cr?za=IT5wOpXdEQDZyRPw0W7EuZfXGj2dMEOKqSyKWO-z_9WbE161vmDzGua9CKg7WuSiJAgcmwtZYmHj1CUkvBc5K8AicfcZWK9qvqqqQSMvQU0dfegfoV9S75XCdbEE0pdwWYFpaoT-BHBAXdSO67n6jd1E_a3P03SBc8WCb1dxnmEPgfATamPRzWxxAG3ykk6Sr0TvTMAULJsC6Aob7lQ39vNzdZ-7Q2Fv-EIgGySuFAYROV1cM38ZeoqzVo3rh4PBClCNGcKw8Bo8-M87jueCrfBqDJa3sSaByMVz6pRUEhERaF6BtLos13wK8OqX6qHVvI9KDIEyoH2ujmVTYvuAJEncCw56tRiU75m8cS-s7vL8JDfYYgfgiKx95tDoayh63BI72oJIC8Am0__Ot7FBMLyl5K6BYf-b8PLh2NDC2fNYCLEfIBvDZVZIkCpf5kZxFQOvt6ZJduiSHv3pVV-YXinWPxVh24p9xuiw85bX0OqnezOEPBArFwJm7ECEL7bFRY9JMOO7jyg7FbfPtWk6DvP88Cj8EFrWdtwoBMuU9LAHBtimP8p8eIgN-iNuS5MDIiqTDZdb2I9mRt4HkhLuYGTO3Mri3fVDuRLvGPppoydw6hRCTgYj7x_hOgPnTmbL6zaG5niR0wnWYSBijNnleKjDa2nuUZueih_lIRv2aEPN46zWsVJDTD2I-xw&zp=0ZSOVyZQOiM_cRJM34oRf-txXWfBFNEYI28Cde9Qk2jVvlMaN48oRttFeb3ScBp6JijHfdeZnLcHv_GUzoqXeJeHQ5RDZsIcrYCrK0JVL88-o6Kx4zKT2K0fixvsoahqL4-jUFs68JM2nH8zYyNjW69WG6Kxkm6KdMNX5b9t0O38OB4tY_-6hUUobKoeDS3BzXRTIRw70zZKJst804hkUo3eXkPlRy1uGVsrdumG4WH-eTOdduWz-7Qb1teJc4O6V2ggnuVSUrlm8ud70JsWgEXghTMs85YKSwP1i0UtaplsWi6EOWyl6prf2wiKzwuIWzbUjAc8cUBkg8nINo-Amqq9rrHP-yeboiLKLihTfCZmKxByeieqzetwDSaPZRnA9hK8IqSZZOr67h748MCaJCc_DIkPtaDYEb-DxM4cGZPKtxrSEN6YRSwH31YcUK6aNrsqwhb7xos6IOTzGKfQtnL53uWLZREGCA7dgc_6vZaNvGZ5ZthJpFgdpmSgOKP6yc-C1hwl5yJMKhsSfZj_uT4KKgfx4PMGeX7nD4C6921z0wc7vkLYGLMjCKo_qiBNAGhvtLuIOMuPOB2t1AFP6qwOvQPOX4FbXghi9gAxhAZdzQBylTw6xR0v1FNx1F-aHTdfhibgucmcx6YHzgg6pPhgMycDiIRg9ypeCJbTv0DLfGROOi66XKi4dgDIq7lfrpL3WQ",
+                  "adNetworkData": null,
+                  "adTakeover": null,
+                  "adUrl": {
+                    "__typename": "AdURL",
+                    "adBrowserDestination": "IN_APP_BROWSER",
+                    "isMmpLink": false,
+                    "isPrefetchEligible": false,
+                    "url": "https://alb.reddit.com/cr?za=IT5wOpXdEQDZyRPw0W7EuZfXGj2dMEOKqSyKWO-z_9WbE161vmDzGua9CKg7WuSiJAgcmwtZYmHj1CUkvBc5K8AicfcZWK9qvqqqQSMvQU0dfegfoV9S75XCdbEE0pdwWYFpaoT-BHBAXdSO67n6jd1E_a3P03SBc8WCb1dxnmEPgfATamPRzWxxAG3ykk6Sr0TvTMAULJsC6Aob7lQ39vNzdZ-7Q2Fv-EIgGySuFAYROV1cM38ZeoqzVo3rh4PBClCNGcKw8Bo8-M87jueCrfBqDJa3sSaByMVz6pRUEhERaF6BtLos13wK8OqX6qHVvI9KDIEyoH2ujmVTYvuAJEncCw56tRiU75m8cS-s7vL8JDfYYgfgiKx95tDoayh63BI72oJIC8Am0__Ot7FBMLyl5K6BYf-b8PLh2NDC2fNYCLEfIBvDZVZIkCpf5kZxFQOvt6ZJduiSHv3pVV-YXinWPxVh24p9xuiw85bX0OqnezOEPBArFwJm7ECEL7bFRY9JMOO7jyg7FbfPtWk6DvP88Cj8EFrWdtwoBMuU9LAHBtimP8p8eIgN-iNuS5MDIiqTDZdb2I9mRt4HkhLuYGTO3Mri3fVDuRLvGPppoydw6hRCTgYj7x_hOgPnTmbL6zaG5niR0wnWYSBijNnleKjDa2nuUZueih_lIRv2aEPN46zWsVJDTD2I-xw&zp=0ZSOVyZQOiM_cRJM34oRf-txXWfBFNEYI28Cde9Qk2jVvlMaN48oRttFeb3ScBp6JijHfdeZnLcHv_GUzoqXeJeHQ5RDZsIcrYCrK0JVL88-o6Kx4zKT2K0fixvsoahqL4-jUFs68JM2nH8zYyNjW69WG6Kxkm6KdMNX5b9t0O38OB4tY_-6hUUobKoeDS3BzXRTIRw70zZKJst804hkUo3eXkPlRy1uGVsrdumG4WH-eTOdduWz-7Qb1teJc4O6V2ggnuVSUrlm8ud70JsWgEXghTMs85YKSwP1i0UtaplsWi6EOWyl6prf2wiKzwuIWzbUjAc8cUBkg8nINo-Amqq9rrHP-yeboiLKLihTfCZmKxByeieqzetwDSaPZRnA9hK8IqSZZOr67h748MCaJCc_DIkPtaDYEb-DxM4cGZPKtxrSEN6YRSwH31YcUK6aNrsqwhb7xos6IOTzGKfQtnL53uWLZREGCA7dgc_6vZaNvGZ5ZthJpFgdpmSgOKP6yc-C1hwl5yJMKhsSfZj_uT4KKgfx4PMGeX7nD4C6921z0wc7vkLYGLMjCKo_qiBNAGhvtLuIOMuPOB2t1AFP6qwOvQPOX4FbXghi9gAxhAZdzQBylTw6xR0v1FNx1F-aHTdfhibgucmcx6YHzgg6pPhgMycDiIRg9ypeCJbTv0DLfGROOi66XKi4dgDIq7lfrpL3WQ"
+                  },
+                  "adUserTargeting": {
+                    "__typename": "AdUserTargeting",
+                    "adTransparencyEncodedData": "GQgsGA1Vbml0ZWQgU3RhdGVzABkFAA=="
+                  },
+                  "additionalEventMetadata": [],
+                  "adsCorrelationId": "a81d9557-993e-44c8-bd57-1b42ea80228b",
+                  "appStoreData": null,
+                  "callToAction": "Shop Now",
+                  "campaign": {
+                    "__typename": "AdCampaign",
+                    "id": "2322245817439414654"
+                  },
+                  "collectionsHeroCard": null,
+                  "domain": "nordictrack.com",
+                  "encryptedTrackingPayload": "IT5wOpXdEQDZyRPw0W7EuZfXGj2dMEOKqSyKWO-z_9WbE161vmDzGua9CKg7WuSiJAgcmwtZYmHj1CUkvBc5K8AicfcZWK9qvqqqQSMvQU0dfegfoV9S75XCdbEE0pdwWYFpaoT-BHBAXdSO67n6jd1E_a3P03SBc8WCb1dxnmEPgfATamPRzWxxAG3ykk6Sr0TvTMAULJsC6Aob7lQ39vNzdZ-7Q2Fv-EIgGySuFAYROV1cM38ZeoqzVo3rh4PBClCNGcKw8Bo8-M87jueCrfBqDJa3sSaByMVz6pRUEhERaF6BtLos13wK8OqX6qHVvI9KDIEyoH2ujmVTYvuAJEncCw56tRiU75m8cS-s7vL8JDfYYgfgiKx95tDoayh63BI72oJIC8Am0__Ot7FBMLyl5K6BYf-b8PLh2NDC2fNYCLEfIBvDZVZIkCpf5kZxFQOvt6ZJduiSHv3pVV-YXinWPxVh24p9xuiw85bX0OqnezOEPBArFwJm7ECEL7bFRY9JMOO7jyg7FbfPtWk6DvP88Cj8EFrWdtwoBMuU9LAHBtimP8p8eIgN-iNuS5MDIiqTDZdb2I9mRt4HkhLuYGTO3Mri3fVDuRLvGPppoydw6hRCTgYj7x_hOgPnTmbL6zaG5niR0wnWYSBijNnleKjDa2nuUZueih_lIRv2aEPN46zWsVJDTD2I-xw",
+                  "excludedExperiments": null,
+                  "gallery": null,
+                  "galleryLayout": null,
+                  "hasCsa": false,
+                  "impressionId": "5649786611110637486",
+                  "isBlankAd": false,
+                  "isCreatedFromAdsUi": true,
+                  "isInAppBrowserOverride": false,
+                  "isSurveyAd": false,
+                  "isVideo": false,
+                  "overlayData": null,
+                  "promoLayout": null
+                },
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "AdMetadataCell",
+                    "authorName": "u/user_6",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "createdAt": "2026-10-28T18:29:26.417000+0000",
+                    "iconPath": "https://styles.redditmedia.com/houstonmedia0018.jpg?width=64&height=64&frame=1&auto=webp&crop=64:64,smart",
+                    "id": "QWRNZXRhZGF0YUNlbGwtdDNfMDAwMDAwYi02MjM5ODAxOC05Y2U3LTQ5YzgtODNkZC01NDQ1NTJkMjRkMGM=",
+                    "statusIndicators": [],
+                    "subredditName": "u_user_6"
+                  },
+                  {
+                    "__typename": "TitleCell",
+                    "id": "VGl0bGVDZWxsLXQzXzAwMDAwMGItYjUwMWU3MmQtMjIyMC00N2QzLTkzNjgtNTY5NTliZjY1YmZj",
+                    "isVisited": false,
+                    "title": "Placeholder title"
+                  },
+                  {
+                    "__typename": "ImageCell",
+                    "id": "SW1hZ2VDZWxsLXQzXzAwMDAwMGItMjdiYTY2NDEtYjkyMy00YjJjLTgyZmUtMzQzODY3NjhmODQ5",
+                    "media": {
+                      "__typename": "CellMediaSource",
+                      "isObfuscated": false,
+                      "obfuscatedPath": null,
+                      "path": "https://preview.redd.it/houstonmedia0019.jpeg?width=1080&auto=webp",
+                      "size": {
+                        "__typename": "Dimensions",
+                        "height": 1080,
+                        "width": 1080
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CallToActionCell",
+                    "callToAction": "Shop Now",
+                    "caption": null,
+                    "displayAddress": "[redacted]",
+                    "id": "Q2FsbFRvQWN0aW9uQ2VsbC10M18wMDAwMDBiLWI0MWY5N2I0LWZkZmItNGU5Mi04YjlkLTNkNWRiNWVmOGRlNg==",
+                    "outboundUrl": "https://alb.reddit.com/cr?za=IT5wOpXdEQDZyRPw0W7EuZfXGj2dMEOKqSyKWO-z_9WbE161vmDzGua9CKg7WuSiJAgcmwtZYmHj1CUkvBc5K8AicfcZWK9qvqqqQSMvQU0dfegfoV9S75XCdbEE0pdwWYFpaoT-BHBAXdSO67n6jd1E_a3P03SBc8WCb1dxnmEPgfATamPRzWxxAG3ykk6Sr0TvTMAULJsC6Aob7lQ39vNzdZ-7Q2Fv-EIgGySuFAYROV1cM38ZeoqzVo3rh4PBClCNGcKw8Bo8-M87jueCrfBqDJa3sSaByMVz6pRUEhERaF6BtLos13wK8OqX6qHVvI9KDIEyoH2ujmVTYvuAJEncCw56tRiU75m8cS-s7vL8JDfYYgfgiKx95tDoayh63BI72oJIC8Am0__Ot7FBMLyl5K6BYf-b8PLh2NDC2fNYCLEfIBvDZVZIkCpf5kZxFQOvt6ZJduiSHv3pVV-YXinWPxVh24p9xuiw85bX0OqnezOEPBArFwJm7ECEL7bFRY9JMOO7jyg7FbfPtWk6DvP88Cj8EFrWdtwoBMuU9LAHBtimP8p8eIgN-iNuS5MDIiqTDZdb2I9mRt4HkhLuYGTO3Mri3fVDuRLvGPppoydw6hRCTgYj7x_hOgPnTmbL6zaG5niR0wnWYSBijNnleKjDa2nuUZueih_lIRv2aEPN46zWsVJDTD2I-xw&zp=0ZSOVyZQOiM_cRJM34oRf-txXWfBFNEYI28Cde9Qk2jVvlMaN48oRttFeb3ScBp6JijHfdeZnLcHv_GUzoqXeJeHQ5RDZsIcrYCrK0JVL88-o6Kx4zKT2K0fixvsoahqL4-jUFs68JM2nH8zYyNjW69WG6Kxkm6KdMNX5b9t0O38OB4tY_-6hUUobKoeDS3BzXRTIRw70zZKJst804hkUo3eXkPlRy1uGVsrdumG4WH-eTOdduWz-7Qb1teJc4O6V2ggnuVSUrlm8ud70JsWgEXghTMs85YKSwP1i0UtaplsWi6EOWyl6prf2wiKzwuIWzbUjAc8cUBkg8nINo-Amqq9rrHP-yeboiLKLihTfCZmKxByeieqzetwDSaPZRnA9hK8IqSZZOr67h748MCaJCc_DIkPtaDYEb-DxM4cGZPKtxrSEN6YRSwH31YcUK6aNrsqwhb7xos6IOTzGKfQtnL53uWLZREGCA7dgc_6vZaNvGZ5ZthJpFgdpmSgOKP6yc-C1hwl5yJMKhsSfZj_uT4KKgfx4PMGeX7nD4C6921z0wc7vkLYGLMjCKo_qiBNAGhvtLuIOMuPOB2t1AFP6qwOvQPOX4FbXghi9gAxhAZdzQBylTw6xR0v1FNx1F-aHTdfhibgucmcx6YHzgg6pPhgMycDiIRg9ypeCJbTv0DLfGROOi66XKi4dgDIq7lfrpL3WQ",
+                    "subcaption": "nordictrack.com",
+                    "subcaptionStrikethrough": null
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "DARK"
+                    },
+                    "height": 1,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDBiLTY2OTlkZmNjLTgxOTUtNDE1NC1hYWM0LWUyMjhmNDQyNWIzMQ=="
+                  },
+                  {
+                    "__typename": "ActionCell",
+                    "commentCount": 0,
+                    "id": "QWN0aW9uQ2VsbC10M18wMDAwMDBiLTViZTdhNWE2LWMxZjItNGRiMC1iM2MyLTZjMGY3YjYwMTRlZQ==",
+                    "isCrosspostable": false,
+                    "isInteractionDisabled": false,
+                    "isModeratable": false,
+                    "isScoreHidden": true,
+                    "isTranslatable": false,
+                    "isTranslated": false,
+                    "repostCount": null,
+                    "score": 0,
+                    "shareCount": null,
+                    "shareImagePath": "https://preview.redd.it/houstonmedia0019.jpeg?width=1080&auto=webp",
+                    "translatedLanguage": null,
+                    "voteState": "NONE"
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "height": 8,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDBiLTcxNGQzMDJiLWE3NmYtNDBjMi04ZjRjLWZkZmJlMDg0OGRjYw=="
+                  }
+                ],
+                "groupId": "t3_000000b",
+                "id": "dDNfMDAwMDAwYi0wMGMxZjMzYy0xNjg2LTQyZjQtODZkOS02MDc0NzgzNzg4YmY=",
+                "recommendationContext": null
+              }
+            },
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": null,
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "MetadataCell",
+                    "authorName": "u/user_7",
+                    "color": {
+                      "__typename": "CustomCellColor",
+                      "rgbaColor": "#00A6A5FF"
+                    },
+                    "createdAt": "2026-11-18T12:04:57.658000+0000",
+                    "detailsLink": "oddlysatisfying",
+                    "detailsString": "r/oddlysatisfying",
+                    "iconPath": "https://styles.redditmedia.com/houstonmedia0001.png?width=64&height=64&frame=1&auto=webp&crop=64:64,smart",
+                    "iconShape": "ROUND",
+                    "id": "TWV0YWRhdGFDZWxsLXQzXzAwMDAwMGQ=",
+                    "isBrandAffiliate": false,
+                    "isJoinButtonShown": false,
+                    "isOverflowButtonHidden": false,
+                    "isRecommended": false,
+                    "joinSubredditId": null,
+                    "mediaDomain": null,
+                    "mediaPath": null,
+                    "statusIndicators": [],
+                    "trend": null
+                  },
+                  {
+                    "__typename": "TitleCell",
+                    "id": "VGl0bGVDZWxsLXQzXzAwMDAwMGQ=",
+                    "isVisited": false,
+                    "title": "Placeholder title"
+                  },
+                  {
+                    "__typename": "LegacyVideoCell",
+                    "callToAction": "",
+                    "id": "TGVnYWN5VmlkZW9DZWxsLXQzXzAwMDAwMGQ=",
+                    "isAdPost": false,
+                    "isAutoplayAllowed": false,
+                    "isGif": false,
+                    "isLiveVideoPostOrCrosspost": false,
+                    "isOverlayControlHidden": false,
+                    "isVideoButtonExpanded": true,
+                    "media": {
+                      "__typename": "CellMediaSource",
+                      "isObfuscated": false,
+                      "obfuscatedPath": null,
+                      "path": "https://cf.v.redd.it/houstonmedia0106/HLSPlaylist.m3u8",
+                      "size": {
+                        "__typename": "Dimensions",
+                        "height": 1920,
+                        "width": 1080
+                      }
+                    },
+                    "packagedMedia": null,
+                    "preview": {
+                      "__typename": "CellMediaSource",
+                      "isObfuscated": false,
+                      "obfuscatedPath": null,
+                      "path": "https://external-preview.redd.it/houstonmedia0020.png?width=320&auto=webp",
+                      "size": {
+                        "__typename": "Dimensions",
+                        "height": 568,
+                        "width": 320
+                      }
+                    },
+                    "subredditId": "t5_000004",
+                    "subredditVisualName": "oddlysatisfying",
+                    "title": "Placeholder title",
+                    "type": "HLS",
+                    "videoIdentifier": "000000d"
+                  },
+                  {
+                    "__typename": "ActionCell",
+                    "commentCount": 32,
+                    "id": "QWN0aW9uQ2VsbC10M18wMDAwMDBk",
+                    "isCrosspostable": true,
+                    "isInteractionDisabled": false,
+                    "isModeratable": false,
+                    "isScoreHidden": false,
+                    "isTranslatable": false,
+                    "isTranslated": false,
+                    "repostCount": null,
+                    "score": 3128,
+                    "shareCount": 9,
+                    "shareImagePath": "https://external-preview.redd.it/houstonmedia0020.png?width=320&auto=webp",
+                    "translatedLanguage": null,
+                    "voteState": "NONE"
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "height": 8,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDBk"
+                  }
+                ],
+                "groupId": "t3_000000d",
+                "id": "dDNfMDAwMDAwZA==",
+                "recommendationContext": null
+              }
+            },
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": null,
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "MetadataCell",
+                    "authorName": "u/user_8",
+                    "color": {
+                      "__typename": "CustomCellColor",
+                      "rgbaColor": "#553200FF"
+                    },
+                    "createdAt": "2026-11-19T13:50:55.576000+0000",
+                    "detailsLink": "pics",
+                    "detailsString": "r/pics",
+                    "iconPath": "https://b.thumbs.redditmedia.com/houstonmedia0006.png",
+                    "iconShape": "ROUND",
+                    "id": "TWV0YWRhdGFDZWxsLXQzXzAwMDAwMGU=",
+                    "isBrandAffiliate": false,
+                    "isJoinButtonShown": false,
+                    "isOverflowButtonHidden": false,
+                    "isRecommended": false,
+                    "joinSubredditId": null,
+                    "mediaDomain": null,
+                    "mediaPath": null,
+                    "statusIndicators": [],
+                    "trend": null
+                  },
+                  {
+                    "__typename": "TitleCell",
+                    "id": "VGl0bGVDZWxsLXQzXzAwMDAwMGU=",
+                    "isVisited": false,
+                    "title": "Placeholder title"
+                  },
+                  {
+                    "__typename": "ImageCell",
+                    "id": "SW1hZ2VDZWxsLXQzXzAwMDAwMGU=",
+                    "media": {
+                      "__typename": "CellMediaSource",
+                      "isObfuscated": false,
+                      "obfuscatedPath": null,
+                      "path": "https://preview.redd.it/houstonmedia0021.jpeg?width=1080&auto=webp",
+                      "size": {
+                        "__typename": "Dimensions",
+                        "height": 810,
+                        "width": 1080
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "ActionCell",
+                    "commentCount": 195,
+                    "id": "QWN0aW9uQ2VsbC10M18wMDAwMDBl",
+                    "isCrosspostable": true,
+                    "isInteractionDisabled": false,
+                    "isModeratable": false,
+                    "isScoreHidden": false,
+                    "isTranslatable": false,
+                    "isTranslated": false,
+                    "repostCount": 6,
+                    "score": 31741,
+                    "shareCount": 122,
+                    "shareImagePath": "https://preview.redd.it/houstonmedia0021.jpeg?width=1080&auto=webp",
+                    "translatedLanguage": null,
+                    "voteState": "NONE"
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "height": 8,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDBl"
+                  }
+                ],
+                "groupId": "t3_000000e",
+                "id": "dDNfMDAwMDAwZQ==",
+                "recommendationContext": null
+              }
+            },
+            {
+              "__typename": "FeedElementEdge",
+              "node": {
+                "__typename": "CellGroup",
+                "adPayload": null,
+                "aiDisclosure": null,
+                "cells": [
+                  {
+                    "__typename": "MetadataCell",
+                    "authorName": "u/user_9",
+                    "color": {
+                      "__typename": "CustomCellColor",
+                      "rgbaColor": "#553200FF"
+                    },
+                    "createdAt": "2026-11-21T22:03:23.735000+0000",
+                    "detailsLink": "pics",
+                    "detailsString": "r/pics",
+                    "iconPath": "https://b.thumbs.redditmedia.com/houstonmedia0006.png",
+                    "iconShape": "ROUND",
+                    "id": "TWV0YWRhdGFDZWxsLXQzXzAwMDAwMGY=",
+                    "isBrandAffiliate": false,
+                    "isJoinButtonShown": false,
+                    "isOverflowButtonHidden": false,
+                    "isRecommended": false,
+                    "joinSubredditId": null,
+                    "mediaDomain": null,
+                    "mediaPath": null,
+                    "statusIndicators": [],
+                    "trend": null
+                  },
+                  {
+                    "__typename": "TitleCell",
+                    "id": "VGl0bGVDZWxsLXQzXzAwMDAwMGY=",
+                    "isVisited": false,
+                    "title": "Placeholder title"
+                  },
+                  {
+                    "__typename": "ImageCell",
+                    "id": "SW1hZ2VDZWxsLXQzXzAwMDAwMGY=",
+                    "media": {
+                      "__typename": "CellMediaSource",
+                      "isObfuscated": false,
+                      "obfuscatedPath": null,
+                      "path": "https://preview.redd.it/houstonmedia0022.jpeg?width=1080&auto=webp",
+                      "size": {
+                        "__typename": "Dimensions",
+                        "height": 1440,
+                        "width": 1080
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "ActionCell",
+                    "commentCount": 15,
+                    "id": "QWN0aW9uQ2VsbC10M18wMDAwMDBm",
+                    "isCrosspostable": true,
+                    "isInteractionDisabled": false,
+                    "isModeratable": false,
+                    "isScoreHidden": false,
+                    "isTranslatable": false,
+                    "isTranslated": false,
+                    "repostCount": null,
+                    "score": 671,
+                    "shareCount": 5,
+                    "shareImagePath": "https://preview.redd.it/houstonmedia0022.jpeg?width=1080&auto=webp",
+                    "translatedLanguage": null,
+                    "voteState": "NONE"
+                  },
+                  {
+                    "__typename": "MarginCell",
+                    "color": {
+                      "__typename": "NativeCellColor",
+                      "name": "CANVAS"
+                    },
+                    "height": 8,
+                    "id": "TWFyZ2luQ2VsbC10M18wMDAwMDBm"
+                  }
+                ],
+                "groupId": "t3_000000f",
+                "id": "dDNfMDAwMDAwZg==",
+                "recommendationContext": null
+              }
+            }
+          ],
+          "pageInfo": {
+            "__typename": "PageInfo",
+            "endCursor": "dDNfMDAwMDAwZg==",
+            "hasNextPage": true
+          },
+          "prefetchContext": {
+            "__typename": "PrefetchContext",
+            "prefetchDistance": 7
+          }
+        }
+      }
+    },
+    "extensions": {
+      "traceID": "151dd5010e8b25fab2a837301431dabb"
+    }
+  }
+}

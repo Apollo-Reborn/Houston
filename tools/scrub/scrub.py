@@ -118,6 +118,9 @@ SUB_PATH_RE = re.compile(r"(?<![A-Za-z0-9_])(/?r/)([A-Za-z0-9_]{2,21})(?![A-Za-z
 # GraphQL variables holding one subreddit name, or a list of them, in non-user operations.
 SUB_NAME_VARIABLES = {"name", "subredditName", "subreddit"}
 SUB_NAME_LIST_VARIABLES = {"names", "subredditNames", "subreddits"}
+# Creation time given to the capturing account (Identity.createdAt, its t2 created/created_utc).
+FIXED_CREATED_EPOCH = 1577836800  # 2020-01-01T00:00:00Z
+FIXED_CREATED_ISO = "2020-01-01T00:00:00"
 # Server-driven cells whose text field isn't in TEXT_KEYS. SubredditRule names are mod-written.
 CELL_TEXT_KEYS = {"PreviewTextCell": ("text",), "SubredditRule": ("name", "shortName", "violationReason")}
 # Containers whose posts come from other subreddits than the page's: subreddit context starts over.
@@ -127,6 +130,10 @@ SUB_VALUE_KEYS = {"subreddit", "subreddit_name_prefixed", "subredditName", "subr
                   "subredditPrefixedName"}
 # Inside a Subreddit object (GraphQL __typename Subreddit, legacy t5 data).
 SUB_OBJECT_NAME_KEYS = {"name", "prefixedName", "display_name", "display_name_prefixed", "displayName"}
+# A fullname glued to the end of a CamelCase word, e.g. "CarouselVideoPostComponentt3_<id>".
+GLUED_FULLNAME_RE = re.compile(r"[A-Z][a-z]+(t[1-9]_)([0-9a-z]{5,16})(?![A-Za-z0-9])")
+# Pass 2: any fullname right after a letter; replaced only when the ID is known from pass 1.
+GLUED_ID_RE = re.compile(r"(?<=[A-Za-z])(t[1-9]_)([0-9a-z]{2,16})(?![A-Za-z0-9])")
 FULLNAME_RE = re.compile(r"(?<![A-Za-z0-9])(t[1-9])_([0-9a-z]{2,16})(?![A-Za-z0-9])")
 # Comment "more" cursors: commenttree:<post id>,...
 COMMENTTREE_RE = re.compile(r"commenttree:([0-9a-z]{4,16})(?![0-9a-z])")
@@ -312,8 +319,8 @@ class Scrubber:
         if not isinstance(name, str):
             return
         n = name.strip()
-        if n.lower().startswith("u/"):
-            n = n[2:]
+        if n.lower().startswith(("u/", "u_")):
+            n = n[2:]  # u_<name> is the profile subreddit of user <name>
         if not USERNAME_RE.match(n) or n.lower() in KEEP_USERNAMES:
             return
         if n.lower() not in self.users:
@@ -371,6 +378,8 @@ class Scrubber:
                 self.media_path(u.hostname.lower(), u.path)
         for m in FULLNAME_RE.finditer(s):
             self.register_id(m.group(1), m.group(2))
+        for m in GLUED_FULLNAME_RE.finditer(s):
+            self.register_id(m.group(1)[:-1], m.group(2))
         for m in COMMENTTREE_RE.finditer(s):
             self.register_id("t3", m.group(1))
         for m in USER_PATH_RE.finditer(s):
@@ -535,6 +544,32 @@ class Scrubber:
                     names.add(v.removeprefix("r/").lower())
         return names.pop() if len(names) == 1 else None
 
+    def is_own_account(self, node):
+        """The capturing account's own record: GetAccount's Identity, or a t2 for a configured account."""
+        if node.get("__typename") == "Identity":
+            return True
+        data = node.get("data")
+        if node.get("kind") == "t2" and isinstance(data, dict) and isinstance(data.get("name"), str):
+            n = data["name"].lower()
+            return n in self.account_names or n in {v for k, v in self.users.items() if k in self.account_names}
+        return False
+
+    def fix_created(self, node):
+        """Replace the account's creation time (which narrows the account down) with a fixed one."""
+        if isinstance(node, dict):
+            out = {}
+            for k, v in node.items():
+                if k in ("created", "created_utc") and isinstance(v, (int, float)) and not isinstance(v, bool):
+                    out[k] = type(v)(FIXED_CREATED_EPOCH)
+                elif k == "createdAt" and isinstance(v, str) and re.match(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d", v):
+                    out[k] = FIXED_CREATED_ISO + re.sub(r"(?<=^\.)\d+", lambda m: "0" * len(m.group(0)), v[19:])
+                else:
+                    out[k] = self.fix_created(v)
+            return out
+        if isinstance(node, list):
+            return [self.fix_created(v) for v in node]
+        return node
+
     def keep_text(self, sub):
         """Decided on the real subreddit name (case-insensitive); a placeholder name is mapped back."""
         if not sub:
@@ -589,6 +624,8 @@ class Scrubber:
                     v = {kk: (self.sub_fake_value(vv) or vv) if kk in SUB_OBJECT_NAME_KEYS and isinstance(vv, str) else vv
                          for kk, vv in v.items()}
                 out[newk] = self.scrub_value(child_key, nk, v, sub, force_ph, in_flair, is_redditor, depth)
+            if self.is_own_account(node):
+                out = self.fix_created(out)
             return out
         if isinstance(node, list):
             return [self.scrub(v, key, sub, force_ph, in_flair, depth) for v in node]
@@ -611,10 +648,10 @@ class Scrubber:
             # usernames in known fields: whole-value replacement
             if (is_redditor and flat in USERNAME_FIELDS_REDDITOR) or nk in LEGACY_USER_FIELDS \
                     or flat in ANY_USERNAME_FIELDS:
-                stripped = v[2:] if v.lower().startswith("u/") else v
-                fake = self.user_fake(stripped)
+                pre = v[:2] if v.lower().startswith(("u/", "u_")) else ""
+                fake = self.user_fake(v[len(pre):])
                 if fake:
-                    return ("u/" + fake) if v.lower().startswith("u/") else fake
+                    return pre + fake
                 if is_redditor and flat == "displayname" and v.lower() not in KEEP_USERNAMES:
                     self.counts["text"] += 1
                     return PH_NAME
@@ -708,6 +745,8 @@ class Scrubber:
                 return m.group(0)
             return prefix + fake
         s = ID_TOKEN_RE.sub(id_sub, s)
+        # fullnames glued to a word ("CarouselVideoPostComponentt3_<id>"): known IDs only
+        s = GLUED_ID_RE.sub(lambda m: m.group(1) + self.ids.get(m.group(2), m.group(2)), s)
         # 7. media IDs referenced outside URLs (previewMediaId, media_metadata keys)
         if self.media:
             s = re.sub(r"[A-Za-z0-9]{10,}", lambda m: self.media.get(m.group(0), m.group(0)), s)
@@ -779,7 +818,9 @@ class Scrubber:
             fake = "/" + self.media_fake(core) + "/" + last
         else:
             core = stem.rsplit("-", 1)[-1] if "-" in stem else stem
-            if not re.match(r"^[A-Za-z0-9]{10,}$", core):
+            # An all-lowercase word is an emoji or subreddit name (emoji URLs end in it), not a media ID;
+            # keying on it would turn that subreddit's name into a media placeholder everywhere.
+            if not re.match(r"^[A-Za-z0-9]{10,}$", core) or re.match(r"^[a-z]+$", core):
                 core = host + path  # no recognisable media ID: one placeholder per distinct path
             fake = "/" + self.media_fake(core) + ext
         self.media_paths[key] = fake
