@@ -1,0 +1,12 @@
+# Scrubber: real identities and real -> placeholder tables stay on this machine.
+tools/scrub/scrub.local.json
+*.map.local.json
+# Half-written import output (removed automatically unless the scrubber crashes).
+fixtures/**/.*.tmp-*/
+__pycache__/
+.DS_Store
+# Real target IDs for capture scenarios (see fixtures/SCENARIOS.md).
+fixtures/targets.local.md
+.build/
+.swiftpm/
+Package.resolved

@@ -1,0 +1,500 @@
+import base64
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import check  # noqa: E402
+import scrub  # noqa: E402
+
+# A fake JWT-shaped token: header {"alg":"HS256","typ":"JWT"}, payload {"sub":"t2_realme99"}.
+JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0Ml9yZWFsbWU5OSJ9.c2lnbmF0dXJlc2lnbmF0dXJl"
+REAL_USER = "realcapturer"
+REAL_UID = "t2_realme99"
+REAL_EMAIL = "real.capturer@example.com"
+OTHER_USER = "SomeOtherUser"
+OTHER_UID = "t2_otherusr1"
+POST = "abc1234"
+POST2 = "def5678"
+OWN_POST = "own9999"
+COMMENT = "cmt00001"
+COMMENT2 = "cmt00002"
+UNSEEN_POST = "zz9unseen"
+COMMENT3 = "cmt00003"
+UNRETURNED = "cmt00004"
+SECRET_TITLE = "Someone else's very real title"
+SECRET_BODY = "Something another person wrote about their day"
+OWN_TEXT = "Test post in my own private subreddit"
+MEDIA_ID = "abcdefghij123"
+SIGNED_MEDIA = (f"https://preview.redd.it/funny-title-v0-{MEDIA_ID}.jpg"
+                "?width=640&format=pjpg&auto=webp&s=0123456789abcdef0123456789abcdef")
+
+
+def b64(s):
+    return base64.b64encode(s.encode()).decode()
+
+
+def header_list(d):
+    return [{"name": k, "value": v} for k, v in d.items()]
+
+
+REQ_HEADERS = {
+    "Authorization": f"Bearer {JWT}",
+    "Cookie": f"token_v2={JWT}; loid=000000000abc.2.1700000000.Z0FBQUFBQmxsbG9pZA; reddit_session={JWT}",
+    "x-reddit-device-id": "11111111-2222-3333-4444-555555555555",
+    "X-Reddit-P-Device-ID": "66666666-7777-8888-9999-000000000000",
+    "Client-Vendor-ID": "AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE",
+    "x-reddit-loid": "000000000abc.2.1700000000",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "User-Agent": "Reddit/Version 2026.47.0/Build 123/iOS Version 26.1",
+}
+RESP_HEADERS = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Set-Cookie": f"session_tracker=abcdefghijk; token_v2={JWT}",
+    "x-ratelimit-remaining": "742",
+    "x-ratelimit-used": "8",
+    "x-ratelimit-reset": "300",
+    "x-reddit-session": "secret-session",
+}
+
+
+def entry(method, url, req_body, resp_body, req_headers=REQ_HEADERS, resp_headers=RESP_HEADERS, raw_body=None):
+    e = {
+        "request": {"method": method, "url": url, "headers": header_list(req_headers)},
+        "response": {"status": 200, "headers": header_list(resp_headers),
+                     "content": {"mimeType": "application/json", "text": json.dumps(resp_body)}},
+    }
+    if req_body is not None:
+        e["request"]["postData"] = {"mimeType": "application/json", "text": json.dumps(req_body)}
+    if raw_body is not None:
+        e["request"]["postData"] = {"mimeType": "application/x-www-form-urlencoded", "text": raw_body}
+    return e
+
+
+def gql(op, variables):
+    return {"operationName": op, "variables": variables,
+            "extensions": {"persistedQuery": {"version": 1, "sha256Hash": "a" * 64}}}
+
+
+def redditor(name, uid):
+    return {"__typename": "Redditor", "id": uid, "name": name, "displayName": name,
+            "prefixedName": f"u/{name}",
+            "snoovatarIcon": {"url": f"https://i.redd.it/snoovatar/avatars/{uid}-avatar.png"}}
+
+
+def build_har():
+    comments_reply = {"data": {"postInfoById": {
+        "__typename": "SubredditPost", "id": f"t3_{POST}", "title": SECRET_TITLE,
+        "permalink": f"/r/pics/comments/{POST}/someone_elses_very_real_title/",
+        "authorInfo": dict(redditor(OTHER_USER, OTHER_UID), attributes={"redditHandleInfo": {
+            "__typename": "RedditHandleInfo", "username": OTHER_USER, "displayName": "Fancy Display Name",
+            "prefixedUsername": f"u/{OTHER_USER}"}}),
+        "authorFlair": {"__typename": "AuthorFlair", "text": "my custom flair",
+                        "richtext": json.dumps([{"e": "text", "t": "my custom flair"}])},
+        "subreddit": {"__typename": "Subreddit", "id": "t5_2qh0u", "name": "pics", "prefixedName": "r/pics"},
+        "content": {"markdown": SECRET_BODY, "preview": SECRET_BODY,
+                    "richtext": json.dumps({"document": [{"e": "par", "c": [{"e": "text", "t": SECRET_BODY}]}]})},
+        "media": {"previewMediaId": MEDIA_ID,
+                  "still": {"source": {"url": SIGNED_MEDIA, "dimensions": {"width": 640, "height": 480}}}},
+        "elements": [{"__typename": "CommentForestPlaceholderFeedElement", "id": f"t3_{POST}_comment_forest"},
+                     {"__typename": "Other", "id": "comment_forest_load_more"}],
+        "liveCommentsWebsocket": f"wss://ws-0123.wss.redditmedia.com/link/{POST}?m=AQAAsecretwebsockettoken",
+        "commentForest": {"trees": [
+            {"depth": 0, "parentId": None, "more": None, "node": {
+                "__typename": "Comment", "id": f"t1_{COMMENT}",
+                "permalink": f"/r/pics/comments/{POST}/someone_elses_very_real_title/{COMMENT}/",
+                "authorInfo": redditor(REAL_USER, REAL_UID),
+                "content": {"markdown": f"Reply from me, email {REAL_EMAIL}", "preview": "x",
+                            "richtext": "{\"document\":[]}"}}},
+            {"depth": 0, "parentId": None, "node": None,
+             "more": {"cursor": b64(f"t1_{COMMENT2}"), "count": 3}},
+            {"depth": 1, "parentId": f"t1_{COMMENT}", "node": None,
+             "more": {"cursor": f"commenttree:{UNSEEN_POST},::1:d1:t1_{COMMENT2}", "count": 1}},
+        ]},
+    }}, "extensions": {"traceID": "0123abcd"}}
+
+    feed_reply = {"data": {"subredditInfoByName": {"elements": {
+        "edges": [
+            {"node": {"__typename": "SubredditPost", "id": f"t3_{POST}", "title": SECRET_TITLE,
+                      "authorInfo": redditor(OTHER_USER, OTHER_UID),
+                      "subreddit": {"name": "pics", "id": "t5_2qh0u"}}},
+            {"node": {"__typename": "SubredditPost", "id": f"t3_{POST2}", "title": "Another stranger's title",
+                      "authorInfo": redditor("ThirdPerson", "t2_thirdp42"),
+                      "subreddit": {"name": "pics", "id": "t5_2qh0u"}}},
+        ],
+        "pageInfo": {"endCursor": b64(f"t3_{POST2}"), "hasNextPage": True},
+    }}}}
+
+    account_reply = {"data": {"identity": {
+        "__typename": "Identity",
+        "email": REAL_EMAIL, "isEmailVerified": True, "phoneNumber": "+15555550123",
+        "redditor": redditor(REAL_USER, REAL_UID),
+        "preferences": {"countryCode": "US", "geopopular": "US", "isNsfwEnabled": False,
+                        "pushToken": "deadbeefcafebabe"},
+        "profile": {"__typename": "Profile", "title": "Real Capturer", "publicDescriptionText": "My real bio"},
+    }}}
+
+    legacy_reply = [
+        {"kind": "Listing", "data": {"modhash": "abcdef0123456789abcdef", "children": [{"kind": "t3", "data": {
+            "id": POST, "name": f"t3_{POST}", "title": SECRET_TITLE, "selftext": SECRET_BODY,
+            "selftext_html": "&lt;div class=\"md\"&gt;&lt;p&gt;" + SECRET_BODY + "&lt;/p&gt;&lt;/div&gt;",
+            "author": OTHER_USER, "author_fullname": OTHER_UID, "subreddit": "pics", "subreddit_id": "t5_2qh0u",
+            "author_flair_text": "my custom flair", "link_flair_text": "Mod Defined",
+            "author_flair_richtext": [{"e": "text", "t": "my custom flair"}],
+            "permalink": f"/r/pics/comments/{POST}/someone_elses_very_real_title/",
+            "url": f"https://www.reddit.com/r/pics/comments/{POST}/someone_elses_very_real_title/",
+            "preview": {"images": [{"id": MEDIA_ID, "source": {"url": SIGNED_MEDIA, "width": 640, "height": 480}}]},
+        }}]}},
+        {"kind": "Listing", "data": {"children": [
+            {"kind": "t1", "data": {"id": COMMENT, "name": f"t1_{COMMENT}", "link_id": f"t3_{POST}",
+                                    "parent_id": f"t3_{POST}", "author": REAL_USER, "author_fullname": REAL_UID,
+                                    "body": f"Reply from me, email {REAL_EMAIL}", "subreddit": "pics",
+                                    "body_html": "&lt;p&gt;x&lt;/p&gt;"}},
+            {"kind": "more", "data": {"id": COMMENT2, "name": f"t1_{COMMENT2}", "parent_id": f"t3_{POST}",
+                                      "children": [COMMENT2]}},
+        ]}},
+    ]
+
+    own_reply = {"data": {"postsInfoByIds": [{
+        "__typename": "SubredditPost", "id": f"t3_{OWN_POST}", "title": OWN_TEXT,
+        "content": {"markdown": OWN_TEXT},
+        "authorInfo": redditor(REAL_USER, REAL_UID),
+        "subreddit": {"name": "HoustonPrivateTest", "id": "t5_privat1"},
+    }]}}
+
+    morechildren_reply = {"json": {"errors": [], "data": {"things": [{"kind": "t1", "data": {
+        "id": COMMENT3, "name": f"t1_{COMMENT3}", "link_id": f"t3_{POST}", "parent_id": f"t1_{COMMENT}",
+        "author": OTHER_USER, "body": SECRET_BODY, "subreddit": "pics"}}]}}}
+
+    entries = [
+        entry("GET", "https://events.reddit.com/v2?token=x", None, {"ok": True}),
+        entry("POST", "https://gql-fed.reddit.com/",
+              gql("PostInfoByIdComments", {"id": f"t3_{POST}",
+                                           "pdpConsistencyToken": "1B2C3D4E-0000-1111-2222-333344445555"}),
+              comments_reply),
+        entry("POST", "https://cf.gql-fed.reddit.com/",
+              gql("SubredditFeedSdui", {"subredditName": "pics", "after": b64(f"t3_{POST}")}), feed_reply),
+        entry("POST", "https://gql-fed.reddit.com/", gql("GetAccount", {}), account_reply),
+        entry("GET", f"https://oauth.reddit.com/comments/{POST}.json?raw_json=1&access_token=xyz&limit=50",
+              None, legacy_reply),
+        entry("POST", "https://www.reddit.com/svc/shreddit/graphql",
+              {"operation": "PostsByIds", "variables": {"ids": [f"t3_{OWN_POST}"]}, "csrf_token": "csrfcsrfcsrf"},
+              own_reply),
+        entry("POST", "https://oauth.reddit.com/api/morechildren.json", None, morechildren_reply,
+              raw_body=f"api_type=json&children={COMMENT3}%2C{UNRETURNED}&id=t1_{COMMENT}&limit_children=0"
+                       f"&link_id=t3_{POST}&raw_json=1&sort=top&uh=abcdef0123456789abcdef"),
+        entry("GET", "https://www.redditstatic.com/shreddit/en-US/app.js", None, {"x": 1}),
+    ]
+    return {"log": {"version": "1.2", "creator": {"name": "Proxyman"}, "entries": entries}}
+
+
+CONFIG = {
+    "accounts": [{"username": REAL_USER, "user_id": REAL_UID, "email": REAL_EMAIL,
+                  "display_name": "Real Capturer"}],
+    "keep_text_subreddits": ["HoustonPrivateTest"],
+}
+
+FORBIDDEN = [REAL_USER, "realme99", REAL_EMAIL, OTHER_USER, "otherusr1", "ThirdPerson", "thirdp42",
+             POST, POST2, COMMENT, COMMENT2, SECRET_TITLE, SECRET_BODY, "Another stranger", "someone_elses",
+             "eyJ", "token_v2", "reddit_session", "loid", "csrf", "x-reddit", "Client-Vendor", "Bearer",
+             "0123456789abcdef0123", "funny-title", MEDIA_ID, "secretwebsocket", "My real bio", "Real Capturer",
+             "+15555550123", "deadbeefcafebabe", "1B2C3D4E", "abcdef0123456789abcdef", "session_tracker",
+             "User-Agent", "Reddit/Version",
+             "my custom flair", "Fancy Display", UNSEEN_POST,
+             COMMENT3, UNRETURNED]
+
+
+class ScrubTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="houston-scrub-test-")
+        cls.har_path = os.path.join(cls.tmp, "capture.har")
+        with open(cls.har_path, "w") as f:
+            json.dump(build_har(), f)
+        cls.config_path = os.path.join(cls.tmp, "scrub.local.json")
+        with open(cls.config_path, "w") as f:
+            json.dump(CONFIG, f)
+        cls.out_root = os.path.join(cls.tmp, "fixtures")
+        cls.out = scrub.import_har(cls.har_path, "post-detail", "ios-2026.47", "2026-11-23",
+                                   "api-key-free-ratelimited", cls.out_root, cls.config_path, log=io.StringIO())
+        with open(os.path.join(cls.out_root, "post-detail", "ios-2026.47-2026-11-23.map.local.json")) as f:
+            cls.map = json.load(f)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def load(self, name):
+        with open(os.path.join(self.out, name)) as f:
+            return json.load(f)
+
+    def all_text(self):
+        chunks = []
+        for root, _, names in os.walk(self.out):
+            for n in names:
+                with open(os.path.join(root, n)) as f:
+                    chunks.append(f.read())
+        return "\n".join(chunks)
+
+    def fake(self, fullname):
+        return self.map["ids"][fullname]
+
+    # --- layout
+    def test_layout_and_meta(self):
+        names = sorted(os.listdir(self.out))
+        self.assertEqual(names, [
+            "01-PostInfoByIdComments.request.json", "01-PostInfoByIdComments.response.json",
+            "02-SubredditFeedSdui.request.json", "02-SubredditFeedSdui.response.json",
+            "03-GetAccount.request.json", "03-GetAccount.response.json",
+            "04-PostsByIds.request.json", "04-PostsByIds.response.json",
+            "expected", "meta.json"])
+        meta = self.load("meta.json")
+        self.assertEqual(meta["source"], {"client": "ios", "version": "2026.47"})
+        self.assertEqual(meta["date"], "2026-11-23")
+        self.assertEqual(meta["account_type"], "api-key-free-ratelimited")
+        self.assertIn("gql-fed.reddit.com", meta["hosts"])
+        self.assertNotIn("events.reddit.com", meta["hosts"])
+        self.assertEqual(meta["scrubber_version"], scrub.SCRUBBER_VERSION)
+        self.assertEqual(sorted(os.listdir(os.path.join(self.out, "expected"))),
+                         ["api-morechildren.json", f"comments-{self.fake('t3_' + POST)}.json"])
+
+    # --- cleanliness
+    def test_no_sensitive_strings(self):
+        text = self.all_text()
+        for s in FORBIDDEN:
+            self.assertNotIn(s.lower(), text.lower(), f"{s!r} survived scrubbing")
+
+    def test_check_passes_on_output(self):
+        findings = check.check_paths([self.out], local_config=self.config_path, out=None)
+        self.assertEqual([str(f) for f in findings], [])
+        findings = check.check_paths([self.out_root], local_config=self.config_path, strict=False, out=None)
+        self.assertEqual([str(f) for f in findings], [])
+
+    def test_headers_allowlisted(self):
+        req = self.load("01-PostInfoByIdComments.request.json")
+        resp = self.load("01-PostInfoByIdComments.response.json")
+        self.assertEqual(set(req["headers"]), {"content-type", "accept"})
+        self.assertEqual(set(resp["headers"]),
+                         {"content-type", "x-ratelimit-remaining", "x-ratelimit-used", "x-ratelimit-reset"})
+        self.assertEqual(resp["headers"]["x-ratelimit-remaining"], "742")
+
+    def test_request_fields(self):
+        req = self.load("01-PostInfoByIdComments.request.json")
+        self.assertEqual(req["operationName"], "PostInfoByIdComments")
+        self.assertEqual(req["extensions"]["persistedQuery"]["sha256Hash"], "a" * 64)
+        self.assertEqual(req["variables"]["pdpConsistencyToken"], scrub.FAKE_UUID)
+        web = self.load("04-PostsByIds.request.json")
+        self.assertEqual(web["operationName"], "PostsByIds")
+        self.assertNotIn("csrf_token", web)
+
+    # --- identity
+    def test_identity_placeholders(self):
+        acct = self.load("03-GetAccount.response.json")["body"]["data"]["identity"]
+        self.assertEqual(acct["redditor"]["name"], "houston_test_user")
+        self.assertEqual(acct["redditor"]["id"], "t2_000001")
+        self.assertEqual(acct["redditor"]["prefixedName"], "u/houston_test_user")
+        self.assertEqual(acct["email"], scrub.REDACTED)
+        self.assertEqual(acct["phoneNumber"], scrub.REDACTED)
+        self.assertTrue(acct["isEmailVerified"])
+        self.assertNotIn("pushToken", acct["preferences"])
+        self.assertFalse(acct["preferences"]["isNsfwEnabled"])
+        self.assertEqual(acct["preferences"]["geopopular"], scrub.REDACTED)
+        self.assertEqual(acct["preferences"]["countryCode"], scrub.REDACTED)
+
+    def test_other_users(self):
+        post = self.load("01-PostInfoByIdComments.response.json")["body"]["data"]["postInfoById"]
+        self.assertRegex(post["authorInfo"]["name"], r"^user_\d+$")
+        legacy = self.load(self.expected_name())
+        self.assertEqual(legacy[0]["data"]["children"][0]["data"]["author"], post["authorInfo"]["name"])
+        self.assertEqual(legacy[1]["data"]["children"][0]["data"]["author"], "houston_test_user")
+
+    def test_text_placeholders_and_allowlist(self):
+        post = self.load("01-PostInfoByIdComments.response.json")["body"]["data"]["postInfoById"]
+        self.assertEqual(post["title"], scrub.PH_TITLE)
+        self.assertEqual(post["content"]["markdown"], scrub.PH_TEXT)
+        self.assertEqual(json.loads(post["content"]["richtext"])["document"][0]["e"], "par")
+        self.assertIn("/placeholder_title/", post["permalink"])
+        own = self.load("04-PostsByIds.response.json")["body"]["data"]["postsInfoByIds"][0]
+        self.assertEqual(own["title"], OWN_TEXT)
+        self.assertEqual(own["content"]["markdown"], OWN_TEXT)
+        legacy = self.load(self.expected_name())[0]["data"]["children"][0]["data"]
+        self.assertEqual(legacy["selftext"], scrub.PH_TEXT)
+        self.assertTrue(legacy["selftext_html"].startswith("&lt;div"))
+        self.assertEqual(self.load(self.expected_name())[0]["data"]["modhash"], "")
+
+    # --- IDs line up
+    def expected_name(self):
+        (name,) = [n for n in os.listdir(os.path.join(self.out, "expected")) if n.startswith("comments-")]
+        return os.path.join("expected", name)
+
+    def test_ids_consistent(self):
+        fake_post = self.fake(f"t3_{POST}")
+        self.assertRegex(fake_post, r"^[0-9a-z]{7}$")
+        req = self.load("01-PostInfoByIdComments.request.json")
+        resp = self.load("01-PostInfoByIdComments.response.json")["body"]["data"]["postInfoById"]
+        legacy = self.load(self.expected_name())
+        lpost = legacy[0]["data"]["children"][0]["data"]
+        self.assertEqual(req["variables"]["id"], f"t3_{fake_post}")
+        self.assertEqual(resp["id"], f"t3_{fake_post}")
+        self.assertEqual(lpost["name"], f"t3_{fake_post}")
+        self.assertEqual(lpost["id"], fake_post)
+        self.assertIn(f"/comments/{fake_post}/", lpost["permalink"])
+        self.assertIn(f"/comments/{fake_post}/", lpost["url"])
+        self.assertEqual(self.expected_name(), f"expected/comments-{fake_post}.json")
+        fake_c = self.fake(f"t1_{COMMENT}")
+        self.assertEqual(resp["commentForest"]["trees"][0]["node"]["id"], f"t1_{fake_c}")
+        lc = legacy[1]["data"]["children"][0]["data"]
+        self.assertEqual(lc["name"], f"t1_{fake_c}")
+        self.assertEqual(lc["link_id"], f"t3_{fake_post}")
+        self.assertEqual(lpost["author_fullname"], resp["authorInfo"]["id"])
+        self.assertEqual(lpost["subreddit_id"], resp["subreddit"]["id"])
+        self.assertEqual(legacy[1]["data"]["children"][1]["data"]["children"], [self.fake(f"t1_{COMMENT2}")])
+
+    def test_cursors(self):
+        req = self.load("02-SubredditFeedSdui.request.json")
+        self.assertEqual(base64.b64decode(req["variables"]["after"]).decode(), f"t3_{self.fake(f't3_{POST}')}")
+        resp = self.load("02-SubredditFeedSdui.response.json")["body"]["data"]["subredditInfoByName"]["elements"]
+        self.assertEqual(base64.b64decode(resp["pageInfo"]["endCursor"]).decode(),
+                         resp["edges"][1]["node"]["id"])
+        more = self.load("01-PostInfoByIdComments.response.json")["body"]["data"]["postInfoById"][
+            "commentForest"]["trees"][1]["more"]["cursor"]
+        self.assertEqual(base64.b64decode(more).decode(), f"t1_{self.fake(f't1_{COMMENT2}')}")
+
+    def test_flair_and_display_names(self):
+        post = self.load("01-PostInfoByIdComments.response.json")["body"]["data"]["postInfoById"]
+        self.assertEqual(post["authorFlair"]["text"], scrub.PH_FLAIR)
+        handle = post["authorInfo"]["attributes"]["redditHandleInfo"]
+        self.assertEqual(handle["displayName"], scrub.PH_NAME)
+        self.assertEqual(handle["username"], post["authorInfo"]["name"])
+        legacy = self.load(self.expected_name())[0]["data"]["children"][0]["data"]
+        self.assertEqual(legacy["author_flair_text"], scrub.PH_FLAIR)
+        self.assertEqual(legacy["author_flair_richtext"][0], {"e": "text", "t": scrub.PH_FLAIR})
+        self.assertEqual(legacy["link_flair_text"], "Mod Defined")
+
+    def test_composite_ids(self):
+        els = self.load("01-PostInfoByIdComments.response.json")["body"]["data"]["postInfoById"]["elements"]
+        self.assertEqual(els[0]["id"], f"t3_{self.fake('t3_' + POST)}_comment_forest")
+        self.assertEqual(els[1]["id"], "comment_forest_load_more")
+
+    def test_morechildren(self):
+        meta = self.load("meta.json")
+        (call,) = [c for c in meta["calls"] if c.get("expected") == "expected/api-morechildren.json"]
+        req = call["request"]
+        self.assertEqual((req["method"], req["host"], req["path"]), ("POST", "oauth.reddit.com",
+                                                                     "/api/morechildren.json"))
+        form = req["form"]
+        self.assertNotIn("uh", form)
+        self.assertEqual(form["children"],
+                         f"{self.fake('t1_' + COMMENT3)},{self.fake('t1_' + UNRETURNED)}")
+        self.assertEqual(form["id"], f"t1_{self.fake('t1_' + COMMENT)}")
+        self.assertEqual(form["link_id"], f"t3_{self.fake('t3_' + POST)}")
+        self.assertEqual((form["sort"], form["limit_children"]), ("top", "0"))
+        thing = self.load("expected/api-morechildren.json")["json"]["data"]["things"][0]["data"]
+        self.assertEqual(thing["id"], self.fake("t1_" + COMMENT3))
+        self.assertEqual(thing["link_id"], form["link_id"])
+        self.assertEqual(thing["body"], scrub.PH_TEXT)
+        self.assertRegex(thing["author"], r"^user_\d+$")
+
+    def test_comment_tree_cursor(self):
+        trees = self.load("01-PostInfoByIdComments.response.json")["body"]["data"]["postInfoById"][
+            "commentForest"]["trees"]
+        cursor = trees[2]["more"]["cursor"]
+        self.assertEqual(cursor, f"commenttree:{self.fake('t3_' + UNSEEN_POST)},::1:d1:"
+                                 f"t1_{self.fake('t1_' + COMMENT2)}")
+
+    def test_media_urls(self):
+        post = self.load("01-PostInfoByIdComments.response.json")["body"]["data"]["postInfoById"]
+        url = post["media"]["still"]["source"]["url"]
+        self.assertTrue(url.startswith("https://preview.redd.it/"), url)
+        self.assertIn("width=640", url)
+        self.assertIn("format=pjpg", url)
+        self.assertNotIn("s=", url.split("?", 1)[1].replace("width", "").replace("format", ""))
+        path = url.split("?")[0]
+        self.assertTrue(path.endswith(".jpg"))
+        self.assertEqual(post["media"]["still"]["source"]["dimensions"], {"width": 640, "height": 480})
+        stem = path.rsplit("/", 1)[1][:-4]
+        self.assertEqual(post["media"]["previewMediaId"], stem)
+        legacy = self.load(self.expected_name())[0]["data"]["children"][0]["data"]
+        self.assertEqual(legacy["preview"]["images"][0]["source"]["url"], url)
+        self.assertEqual(legacy["preview"]["images"][0]["id"], stem)
+        self.assertNotIn("?", post["liveCommentsWebsocket"])
+        comment_author = post["commentForest"]["trees"][0]["node"]["authorInfo"]
+        self.assertNotEqual(post["authorInfo"]["snoovatarIcon"]["url"], comment_author["snoovatarIcon"]["url"])
+
+    def test_map_written_beside_output(self):
+        self.assertEqual(self.map["users"][REAL_USER], "houston_test_user")
+        self.assertIn(f"t3_{POST}", self.map["ids"])
+
+    # --- the check on its own
+    def test_check_fails_on_unscrubbed_copy(self):
+        raw = os.path.join(self.tmp, "raw")
+        os.makedirs(raw, exist_ok=True)
+        for i, e in enumerate(build_har()["log"]["entries"]):
+            with open(os.path.join(raw, f"{i:02d}.json"), "w") as f:
+                json.dump({"headers": {h["name"]: h["value"] for h in e["request"]["headers"]},
+                           "body": json.loads(e["response"]["content"]["text"])}, f)
+        with_cfg = check.check_paths([raw], local_config=self.config_path, out=None)
+        labels = {f.label for f in with_cfg}
+        for expected in ("JWT", "Bearer token", "token_v2", "loid", "header not on allowlist", "email address",
+                         "real username", "real account ID"):
+            self.assertIn(expected, labels)
+        # CI has no local config: pattern checks alone must still fail.
+        without = check.check_paths([raw], local_config=os.path.join(self.tmp, "missing.json"), out=None)
+        self.assertTrue(without)
+        buf = io.StringIO()
+        self.assertEqual(check.report(without, out=buf), 1)
+        self.assertIn("00.json", buf.getvalue())
+
+    def test_check_finds_base64_hidden_identity(self):
+        d = os.path.join(self.tmp, "hidden")
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "x.json"), "w") as f:
+            json.dump({"after": b64(f"{REAL_UID}")}, f)
+        findings = check.check_paths([d], local_config=self.config_path, out=None)
+        self.assertTrue(any("base64" in f.path for f in findings))
+
+    def test_strict_flags_local_maps(self):
+        findings = check.check_paths([self.out_root], local_config=self.config_path, strict=True, out=None)
+        self.assertTrue(any(f.label == "local-only file present" for f in findings))
+
+    def test_import_fails_closed(self):
+        # A secret the scrubber's rules don't know about, only the check's config does.
+        cfg = dict(CONFIG, extra_secrets=[])
+        cfg_path = os.path.join(self.tmp, "cfg2.json")
+        with open(cfg_path, "w") as f:
+            json.dump(cfg, f)
+        har = build_har()
+        leak = {"data": {"note": "contact real.capturer at mail dot com"}}
+        har["log"]["entries"].append(entry("POST", "https://gql-fed.reddit.com/", gql("Leak", {}), leak))
+        har_path = os.path.join(self.tmp, "leak.har")
+        with open(har_path, "w") as f:
+            json.dump(har, f)
+        # Make the check's identity list include a string the scrubber won't touch.
+        cfg_check = dict(cfg, extra_secrets=["mail dot com"])
+        orig = check.load_local_identities
+
+        def patched(path):
+            return orig(cfg_check_path)
+        cfg_check_path = os.path.join(self.tmp, "cfg3.json")
+        with open(cfg_check_path, "w") as f:
+            json.dump(cfg_check, f)
+        check.load_local_identities = patched
+        try:
+            out_root = os.path.join(self.tmp, "fixtures-leak")
+            with self.assertRaises(SystemExit):
+                scrub.import_har(har_path, "leak", "ios-2026.47", "2026-11-23", "x", out_root, cfg_path,
+                                 log=io.StringIO())
+        finally:
+            check.load_local_identities = orig
+        scen = os.path.join(out_root, "leak")
+        leftovers = [n for n in os.listdir(scen) if not n.endswith(".map.local.json")]
+        self.assertEqual(leftovers, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

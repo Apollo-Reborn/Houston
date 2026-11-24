@@ -1,0 +1,216 @@
+"""Leak check for Houston fixtures.
+
+This module is the second line of defence behind the importer in scrub.py.
+It deliberately shares no code with the importer's replacement logic: it
+only looks for things that must never appear in a committed fixture.
+
+Usable on its own (CI runs it without the local config):
+    python3 tools/scrub/scrub.py check fixtures/
+"""
+
+import base64
+import binascii
+import json
+import os
+import re
+import sys
+
+# Header names a fixture may carry. Anything else under a "headers" object fails.
+SAFE_HEADERS = {
+    "content-type",
+    "accept",
+    "x-ratelimit-used",
+    "x-ratelimit-remaining",
+    "x-ratelimit-reset",
+}
+
+# (label, compiled pattern). Applied to every string value and every object key.
+PATTERNS = [
+    ("JWT", re.compile(r"eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}")),
+    ("JWT header", re.compile(r"eyJhbGciOi")),
+    ("Bearer token", re.compile(r"(?i)\bbearer\s+\S")),
+    ("Basic auth", re.compile(r"(?i)\bbasic\s+[A-Za-z0-9+/=]{8,}")),
+    ("token_v2", re.compile(r"(?i)token_v2")),
+    ("reddit_session", re.compile(r"(?i)reddit_session")),
+    ("csrf_token", re.compile(r"(?i)csrf_?token")),
+    ("loid", re.compile(r"(?i)(?<![a-z])loid(?![a-z])")),
+    ("session_tracker", re.compile(r"(?i)session_tracker")),
+    ("modhash", re.compile(r"(?i)modhash\W*[:=]\W*[a-z0-9]{10,}")),
+    ("Cookie header", re.compile(r"(?i)(?<![a-z-])(set-)?cookie(?![a-z])\s*[:=]")),
+    ("Authorization", re.compile(r"(?i)(?<![a-z])authorization(?![a-z])")),
+    ("device-ID header", re.compile(r"(?i)x-reddit-(p-)?device-id|client-vendor-id|x-reddit-loid|x-reddit-session")),
+    ("x-reddit header", re.compile(r"(?i)^x-reddit-")),
+    ("email address", re.compile(
+        r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,8}\.(?!(?:png|jpe?g|gif|webp|svg|mp4|heic)\b)[A-Za-z]{2,24}")),
+    ("push token", re.compile(r"(?i)(apns|push)[_-]?token")),
+]
+
+KEY_ONLY_PATTERNS = [
+    ("cookie key", re.compile(r"(?i)^(set-)?cookies?$")),
+    ("secret-looking key", re.compile(
+        r"(?i)^(access_?token|refresh_?token|id_?token|auth_?token|session_?id|password|secret|api_?key|device_?id|vendor_?id)$")),
+]
+
+B64_RE = re.compile(r"^[A-Za-z0-9+/_-]{12,}={0,2}$")
+
+
+class Finding:
+    def __init__(self, file, path, label, sample):
+        self.file, self.path, self.label, self.sample = file, path, label, sample
+
+    def __str__(self):
+        return f"{self.file}: {self.path}: {self.label} ({self.sample})"
+
+
+def _mask(s):
+    s = s.replace("\n", " ")
+    if len(s) <= 6:
+        return s[:2] + "…"
+    return s[:6] + "…"
+
+
+def load_local_identities(config_path):
+    """Return (label, compiled regex) pairs built from scrub.local.json."""
+    if not config_path or not os.path.exists(config_path):
+        return None
+    with open(config_path, encoding="utf-8") as f:
+        cfg = json.load(f)
+    pats = []
+
+    def add(label, value, word=True):
+        if not isinstance(value, str) or len(value) < 3:
+            return
+        esc = re.escape(value)
+        if word:
+            esc = r"(?<![A-Za-z0-9_-])" + esc + r"(?![A-Za-z0-9_-])"
+        pats.append((label, re.compile(esc, re.IGNORECASE)))
+
+    for acct in cfg.get("accounts", []):
+        add("real username", acct.get("username"))
+        add("real display name", acct.get("display_name"))
+        add("real email", acct.get("email"), word=False)
+        uid = acct.get("user_id")
+        if isinstance(uid, str):
+            add("real account ID", uid)
+            add("real account ID (bare)", uid.split("_", 1)[1] if uid.startswith("t2_") else uid)
+        for extra in acct.get("extra_ids", []):
+            add("real account-linked ID", extra)
+        for url in acct.get("avatar_urls", []):
+            add("real avatar URL", url, word=False)
+    for s in cfg.get("extra_secrets", []):
+        add("configured secret", s, word=False)
+    for real in cfg.get("subreddit_renames", {}):
+        add("renamed subreddit", real)
+    return pats
+
+
+def _decode_b64(s):
+    if not B64_RE.match(s):
+        return None
+    t = s.replace("-", "+").replace("_", "/")
+    t += "=" * (-len(t) % 4)
+    try:
+        raw = base64.b64decode(t, validate=True)
+        txt = raw.decode("utf-8")
+    except (binascii.Error, UnicodeDecodeError, ValueError):
+        return None
+    if not txt or any(ord(c) < 32 and c not in "\t\n\r" for c in txt):
+        return None
+    return txt
+
+
+def _scan_string(s, file, path, findings, identities, is_key=False):
+    for label, rx in PATTERNS:
+        if label == "x-reddit header" and not is_key:
+            continue
+        m = rx.search(s)
+        if m:
+            findings.append(Finding(file, path, label, _mask(m.group(0))))
+    if is_key:
+        for label, rx in KEY_ONLY_PATTERNS:
+            if rx.search(s):
+                findings.append(Finding(file, path, label, s))
+    for label, rx in identities or []:
+        m = rx.search(s)
+        if m:
+            findings.append(Finding(file, path, label, _mask(m.group(0))))
+    decoded = _decode_b64(s)
+    if decoded is not None:
+        _scan_string(decoded, file, path + " (base64-decoded)", findings, identities)
+
+
+def _walk(node, file, path, findings, identities):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            kp = f"{path}.{k}"
+            _scan_string(str(k), file, kp + " (key)", findings, identities, is_key=True)
+            if str(k).lower() == "headers" and isinstance(v, dict):
+                for hk in v:
+                    if str(hk).lower() not in SAFE_HEADERS:
+                        findings.append(Finding(file, f"{kp}.{hk}", "header not on allowlist", str(hk)))
+            if str(k).lower() == "headers" and isinstance(v, list):
+                for i, h in enumerate(v):
+                    name = h.get("name") if isinstance(h, dict) else None
+                    if name is None or str(name).lower() not in SAFE_HEADERS:
+                        findings.append(Finding(file, f"{kp}[{i}]", "header not on allowlist", str(name)))
+            _walk(v, file, kp, findings, identities)
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            _walk(v, file, f"{path}[{i}]", findings, identities)
+    elif isinstance(node, str):
+        _scan_string(node, file, path, findings, identities)
+
+
+def check_paths(paths, local_config=None, strict=False, out=sys.stdout):
+    """Scan files/directories. Returns the list of findings."""
+    identities = load_local_identities(local_config)
+    findings = []
+    files = []
+    for p in paths:
+        if os.path.isdir(p):
+            for root, dirs, names in os.walk(p):
+                dirs[:] = sorted(d for d in dirs if d not in (".git", ".jj"))
+                for n in sorted(names):
+                    files.append(os.path.join(root, n))
+        else:
+            files.append(p)
+    skipped = []
+    for fp in files:
+        base = os.path.basename(fp)
+        if base.endswith(".local.json"):
+            if strict:
+                findings.append(Finding(fp, "$", "local-only file present", base))
+            else:
+                skipped.append(fp)
+            continue
+        if base in (".DS_Store",):
+            continue
+        try:
+            with open(fp, encoding="utf-8") as f:
+                text = f.read()
+        except UnicodeDecodeError:
+            findings.append(Finding(fp, "$", "binary file in fixtures", base))
+            continue
+        try:
+            data = json.loads(text)
+        except ValueError:
+            for i, line in enumerate(text.splitlines(), 1):
+                _scan_string(line, fp, f"line {i}", findings, identities)
+            continue
+        _walk(data, fp, "$", findings, identities)
+    if out is not None:
+        for s in skipped:
+            print(f"note: skipped local-only file {s}", file=out)
+        if identities is None:
+            print("note: no scrub.local.json; real-identity checks skipped (pattern checks only)", file=out)
+    return findings
+
+
+def report(findings, out=sys.stdout):
+    if not findings:
+        print("check: clean", file=out)
+        return 0
+    print(f"check: {len(findings)} problem(s) found", file=out)
+    for f in findings:
+        print("  " + str(f), file=out)
+    return 1

@@ -1,0 +1,159 @@
+# Capture scenarios
+
+Fixed steps for each capture, so captures of the same scenario from different clients line up: the same content, the same sort, the same amount of paging. Renderer tests compare Houston's output for a GraphQL capture with Apollo's legacy reply for the same content, so both sides have to cover the same thing.
+
+## Sources
+
+| Source | What it gives | `--source` value |
+|---|---|---|
+| Reddit iOS app | GraphQL calls (`gql-fed` / `cf.gql-fed`) | `ios-<app version>`, e.g. `ios-2026.46.0` (from the `User-Agent`, or Settings → About) |
+| Apollo (API-Key-Free) | Legacy `.json` replies, imported into `expected/` | Captured in the same session as the GraphQL source; no separate `--source` |
+| Hydra | GraphQL calls from another client | `hydra-<version>` |
+| Website (www.reddit.com) | Mostly HTML and `/svc/shreddit` fragments, little GraphQL | `web-<date>`; low priority |
+
+Reddit's Android app is optional: it pins its certificates.
+
+## Before every capture
+
+1. **Account:** the alt account, on every client in the capture. Note whether it's currently rate-limited (`--account-type api-key-free-ratelimited` or `api-key-free`).
+2. **Sort:** comments on **Best**, feeds on **Hot**, unless a scenario says otherwise. The iOS app sends Best as `CONFIDENCE`; Apollo's default comment sort may differ, so set it before you start.
+3. **Proxyman:** clear the session, so the export only holds this capture. SSL proxying must cover `gql-fed.reddit.com`, `cf.gql-fed.reddit.com`, `www.reddit.com` and `oauth.reddit.com`.
+4. **Targets:** pick the content from the targets list (below) and write its real IDs in `fixtures/targets.local.md` (gitignored), so every source of a scenario uses the same post, subreddit or user. Real IDs never go in this file.
+5. **Cold start where the scenario says so:** force-quit the app first.
+6. **Wait for each screen to finish loading** before the next step. Don't touch anything a step doesn't mention: every tap fires more calls.
+
+## Exporting and importing
+
+1. **Export only the scenario's calls.** Each scenario lists the GraphQL operations and legacy paths to keep. The scrubber keeps every GraphQL call it's given, so the selection is yours. Filter Proxyman by the target's ID where you can.
+2. **Leave out background traffic.** Typically: `DynamicConfigsByNames`, `GetAllExperimentVariants`, `ExposeExperimentBatch`, `GetEligibleUXExperiences*`, ad operations (`PdpCommentsAds`, `GetUserAdEligibility`), `BadgeCountsV2` (except in Launch), push-notification registration, payments, gold and awards, Devvit games, `Translations`, `gql-fed.reddit.com/v2p`, `pi.reddit.com`, `alb.reddit.com`, `/svc/shreddit/events` and `client-errors`, and calls for content other than the target.
+3. **Export as HAR** to a folder outside `Houston/`.
+4. **Import the whole scenario in one go**, GraphQL and legacy together. IDs are replaced per import, so a call imported separately later gets different fake IDs. To add a call afterwards, export everything again and re-import over the old folder.
+   ```bash
+   python3 tools/scrub/scrub.py import <har> --scenario <name> --source <source> --date <YYYY-MM-DD> \
+       --account-type <type> --out fixtures/
+   python3 tools/scrub/scrub.py check fixtures/
+   ```
+5. **Delete the HAR.** It holds cookies and tokens.
+
+## Targets
+
+Pick once and reuse for every source. Public content is fine (its text and other users are replaced on import); content in the private test subreddit keeps its text.
+
+| Target | Use | Needs |
+|---|---|---|
+| Long thread | Post detail, comment paging | Several hundred comments, deep reply chains |
+| Test-subreddit post set | Edge content | One of each kind listed under Edge content |
+| Busy subreddit | Subreddit feed | Enough posts for 3+ pages; a stickied post |
+| Small subreddit | Subreddit feed, sidebar | The private test subreddit works |
+| Active user | User pages | Both posts and comments, a few pages of each |
+| Search term | Search | A term with posts, communities and users in the results |
+
+## Scenarios
+
+### launch
+
+Signed-in start-up: account, subscriptions, unread counts, first home feed page.
+
+| Step | Reddit iOS app | Apollo |
+|---|---|---|
+| 1 | Force-quit, then open the app | Force-quit, then open Apollo |
+| 2 | Wait for the home feed to load; don't scroll | Same |
+
+Keep: `GetAccount`, `HomeFeedSdui`, `FeedPostDetailsByIds`, `CommunityDrawerItemsV2` (or whichever operation lists subscriptions), `BadgeCountsV2`. Apollo: `me.json`, `subscriber.json` and other `/subreddits/mine/*`, `best.json` (or the front page it loads), `prefs`.
+
+Note: `/api/v1/me` (no `.json`) isn't imported by the scrubber yet.
+
+### post-detail
+
+The post and its comments: first page, paging at the bottom, and a collapsed reply chain.
+
+| Step | Reddit iOS app | Apollo |
+|---|---|---|
+| 1 | Open the long thread (from search or a link, not a feed, to keep feed calls out) | Same |
+| 2 | Scroll to the bottom until new comments load automatically **once**, then stop | Scroll to the bottom and tap "load more comments" **once** |
+| 3 | Scroll back up, tap one "(N) more replies" button on a deep chain | Tap "continue this thread" (or the "more replies" row) on the same chain |
+| 4 | — | In a browser signed in as the alt, load `https://www.reddit.com/api/info.json?id=t3_<post id>` |
+
+Keep: `PostInfoById`, `PostDetailComponents`, `PostInfoByIdComments` (every call for the target). Apollo: `comments/<id>.json`, `morechildren.json`, `api/info.json`, the author's `about.json`.
+
+Captured: `post-detail/ios-2026.46.0-2026-11-23` (Apollo used `sort=top` and the iOS app `CONFIDENCE`; recapture with Best on both).
+
+### subreddit-feed
+
+| Step | Reddit iOS app | Apollo |
+|---|---|---|
+| 1 | Open the busy subreddit (search for it, don't come from the home feed) | Same |
+| 2 | Wait for the first page | Same |
+| 3 | Scroll until the second page loads, then stop | Same |
+| 4 | Switch the sort to New; wait | Same |
+| 5 | Switch the sort to Top → This Week; wait | Same |
+
+Keep: `SubredditFeedSdui`, `FeedPostDetailsByIds`, `SubredditsForNames`, `FetchStructuredStyleAndWidgets` (sidebar), `GetCommunityHighlights`. Apollo: `/r/<sub>/hot.json` (both pages), `new.json`, `top.json?t=week`, `about.json`.
+
+Fills the gaps: `SubredditFeedSdui`'s variables, and whether pages round-trip through the base64 cursor.
+
+### home-feed
+
+| Step | Reddit iOS app | Apollo |
+|---|---|---|
+| 1 | From a started app, pull to refresh the home feed | Same, on the front page |
+| 2 | Scroll until the second page loads, then stop | Same |
+
+Keep: `HomeFeedSdui`, `FeedPostDetailsByIds`. Apollo: `best.json` (or `/.json`), both pages.
+
+### user
+
+| Step | Reddit iOS app | Apollo |
+|---|---|---|
+| 1 | Open the active user's profile (search for them) | Same |
+| 2 | Wait for the overview / posts tab; scroll until the second page loads | Same, on Overview |
+| 3 | Open the Comments tab; wait | Same |
+| 4 | Open your own profile; wait | Same |
+
+Keep: profile, posts and comments operations for the target and for the alt. Apollo: `/user/<name>/about.json`, `overview.json`, `submitted.json`, `comments.json`.
+
+### search
+
+| Step | Reddit iOS app | Apollo |
+|---|---|---|
+| 1 | Search the term; wait for post results | Same |
+| 2 | Switch to Communities results | Same |
+| 3 | Switch to People results | Same (if Apollo has a separate tab) |
+| 4 | Back on posts, change the sort to New | Same |
+
+Keep: search operations for the term. Apollo: `/search.json` (each type and sort), `/subreddits/search.json`, `/users/search.json`.
+
+### inbox
+
+| Step | Reddit iOS app | Apollo |
+|---|---|---|
+| 1 | Open the inbox; wait | Same |
+| 2 | Open Messages; wait | Same |
+| 3 | Open one message thread | Same |
+
+Needs a few messages and replies on the alt first. Message bodies are always replaced on import. Keep: inbox and notification operations. Apollo: `/message/inbox.json`, `unread.json`, `messages.json`.
+
+### edge-content
+
+One capture per item, all in the private test subreddit (or a public example where the test subreddit can't have it). Use the post-detail steps without paging.
+
+- Deleted comment and removed comment (removed as a moderator)
+- Deleted post and removed post
+- Edited post and edited comment
+- NSFW post, spoiler post, flaired post, stickied post, locked post
+- Image post, gallery, video, link post, crosspost, poll
+- Quarantined subreddit (public example; needs the opt-in)
+
+Name each scenario `edge-<item>`, e.g. `edge-removed-comment`.
+
+### writes
+
+Later, after the read scenarios. In the private test subreddit only, on the alt.
+
+- Upvote, downvote, remove vote
+- Save and unsave a post and a comment
+- Reply to a post and to a comment; edit the reply; delete it
+- Submit a text post; delete it
+- Vote in a poll
+
+Name each scenario `write-<action>`. These answer whether writes accept the desktop-web token.
