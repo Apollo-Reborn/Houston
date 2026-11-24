@@ -1,0 +1,2165 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "17",
+    "x-ratelimit-remaining": "733.0",
+    "x-ratelimit-reset": "417"
+  },
+  "body": {
+    "data": {
+      "search": {
+        "__typename": "Search",
+        "dynamic": {
+          "__typename": "DynamicSearch",
+          "components": {
+            "__typename": "SearchResultsMainLayout",
+            "appliedState": {
+              "__typename": "SearchAppliedState",
+              "filters": [
+                {
+                  "__typename": "AppliedFilter",
+                  "key": "component",
+                  "value": "SearchAppliedState"
+                },
+                {
+                  "__typename": "AppliedFilter",
+                  "key": "experience_selection",
+                  "value": "people"
+                },
+                {
+                  "__typename": "AppliedFilter",
+                  "key": "safe_search",
+                  "value": "auto"
+                },
+                {
+                  "__typename": "AppliedFilter",
+                  "key": "structure_type",
+                  "value": "search"
+                }
+              ],
+              "options": [
+                {
+                  "__typename": "AppliedFilter",
+                  "key": "mode",
+                  "value": "search"
+                }
+              ],
+              "pane": "people",
+              "query": "apple"
+            },
+            "main": {
+              "__typename": "SearchMainConnection",
+              "edges": [
+                {
+                  "__typename": "SearchMainEdge",
+                  "node": {
+                    "__typename": "SearchListComponent",
+                    "behaviors": {
+                      "__typename": "SearchListComponentBehaviors",
+                      "header": null
+                    },
+                    "children": [
+                      {
+                        "__typename": "SearchAuthor",
+                        "author": {
+                          "__typename": "Redditor",
+                          "attributes": {
+                            "__typename": "RedditorAttributes",
+                            "redditHandleInfo": {
+                              "__typename": "RedditorHandleInfo",
+                              "displayName": "user_49",
+                              "prefixedUsername": "u/user_49",
+                              "username": "user_49"
+                            },
+                            "redditorType": "USER",
+                            "verificationStatus": "PROFILE_VERIFIED"
+                          },
+                          "displayName": "user_49",
+                          "icon": {
+                            "__typename": "MediaSource",
+                            "url": "https://styles.redditmedia.com/houstonmedia0209.png"
+                          },
+                          "id": "t2_0000004n",
+                          "isAcceptingFollowers": true,
+                          "karma": {
+                            "__typename": "Karma",
+                            "total": 4923
+                          },
+                          "name": "user_49",
+                          "profile": {
+                            "__typename": "Profile",
+                            "createdAt": "2018-12-05T21:20:22.025000+0000",
+                            "id": "t5_00004m",
+                            "isNsfw": false,
+                            "isSubscribed": false,
+                            "path": "/user/user_49/",
+                            "styles": {
+                              "__typename": "ProfileStyles",
+                              "icon": "https://styles.redditmedia.com/houstonmedia0209.png?width=64&height=64&frame=1&auto=webp&crop=64:64,smart",
+                              "legacyIcon": {
+                                "__typename": "MediaSource",
+                                "dimensions": {
+                                  "__typename": "Dimensions",
+                                  "height": 256,
+                                  "width": 256
+                                },
+                                "url": "https://styles.redditmedia.com/houstonmedia0209.png?width=256&height=256&frame=1&auto=webp&crop=256:256,smart"
+                              }
+                            },
+                            "subscribersCount": 0
+                          }
+                        },
+                        "authorBehaviors": {
+                          "__typename": "SearchAuthorBehaviors",
+                          "default": {
+                            "__typename": "SearchProfileNavigationBehavior",
+                            "id": "t2_0000004n",
+                            "name": "",
+                            "profileNavigationTarget": "PROFILE_PAGE",
+                            "telemetry": {
+                              "__typename": "SearchElementTelemetry",
+                              "events": [
+                                {
+                                  "__typename": "SearchTelemetryEvent",
+                                  "action": "click",
+                                  "noun": "people",
+                                  "source": "search",
+                                  "trigger": "CLICK",
+                                  "triggerConfiguration": null
+                                }
+                              ],
+                              "trackingContext": {
+                                "__typename": "SearchTelemetryTrackingContext",
+                                "actionInfo": {
+                                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                                  "paneName": "people",
+                                  "position": 0,
+                                  "reason": null,
+                                  "relativePosition": 0,
+                                  "type": null
+                                },
+                                "answers": null,
+                                "comment": null,
+                                "discoveryUnit": null,
+                                "metaSearch": null,
+                                "post": null,
+                                "profile": {
+                                  "__typename": "SearchTelemetryTrackingContextProfile",
+                                  "id": "t2_0000004n",
+                                  "name": "user_49",
+                                  "verificationStatus": "PROFILE_VERIFIED"
+                                },
+                                "search": {
+                                  "__typename": "SearchTelemetryTrackingContextSearch",
+                                  "isNsfw": false,
+                                  "originElement": null,
+                                  "query": "apple",
+                                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                                  "range": null,
+                                  "safeSearch": "AUTO",
+                                  "scope": {
+                                    "__typename": "SearchScope",
+                                    "id": null,
+                                    "name": null,
+                                    "path": "/",
+                                    "type": "GLOBAL"
+                                  },
+                                  "snippet": null,
+                                  "snippetId": null,
+                                  "sort": null,
+                                  "structureType": "search"
+                                },
+                                "subreddit": null
+                              }
+                            },
+                            "url": "/user/user_49/"
+                          },
+                          "follow": {
+                            "__typename": "SearchProfileFollowBehavior",
+                            "id": "t2_0000004n",
+                            "name": "user_49",
+                            "telemetry": {
+                              "__typename": "SearchElementTelemetry",
+                              "events": [
+                                {
+                                  "__typename": "SearchTelemetryEvent",
+                                  "action": "click",
+                                  "noun": "subscribe_people",
+                                  "source": "search",
+                                  "trigger": "CLICK",
+                                  "triggerConfiguration": null
+                                }
+                              ],
+                              "trackingContext": {
+                                "__typename": "SearchTelemetryTrackingContext",
+                                "actionInfo": {
+                                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                                  "paneName": "people",
+                                  "position": 0,
+                                  "reason": null,
+                                  "relativePosition": 0,
+                                  "type": null
+                                },
+                                "answers": null,
+                                "comment": null,
+                                "discoveryUnit": null,
+                                "metaSearch": null,
+                                "post": null,
+                                "profile": {
+                                  "__typename": "SearchTelemetryTrackingContextProfile",
+                                  "id": "t2_0000004n",
+                                  "name": "user_49",
+                                  "verificationStatus": "PROFILE_VERIFIED"
+                                },
+                                "search": {
+                                  "__typename": "SearchTelemetryTrackingContextSearch",
+                                  "isNsfw": false,
+                                  "originElement": null,
+                                  "query": "apple",
+                                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                                  "range": null,
+                                  "safeSearch": "AUTO",
+                                  "scope": {
+                                    "__typename": "SearchScope",
+                                    "id": null,
+                                    "name": null,
+                                    "path": "/",
+                                    "type": "GLOBAL"
+                                  },
+                                  "snippet": null,
+                                  "snippetId": null,
+                                  "sort": null,
+                                  "structureType": "search"
+                                },
+                                "subreddit": null
+                              }
+                            }
+                          },
+                          "unfollow": {
+                            "__typename": "SearchProfileUnfollowBehavior",
+                            "id": "t2_0000004n",
+                            "name": "user_49",
+                            "telemetry": {
+                              "__typename": "SearchElementTelemetry",
+                              "events": [
+                                {
+                                  "__typename": "SearchTelemetryEvent",
+                                  "action": "click",
+                                  "noun": "unsubscribe_people",
+                                  "source": "search",
+                                  "trigger": "CLICK",
+                                  "triggerConfiguration": null
+                                }
+                              ],
+                              "trackingContext": {
+                                "__typename": "SearchTelemetryTrackingContext",
+                                "actionInfo": {
+                                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                                  "paneName": "people",
+                                  "position": 0,
+                                  "reason": null,
+                                  "relativePosition": 0,
+                                  "type": null
+                                },
+                                "answers": null,
+                                "comment": null,
+                                "discoveryUnit": null,
+                                "metaSearch": null,
+                                "post": null,
+                                "profile": {
+                                  "__typename": "SearchTelemetryTrackingContextProfile",
+                                  "id": "t2_0000004n",
+                                  "name": "user_49",
+                                  "verificationStatus": "PROFILE_VERIFIED"
+                                },
+                                "search": {
+                                  "__typename": "SearchTelemetryTrackingContextSearch",
+                                  "isNsfw": false,
+                                  "originElement": null,
+                                  "query": "apple",
+                                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                                  "range": null,
+                                  "safeSearch": "AUTO",
+                                  "scope": {
+                                    "__typename": "SearchScope",
+                                    "id": null,
+                                    "name": null,
+                                    "path": "/",
+                                    "type": "GLOBAL"
+                                  },
+                                  "snippet": null,
+                                  "snippetId": null,
+                                  "sort": null,
+                                  "structureType": "search"
+                                },
+                                "subreddit": null
+                              }
+                            }
+                          }
+                        },
+                        "id": "t2_0000004n",
+                        "presentation": {
+                          "__typename": "SearchAuthorDefaultPresentation",
+                          "name": "user_49"
+                        },
+                        "telemetry": {
+                          "__typename": "SearchElementTelemetry",
+                          "events": [
+                            {
+                              "__typename": "SearchTelemetryEvent",
+                              "action": "view",
+                              "noun": "people",
+                              "source": "search",
+                              "trigger": "VIEW",
+                              "triggerConfiguration": null
+                            }
+                          ],
+                          "trackingContext": {
+                            "__typename": "SearchTelemetryTrackingContext",
+                            "actionInfo": {
+                              "__typename": "SearchTelemetryTrackingContextActionInfo",
+                              "paneName": "people",
+                              "position": 0,
+                              "reason": null,
+                              "relativePosition": 0,
+                              "type": null
+                            },
+                            "answers": null,
+                            "comment": null,
+                            "discoveryUnit": null,
+                            "metaSearch": null,
+                            "post": null,
+                            "profile": {
+                              "__typename": "SearchTelemetryTrackingContextProfile",
+                              "id": "t2_0000004n",
+                              "name": "user_49",
+                              "verificationStatus": "PROFILE_VERIFIED"
+                            },
+                            "search": {
+                              "__typename": "SearchTelemetryTrackingContextSearch",
+                              "isNsfw": false,
+                              "originElement": null,
+                              "query": "apple",
+                              "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                              "range": null,
+                              "safeSearch": "AUTO",
+                              "scope": {
+                                "__typename": "SearchScope",
+                                "id": null,
+                                "name": null,
+                                "path": "/",
+                                "type": "GLOBAL"
+                              },
+                              "snippet": null,
+                              "snippetId": null,
+                              "sort": null,
+                              "structureType": "search"
+                            },
+                            "subreddit": null
+                          }
+                        }
+                      },
+                      {
+                        "__typename": "SearchAuthor",
+                        "author": {
+                          "__typename": "Redditor",
+                          "attributes": {
+                            "__typename": "RedditorAttributes",
+                            "redditHandleInfo": {
+                              "__typename": "RedditorHandleInfo",
+                              "displayName": "Placeholder name",
+                              "prefixedUsername": "u/user_50",
+                              "username": "user_50"
+                            },
+                            "redditorType": "USER",
+                            "verificationStatus": "PROFILE_VERIFIED"
+                          },
+                          "displayName": "user_50",
+                          "icon": {
+                            "__typename": "MediaSource",
+                            "url": "https://styles.redditmedia.com/houstonmedia0210.png"
+                          },
+                          "id": "t2_0000004p",
+                          "isAcceptingFollowers": true,
+                          "karma": {
+                            "__typename": "Karma",
+                            "total": 2240
+                          },
+                          "name": "user_50",
+                          "profile": {
+                            "__typename": "Profile",
+                            "createdAt": "2019-04-25T21:01:31.907000+0000",
+                            "id": "t5_00004o",
+                            "isNsfw": false,
+                            "isSubscribed": false,
+                            "path": "/user/user_50/",
+                            "styles": {
+                              "__typename": "ProfileStyles",
+                              "icon": "https://styles.redditmedia.com/houstonmedia0210.png?width=64&height=64&frame=1&auto=webp&crop=64:64,smart",
+                              "legacyIcon": {
+                                "__typename": "MediaSource",
+                                "dimensions": {
+                                  "__typename": "Dimensions",
+                                  "height": 256,
+                                  "width": 256
+                                },
+                                "url": "https://styles.redditmedia.com/houstonmedia0210.png?width=256&height=256&frame=1&auto=webp&crop=256:256,smart"
+                              }
+                            },
+                            "subscribersCount": 0
+                          }
+                        },
+                        "authorBehaviors": {
+                          "__typename": "SearchAuthorBehaviors",
+                          "default": {
+                            "__typename": "SearchProfileNavigationBehavior",
+                            "id": "t2_0000004p",
+                            "name": "",
+                            "profileNavigationTarget": "PROFILE_PAGE",
+                            "telemetry": {
+                              "__typename": "SearchElementTelemetry",
+                              "events": [
+                                {
+                                  "__typename": "SearchTelemetryEvent",
+                                  "action": "click",
+                                  "noun": "people",
+                                  "source": "search",
+                                  "trigger": "CLICK",
+                                  "triggerConfiguration": null
+                                }
+                              ],
+                              "trackingContext": {
+                                "__typename": "SearchTelemetryTrackingContext",
+                                "actionInfo": {
+                                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                                  "paneName": "people",
+                                  "position": 1,
+                                  "reason": null,
+                                  "relativePosition": 1,
+                                  "type": null
+                                },
+                                "answers": null,
+                                "comment": null,
+                                "discoveryUnit": null,
+                                "metaSearch": null,
+                                "post": null,
+                                "profile": {
+                                  "__typename": "SearchTelemetryTrackingContextProfile",
+                                  "id": "t2_0000004p",
+                                  "name": "user_50",
+                                  "verificationStatus": "PROFILE_VERIFIED"
+                                },
+                                "search": {
+                                  "__typename": "SearchTelemetryTrackingContextSearch",
+                                  "isNsfw": false,
+                                  "originElement": null,
+                                  "query": "apple",
+                                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                                  "range": null,
+                                  "safeSearch": "AUTO",
+                                  "scope": {
+                                    "__typename": "SearchScope",
+                                    "id": null,
+                                    "name": null,
+                                    "path": "/",
+                                    "type": "GLOBAL"
+                                  },
+                                  "snippet": null,
+                                  "snippetId": null,
+                                  "sort": null,
+                                  "structureType": "search"
+                                },
+                                "subreddit": null
+                              }
+                            },
+                            "url": "/user/user_50/"
+                          },
+                          "follow": {
+                            "__typename": "SearchProfileFollowBehavior",
+                            "id": "t2_0000004p",
+                            "name": "user_50",
+                            "telemetry": {
+                              "__typename": "SearchElementTelemetry",
+                              "events": [
+                                {
+                                  "__typename": "SearchTelemetryEvent",
+                                  "action": "click",
+                                  "noun": "subscribe_people",
+                                  "source": "search",
+                                  "trigger": "CLICK",
+                                  "triggerConfiguration": null
+                                }
+                              ],
+                              "trackingContext": {
+                                "__typename": "SearchTelemetryTrackingContext",
+                                "actionInfo": {
+                                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                                  "paneName": "people",
+                                  "position": 1,
+                                  "reason": null,
+                                  "relativePosition": 1,
+                                  "type": null
+                                },
+                                "answers": null,
+                                "comment": null,
+                                "discoveryUnit": null,
+                                "metaSearch": null,
+                                "post": null,
+                                "profile": {
+                                  "__typename": "SearchTelemetryTrackingContextProfile",
+                                  "id": "t2_0000004p",
+                                  "name": "user_50",
+                                  "verificationStatus": "PROFILE_VERIFIED"
+                                },
+                                "search": {
+                                  "__typename": "SearchTelemetryTrackingContextSearch",
+                                  "isNsfw": false,
+                                  "originElement": null,
+                                  "query": "apple",
+                                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                                  "range": null,
+                                  "safeSearch": "AUTO",
+                                  "scope": {
+                                    "__typename": "SearchScope",
+                                    "id": null,
+                                    "name": null,
+                                    "path": "/",
+                                    "type": "GLOBAL"
+                                  },
+                                  "snippet": null,
+                                  "snippetId": null,
+                                  "sort": null,
+                                  "structureType": "search"
+                                },
+                                "subreddit": null
+                              }
+                            }
+                          },
+                          "unfollow": {
+                            "__typename": "SearchProfileUnfollowBehavior",
+                            "id": "t2_0000004p",
+                            "name": "user_50",
+                            "telemetry": {
+                              "__typename": "SearchElementTelemetry",
+                              "events": [
+                                {
+                                  "__typename": "SearchTelemetryEvent",
+                                  "action": "click",
+                                  "noun": "unsubscribe_people",
+                                  "source": "search",
+                                  "trigger": "CLICK",
+                                  "triggerConfiguration": null
+                                }
+                              ],
+                              "trackingContext": {
+                                "__typename": "SearchTelemetryTrackingContext",
+                                "actionInfo": {
+                                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                                  "paneName": "people",
+                                  "position": 1,
+                                  "reason": null,
+                                  "relativePosition": 1,
+                                  "type": null
+                                },
+                                "answers": null,
+                                "comment": null,
+                                "discoveryUnit": null,
+                                "metaSearch": null,
+                                "post": null,
+                                "profile": {
+                                  "__typename": "SearchTelemetryTrackingContextProfile",
+                                  "id": "t2_0000004p",
+                                  "name": "user_50",
+                                  "verificationStatus": "PROFILE_VERIFIED"
+                                },
+                                "search": {
+                                  "__typename": "SearchTelemetryTrackingContextSearch",
+                                  "isNsfw": false,
+                                  "originElement": null,
+                                  "query": "apple",
+                                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                                  "range": null,
+                                  "safeSearch": "AUTO",
+                                  "scope": {
+                                    "__typename": "SearchScope",
+                                    "id": null,
+                                    "name": null,
+                                    "path": "/",
+                                    "type": "GLOBAL"
+                                  },
+                                  "snippet": null,
+                                  "snippetId": null,
+                                  "sort": null,
+                                  "structureType": "search"
+                                },
+                                "subreddit": null
+                              }
+                            }
+                          }
+                        },
+                        "id": "t2_0000004p",
+                        "presentation": {
+                          "__typename": "SearchAuthorDefaultPresentation",
+                          "name": "user_50"
+                        },
+                        "telemetry": {
+                          "__typename": "SearchElementTelemetry",
+                          "events": [
+                            {
+                              "__typename": "SearchTelemetryEvent",
+                              "action": "view",
+                              "noun": "people",
+                              "source": "search",
+                              "trigger": "VIEW",
+                              "triggerConfiguration": null
+                            }
+                          ],
+                          "trackingContext": {
+                            "__typename": "SearchTelemetryTrackingContext",
+                            "actionInfo": {
+                              "__typename": "SearchTelemetryTrackingContextActionInfo",
+                              "paneName": "people",
+                              "position": 1,
+                              "reason": null,
+                              "relativePosition": 1,
+                              "type": null
+                            },
+                            "answers": null,
+                            "comment": null,
+                            "discoveryUnit": null,
+                            "metaSearch": null,
+                            "post": null,
+                            "profile": {
+                              "__typename": "SearchTelemetryTrackingContextProfile",
+                              "id": "t2_0000004p",
+                              "name": "user_50",
+                              "verificationStatus": "PROFILE_VERIFIED"
+                            },
+                            "search": {
+                              "__typename": "SearchTelemetryTrackingContextSearch",
+                              "isNsfw": false,
+                              "originElement": null,
+                              "query": "apple",
+                              "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                              "range": null,
+                              "safeSearch": "AUTO",
+                              "scope": {
+                                "__typename": "SearchScope",
+                                "id": null,
+                                "name": null,
+                                "path": "/",
+                                "type": "GLOBAL"
+                              },
+                              "snippet": null,
+                              "snippetId": null,
+                              "sort": null,
+                              "structureType": "search"
+                            },
+                            "subreddit": null
+                          }
+                        }
+                      },
+                      {
+                        "__typename": "SearchAuthor",
+                        "author": {
+                          "__typename": "Redditor",
+                          "attributes": {
+                            "__typename": "RedditorAttributes",
+                            "redditHandleInfo": {
+                              "__typename": "RedditorHandleInfo",
+                              "displayName": "Placeholder name",
+                              "prefixedUsername": "u/user_51",
+                              "username": "user_51"
+                            },
+                            "redditorType": "USER",
+                            "verificationStatus": "NONE"
+                          },
+                          "displayName": "user_51",
+                          "icon": {
+                            "__typename": "MediaSource",
+                            "url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_2.png"
+                          },
+                          "id": "t2_0000004q",
+                          "isAcceptingFollowers": true,
+                          "karma": {
+                            "__typename": "Karma",
+                            "total": 39050
+                          },
+                          "name": "user_51",
+                          "profile": {
+                            "__typename": "Profile",
+                            "createdAt": "2022-02-02T13:22:08.685000+0000",
+                            "id": "t5_00004r",
+                            "isNsfw": true,
+                            "isSubscribed": false,
+                            "path": "/user/user_51/",
+                            "styles": {
+                              "__typename": "ProfileStyles",
+                              "icon": "https://styles.redditmedia.com/houstonmedia0211.jpg?width=64&height=64&frame=1&auto=webp&crop=64:64,smart",
+                              "legacyIcon": {
+                                "__typename": "MediaSource",
+                                "dimensions": {
+                                  "__typename": "Dimensions",
+                                  "height": 256,
+                                  "width": 256
+                                },
+                                "url": "https://styles.redditmedia.com/houstonmedia0211.jpg?width=256&height=256&frame=1&auto=webp&crop=256:256,smart"
+                              }
+                            },
+                            "subscribersCount": 0
+                          }
+                        },
+                        "authorBehaviors": {
+                          "__typename": "SearchAuthorBehaviors",
+                          "default": {
+                            "__typename": "SearchProfileNavigationBehavior",
+                            "id": "t2_0000004q",
+                            "name": "",
+                            "profileNavigationTarget": "PROFILE_PAGE",
+                            "telemetry": {
+                              "__typename": "SearchElementTelemetry",
+                              "events": [
+                                {
+                                  "__typename": "SearchTelemetryEvent",
+                                  "action": "click",
+                                  "noun": "people",
+                                  "source": "search",
+                                  "trigger": "CLICK",
+                                  "triggerConfiguration": null
+                                }
+                              ],
+                              "trackingContext": {
+                                "__typename": "SearchTelemetryTrackingContext",
+                                "actionInfo": {
+                                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                                  "paneName": "people",
+                                  "position": 2,
+                                  "reason": null,
+                                  "relativePosition": 2,
+                                  "type": null
+                                },
+                                "answers": null,
+                                "comment": null,
+                                "discoveryUnit": null,
+                                "metaSearch": null,
+                                "post": null,
+                                "profile": {
+                                  "__typename": "SearchTelemetryTrackingContextProfile",
+                                  "id": "t2_0000004q",
+                                  "name": "user_51",
+                                  "verificationStatus": "NONE"
+                                },
+                                "search": {
+                                  "__typename": "SearchTelemetryTrackingContextSearch",
+                                  "isNsfw": false,
+                                  "originElement": null,
+                                  "query": "apple",
+                                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                                  "range": null,
+                                  "safeSearch": "AUTO",
+                                  "scope": {
+                                    "__typename": "SearchScope",
+                                    "id": null,
+                                    "name": null,
+                                    "path": "/",
+                                    "type": "GLOBAL"
+                                  },
+                                  "snippet": null,
+                                  "snippetId": null,
+                                  "sort": null,
+                                  "structureType": "search"
+                                },
+                                "subreddit": null
+                              }
+                            },
+                            "url": "/user/user_51/"
+                          },
+                          "follow": {
+                            "__typename": "SearchProfileFollowBehavior",
+                            "id": "t2_0000004q",
+                            "name": "user_51",
+                            "telemetry": {
+                              "__typename": "SearchElementTelemetry",
+                              "events": [
+                                {
+                                  "__typename": "SearchTelemetryEvent",
+                                  "action": "click",
+                                  "noun": "subscribe_people",
+                                  "source": "search",
+                                  "trigger": "CLICK",
+                                  "triggerConfiguration": null
+                                }
+                              ],
+                              "trackingContext": {
+                                "__typename": "SearchTelemetryTrackingContext",
+                                "actionInfo": {
+                                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                                  "paneName": "people",
+                                  "position": 2,
+                                  "reason": null,
+                                  "relativePosition": 2,
+                                  "type": null
+                                },
+                                "answers": null,
+                                "comment": null,
+                                "discoveryUnit": null,
+                                "metaSearch": null,
+                                "post": null,
+                                "profile": {
+                                  "__typename": "SearchTelemetryTrackingContextProfile",
+                                  "id": "t2_0000004q",
+                                  "name": "user_51",
+                                  "verificationStatus": "NONE"
+                                },
+                                "search": {
+                                  "__typename": "SearchTelemetryTrackingContextSearch",
+                                  "isNsfw": false,
+                                  "originElement": null,
+                                  "query": "apple",
+                                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                                  "range": null,
+                                  "safeSearch": "AUTO",
+                                  "scope": {
+                                    "__typename": "SearchScope",
+                                    "id": null,
+                                    "name": null,
+                                    "path": "/",
+                                    "type": "GLOBAL"
+                                  },
+                                  "snippet": null,
+                                  "snippetId": null,
+                                  "sort": null,
+                                  "structureType": "search"
+                                },
+                                "subreddit": null
+                              }
+                            }
+                          },
+                          "unfollow": {
+                            "__typename": "SearchProfileUnfollowBehavior",
+                            "id": "t2_0000004q",
+                            "name": "user_51",
+                            "telemetry": {
+                              "__typename": "SearchElementTelemetry",
+                              "events": [
+                                {
+                                  "__typename": "SearchTelemetryEvent",
+                                  "action": "click",
+                                  "noun": "unsubscribe_people",
+                                  "source": "search",
+                                  "trigger": "CLICK",
+                                  "triggerConfiguration": null
+                                }
+                              ],
+                              "trackingContext": {
+                                "__typename": "SearchTelemetryTrackingContext",
+                                "actionInfo": {
+                                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                                  "paneName": "people",
+                                  "position": 2,
+                                  "reason": null,
+                                  "relativePosition": 2,
+                                  "type": null
+                                },
+                                "answers": null,
+                                "comment": null,
+                                "discoveryUnit": null,
+                                "metaSearch": null,
+                                "post": null,
+                                "profile": {
+                                  "__typename": "SearchTelemetryTrackingContextProfile",
+                                  "id": "t2_0000004q",
+                                  "name": "user_51",
+                                  "verificationStatus": "NONE"
+                                },
+                                "search": {
+                                  "__typename": "SearchTelemetryTrackingContextSearch",
+                                  "isNsfw": false,
+                                  "originElement": null,
+                                  "query": "apple",
+                                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                                  "range": null,
+                                  "safeSearch": "AUTO",
+                                  "scope": {
+                                    "__typename": "SearchScope",
+                                    "id": null,
+                                    "name": null,
+                                    "path": "/",
+                                    "type": "GLOBAL"
+                                  },
+                                  "snippet": null,
+                                  "snippetId": null,
+                                  "sort": null,
+                                  "structureType": "search"
+                                },
+                                "subreddit": null
+                              }
+                            }
+                          }
+                        },
+                        "id": "t2_0000004q",
+                        "presentation": {
+                          "__typename": "SearchAuthorDefaultPresentation",
+                          "name": "user_51"
+                        },
+                        "telemetry": {
+                          "__typename": "SearchElementTelemetry",
+                          "events": [
+                            {
+                              "__typename": "SearchTelemetryEvent",
+                              "action": "view",
+                              "noun": "people",
+                              "source": "search",
+                              "trigger": "VIEW",
+                              "triggerConfiguration": null
+                            }
+                          ],
+                          "trackingContext": {
+                            "__typename": "SearchTelemetryTrackingContext",
+                            "actionInfo": {
+                              "__typename": "SearchTelemetryTrackingContextActionInfo",
+                              "paneName": "people",
+                              "position": 2,
+                              "reason": null,
+                              "relativePosition": 2,
+                              "type": null
+                            },
+                            "answers": null,
+                            "comment": null,
+                            "discoveryUnit": null,
+                            "metaSearch": null,
+                            "post": null,
+                            "profile": {
+                              "__typename": "SearchTelemetryTrackingContextProfile",
+                              "id": "t2_0000004q",
+                              "name": "user_51",
+                              "verificationStatus": "NONE"
+                            },
+                            "search": {
+                              "__typename": "SearchTelemetryTrackingContextSearch",
+                              "isNsfw": false,
+                              "originElement": null,
+                              "query": "apple",
+                              "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                              "range": null,
+                              "safeSearch": "AUTO",
+                              "scope": {
+                                "__typename": "SearchScope",
+                                "id": null,
+                                "name": null,
+                                "path": "/",
+                                "type": "GLOBAL"
+                              },
+                              "snippet": null,
+                              "snippetId": null,
+                              "sort": null,
+                              "structureType": "search"
+                            },
+                            "subreddit": null
+                          }
+                        }
+                      },
+                      {
+                        "__typename": "SearchAuthor",
+                        "author": {
+                          "__typename": "Redditor",
+                          "attributes": {
+                            "__typename": "RedditorAttributes",
+                            "redditHandleInfo": {
+                              "__typename": "RedditorHandleInfo",
+                              "displayName": "user_52",
+                              "prefixedUsername": "u/user_52",
+                              "username": "user_52"
+                            },
+                            "redditorType": "USER",
+                            "verificationStatus": "NONE"
+                          },
+                          "displayName": "user_52",
+                          "icon": {
+                            "__typename": "MediaSource",
+                            "url": "https://styles.redditmedia.com/houstonmedia0212.jpg"
+                          },
+                          "id": "t2_00004t",
+                          "isAcceptingFollowers": true,
+                          "karma": {
+                            "__typename": "Karma",
+                            "total": 34294
+                          },
+                          "name": "user_52",
+                          "profile": {
+                            "__typename": "Profile",
+                            "createdAt": "2016-01-13T20:08:06.631000+0000",
+                            "id": "t5_00004s",
+                            "isNsfw": false,
+                            "isSubscribed": false,
+                            "path": "/user/user_52/",
+                            "styles": {
+                              "__typename": "ProfileStyles",
+                              "icon": "https://styles.redditmedia.com/houstonmedia0212.jpg?width=64&height=64&frame=1&auto=webp&crop=64:64,smart",
+                              "legacyIcon": {
+                                "__typename": "MediaSource",
+                                "dimensions": {
+                                  "__typename": "Dimensions",
+                                  "height": 256,
+                                  "width": 256
+                                },
+                                "url": "https://styles.redditmedia.com/houstonmedia0212.jpg?width=256&height=256&frame=1&auto=webp&crop=256:256,smart"
+                              }
+                            },
+                            "subscribersCount": 0
+                          }
+                        },
+                        "authorBehaviors": {
+                          "__typename": "SearchAuthorBehaviors",
+                          "default": {
+                            "__typename": "SearchProfileNavigationBehavior",
+                            "id": "t2_00004t",
+                            "name": "",
+                            "profileNavigationTarget": "PROFILE_PAGE",
+                            "telemetry": {
+                              "__typename": "SearchElementTelemetry",
+                              "events": [
+                                {
+                                  "__typename": "SearchTelemetryEvent",
+                                  "action": "click",
+                                  "noun": "people",
+                                  "source": "search",
+                                  "trigger": "CLICK",
+                                  "triggerConfiguration": null
+                                }
+                              ],
+                              "trackingContext": {
+                                "__typename": "SearchTelemetryTrackingContext",
+                                "actionInfo": {
+                                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                                  "paneName": "people",
+                                  "position": 3,
+                                  "reason": null,
+                                  "relativePosition": 3,
+                                  "type": null
+                                },
+                                "answers": null,
+                                "comment": null,
+                                "discoveryUnit": null,
+                                "metaSearch": null,
+                                "post": null,
+                                "profile": {
+                                  "__typename": "SearchTelemetryTrackingContextProfile",
+                                  "id": "t2_00004t",
+                                  "name": "user_52",
+                                  "verificationStatus": "NONE"
+                                },
+                                "search": {
+                                  "__typename": "SearchTelemetryTrackingContextSearch",
+                                  "isNsfw": false,
+                                  "originElement": null,
+                                  "query": "apple",
+                                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                                  "range": null,
+                                  "safeSearch": "AUTO",
+                                  "scope": {
+                                    "__typename": "SearchScope",
+                                    "id": null,
+                                    "name": null,
+                                    "path": "/",
+                                    "type": "GLOBAL"
+                                  },
+                                  "snippet": null,
+                                  "snippetId": null,
+                                  "sort": null,
+                                  "structureType": "search"
+                                },
+                                "subreddit": null
+                              }
+                            },
+                            "url": "/user/user_52/"
+                          },
+                          "follow": {
+                            "__typename": "SearchProfileFollowBehavior",
+                            "id": "t2_00004t",
+                            "name": "user_52",
+                            "telemetry": {
+                              "__typename": "SearchElementTelemetry",
+                              "events": [
+                                {
+                                  "__typename": "SearchTelemetryEvent",
+                                  "action": "click",
+                                  "noun": "subscribe_people",
+                                  "source": "search",
+                                  "trigger": "CLICK",
+                                  "triggerConfiguration": null
+                                }
+                              ],
+                              "trackingContext": {
+                                "__typename": "SearchTelemetryTrackingContext",
+                                "actionInfo": {
+                                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                                  "paneName": "people",
+                                  "position": 3,
+                                  "reason": null,
+                                  "relativePosition": 3,
+                                  "type": null
+                                },
+                                "answers": null,
+                                "comment": null,
+                                "discoveryUnit": null,
+                                "metaSearch": null,
+                                "post": null,
+                                "profile": {
+                                  "__typename": "SearchTelemetryTrackingContextProfile",
+                                  "id": "t2_00004t",
+                                  "name": "user_52",
+                                  "verificationStatus": "NONE"
+                                },
+                                "search": {
+                                  "__typename": "SearchTelemetryTrackingContextSearch",
+                                  "isNsfw": false,
+                                  "originElement": null,
+                                  "query": "apple",
+                                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                                  "range": null,
+                                  "safeSearch": "AUTO",
+                                  "scope": {
+                                    "__typename": "SearchScope",
+                                    "id": null,
+                                    "name": null,
+                                    "path": "/",
+                                    "type": "GLOBAL"
+                                  },
+                                  "snippet": null,
+                                  "snippetId": null,
+                                  "sort": null,
+                                  "structureType": "search"
+                                },
+                                "subreddit": null
+                              }
+                            }
+                          },
+                          "unfollow": {
+                            "__typename": "SearchProfileUnfollowBehavior",
+                            "id": "t2_00004t",
+                            "name": "user_52",
+                            "telemetry": {
+                              "__typename": "SearchElementTelemetry",
+                              "events": [
+                                {
+                                  "__typename": "SearchTelemetryEvent",
+                                  "action": "click",
+                                  "noun": "unsubscribe_people",
+                                  "source": "search",
+                                  "trigger": "CLICK",
+                                  "triggerConfiguration": null
+                                }
+                              ],
+                              "trackingContext": {
+                                "__typename": "SearchTelemetryTrackingContext",
+                                "actionInfo": {
+                                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                                  "paneName": "people",
+                                  "position": 3,
+                                  "reason": null,
+                                  "relativePosition": 3,
+                                  "type": null
+                                },
+                                "answers": null,
+                                "comment": null,
+                                "discoveryUnit": null,
+                                "metaSearch": null,
+                                "post": null,
+                                "profile": {
+                                  "__typename": "SearchTelemetryTrackingContextProfile",
+                                  "id": "t2_00004t",
+                                  "name": "user_52",
+                                  "verificationStatus": "NONE"
+                                },
+                                "search": {
+                                  "__typename": "SearchTelemetryTrackingContextSearch",
+                                  "isNsfw": false,
+                                  "originElement": null,
+                                  "query": "apple",
+                                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                                  "range": null,
+                                  "safeSearch": "AUTO",
+                                  "scope": {
+                                    "__typename": "SearchScope",
+                                    "id": null,
+                                    "name": null,
+                                    "path": "/",
+                                    "type": "GLOBAL"
+                                  },
+                                  "snippet": null,
+                                  "snippetId": null,
+                                  "sort": null,
+                                  "structureType": "search"
+                                },
+                                "subreddit": null
+                              }
+                            }
+                          }
+                        },
+                        "id": "t2_00004t",
+                        "presentation": {
+                          "__typename": "SearchAuthorDefaultPresentation",
+                          "name": "user_52"
+                        },
+                        "telemetry": {
+                          "__typename": "SearchElementTelemetry",
+                          "events": [
+                            {
+                              "__typename": "SearchTelemetryEvent",
+                              "action": "view",
+                              "noun": "people",
+                              "source": "search",
+                              "trigger": "VIEW",
+                              "triggerConfiguration": null
+                            }
+                          ],
+                          "trackingContext": {
+                            "__typename": "SearchTelemetryTrackingContext",
+                            "actionInfo": {
+                              "__typename": "SearchTelemetryTrackingContextActionInfo",
+                              "paneName": "people",
+                              "position": 3,
+                              "reason": null,
+                              "relativePosition": 3,
+                              "type": null
+                            },
+                            "answers": null,
+                            "comment": null,
+                            "discoveryUnit": null,
+                            "metaSearch": null,
+                            "post": null,
+                            "profile": {
+                              "__typename": "SearchTelemetryTrackingContextProfile",
+                              "id": "t2_00004t",
+                              "name": "user_52",
+                              "verificationStatus": "NONE"
+                            },
+                            "search": {
+                              "__typename": "SearchTelemetryTrackingContextSearch",
+                              "isNsfw": false,
+                              "originElement": null,
+                              "query": "apple",
+                              "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                              "range": null,
+                              "safeSearch": "AUTO",
+                              "scope": {
+                                "__typename": "SearchScope",
+                                "id": null,
+                                "name": null,
+                                "path": "/",
+                                "type": "GLOBAL"
+                              },
+                              "snippet": null,
+                              "snippetId": null,
+                              "sort": null,
+                              "structureType": "search"
+                            },
+                            "subreddit": null
+                          }
+                        }
+                      },
+                      {
+                        "__typename": "SearchAuthor",
+                        "author": {
+                          "__typename": "Redditor",
+                          "attributes": {
+                            "__typename": "RedditorAttributes",
+                            "redditHandleInfo": {
+                              "__typename": "RedditorHandleInfo",
+                              "displayName": "user_53",
+                              "prefixedUsername": "u/user_53",
+                              "username": "user_53"
+                            },
+                            "redditorType": "USER",
+                            "verificationStatus": "NONE"
+                          },
+                          "displayName": "user_53",
+                          "icon": {
+                            "__typename": "MediaSource",
+                            "url": "https://styles.redditmedia.com/houstonmedia0213.jpg"
+                          },
+                          "id": "t2_0000004v",
+                          "isAcceptingFollowers": true,
+                          "karma": {
+                            "__typename": "Karma",
+                            "total": 3401120.0
+                          },
+                          "name": "user_53",
+                          "profile": {
+                            "__typename": "Profile",
+                            "createdAt": "2020-10-24T18:43:33.837000+0000",
+                            "id": "t5_00004u",
+                            "isNsfw": false,
+                            "isSubscribed": false,
+                            "path": "/user/user_53/",
+                            "styles": {
+                              "__typename": "ProfileStyles",
+                              "icon": "https://styles.redditmedia.com/houstonmedia0213.jpg?width=64&height=64&frame=1&auto=webp&crop=64:64,smart",
+                              "legacyIcon": {
+                                "__typename": "MediaSource",
+                                "dimensions": {
+                                  "__typename": "Dimensions",
+                                  "height": 256,
+                                  "width": 256
+                                },
+                                "url": "https://styles.redditmedia.com/houstonmedia0213.jpg?width=256&height=256&frame=1&auto=webp&crop=256:256,smart"
+                              }
+                            },
+                            "subscribersCount": 0
+                          }
+                        },
+                        "authorBehaviors": {
+                          "__typename": "SearchAuthorBehaviors",
+                          "default": {
+                            "__typename": "SearchProfileNavigationBehavior",
+                            "id": "t2_0000004v",
+                            "name": "",
+                            "profileNavigationTarget": "PROFILE_PAGE",
+                            "telemetry": {
+                              "__typename": "SearchElementTelemetry",
+                              "events": [
+                                {
+                                  "__typename": "SearchTelemetryEvent",
+                                  "action": "click",
+                                  "noun": "people",
+                                  "source": "search",
+                                  "trigger": "CLICK",
+                                  "triggerConfiguration": null
+                                }
+                              ],
+                              "trackingContext": {
+                                "__typename": "SearchTelemetryTrackingContext",
+                                "actionInfo": {
+                                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                                  "paneName": "people",
+                                  "position": 4,
+                                  "reason": null,
+                                  "relativePosition": 4,
+                                  "type": null
+                                },
+                                "answers": null,
+                                "comment": null,
+                                "discoveryUnit": null,
+                                "metaSearch": null,
+                                "post": null,
+                                "profile": {
+                                  "__typename": "SearchTelemetryTrackingContextProfile",
+                                  "id": "t2_0000004v",
+                                  "name": "user_53",
+                                  "verificationStatus": "NONE"
+                                },
+                                "search": {
+                                  "__typename": "SearchTelemetryTrackingContextSearch",
+                                  "isNsfw": false,
+                                  "originElement": null,
+                                  "query": "apple",
+                                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                                  "range": null,
+                                  "safeSearch": "AUTO",
+                                  "scope": {
+                                    "__typename": "SearchScope",
+                                    "id": null,
+                                    "name": null,
+                                    "path": "/",
+                                    "type": "GLOBAL"
+                                  },
+                                  "snippet": null,
+                                  "snippetId": null,
+                                  "sort": null,
+                                  "structureType": "search"
+                                },
+                                "subreddit": null
+                              }
+                            },
+                            "url": "/user/user_53/"
+                          },
+                          "follow": {
+                            "__typename": "SearchProfileFollowBehavior",
+                            "id": "t2_0000004v",
+                            "name": "user_53",
+                            "telemetry": {
+                              "__typename": "SearchElementTelemetry",
+                              "events": [
+                                {
+                                  "__typename": "SearchTelemetryEvent",
+                                  "action": "click",
+                                  "noun": "subscribe_people",
+                                  "source": "search",
+                                  "trigger": "CLICK",
+                                  "triggerConfiguration": null
+                                }
+                              ],
+                              "trackingContext": {
+                                "__typename": "SearchTelemetryTrackingContext",
+                                "actionInfo": {
+                                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                                  "paneName": "people",
+                                  "position": 4,
+                                  "reason": null,
+                                  "relativePosition": 4,
+                                  "type": null
+                                },
+                                "answers": null,
+                                "comment": null,
+                                "discoveryUnit": null,
+                                "metaSearch": null,
+                                "post": null,
+                                "profile": {
+                                  "__typename": "SearchTelemetryTrackingContextProfile",
+                                  "id": "t2_0000004v",
+                                  "name": "user_53",
+                                  "verificationStatus": "NONE"
+                                },
+                                "search": {
+                                  "__typename": "SearchTelemetryTrackingContextSearch",
+                                  "isNsfw": false,
+                                  "originElement": null,
+                                  "query": "apple",
+                                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                                  "range": null,
+                                  "safeSearch": "AUTO",
+                                  "scope": {
+                                    "__typename": "SearchScope",
+                                    "id": null,
+                                    "name": null,
+                                    "path": "/",
+                                    "type": "GLOBAL"
+                                  },
+                                  "snippet": null,
+                                  "snippetId": null,
+                                  "sort": null,
+                                  "structureType": "search"
+                                },
+                                "subreddit": null
+                              }
+                            }
+                          },
+                          "unfollow": {
+                            "__typename": "SearchProfileUnfollowBehavior",
+                            "id": "t2_0000004v",
+                            "name": "user_53",
+                            "telemetry": {
+                              "__typename": "SearchElementTelemetry",
+                              "events": [
+                                {
+                                  "__typename": "SearchTelemetryEvent",
+                                  "action": "click",
+                                  "noun": "unsubscribe_people",
+                                  "source": "search",
+                                  "trigger": "CLICK",
+                                  "triggerConfiguration": null
+                                }
+                              ],
+                              "trackingContext": {
+                                "__typename": "SearchTelemetryTrackingContext",
+                                "actionInfo": {
+                                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                                  "paneName": "people",
+                                  "position": 4,
+                                  "reason": null,
+                                  "relativePosition": 4,
+                                  "type": null
+                                },
+                                "answers": null,
+                                "comment": null,
+                                "discoveryUnit": null,
+                                "metaSearch": null,
+                                "post": null,
+                                "profile": {
+                                  "__typename": "SearchTelemetryTrackingContextProfile",
+                                  "id": "t2_0000004v",
+                                  "name": "user_53",
+                                  "verificationStatus": "NONE"
+                                },
+                                "search": {
+                                  "__typename": "SearchTelemetryTrackingContextSearch",
+                                  "isNsfw": false,
+                                  "originElement": null,
+                                  "query": "apple",
+                                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                                  "range": null,
+                                  "safeSearch": "AUTO",
+                                  "scope": {
+                                    "__typename": "SearchScope",
+                                    "id": null,
+                                    "name": null,
+                                    "path": "/",
+                                    "type": "GLOBAL"
+                                  },
+                                  "snippet": null,
+                                  "snippetId": null,
+                                  "sort": null,
+                                  "structureType": "search"
+                                },
+                                "subreddit": null
+                              }
+                            }
+                          }
+                        },
+                        "id": "t2_0000004v",
+                        "presentation": {
+                          "__typename": "SearchAuthorDefaultPresentation",
+                          "name": "user_53"
+                        },
+                        "telemetry": {
+                          "__typename": "SearchElementTelemetry",
+                          "events": [
+                            {
+                              "__typename": "SearchTelemetryEvent",
+                              "action": "view",
+                              "noun": "people",
+                              "source": "search",
+                              "trigger": "VIEW",
+                              "triggerConfiguration": null
+                            }
+                          ],
+                          "trackingContext": {
+                            "__typename": "SearchTelemetryTrackingContext",
+                            "actionInfo": {
+                              "__typename": "SearchTelemetryTrackingContextActionInfo",
+                              "paneName": "people",
+                              "position": 4,
+                              "reason": null,
+                              "relativePosition": 4,
+                              "type": null
+                            },
+                            "answers": null,
+                            "comment": null,
+                            "discoveryUnit": null,
+                            "metaSearch": null,
+                            "post": null,
+                            "profile": {
+                              "__typename": "SearchTelemetryTrackingContextProfile",
+                              "id": "t2_0000004v",
+                              "name": "user_53",
+                              "verificationStatus": "NONE"
+                            },
+                            "search": {
+                              "__typename": "SearchTelemetryTrackingContextSearch",
+                              "isNsfw": false,
+                              "originElement": null,
+                              "query": "apple",
+                              "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                              "range": null,
+                              "safeSearch": "AUTO",
+                              "scope": {
+                                "__typename": "SearchScope",
+                                "id": null,
+                                "name": null,
+                                "path": "/",
+                                "type": "GLOBAL"
+                              },
+                              "snippet": null,
+                              "snippetId": null,
+                              "sort": null,
+                              "structureType": "search"
+                            },
+                            "subreddit": null
+                          }
+                        }
+                      }
+                    ],
+                    "presentation": {
+                      "__typename": "SearchListComponentDefaultPresentation",
+                      "isDefaultPresentation": false
+                    }
+                  }
+                }
+              ],
+              "pageInfo": {
+                "__typename": "PageInfo",
+                "endCursor": "eyJjYW5kaWRhdGVzX3JldHVybmVkIjoie1wic2VjdGlvbl8xX3BpcGVsaW5lXzBfZ2xvYmFsX21vZGlmaWVyc1wiOlwiMVwiLFwic2VjdGlvbl8xX3BpcGVsaW5lXzFfbG9jYWxfbW9kaWZpZXJzXCI6XCIwXCIsXCJzZWN0aW9uXzJfcGlwZWxpbmVfMl9hdXRob3Jfc2VhcmNoXCI6XCI1XCJ9IiwiZXhwZXJpZW5jZV9zZWxlY3Rpb24iOiJwZW9wbGUiLCJleHBlcmllbmNlX3ZlcnNpb24iOiJkZWZhdWx0Iiwic2VjdGlvbl8yX3BpcGVsaW5lXzJfYXV0aG9yX3NlYXJjaCI6IjcifQ==",
+                "hasNextPage": true
+              }
+            },
+            "telemetry": {
+              "__typename": "SearchElementTelemetry",
+              "events": [
+                {
+                  "__typename": "SearchTelemetryEvent",
+                  "action": "load",
+                  "noun": "feed",
+                  "source": "search",
+                  "trigger": "LOAD",
+                  "triggerConfiguration": null
+                },
+                {
+                  "__typename": "SearchTelemetryEvent",
+                  "action": "view",
+                  "noun": "dwell",
+                  "source": "search",
+                  "trigger": "DWELL",
+                  "triggerConfiguration": {
+                    "__typename": "SearchTelemetryEventTriggerConfiguration",
+                    "timerDurations": [
+                      3000,
+                      5000,
+                      10000,
+                      15000,
+                      30000
+                    ]
+                  }
+                }
+              ],
+              "trackingContext": {
+                "__typename": "SearchTelemetryTrackingContext",
+                "actionInfo": {
+                  "__typename": "SearchTelemetryTrackingContextActionInfo",
+                  "paneName": "people",
+                  "position": null,
+                  "reason": null,
+                  "relativePosition": null,
+                  "type": null
+                },
+                "answers": null,
+                "comment": null,
+                "discoveryUnit": null,
+                "metaSearch": null,
+                "post": null,
+                "profile": null,
+                "search": {
+                  "__typename": "SearchTelemetryTrackingContextSearch",
+                  "isNsfw": false,
+                  "originElement": null,
+                  "query": "apple",
+                  "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                  "range": null,
+                  "safeSearch": "AUTO",
+                  "scope": {
+                    "__typename": "SearchScope",
+                    "id": null,
+                    "name": null,
+                    "path": "/",
+                    "type": "GLOBAL"
+                  },
+                  "snippet": null,
+                  "snippetId": null,
+                  "sort": null,
+                  "structureType": "search"
+                },
+                "subreddit": null
+              }
+            },
+            "top": {
+              "__typename": "SearchTopSection",
+              "filterBar": [],
+              "filterModal": null,
+              "navigation": {
+                "__typename": "SearchNavigationList",
+                "behaviors": [
+                  {
+                    "__typename": "SearchFilterBehavior",
+                    "filters": [
+                      {
+                        "__typename": "AppliedFilter",
+                        "key": "safe_search",
+                        "value": "auto"
+                      }
+                    ],
+                    "id": "all",
+                    "isAppliedFiltersRemoved": true,
+                    "isAppliedOptionsRemoved": false,
+                    "navigationType": "REPLACE",
+                    "options": [
+                      {
+                        "__typename": "AppliedFilter",
+                        "key": "mode",
+                        "value": "search"
+                      }
+                    ],
+                    "pane": "all",
+                    "query": "apple",
+                    "telemetry": {
+                      "__typename": "SearchElementTelemetry",
+                      "events": [
+                        {
+                          "__typename": "SearchTelemetryEvent",
+                          "action": "click",
+                          "noun": "tab",
+                          "source": "search",
+                          "trigger": "CLICK",
+                          "triggerConfiguration": null
+                        }
+                      ],
+                      "trackingContext": {
+                        "__typename": "SearchTelemetryTrackingContext",
+                        "actionInfo": {
+                          "__typename": "SearchTelemetryTrackingContextActionInfo",
+                          "paneName": "people",
+                          "position": null,
+                          "reason": null,
+                          "relativePosition": null,
+                          "type": "all"
+                        },
+                        "answers": null,
+                        "comment": null,
+                        "discoveryUnit": null,
+                        "metaSearch": null,
+                        "post": null,
+                        "profile": null,
+                        "search": {
+                          "__typename": "SearchTelemetryTrackingContextSearch",
+                          "isNsfw": false,
+                          "originElement": null,
+                          "query": "apple",
+                          "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                          "range": null,
+                          "safeSearch": "AUTO",
+                          "scope": {
+                            "__typename": "SearchScope",
+                            "id": null,
+                            "name": null,
+                            "path": "/",
+                            "type": "GLOBAL"
+                          },
+                          "snippet": null,
+                          "snippetId": null,
+                          "sort": null,
+                          "structureType": "search"
+                        },
+                        "subreddit": null
+                      }
+                    },
+                    "treatment": ""
+                  },
+                  {
+                    "__typename": "SearchFilterBehavior",
+                    "filters": [
+                      {
+                        "__typename": "AppliedFilter",
+                        "key": "safe_search",
+                        "value": "auto"
+                      }
+                    ],
+                    "id": "posts",
+                    "isAppliedFiltersRemoved": true,
+                    "isAppliedOptionsRemoved": false,
+                    "navigationType": "REPLACE",
+                    "options": [
+                      {
+                        "__typename": "AppliedFilter",
+                        "key": "mode",
+                        "value": "search"
+                      }
+                    ],
+                    "pane": "posts",
+                    "query": "apple",
+                    "telemetry": {
+                      "__typename": "SearchElementTelemetry",
+                      "events": [
+                        {
+                          "__typename": "SearchTelemetryEvent",
+                          "action": "click",
+                          "noun": "tab",
+                          "source": "search",
+                          "trigger": "CLICK",
+                          "triggerConfiguration": null
+                        }
+                      ],
+                      "trackingContext": {
+                        "__typename": "SearchTelemetryTrackingContext",
+                        "actionInfo": {
+                          "__typename": "SearchTelemetryTrackingContextActionInfo",
+                          "paneName": "people",
+                          "position": null,
+                          "reason": null,
+                          "relativePosition": null,
+                          "type": "posts"
+                        },
+                        "answers": null,
+                        "comment": null,
+                        "discoveryUnit": null,
+                        "metaSearch": null,
+                        "post": null,
+                        "profile": null,
+                        "search": {
+                          "__typename": "SearchTelemetryTrackingContextSearch",
+                          "isNsfw": false,
+                          "originElement": null,
+                          "query": "apple",
+                          "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                          "range": null,
+                          "safeSearch": "AUTO",
+                          "scope": {
+                            "__typename": "SearchScope",
+                            "id": null,
+                            "name": null,
+                            "path": "/",
+                            "type": "GLOBAL"
+                          },
+                          "snippet": null,
+                          "snippetId": null,
+                          "sort": null,
+                          "structureType": "search"
+                        },
+                        "subreddit": null
+                      }
+                    },
+                    "treatment": ""
+                  },
+                  {
+                    "__typename": "SearchFilterBehavior",
+                    "filters": [
+                      {
+                        "__typename": "AppliedFilter",
+                        "key": "safe_search",
+                        "value": "auto"
+                      }
+                    ],
+                    "id": "communities",
+                    "isAppliedFiltersRemoved": true,
+                    "isAppliedOptionsRemoved": false,
+                    "navigationType": "REPLACE",
+                    "options": [
+                      {
+                        "__typename": "AppliedFilter",
+                        "key": "mode",
+                        "value": "search"
+                      }
+                    ],
+                    "pane": "communities",
+                    "query": "apple",
+                    "telemetry": {
+                      "__typename": "SearchElementTelemetry",
+                      "events": [
+                        {
+                          "__typename": "SearchTelemetryEvent",
+                          "action": "click",
+                          "noun": "tab",
+                          "source": "search",
+                          "trigger": "CLICK",
+                          "triggerConfiguration": null
+                        }
+                      ],
+                      "trackingContext": {
+                        "__typename": "SearchTelemetryTrackingContext",
+                        "actionInfo": {
+                          "__typename": "SearchTelemetryTrackingContextActionInfo",
+                          "paneName": "people",
+                          "position": null,
+                          "reason": null,
+                          "relativePosition": null,
+                          "type": "communities"
+                        },
+                        "answers": null,
+                        "comment": null,
+                        "discoveryUnit": null,
+                        "metaSearch": null,
+                        "post": null,
+                        "profile": null,
+                        "search": {
+                          "__typename": "SearchTelemetryTrackingContextSearch",
+                          "isNsfw": false,
+                          "originElement": null,
+                          "query": "apple",
+                          "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                          "range": null,
+                          "safeSearch": "AUTO",
+                          "scope": {
+                            "__typename": "SearchScope",
+                            "id": null,
+                            "name": null,
+                            "path": "/",
+                            "type": "GLOBAL"
+                          },
+                          "snippet": null,
+                          "snippetId": null,
+                          "sort": null,
+                          "structureType": "search"
+                        },
+                        "subreddit": null
+                      }
+                    },
+                    "treatment": ""
+                  },
+                  {
+                    "__typename": "SearchFilterBehavior",
+                    "filters": [
+                      {
+                        "__typename": "AppliedFilter",
+                        "key": "post_types",
+                        "value": "image,gif,video,gallery"
+                      },
+                      {
+                        "__typename": "AppliedFilter",
+                        "key": "safe_search",
+                        "value": "auto"
+                      }
+                    ],
+                    "id": "media",
+                    "isAppliedFiltersRemoved": true,
+                    "isAppliedOptionsRemoved": false,
+                    "navigationType": "REPLACE",
+                    "options": [
+                      {
+                        "__typename": "AppliedFilter",
+                        "key": "mode",
+                        "value": "search"
+                      }
+                    ],
+                    "pane": "media",
+                    "query": "apple",
+                    "telemetry": {
+                      "__typename": "SearchElementTelemetry",
+                      "events": [
+                        {
+                          "__typename": "SearchTelemetryEvent",
+                          "action": "click",
+                          "noun": "tab",
+                          "source": "search",
+                          "trigger": "CLICK",
+                          "triggerConfiguration": null
+                        }
+                      ],
+                      "trackingContext": {
+                        "__typename": "SearchTelemetryTrackingContext",
+                        "actionInfo": {
+                          "__typename": "SearchTelemetryTrackingContextActionInfo",
+                          "paneName": "people",
+                          "position": null,
+                          "reason": null,
+                          "relativePosition": null,
+                          "type": "media"
+                        },
+                        "answers": null,
+                        "comment": null,
+                        "discoveryUnit": null,
+                        "metaSearch": null,
+                        "post": null,
+                        "profile": null,
+                        "search": {
+                          "__typename": "SearchTelemetryTrackingContextSearch",
+                          "isNsfw": false,
+                          "originElement": null,
+                          "query": "apple",
+                          "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                          "range": null,
+                          "safeSearch": "AUTO",
+                          "scope": {
+                            "__typename": "SearchScope",
+                            "id": null,
+                            "name": null,
+                            "path": "/",
+                            "type": "GLOBAL"
+                          },
+                          "snippet": null,
+                          "snippetId": null,
+                          "sort": null,
+                          "structureType": "search"
+                        },
+                        "subreddit": null
+                      }
+                    },
+                    "treatment": ""
+                  },
+                  {
+                    "__typename": "SearchFilterBehavior",
+                    "filters": [
+                      {
+                        "__typename": "AppliedFilter",
+                        "key": "safe_search",
+                        "value": "auto"
+                      }
+                    ],
+                    "id": "comments",
+                    "isAppliedFiltersRemoved": true,
+                    "isAppliedOptionsRemoved": false,
+                    "navigationType": "REPLACE",
+                    "options": [
+                      {
+                        "__typename": "AppliedFilter",
+                        "key": "mode",
+                        "value": "search"
+                      }
+                    ],
+                    "pane": "comments",
+                    "query": "apple",
+                    "telemetry": {
+                      "__typename": "SearchElementTelemetry",
+                      "events": [
+                        {
+                          "__typename": "SearchTelemetryEvent",
+                          "action": "click",
+                          "noun": "tab",
+                          "source": "search",
+                          "trigger": "CLICK",
+                          "triggerConfiguration": null
+                        }
+                      ],
+                      "trackingContext": {
+                        "__typename": "SearchTelemetryTrackingContext",
+                        "actionInfo": {
+                          "__typename": "SearchTelemetryTrackingContextActionInfo",
+                          "paneName": "people",
+                          "position": null,
+                          "reason": null,
+                          "relativePosition": null,
+                          "type": "comments"
+                        },
+                        "answers": null,
+                        "comment": null,
+                        "discoveryUnit": null,
+                        "metaSearch": null,
+                        "post": null,
+                        "profile": null,
+                        "search": {
+                          "__typename": "SearchTelemetryTrackingContextSearch",
+                          "isNsfw": false,
+                          "originElement": null,
+                          "query": "apple",
+                          "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                          "range": null,
+                          "safeSearch": "AUTO",
+                          "scope": {
+                            "__typename": "SearchScope",
+                            "id": null,
+                            "name": null,
+                            "path": "/",
+                            "type": "GLOBAL"
+                          },
+                          "snippet": null,
+                          "snippetId": null,
+                          "sort": null,
+                          "structureType": "search"
+                        },
+                        "subreddit": null
+                      }
+                    },
+                    "treatment": ""
+                  },
+                  {
+                    "__typename": "SearchFilterBehavior",
+                    "filters": [
+                      {
+                        "__typename": "AppliedFilter",
+                        "key": "safe_search",
+                        "value": "auto"
+                      }
+                    ],
+                    "id": "people",
+                    "isAppliedFiltersRemoved": true,
+                    "isAppliedOptionsRemoved": false,
+                    "navigationType": "REPLACE",
+                    "options": [
+                      {
+                        "__typename": "AppliedFilter",
+                        "key": "mode",
+                        "value": "search"
+                      }
+                    ],
+                    "pane": "people",
+                    "query": "apple",
+                    "telemetry": {
+                      "__typename": "SearchElementTelemetry",
+                      "events": [
+                        {
+                          "__typename": "SearchTelemetryEvent",
+                          "action": "click",
+                          "noun": "tab",
+                          "source": "search",
+                          "trigger": "CLICK",
+                          "triggerConfiguration": null
+                        }
+                      ],
+                      "trackingContext": {
+                        "__typename": "SearchTelemetryTrackingContext",
+                        "actionInfo": {
+                          "__typename": "SearchTelemetryTrackingContextActionInfo",
+                          "paneName": "people",
+                          "position": null,
+                          "reason": null,
+                          "relativePosition": null,
+                          "type": "people"
+                        },
+                        "answers": null,
+                        "comment": null,
+                        "discoveryUnit": null,
+                        "metaSearch": null,
+                        "post": null,
+                        "profile": null,
+                        "search": {
+                          "__typename": "SearchTelemetryTrackingContextSearch",
+                          "isNsfw": false,
+                          "originElement": null,
+                          "query": "apple",
+                          "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+                          "range": null,
+                          "safeSearch": "AUTO",
+                          "scope": {
+                            "__typename": "SearchScope",
+                            "id": null,
+                            "name": null,
+                            "path": "/",
+                            "type": "GLOBAL"
+                          },
+                          "snippet": null,
+                          "snippetId": null,
+                          "sort": null,
+                          "structureType": "search"
+                        },
+                        "subreddit": null
+                      }
+                    },
+                    "treatment": ""
+                  }
+                ],
+                "presentation": {
+                  "__typename": "SearchNavigationListPresentation",
+                  "items": [
+                    {
+                      "__typename": "SearchNavigationListItem",
+                      "iconIndicator": null,
+                      "id": "all",
+                      "isSelected": false,
+                      "text": "All"
+                    },
+                    {
+                      "__typename": "SearchNavigationListItem",
+                      "iconIndicator": null,
+                      "id": "posts",
+                      "isSelected": false,
+                      "text": "Posts"
+                    },
+                    {
+                      "__typename": "SearchNavigationListItem",
+                      "iconIndicator": null,
+                      "id": "communities",
+                      "isSelected": false,
+                      "text": "Communities"
+                    },
+                    {
+                      "__typename": "SearchNavigationListItem",
+                      "iconIndicator": null,
+                      "id": "media",
+                      "isSelected": false,
+                      "text": "Media"
+                    },
+                    {
+                      "__typename": "SearchNavigationListItem",
+                      "iconIndicator": null,
+                      "id": "comments",
+                      "isSelected": false,
+                      "text": "Comments"
+                    },
+                    {
+                      "__typename": "SearchNavigationListItem",
+                      "iconIndicator": null,
+                      "id": "people",
+                      "isSelected": true,
+                      "text": "Profiles"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "extensions": {
+      "traceID": "438f08909b4f5e275308dd62417b2a74"
+    }
+  }
+}

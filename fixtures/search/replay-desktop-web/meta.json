@@ -1,0 +1,140 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "desktop-web"
+  },
+  "date": "2026-11-24",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com",
+    "oauth.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-SearchDynamic.request.json",
+      "response": "01-SearchDynamic.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-SearchDynamic.request.json",
+      "response": "02-SearchDynamic.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-SearchDynamic.request.json",
+      "response": "03-SearchDynamic.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-SearchDynamic.request.json",
+      "response": "04-SearchDynamic.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "05-SearchDynamic.request.json",
+      "response": "05-SearchDynamic.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "06-SearchDynamic.request.json",
+      "response": "06-SearchDynamic.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "07-SearchDynamic.request.json",
+      "response": "07-SearchDynamic.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "08-SearchDynamic.request.json",
+      "response": "08-SearchDynamic.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/search.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/search.json",
+        "query": "q=apple&raw_json=1&limit=25&type=link&sort=relevance"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "2",
+        "x-ratelimit-remaining": "98.0",
+        "x-ratelimit-reset": "414"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/search-2.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/search.json",
+        "query": "q=apple&raw_json=1&limit=25&type=link&sort=relevance&after=t3_000004w"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "4",
+        "x-ratelimit-remaining": "96.0",
+        "x-ratelimit-reset": "411"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/search-3.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/search.json",
+        "query": "q=apple&raw_json=1&limit=25&type=link&sort=new"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "6",
+        "x-ratelimit-remaining": "94.0",
+        "x-ratelimit-reset": "408"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/subreddits-search.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/subreddits/search.json",
+        "query": "q=apple&raw_json=1&limit=25"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "8",
+        "x-ratelimit-remaining": "92.0",
+        "x-ratelimit-reset": "405"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/users-search.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/users/search.json",
+        "query": "q=apple&raw_json=1&limit=25"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "10",
+        "x-ratelimit-remaining": "90.0",
+        "x-ratelimit-reset": "402"
+      }
+    }
+  ]
+}

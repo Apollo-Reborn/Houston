@@ -1,0 +1,109 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "SearchDynamic",
+  "variables": {
+    "adContext": {
+      "appTrackingTransparencyStatus": "RESTRICTED",
+      "deviceAdId": "00000000-0000-0000-0000-000000000000",
+      "layout": "SEARCH",
+      "maxThumbnailWidth": 240
+    },
+    "filters": [
+      {
+        "key": "component",
+        "value": "SearchAppliedState"
+      },
+      {
+        "key": "experience_selection",
+        "value": "dynamic_all"
+      },
+      {
+        "key": "experience_version",
+        "value": "default"
+      },
+      {
+        "key": "safe_search",
+        "value": "auto"
+      },
+      {
+        "key": "structure_type",
+        "value": "search"
+      }
+    ],
+    "includeAdAIDisclosure": false,
+    "includeAuthorProfileExemptedExperiments": true,
+    "includeCommentCTA": false,
+    "includeCommunityStats": false,
+    "includeContributorInspirationFragment": true,
+    "includeDiscoveryUnitTelemetry": true,
+    "includeFeedAIInfo": false,
+    "includeFeedTrend": false,
+    "includeInterestTags": false,
+    "includeIsCrosspostable": false,
+    "includeLinkedComment": false,
+    "includeLinkTitle": false,
+    "includeMediaAuth": false,
+    "includePeopleAvatarSizedIcon": false,
+    "includePlaybackMp4s": true,
+    "includePollsInFeeds": false,
+    "includePostStatsCell": false,
+    "includeProfileFeedElements": false,
+    "includePublisherAttribution": false,
+    "includeRankingMetadata": false,
+    "includeRepostCount": false,
+    "includeRepostInnerPostType": false,
+    "includeSearchAds": true,
+    "includeVideoThumbnail": false,
+    "isAwardsInSearchEnabled": true,
+    "query": "Apple",
+    "queryID": "756C2D66-7108-44A1-9120-3FE672C26C8F",
+    "searchComponentOptions": [
+      {
+        "key": "after",
+        "value": "eyJjYW5kaWRhdGVzX3JldHVybmVkIjoie1wic2VjdGlvbl8xX3BpcGVsaW5lXzBfZ2xvYmFsX21vZGlmaWVyc1wiOlwiMVwiLFwic2VjdGlvbl8xX3BpcGVsaW5lXzFfbG9jYWxfbW9kaWZpZXJzXCI6XCIwXCIsXCJzZWN0aW9uXzJfcGlwZWxpbmVfMTBfcXVlcnlfc3VnZ2VzdGlvbnNcIjpcIjRcIixcInNlY3Rpb25fMl9waXBlbGluZV84X2R5bmFtaWNfMl9jb250cmlidXRvcl9pbnNwaXJhdGlvbl9wcm9tcHRcIjpcIjBcIixcInNlY3Rpb25fMl9waXBlbGluZV84X2R5bmFtaWNfNF9zdWJyZWRkaXRfc2VhcmNoXCI6XCIxXCIsXCJzZWN0aW9uXzJfcGlwZWxpbmVfOF9keW5hbWljXzVfcG9zdF9zZWFyY2hcIjpcIjdcIn0iLCJkeW5hbWljX2FsbF9yYW5rZXIiOiJsZWdhY3lfc3VicmVkZGl0IiwiZXhwZXJpZW5jZV9zZWxlY3Rpb24iOiJkeW5hbWljX2FsbCIsImV4cGVyaWVuY2VfdmVyc2lvbiI6ImRlZmF1bHQiLCJzZWN0aW9uXzJfcGlwZWxpbmVfOF9keW5hbWljXzVfcG9zdF9zZWFyY2giOiI3In0="
+      },
+      {
+        "key": "include_spellcheck",
+        "value": "1"
+      },
+      {
+        "key": "is_eligible_for_kwf",
+        "value": "0"
+      },
+      {
+        "key": "mode",
+        "value": "search"
+      },
+      {
+        "key": "pane",
+        "value": "all"
+      },
+      {
+        "key": "pref_allow_nsfw",
+        "value": "1"
+      },
+      {
+        "key": "translated",
+        "value": "1"
+      },
+      {
+        "key": "treatment",
+        "value": "search"
+      }
+    ],
+    "skipVerificationStatus": false
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "a167299971feee089800ca70ebe09c148b76f99086078a22e3475c95a3ab9bd0"
+    }
+  }
+}

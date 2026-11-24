@@ -1,0 +1,767 @@
+{
+  "name": "search",
+  "description": "Search for the search term: the default (All) results, two pages of Posts, Posts sorted New, Communities, Media, Comments and People, then Apollo's legacy search.json (two pages and New), subreddits/search.json and users/search.json.",
+  "derived_from": [
+    "fixtures/search/ios-2026.46.0-2026-11-24"
+  ],
+  "targets": {
+    "term": "search_term.term"
+  },
+  "steps": [
+    {
+      "name": "all",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "SearchDynamic",
+      "sha256Hash": "a167299971feee089800ca70ebe09c148b76f99086078a22e3475c95a3ab9bd0",
+      "variables": {
+        "adContext": {
+          "appTrackingTransparencyStatus": "RESTRICTED",
+          "deviceAdId": "00000000-0000-0000-0000-000000000000",
+          "layout": "SEARCH",
+          "maxThumbnailWidth": 240
+        },
+        "filters": [
+          {
+            "key": "safe_search",
+            "value": "unset"
+          }
+        ],
+        "includeAdAIDisclosure": false,
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentCTA": false,
+        "includeCommunityStats": false,
+        "includeContributorInspirationFragment": true,
+        "includeDiscoveryUnitTelemetry": true,
+        "includeFeedAIInfo": false,
+        "includeFeedTrend": false,
+        "includeInterestTags": false,
+        "includeIsCrosspostable": false,
+        "includeLinkedComment": false,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePeopleAvatarSizedIcon": false,
+        "includePlaybackMp4s": true,
+        "includePollsInFeeds": false,
+        "includePostStatsCell": false,
+        "includeProfileFeedElements": false,
+        "includePublisherAttribution": false,
+        "includeRankingMetadata": false,
+        "includeRepostCount": false,
+        "includeRepostInnerPostType": false,
+        "includeSearchAds": true,
+        "includeVideoThumbnail": false,
+        "isAwardsInSearchEnabled": true,
+        "query": "{term}",
+        "queryID": "{uuid}",
+        "searchComponentOptions": [
+          {
+            "key": "include_spellcheck",
+            "value": "1"
+          },
+          {
+            "key": "is_eligible_for_kwf",
+            "value": "0"
+          },
+          {
+            "key": "pane",
+            "value": ""
+          },
+          {
+            "key": "pref_allow_nsfw",
+            "value": "1"
+          },
+          {
+            "key": "translated",
+            "value": "1"
+          },
+          {
+            "key": "treatment",
+            "value": "search"
+          }
+        ],
+        "skipVerificationStatus": false
+      }
+    },
+    {
+      "name": "posts-1",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "SearchDynamic",
+      "sha256Hash": "a167299971feee089800ca70ebe09c148b76f99086078a22e3475c95a3ab9bd0",
+      "variables": {
+        "adContext": {
+          "appTrackingTransparencyStatus": "RESTRICTED",
+          "deviceAdId": "00000000-0000-0000-0000-000000000000",
+          "layout": "SEARCH",
+          "maxThumbnailWidth": 240
+        },
+        "filters": [
+          {
+            "key": "safe_search",
+            "value": "auto"
+          }
+        ],
+        "includeAdAIDisclosure": false,
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentCTA": false,
+        "includeCommunityStats": false,
+        "includeContributorInspirationFragment": true,
+        "includeDiscoveryUnitTelemetry": true,
+        "includeFeedAIInfo": false,
+        "includeFeedTrend": false,
+        "includeInterestTags": false,
+        "includeIsCrosspostable": false,
+        "includeLinkedComment": false,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePeopleAvatarSizedIcon": false,
+        "includePlaybackMp4s": true,
+        "includePollsInFeeds": false,
+        "includePostStatsCell": false,
+        "includeProfileFeedElements": false,
+        "includePublisherAttribution": false,
+        "includeRankingMetadata": false,
+        "includeRepostCount": false,
+        "includeRepostInnerPostType": false,
+        "includeSearchAds": true,
+        "includeVideoThumbnail": false,
+        "isAwardsInSearchEnabled": true,
+        "query": "{term}",
+        "queryID": "{uuid}",
+        "searchComponentOptions": [
+          {
+            "key": "include_spellcheck",
+            "value": "1"
+          },
+          {
+            "key": "is_eligible_for_kwf",
+            "value": "0"
+          },
+          {
+            "key": "mode",
+            "value": "search"
+          },
+          {
+            "key": "pane",
+            "value": "posts"
+          },
+          {
+            "key": "pref_allow_nsfw",
+            "value": "1"
+          },
+          {
+            "key": "translated",
+            "value": "1"
+          },
+          {
+            "key": "treatment",
+            "value": "search"
+          }
+        ],
+        "skipVerificationStatus": false
+      },
+      "extract": {
+        "posts_after": {
+          "path": "data.search.dynamic.components.main.pageInfo.endCursor"
+        }
+      }
+    },
+    {
+      "name": "posts-2",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "SearchDynamic",
+      "sha256Hash": "a167299971feee089800ca70ebe09c148b76f99086078a22e3475c95a3ab9bd0",
+      "variables": {
+        "adContext": {
+          "appTrackingTransparencyStatus": "RESTRICTED",
+          "deviceAdId": "00000000-0000-0000-0000-000000000000",
+          "layout": "SEARCH",
+          "maxThumbnailWidth": 240
+        },
+        "filters": [
+          {
+            "key": "component",
+            "value": "SearchAppliedState"
+          },
+          {
+            "key": "experience_selection",
+            "value": "posts_v2"
+          },
+          {
+            "key": "experience_version",
+            "value": "default"
+          },
+          {
+            "key": "safe_search",
+            "value": "auto"
+          },
+          {
+            "key": "structure_type",
+            "value": "search"
+          }
+        ],
+        "includeAdAIDisclosure": false,
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentCTA": false,
+        "includeCommunityStats": false,
+        "includeContributorInspirationFragment": true,
+        "includeDiscoveryUnitTelemetry": true,
+        "includeFeedAIInfo": false,
+        "includeFeedTrend": false,
+        "includeInterestTags": false,
+        "includeIsCrosspostable": false,
+        "includeLinkedComment": false,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePeopleAvatarSizedIcon": false,
+        "includePlaybackMp4s": true,
+        "includePollsInFeeds": false,
+        "includePostStatsCell": false,
+        "includeProfileFeedElements": false,
+        "includePublisherAttribution": false,
+        "includeRankingMetadata": false,
+        "includeRepostCount": false,
+        "includeRepostInnerPostType": false,
+        "includeSearchAds": true,
+        "includeVideoThumbnail": false,
+        "isAwardsInSearchEnabled": true,
+        "query": "{term}",
+        "queryID": "{uuid}",
+        "searchComponentOptions": [
+          {
+            "key": "include_spellcheck",
+            "value": "1"
+          },
+          {
+            "key": "is_eligible_for_kwf",
+            "value": "0"
+          },
+          {
+            "key": "mode",
+            "value": "search"
+          },
+          {
+            "key": "pane",
+            "value": "posts"
+          },
+          {
+            "key": "pref_allow_nsfw",
+            "value": "1"
+          },
+          {
+            "key": "translated",
+            "value": "1"
+          },
+          {
+            "key": "treatment",
+            "value": "search"
+          },
+          {
+            "key": "after",
+            "value": "{posts_after}"
+          }
+        ],
+        "skipVerificationStatus": false
+      },
+      "skip_if_missing": [
+        "posts_after"
+      ]
+    },
+    {
+      "name": "posts-new",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "SearchDynamic",
+      "sha256Hash": "a167299971feee089800ca70ebe09c148b76f99086078a22e3475c95a3ab9bd0",
+      "variables": {
+        "adContext": {
+          "appTrackingTransparencyStatus": "RESTRICTED",
+          "deviceAdId": "00000000-0000-0000-0000-000000000000",
+          "layout": "SEARCH",
+          "maxThumbnailWidth": 240
+        },
+        "filters": [
+          {
+            "key": "component",
+            "value": "SearchAppliedState"
+          },
+          {
+            "key": "experience_selection",
+            "value": "posts_v2"
+          },
+          {
+            "key": "experience_version",
+            "value": "default"
+          },
+          {
+            "key": "safe_search",
+            "value": "auto"
+          },
+          {
+            "key": "sort",
+            "value": "NEW"
+          },
+          {
+            "key": "structure_type",
+            "value": "search"
+          }
+        ],
+        "includeAdAIDisclosure": false,
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentCTA": false,
+        "includeCommunityStats": false,
+        "includeContributorInspirationFragment": true,
+        "includeDiscoveryUnitTelemetry": true,
+        "includeFeedAIInfo": false,
+        "includeFeedTrend": false,
+        "includeInterestTags": false,
+        "includeIsCrosspostable": false,
+        "includeLinkedComment": false,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePeopleAvatarSizedIcon": false,
+        "includePlaybackMp4s": true,
+        "includePollsInFeeds": false,
+        "includePostStatsCell": false,
+        "includeProfileFeedElements": false,
+        "includePublisherAttribution": false,
+        "includeRankingMetadata": false,
+        "includeRepostCount": false,
+        "includeRepostInnerPostType": false,
+        "includeSearchAds": true,
+        "includeVideoThumbnail": false,
+        "isAwardsInSearchEnabled": true,
+        "query": "{term}",
+        "queryID": "{uuid}",
+        "searchComponentOptions": [
+          {
+            "key": "include_spellcheck",
+            "value": "1"
+          },
+          {
+            "key": "is_eligible_for_kwf",
+            "value": "0"
+          },
+          {
+            "key": "mode",
+            "value": "search"
+          },
+          {
+            "key": "pane",
+            "value": "posts"
+          },
+          {
+            "key": "pref_allow_nsfw",
+            "value": "1"
+          },
+          {
+            "key": "translated",
+            "value": "1"
+          },
+          {
+            "key": "treatment",
+            "value": "search"
+          }
+        ],
+        "skipVerificationStatus": false
+      }
+    },
+    {
+      "name": "communities",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "SearchDynamic",
+      "sha256Hash": "a167299971feee089800ca70ebe09c148b76f99086078a22e3475c95a3ab9bd0",
+      "variables": {
+        "adContext": {
+          "appTrackingTransparencyStatus": "RESTRICTED",
+          "deviceAdId": "00000000-0000-0000-0000-000000000000",
+          "layout": "SEARCH",
+          "maxThumbnailWidth": 240
+        },
+        "filters": [
+          {
+            "key": "safe_search",
+            "value": "auto"
+          }
+        ],
+        "includeAdAIDisclosure": false,
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentCTA": false,
+        "includeCommunityStats": false,
+        "includeContributorInspirationFragment": true,
+        "includeDiscoveryUnitTelemetry": true,
+        "includeFeedAIInfo": false,
+        "includeFeedTrend": false,
+        "includeInterestTags": false,
+        "includeIsCrosspostable": false,
+        "includeLinkedComment": false,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePeopleAvatarSizedIcon": false,
+        "includePlaybackMp4s": true,
+        "includePollsInFeeds": false,
+        "includePostStatsCell": false,
+        "includeProfileFeedElements": false,
+        "includePublisherAttribution": false,
+        "includeRankingMetadata": false,
+        "includeRepostCount": false,
+        "includeRepostInnerPostType": false,
+        "includeSearchAds": true,
+        "includeVideoThumbnail": false,
+        "isAwardsInSearchEnabled": true,
+        "query": "{term}",
+        "queryID": "{uuid}",
+        "searchComponentOptions": [
+          {
+            "key": "include_spellcheck",
+            "value": "0"
+          },
+          {
+            "key": "is_eligible_for_kwf",
+            "value": "0"
+          },
+          {
+            "key": "mode",
+            "value": "search"
+          },
+          {
+            "key": "pane",
+            "value": "communities"
+          },
+          {
+            "key": "pref_allow_nsfw",
+            "value": "1"
+          },
+          {
+            "key": "translated",
+            "value": "0"
+          },
+          {
+            "key": "treatment",
+            "value": "search"
+          }
+        ],
+        "skipVerificationStatus": false
+      }
+    },
+    {
+      "name": "media",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "SearchDynamic",
+      "sha256Hash": "a167299971feee089800ca70ebe09c148b76f99086078a22e3475c95a3ab9bd0",
+      "variables": {
+        "adContext": {
+          "appTrackingTransparencyStatus": "RESTRICTED",
+          "deviceAdId": "00000000-0000-0000-0000-000000000000",
+          "layout": "SEARCH",
+          "maxThumbnailWidth": 240
+        },
+        "filters": [
+          {
+            "key": "post_types",
+            "value": "image,gif,video,gallery"
+          },
+          {
+            "key": "safe_search",
+            "value": "auto"
+          }
+        ],
+        "includeAdAIDisclosure": false,
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentCTA": false,
+        "includeCommunityStats": false,
+        "includeContributorInspirationFragment": true,
+        "includeDiscoveryUnitTelemetry": true,
+        "includeFeedAIInfo": false,
+        "includeFeedTrend": false,
+        "includeInterestTags": false,
+        "includeIsCrosspostable": false,
+        "includeLinkedComment": false,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePeopleAvatarSizedIcon": false,
+        "includePlaybackMp4s": true,
+        "includePollsInFeeds": false,
+        "includePostStatsCell": false,
+        "includeProfileFeedElements": false,
+        "includePublisherAttribution": false,
+        "includeRankingMetadata": false,
+        "includeRepostCount": false,
+        "includeRepostInnerPostType": false,
+        "includeSearchAds": true,
+        "includeVideoThumbnail": false,
+        "isAwardsInSearchEnabled": true,
+        "query": "{term}",
+        "queryID": "{uuid}",
+        "searchComponentOptions": [
+          {
+            "key": "include_spellcheck",
+            "value": "0"
+          },
+          {
+            "key": "is_eligible_for_kwf",
+            "value": "0"
+          },
+          {
+            "key": "mode",
+            "value": "search"
+          },
+          {
+            "key": "pane",
+            "value": "media"
+          },
+          {
+            "key": "pref_allow_nsfw",
+            "value": "1"
+          },
+          {
+            "key": "translated",
+            "value": "1"
+          },
+          {
+            "key": "treatment",
+            "value": "search"
+          }
+        ],
+        "skipVerificationStatus": false
+      }
+    },
+    {
+      "name": "comments",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "SearchDynamic",
+      "sha256Hash": "a167299971feee089800ca70ebe09c148b76f99086078a22e3475c95a3ab9bd0",
+      "variables": {
+        "adContext": {
+          "appTrackingTransparencyStatus": "RESTRICTED",
+          "deviceAdId": "00000000-0000-0000-0000-000000000000",
+          "layout": "SEARCH",
+          "maxThumbnailWidth": 240
+        },
+        "filters": [
+          {
+            "key": "safe_search",
+            "value": "auto"
+          }
+        ],
+        "includeAdAIDisclosure": false,
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentCTA": false,
+        "includeCommunityStats": false,
+        "includeContributorInspirationFragment": true,
+        "includeDiscoveryUnitTelemetry": true,
+        "includeFeedAIInfo": false,
+        "includeFeedTrend": false,
+        "includeInterestTags": false,
+        "includeIsCrosspostable": false,
+        "includeLinkedComment": false,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePeopleAvatarSizedIcon": false,
+        "includePlaybackMp4s": true,
+        "includePollsInFeeds": false,
+        "includePostStatsCell": false,
+        "includeProfileFeedElements": false,
+        "includePublisherAttribution": false,
+        "includeRankingMetadata": false,
+        "includeRepostCount": false,
+        "includeRepostInnerPostType": false,
+        "includeSearchAds": true,
+        "includeVideoThumbnail": false,
+        "isAwardsInSearchEnabled": true,
+        "query": "{term}",
+        "queryID": "{uuid}",
+        "searchComponentOptions": [
+          {
+            "key": "include_spellcheck",
+            "value": "0"
+          },
+          {
+            "key": "is_eligible_for_kwf",
+            "value": "0"
+          },
+          {
+            "key": "mode",
+            "value": "search"
+          },
+          {
+            "key": "pane",
+            "value": "comments"
+          },
+          {
+            "key": "pref_allow_nsfw",
+            "value": "1"
+          },
+          {
+            "key": "translated",
+            "value": "1"
+          },
+          {
+            "key": "treatment",
+            "value": "search"
+          }
+        ],
+        "skipVerificationStatus": false
+      }
+    },
+    {
+      "name": "people",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "SearchDynamic",
+      "sha256Hash": "a167299971feee089800ca70ebe09c148b76f99086078a22e3475c95a3ab9bd0",
+      "variables": {
+        "adContext": {
+          "appTrackingTransparencyStatus": "RESTRICTED",
+          "deviceAdId": "00000000-0000-0000-0000-000000000000",
+          "layout": "SEARCH",
+          "maxThumbnailWidth": 240
+        },
+        "filters": [
+          {
+            "key": "safe_search",
+            "value": "auto"
+          }
+        ],
+        "includeAdAIDisclosure": false,
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentCTA": false,
+        "includeCommunityStats": false,
+        "includeContributorInspirationFragment": true,
+        "includeDiscoveryUnitTelemetry": true,
+        "includeFeedAIInfo": false,
+        "includeFeedTrend": false,
+        "includeInterestTags": false,
+        "includeIsCrosspostable": false,
+        "includeLinkedComment": false,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePeopleAvatarSizedIcon": false,
+        "includePlaybackMp4s": true,
+        "includePollsInFeeds": false,
+        "includePostStatsCell": false,
+        "includeProfileFeedElements": false,
+        "includePublisherAttribution": false,
+        "includeRankingMetadata": false,
+        "includeRepostCount": false,
+        "includeRepostInnerPostType": false,
+        "includeSearchAds": true,
+        "includeVideoThumbnail": false,
+        "isAwardsInSearchEnabled": true,
+        "query": "{term}",
+        "queryID": "{uuid}",
+        "searchComponentOptions": [
+          {
+            "key": "include_spellcheck",
+            "value": "0"
+          },
+          {
+            "key": "is_eligible_for_kwf",
+            "value": "0"
+          },
+          {
+            "key": "mode",
+            "value": "search"
+          },
+          {
+            "key": "pane",
+            "value": "people"
+          },
+          {
+            "key": "pref_allow_nsfw",
+            "value": "1"
+          },
+          {
+            "key": "translated",
+            "value": "1"
+          },
+          {
+            "key": "treatment",
+            "value": "search"
+          }
+        ],
+        "skipVerificationStatus": false
+      }
+    },
+    {
+      "name": "legacy-posts-1",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "relevance"
+      },
+      "extract": {
+        "legacy_after": {
+          "path": "data.after"
+        }
+      }
+    },
+    {
+      "name": "legacy-posts-2",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "relevance",
+        "after": "{legacy_after}"
+      },
+      "skip_if_missing": [
+        "legacy_after"
+      ]
+    },
+    {
+      "name": "legacy-posts-new",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "new"
+      }
+    },
+    {
+      "name": "legacy-communities",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/subreddits/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25"
+      }
+    },
+    {
+      "name": "legacy-people",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/users/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25"
+      }
+    }
+  ]
+}

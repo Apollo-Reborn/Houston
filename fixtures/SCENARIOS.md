@@ -163,12 +163,22 @@ Captured: both, `ios-2026.46.0-2026-11-24` (Reddit app only; the replays fetch A
 
 | Step | Reddit iOS app | Apollo |
 |---|---|---|
-| 1 | Search the term; wait for post results | Same |
-| 2 | Switch to Communities results | Same |
-| 3 | Switch to People results | Same (if Apollo has a separate tab) |
-| 4 | Back on posts, change the sort to New | Same |
+| 1 | Search the term; wait for the default (All) results, then scroll once | Same |
+| 2 | Open Posts; scroll until three more pages load | Same |
+| 3 | Open Communities, Media, Comments and People in turn | Same where Apollo has the tab |
+| 4 | Back on Posts, change the sort to New | Same |
 
-Keep: search operations for the term. Apollo: `/search.json` (each type and sort), `/subreddits/search.json`, `/users/search.json`.
+Keep every `SearchDynamic` call; leave out `SearchDynamicTypeahead` (typing) and `SyncSearchHistory`. Apollo: `/search.json` (each type and sort), `/subreddits/search.json`, `/users/search.json`.
+
+Captured: `search/ios-2026.46.0-2026-11-24` (Reddit app only; the replay fetches Apollo's legacy replies). What it showed:
+- Every tab is the same operation, `SearchDynamic`, with `query`. The tab is `searchComponentOptions` `pane` (`""`/`all`, `posts`, `communities`, `media`, `comments`, `people`); the sort is `filters` `sort` (e.g. `NEW`); Media adds `filters` `post_types: image,gif,video,gallery`. Both are key/value lists, not named variables.
+- Paging: `search.dynamic.components.main.pageInfo.endCursor` goes back as the `after` entry in `searchComponentOptions`. The cursor is opaque base64 JSON (result counts per pipeline), not a post ID, so Apollo's `after=t3_…` can't be converted; Houston has to keep the cursor itself.
+- Replies are `search.dynamic.components.main.edges[]`: `SearchListComponent` (or `SearchGridComponent` for Media) with children `SearchPost`, `SearchCrosspost`, `SearchCommunity`, `SearchMediaPost`, `SearchComment` or `SearchAuthor`, plus extras such as `SearchQuerySuggestion` and `SearchContributorInspirationPrompt`. A `SearchPost` carries the post inline (title, author, subreddit, score, comment count, media, flair), but with fewer fields than a legacy listing, so a `FeedPostDetailsByIds` lookup may still be needed.
+- The replay (desktop-web token) gave the same structure, but posts sometimes come as `SearchPostWithContentPreview` instead of `SearchPost`. Compared with Apollo's legacy searches:
+  - **Pages are small: 7 posts per page**, against 25 per legacy page, and no variable for page size has been seen. One legacy page would cost about 4 GraphQL calls.
+  - Sorted New, the results match: the first 5 posts were identical and in the same order. Sorted by relevance, they barely overlap (2 of 25), so the default sort is a different ranking.
+  - Communities and People came back in the same order as `subreddits/search.json` and `users/search.json`.
+  - Apollo's legacy searches all hit the block page on www and only worked on oauth.reddit.com.
 
 ### inbox
 

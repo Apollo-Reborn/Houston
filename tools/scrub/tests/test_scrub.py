@@ -874,5 +874,27 @@ class ProfileFixturesGapsTest(unittest.TestCase):
         self.assertEqual(op["subreddit"]["name"], "TestSubreddit")
 
 
+class SearchAuthorTest(unittest.TestCase):
+    def test_search_author_presentation_name(self):
+        sc = scrub.Scrubber({"accounts": []})
+        node = {"__typename": "SearchAuthor", "id": "t2_someone1",
+                "author": {"__typename": "Redditor", "name": "applefan_Real"},
+                "presentation": {"__typename": "SearchAuthorDefaultPresentation", "name": "AppleFan_Real"},
+                "telemetry": {"__typename": "SearchTelemetryTrackingContextSearch", "query": "Apple"}}
+        community = {"__typename": "SearchCommunityDefaultPresentation", "name": "apple"}
+        sc.collect([node, community])
+        out, oc = sc.scrub([node, community])
+        self.assertEqual(out["presentation"]["name"], out["author"]["name"])
+        self.assertTrue(out["author"]["name"].startswith("user_"))
+        self.assertEqual(out["telemetry"]["query"], "Apple")
+        self.assertEqual(oc["name"], "apple")
+        findings = []
+        check._walk(node, "f", "$", findings, None)
+        self.assertEqual([x.label for x in findings], ["real username in a search result"])
+        findings = []
+        check._walk(out, "f", "$", findings, None)
+        self.assertEqual(findings, [])
+
+
 if __name__ == "__main__":
     unittest.main()

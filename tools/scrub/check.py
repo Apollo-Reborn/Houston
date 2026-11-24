@@ -230,6 +230,12 @@ def _walk(node, file, path, findings, identities):
                 v = node["variables"].get(key)
                 if isinstance(v, str) and not _PLACEHOLDER_USERNAME.match(v):
                     findings.append(Finding(file, f"{path}.variables.{key}", "real username in a user operation", _mask(v)))
+        tn = str(node.get("__typename", ""))
+        if tn.startswith("SearchAuthor") and tn.endswith("Presentation"):
+            for key in ("name", "displayName"):
+                v = node.get(key)
+                if isinstance(v, str) and not _PLACEHOLDER_USERNAME.match(v):
+                    findings.append(Finding(file, f"{path}.{key}", "real username in a search result", _mask(v)))
         if isinstance(node.get("cells"), list):
             _check_cell_group(node, file, path, findings)
         data = node.get("data")

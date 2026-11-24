@@ -1,0 +1,89 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "SearchDynamic",
+  "variables": {
+    "adContext": {
+      "appTrackingTransparencyStatus": "RESTRICTED",
+      "deviceAdId": "00000000-0000-0000-0000-000000000000",
+      "layout": "SEARCH",
+      "maxThumbnailWidth": 240
+    },
+    "filters": [
+      {
+        "key": "safe_search",
+        "value": "auto"
+      }
+    ],
+    "includeAdAIDisclosure": false,
+    "includeAuthorProfileExemptedExperiments": true,
+    "includeCommentCTA": false,
+    "includeCommunityStats": false,
+    "includeContributorInspirationFragment": true,
+    "includeDiscoveryUnitTelemetry": true,
+    "includeFeedAIInfo": false,
+    "includeFeedTrend": false,
+    "includeInterestTags": false,
+    "includeIsCrosspostable": false,
+    "includeLinkedComment": false,
+    "includeLinkTitle": false,
+    "includeMediaAuth": false,
+    "includePeopleAvatarSizedIcon": false,
+    "includePlaybackMp4s": true,
+    "includePollsInFeeds": false,
+    "includePostStatsCell": false,
+    "includeProfileFeedElements": false,
+    "includePublisherAttribution": false,
+    "includeRankingMetadata": false,
+    "includeRepostCount": false,
+    "includeRepostInnerPostType": false,
+    "includeSearchAds": true,
+    "includeVideoThumbnail": false,
+    "isAwardsInSearchEnabled": true,
+    "query": "apple",
+    "queryID": "10F9B5F8-8EF9-4E16-92DB-8B5C1592CA44",
+    "searchComponentOptions": [
+      {
+        "key": "include_spellcheck",
+        "value": "0"
+      },
+      {
+        "key": "is_eligible_for_kwf",
+        "value": "0"
+      },
+      {
+        "key": "mode",
+        "value": "search"
+      },
+      {
+        "key": "pane",
+        "value": "comments"
+      },
+      {
+        "key": "pref_allow_nsfw",
+        "value": "1"
+      },
+      {
+        "key": "translated",
+        "value": "1"
+      },
+      {
+        "key": "treatment",
+        "value": "search"
+      }
+    ],
+    "skipVerificationStatus": false
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "a167299971feee089800ca70ebe09c148b76f99086078a22e3475c95a3ab9bd0"
+    }
+  }
+}

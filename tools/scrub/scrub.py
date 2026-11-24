@@ -95,7 +95,7 @@ TEXT_KEYS = {
 REDDITOR_CONTAINER_KEYS = {"authorinfo", "author", "redditor", "account", "createdbyinfo", "profileowner",
                            "sender", "recipient", "otheruser", "user", "identity", "redditorinfo", "profile",
                            "reddithandleinfo"}
-REDDITOR_TYPENAMES = ("Redditor", "Profile", "Account", "RedditHandle")
+REDDITOR_TYPENAMES = ("Redditor", "Profile", "Account", "RedditHandle", "SearchAuthor")  # SearchAuthor*Presentation.name
 # Fields holding a username wherever they appear (request variables included).
 ANY_USERNAME_FIELDS = {"username", "authorname", "redditorname", "targetusername"}
 USERNAME_FIELDS_REDDITOR = {"name", "username", "displayname", "prefixedname", "prefixedusername"}
