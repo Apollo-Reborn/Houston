@@ -151,6 +151,11 @@ def _scan_string(s, file, path, findings, identities, is_key=False):
 _FULLNAME_PREFIX = re.compile(r"^t[1-9]_")
 
 
+# What a scrubbed username looks like: an identity placeholder, `user_N`, or a name Reddit itself uses.
+_PLACEHOLDER_USER = re.compile(r"^(houston_[a-z_]+|user_\d+|\[deleted\]|\[removed\]|automoderator|reddit|redditor|placeholder name)$",
+                               re.IGNORECASE)
+
+
 def _check_child_ids(ids, file, path, findings):
     for i, cid in enumerate(ids):
         if not isinstance(cid, str):
@@ -165,6 +170,10 @@ def _walk(node, file, path, findings, identities):
         data = node.get("data")
         if node.get("kind") == "more" and isinstance(data, dict) and isinstance(data.get("children"), list):
             _check_child_ids(data["children"], file, f"{path}.data.children", findings)
+        ds, dl = node.get("detailsString"), node.get("detailsLink")
+        if isinstance(ds, str) and ds.lower().startswith("u/") and isinstance(dl, str) \
+                and not _PLACEHOLDER_USER.match(dl):
+            findings.append(Finding(file, f"{path}.detailsLink", "unscrubbed username in detailsLink", _mask(dl)))
         form = node.get("form")
         if isinstance(form, dict) and isinstance(form.get("children"), str):
             _check_child_ids(form["children"].split(","), file, f"{path}.form.children", findings)

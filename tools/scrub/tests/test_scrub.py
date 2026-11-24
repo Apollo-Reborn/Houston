@@ -646,5 +646,42 @@ class MoreStubIdsTest(unittest.TestCase):
         self.assertEqual(len(findings), 3)
 
 
+class MetadataCellLinkTests(unittest.TestCase):
+    """Feed cells carry the author's name again in `detailsLink`, in its original capitalization."""
+
+    def cells(self):
+        return {"edges": [
+            {"node": {"cells": [{"__typename": "MetadataCell", "authorName": "u/Mixed-Case-Name",
+                                 "detailsString": "u/Mixed-Case-Name", "detailsLink": "Mixed-Case-Name"}]}},
+            {"node": {"cells": [{"__typename": "MetadataCell", "detailsString": "r/SomeSubreddit",
+                                 "detailsLink": "SomeSubreddit"}]}}]}
+
+    def test_user_link_replaced_and_sub_link_kept(self):
+        sc = scrub.Scrubber({"accounts": []})
+        node = self.cells()
+        sc.collect(node)
+        out = sc.scrub(node)
+        user_cell = out["edges"][0]["node"]["cells"][0]
+        self.assertEqual(user_cell["detailsLink"], user_cell["authorName"][2:])
+        self.assertTrue(user_cell["detailsLink"].startswith("user_"))
+        self.assertEqual(out["edges"][1]["node"]["cells"][0]["detailsLink"], "SomeSubreddit")
+        self.assertNotIn("mixed-case-name", json.dumps(out).lower())
+
+    def test_check_flags_real_user_link(self):
+        sc = scrub.Scrubber({"accounts": []})
+        node = self.cells()
+        sc.collect(node)
+        tmp = tempfile.mkdtemp()
+        try:
+            for name, data in (("ok.json", sc.scrub(node)), ("bad.json", node)):
+                with open(os.path.join(tmp, name), "w") as f:
+                    json.dump(data, f)
+            hits = [os.path.basename(x.file) for x in check.check_paths([tmp], out=None)
+                    if x.label == "unscrubbed username in detailsLink"]
+            self.assertEqual(hits, ["bad.json"])
+        finally:
+            shutil.rmtree(tmp)
+
+
 if __name__ == "__main__":
     unittest.main()

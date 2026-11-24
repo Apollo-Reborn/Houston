@@ -125,6 +125,12 @@ class ExtractTests(unittest.TestCase):
         after = sc.extract({"path": "data.subredditV3.elements.pageInfo.endCursor"}, self.FEED)
         self.assertEqual(after, b64("t3_bbb"))
 
+    def test_filter_regex_drops_ad_ids(self):
+        feed = {"edges": [{"node": {"id": b64("t3_aaa")}},
+                          {"node": {"id": b64("t3_bbb-3ce5f19c-f3f2-4d12-bbe4-4728a88e3a03")}}]}
+        ids = sc.extract({"path": "edges.*.node.id", "map": "b64decode", "filter_regex": "t3_[a-z0-9]+"}, feed)
+        self.assertEqual(ids, ["t3_aaa"])
+
     def test_list_index_and_ignore(self):
         listing = [{"data": {"children": [{"data": {"author": "[deleted]"}}]}}]
         spec = {"path": "0.data.children.0.data.author", "ignore": ["[deleted]"]}

@@ -103,6 +103,15 @@ LEGACY_USER_FIELDS = {"author", "dest", "link_author", "approved_by", "banned_by
                       "removed_by", "distinguished_by"}
 KEEP_USERNAMES = {"[deleted]", "[removed]", "automoderator", "reddit"}
 
+
+def user_link_key(node):
+    """The key holding a bare username in a feed `MetadataCell`-style node: `detailsLink` when its
+    `detailsString` is `u/<name>` (it's a subreddit name when that's `r/<name>`)."""
+    ds = node.get("detailsString")
+    if isinstance(ds, str) and ds.lower().startswith("u/") and isinstance(node.get("detailsLink"), str):
+        return "detailsLink"
+    return None
+
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_-]{3,20}$")
 # Subreddit names in text and paths: r/Name, /r/Name.
 SUB_PATH_RE = re.compile(r"(?<![A-Za-z0-9_])(/?r/)([A-Za-z0-9_]{2,21})(?![A-Za-z0-9_])")
@@ -322,6 +331,8 @@ class Scrubber:
                 self.register_user(node["data"].get("name"))
             if node.get("kind") == "more" and isinstance(node.get("data"), dict):
                 self.register_more_stub(node["data"])
+            if user_link_key(node):
+                self.register_user(node["detailsLink"])
             for k, v in node.items():
                 nk = norm_key(k).replace("_", "")
                 if isinstance(v, str):
@@ -487,9 +498,14 @@ class Scrubber:
             sub = self.sub_from_dict(node, sub)
             is_redditor = self.is_redditor(node, key)
             is_sub = typename == "Subreddit" or node.get("kind") == "t5" or key == "subreddit"
+            link_key = user_link_key(node)
             out = {}
             for k, v in node.items():
                 nk = norm_key(k)
+                if k == link_key:
+                    fake = self.user_fake(v)
+                    out[k] = fake if fake else (v if v.lower() in KEEP_USERNAMES else PH_NAME)
+                    continue
                 if DROP_KEY_RE.match(nk):
                     self.counts["keys_dropped"] += 1
                     continue

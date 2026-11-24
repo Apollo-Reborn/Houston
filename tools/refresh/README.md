@@ -66,7 +66,7 @@ A string that is only a placeholder is replaced by the value itself, so a list s
 
 A step can also have:
 
-- `extract`: `{"var": {"path": "data.after"}}` stores a value from the reply. Paths are dotted; numbers index lists, and `*` fans out (the result is then a list). Options: `"map": "b64decode"`, `"filter_prefix": "t3_"`, `"ignore": ["[deleted]"]`, `"limit"`. This is how feed pages chain (`pageInfo.endCursor` into `after`, `data.after` into `?after=`). A comment load-more step would extract a `MoreComments` stub's cursor the same way and pass it as `after` with `sort`.
+- `extract`: `{"var": {"path": "data.after"}}` stores a value from the reply. Paths are dotted; numbers index lists, and `*` fans out (the result is then a list). Options: `"map": "b64decode"`, `"filter_prefix": "t3_"`, `"filter_regex": "t3_[a-z0-9]+"` (keeps values it fully matches; feed ad units have IDs like `t3_<id>-<uuid>`, which `FeedPostDetailsByIds` rejects), `"ignore": ["[deleted]"]`, `"limit"`. This is how feed pages chain (`pageInfo.endCursor` into `after`, `data.after` into `?after=`). A comment load-more step would extract a `MoreComments` stub's cursor the same way and pass it as `after` with `sort`.
 - `skip_if_missing`: placeholders whose absence skips the step instead of stopping the run (no second page, a deleted author).
 - `for_each`: `{"post_id": "post_ids"}` runs the step once per item of a list target.
 

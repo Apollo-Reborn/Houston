@@ -90,7 +90,7 @@
         "feed_ids": {
           "path": "data.subredditV3.elements.edges.*.node.id",
           "map": "b64decode",
-          "filter_prefix": "t3_"
+          "filter_regex": "t3_[a-z0-9]+"
         },
         "feed_after": {
           "path": "data.subredditV3.elements.pageInfo.endCursor"
@@ -219,7 +219,7 @@
         "feed_ids_2": {
           "path": "data.subredditV3.elements.edges.*.node.id",
           "map": "b64decode",
-          "filter_prefix": "t3_"
+          "filter_regex": "t3_[a-z0-9]+"
         }
       },
       "skip_if_missing": [

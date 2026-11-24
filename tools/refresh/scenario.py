@@ -214,8 +214,8 @@ def _b64decode(s):
 def extract(spec, reply):
     """Apply one extract spec to a parsed reply.
 
-    spec keys: path (required), map ("b64decode"), filter_prefix, ignore (values that count as
-    missing), limit. A path with '*' yields a list; otherwise the single value (or None).
+    spec keys: path (required), map ("b64decode"), filter_prefix, filter_regex (keep only values
+    it fully matches), ignore (values that count as missing), limit. A path with '*' yields a list; otherwise the single value (or None).
     """
     vals = get_path(reply, spec["path"])
     if spec.get("map") == "b64decode":
@@ -226,6 +226,9 @@ def extract(spec, reply):
     vals = [v for v in vals if v is not None and v not in ignore]
     if spec.get("filter_prefix"):
         vals = [v for v in vals if isinstance(v, str) and v.startswith(spec["filter_prefix"])]
+    if spec.get("filter_regex"):
+        rx = re.compile(spec["filter_regex"])
+        vals = [v for v in vals if isinstance(v, str) and rx.fullmatch(v)]
     if "*" in spec["path"].split("."):
         # keep order, drop repeats
         seen, out = set(), []
