@@ -1,6 +1,6 @@
 {
   "name": "subreddit-feed",
-  "description": "Two pages of the small subreddit's feed (Best) with the post details for each page, then Apollo's legacy best.json (two pages) and about.json.",
+  "description": "The subreddit's info and sidebar widgets, then two pages of the small subreddit's feed (Best) with the post details for each page, then Apollo's legacy best.json (two pages) and about.json.",
   "derived_from": [
     "fixtures/subreddit-feed/ios-2026.46.0-2026-11-24"
   ],
@@ -8,6 +8,46 @@
     "subreddit": "small_subreddit.name"
   },
   "steps": [
+    {
+      "name": "subreddit-info",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "SubredditsForNames",
+      "sha256Hash": "5350dc6a2c35da419f49a981620f2e01a5f285d6be58967dbbd396394091ee17",
+      "variables": {
+        "featureVariantNames": [
+          "mod_guide_subreddit_rollout"
+        ],
+        "includeCommunityPermissions": true,
+        "includeCommunityStats": true,
+        "includeContentRecommendations": false,
+        "includeFeatureVariants": true,
+        "includeManuallyExposedFeatureVariants": true,
+        "manuallyExposedFeatureVariantNames": [
+          "cbf_nov26_apr27_subreddit_experiment_holdout",
+          "new_community_guidance_checklists_m1",
+          "member_invite_flow_recommendations"
+        ],
+        "names": [
+          "{subreddit}"
+        ]
+      }
+    },
+    {
+      "name": "sidebar-widgets",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "FetchStructuredStyleAndWidgets",
+      "sha256Hash": "22090e17338fcc31f3b7a43d95fc18d0c16fe8d03205d026e3c7d1ef76e78553",
+      "variables": {
+        "headerIconSize": null,
+        "includeHeaderIcon": false,
+        "name": "{subreddit}",
+        "subredditIconSize": {
+          "width": 256
+        }
+      }
+    },
     {
       "name": "feed-1",
       "kind": "graphql",

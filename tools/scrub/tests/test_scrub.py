@@ -588,6 +588,14 @@ class SubredditNamedLikeAccountTest(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
+    def test_graphql_names_list_variable(self):
+        sc = scrub.Scrubber({"accounts": [{"username": self.MAIN}, {"username": self.SHARED}],
+                             "subreddit_renames": {self.SHARED: "TestSubreddit"}})
+        req = {"operationName": "SubredditsForNames", "variables": {"names": [self.SHARED, "pics"]}}
+        sreq = sc.scrub(req)
+        sc.fix_sub_variables(req, sreq)
+        self.assertEqual(sreq["variables"]["names"], ["TestSubreddit", "pics"])
+
     def test_configured_rename_wins(self):
         legacy, graphql, _ = self.run_scrub(renames={self.SHARED: "HoustonPrivateTest"})
         post = legacy["data"]["children"][0]["data"]

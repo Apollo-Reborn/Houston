@@ -115,6 +115,9 @@ def user_link_key(node):
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_-]{3,20}$")
 # Subreddit names in text and paths: r/Name, /r/Name.
 SUB_PATH_RE = re.compile(r"(?<![A-Za-z0-9_])(/?r/)([A-Za-z0-9_]{2,21})(?![A-Za-z0-9_])")
+# GraphQL variables holding one subreddit name, or a list of them, in non-user operations.
+SUB_NAME_VARIABLES = {"name", "subredditName", "subreddit"}
+SUB_NAME_LIST_VARIABLES = {"names", "subredditNames", "subreddits"}
 # Keys whose whole value is a subreddit name ("Name" or "r/Name").
 SUB_VALUE_KEYS = {"subreddit", "subreddit_name_prefixed", "subredditName", "subreddit_name",
                   "subredditPrefixedName"}
@@ -395,8 +398,8 @@ class Scrubber:
         return pre + fake if fake else None
 
     def fix_sub_variables(self, req, sreq):
-        """A top-level GraphQL variable `name` is the subreddit's name in subreddit operations
-        (e.g. FetchStructuredStyleAndWidgets). It went through the account-name pass above; give it
+        """A top-level GraphQL variable `name` (or list `names`) holds subreddit names in subreddit
+        operations (e.g. FetchStructuredStyleAndWidgets, SubredditsForNames). It went through the account-name pass above; give it
         the subreddit placeholder instead, unless the operation is about a user."""
         ops = req.get("operations") if isinstance(req.get("operations"), list) else [req]
         sops = sreq.get("operations") if isinstance(sreq.get("operations"), list) else [sreq]
@@ -404,12 +407,23 @@ class Scrubber:
             opname = str(op.get("operationName") or "")
             if re.search(r"(?i)redditor|user|profile|account", opname):
                 continue
+            svars = sop.get("variables")
+            if not isinstance(svars, dict):
+                continue
             for key, v in (op.get("variables") or {}).items():
-                if key in ("name", "subredditName", "subreddit") and isinstance(v, str):
+                if key in SUB_NAME_VARIABLES and isinstance(v, str):
                     self.register_sub(v)
                     fake = self.sub_fake_value(v)
-                    if fake and isinstance(sop.get("variables"), dict):
-                        sop["variables"][key] = fake
+                    if fake:
+                        svars[key] = fake
+                elif key in SUB_NAME_LIST_VARIABLES and isinstance(v, list) and isinstance(svars.get(key), list):
+                    # e.g. SubredditsForNames(names: [...]): fix each entry that is a subreddit placeholder
+                    for i, item in enumerate(v):
+                        if isinstance(item, str) and i < len(svars[key]):
+                            self.register_sub(item)
+                            fake = self.sub_fake_value(item)
+                            if fake:
+                                svars[key][i] = fake
 
     def _collect_relations(self, d):
         typename = str(d.get("__typename", ""))
