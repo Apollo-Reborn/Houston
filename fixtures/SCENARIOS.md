@@ -83,7 +83,7 @@ Keep: `PostInfoById`, `PostDetailComponents`, `PostInfoByIdComments` (every call
 
 Captured: `post-detail/ios-2026.46.0-2026-11-24`, with Best on both (Apollo `sort=best`; the app's paging calls send `CONFIDENCE`, its first-page calls no `sort`). The replay sends Apollo's two `morechildren` calls as GET on www instead of POST on oauth.
 
-Still to capture (a prerequisite before the comment and inbox endpoints are built, with the user's go-ahead): **a focused read of a reply.** Open a depth-2 or deeper comment from its own link in the Reddit app (the app adds `focusedCommentContext` and `numParents`), and in Apollo tap "Continue thread…" at the end of a deep chain. Keep the `PostInfoByIdComments` calls and Apollo's `/comments/<post>/_/<comment>.json?context=…`. It answers how GraphQL returns the focused comment's ancestors, which `spec/endpoints/comments.md` "Single thread" and `message-inbox.md` depend on.
+Still to capture (a prerequisite before the comment and inbox endpoints are built, with the user's go-ahead): **a focused read of a reply.** Open a depth-2 or deeper comment from its own link in the Reddit app (the app adds `focusedCommentContext` and `numParents`), and in Apollo tap "Continue thread…" at the end of a deep chain. Keep the `PostInfoByIdComments` calls and Apollo's `/comments/<post>/_/<comment>.json?context=…`. It answers how GraphQL returns the focused comment's ancestors, which `spec/endpoints/comments.md` "Single thread" and `message-inbox.md` depend on. Partly answered since: `inbox-open-reply` captured the app's focused read of a depth-1 reply, and the `focused-*` replays cover deeper ones; Apollo's "Continue thread…" side is still uncaptured.
 
 ### android-comments-shape
 
@@ -256,6 +256,20 @@ Captured: `inbox/ios-2026.46.0-2026-11-24`, with a username mention, a comment r
 - A legacy inbox item also needs `author`, the full `body`, `link_title`, `subreddit`, `parent_id`, `context` and `num_comments`, which the notification doesn't carry: Houston needs a second lookup for each reply. Which operation fetches comments by ID in a batch is still open.
 - **Messages aren't GraphQL.** Chats and messages go to Reddit's chat server, `matrix.redditspace.com`, over the standard Matrix client API (`/_matrix/client/r0/sync`, `/rooms/<id>/members`, …), authenticated with the same kind of access token as the app's GraphQL calls. The app keeps its history on the device, so after a restart it only runs an incremental, streaming `/sync?since=…` and opening a conversation only fetches its members: message contents don't show up in a capture without signing out first. The chat calls aren't imported; the scrubber doesn't handle Matrix yet.
 - Apollo's legacy `messages.json` and `sent.json` returned empty lists for the alt, though it has chat conversations: chats never reach the legacy message API. Showing them in Apollo would be a new direct operation over the chat protocol, not a translation.
+
+### inbox-open-reply
+
+| Step | Reddit iOS app | Apollo |
+|---|---|---|
+| 1 | Open the inbox and tap an unread "replied to your comment" notification; wait for the thread | — |
+
+Keep: `GetInboxNotificationFeedV2`, `UpdateInboxActivitySeenStateV2`, `MarkNotificationAsRead`, and the target post's `PostInfoById`, `PostDetailComponents` and focused `PostInfoByIdComments`. Leave out `PdpCommentsAds`, `GetRedditUsersByIds`, `BlockedRedditors` and the feed's unfocused `PostInfoByIdComments` prefetch.
+
+Captured: `inbox-open-reply/ios-2026.46.0-2026-11-26`, opening the comment reply in a feed that also holds a mention, a post reply and two gamification items, all unread. What it showed:
+- **The lookup is a focused `PostInfoByIdComments`:** `focusedCommentContext: {commentId}`, `numParents: 3`, `count: 200`, `maxDepth: 10`, `sort: CONFIDENCE`, `callerContext: {referrer: INBOX}`. It returned the reply's parent (depth 0), the reply itself (depth 1, its `parentId` the parent), then the thread's other three top-level comments. The thread is small, so this capture doesn't show how far `count: 200` reaches; `focused-count-ios` shows `count: 1` cuts the reply down to the chain.
+- **Marking read is `MarkNotificationAsRead`** with `{input: {notificationId}}`, the notification's `id` from the feed, sent when the item is opened; it replies `ok: true`. Opening the inbox first sent `UpdateInboxActivitySeenStateV2` (`{lastSentAt}`), which is "seen", not "read". This is the call `mark=true` in `message-inbox.md` was missing.
+- Notification IDs are server UUIDs and aren't replaced by the scrubber, as in `inbox/` (the same notifications appear in both).
+- No Apollo or replay side yet: a replay would send `MarkNotificationAsRead`, a write, so it needs a go-ahead.
 
 ### edge-content
 

@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "MarkNotificationAsRead",
+  "variables": {
+    "input": {
+      "notificationId": "00000000-0000-4000-8000-000000000004"
+    }
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "723668b18121980ea490797ac8287a39fbab245a14e006f439b0ac3c26628e53"
+    }
+  }
+}

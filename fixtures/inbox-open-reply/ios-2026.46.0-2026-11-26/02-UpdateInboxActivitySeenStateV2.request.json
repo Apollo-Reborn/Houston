@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "host": "cf.gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "accept": "multipart/mixed;deferSpec=20220824,application/json",
+    "content-type": "application/json"
+  },
+  "operationName": "UpdateInboxActivitySeenStateV2",
+  "variables": {
+    "input": {
+      "lastSentAt": "2026-11-26T00:12:10.287000+0000"
+    }
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "35729d3b4c944cb5eace74b374619642b8418415df24d4129bd88b55dfd73db1"
+    }
+  }
+}

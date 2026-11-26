@@ -1,0 +1,213 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-remaining": "718.0",
+    "x-ratelimit-reset": "9",
+    "x-ratelimit-used": "32"
+  },
+  "body": {
+    "data": {
+      "notificationInboxV2": {
+        "__typename": "NotificationInboxFeedV2",
+        "elements": {
+          "__typename": "InboxElementConnection",
+          "edges": [
+            {
+              "__typename": "InboxElementEdge",
+              "node": {
+                "__typename": "InboxNotificationV2",
+                "actions": [
+                  "DELETE",
+                  "MANAGE_SETTINGS"
+                ],
+                "avatar": {
+                  "__typename": "Avatar",
+                  "isNsfw": false,
+                  "url": "https://www.redditstatic.com/notifications/trophy.png"
+                },
+                "body": "Placeholder text.",
+                "comment": null,
+                "context": {
+                  "__typename": "BasicInboxNotificationContext",
+                  "messageType": "GAMIFICATION_ACHIEVEMENT_UNLOCKED"
+                },
+                "deeplinkUrl": "https://www.reddit.com/achievements/4",
+                "groupContext": null,
+                "icon": "BELL",
+                "id": "00000000-0000-4000-8000-000000000001",
+                "readAt": null,
+                "sentAt": "2026-11-26T00:12:10.287000+0000",
+                "title": "Placeholder title",
+                "viewedAt": null
+              }
+            },
+            {
+              "__typename": "InboxElementEdge",
+              "node": {
+                "__typename": "InboxNotificationV2",
+                "actions": [
+                  "DELETE",
+                  "MANAGE_SETTINGS"
+                ],
+                "avatar": {
+                  "__typename": "Avatar",
+                  "isNsfw": false,
+                  "url": "https://www.redditstatic.com/notifications/gamification.png"
+                },
+                "body": "Placeholder text.",
+                "comment": null,
+                "context": {
+                  "__typename": "BasicInboxNotificationContext",
+                  "messageType": "GAMIFICATION_REMINDER"
+                },
+                "deeplinkUrl": "https://www.reddit.com/achievements/14",
+                "groupContext": null,
+                "icon": "BELL",
+                "id": "00000000-0000-4000-8000-000000000002",
+                "readAt": null,
+                "sentAt": "2026-11-25T16:36:16.239000+0000",
+                "title": "Placeholder title",
+                "viewedAt": "2026-11-25T22:30:43.566000+0000"
+              }
+            },
+            {
+              "__typename": "InboxElementEdge",
+              "node": {
+                "__typename": "InboxNotificationV2",
+                "actions": [
+                  "DELETE",
+                  "MANAGE_SETTINGS"
+                ],
+                "avatar": {
+                  "__typename": "Avatar",
+                  "isNsfw": false,
+                  "url": "https://styles.redditmedia.com/houstonmedia0002]-headshot.png?width=64&height=64&frame=1&auto=webp&crop=64:64,smart&s=b30f8fe9afd43193566541e63a0ef0d57af3f302"
+                },
+                "body": "Placeholder text.",
+                "comment": null,
+                "context": {
+                  "__typename": "BasicInboxNotificationContext",
+                  "messageType": "USERNAME_MENTION"
+                },
+                "deeplinkUrl": "https://www.reddit.com/r/TestSubreddit/comments/0000004/test/0000000000005/",
+                "groupContext": null,
+                "icon": "REDDITOR",
+                "id": "00000000-0000-4000-8000-000000000003",
+                "readAt": null,
+                "sentAt": "2026-11-24T17:50:07.258000+0000",
+                "title": "Placeholder title",
+                "viewedAt": "2026-11-25T22:30:43.566000+0000"
+              }
+            },
+            {
+              "__typename": "InboxElementEdge",
+              "node": {
+                "__typename": "InboxNotificationV2",
+                "actions": [
+                  "DELETE",
+                  "MANAGE_SETTINGS",
+                  "DISABLE_NOTIFICATIONS_FOR_COMMENT",
+                  "REPLY",
+                  "UPVOTE",
+                  "DOWNVOTE"
+                ],
+                "avatar": {
+                  "__typename": "Avatar",
+                  "isNsfw": false,
+                  "url": "https://styles.redditmedia.com/houstonmedia0002]-headshot.png?width=64&height=64&frame=1&auto=webp&crop=64:64,smart&s=b30f8fe9afd43193566541e63a0ef0d57af3f302"
+                },
+                "body": "Placeholder text.",
+                "comment": {
+                  "__typename": "Comment",
+                  "id": "t1_0000000000006",
+                  "score": 1,
+                  "voteState": "NONE"
+                },
+                "context": {
+                  "__typename": "CommentInboxNotificationContext",
+                  "comment": {
+                    "__typename": "Comment",
+                    "id": "t1_0000000000006",
+                    "parent": {
+                      "__typename": "Comment",
+                      "id": "t1_0000000000007"
+                    }
+                  },
+                  "messageType": "COMMENT_REPLY"
+                },
+                "deeplinkUrl": "https://www.reddit.com/r/TestSubreddit/comments/0000008/post_with_comments_test/0000000000006/?context=1",
+                "groupContext": null,
+                "icon": "REPLY",
+                "id": "00000000-0000-4000-8000-000000000004",
+                "readAt": null,
+                "sentAt": "2026-11-24T17:46:15.431000+0000",
+                "title": "Placeholder title",
+                "viewedAt": "2026-11-25T22:30:43.566000+0000"
+              }
+            },
+            {
+              "__typename": "InboxElementEdge",
+              "node": {
+                "__typename": "InboxNotificationV2",
+                "actions": [
+                  "DELETE",
+                  "MANAGE_SETTINGS",
+                  "DISABLE_NOTIFICATIONS_FOR_POST",
+                  "REPLY",
+                  "UPVOTE",
+                  "DOWNVOTE"
+                ],
+                "avatar": {
+                  "__typename": "Avatar",
+                  "isNsfw": false,
+                  "url": "https://styles.redditmedia.com/houstonmedia0002]-headshot.png?width=64&height=64&frame=1&auto=webp&crop=64:64,smart&s=b30f8fe9afd43193566541e63a0ef0d57af3f302"
+                },
+                "body": "Placeholder text.",
+                "comment": {
+                  "__typename": "Comment",
+                  "id": "t1_0000000000009",
+                  "score": 1,
+                  "voteState": "NONE"
+                },
+                "context": {
+                  "__typename": "PostInboxNotificationContext",
+                  "isBodyHidden": false,
+                  "isPostHidden": true,
+                  "messageType": "POST_REPLY",
+                  "post": {
+                    "__typename": "SubredditPost",
+                    "commentCount": 6,
+                    "id": "t3_0000008",
+                    "isNsfw": false,
+                    "isScoreHidden": false,
+                    "isSpoiler": false,
+                    "score": 1,
+                    "thumbnail": null,
+                    "title": "post with comments test"
+                  }
+                },
+                "deeplinkUrl": "https://www.reddit.com/r/TestSubreddit/comments/0000008/post_with_comments_test/0000000000009/",
+                "groupContext": null,
+                "icon": "COMMENT",
+                "id": "00000000-0000-4000-8000-000000000005",
+                "readAt": null,
+                "sentAt": "2026-11-24T17:46:06.303000+0000",
+                "title": "Placeholder title",
+                "viewedAt": "2026-11-25T22:30:43.566000+0000"
+              }
+            }
+          ],
+          "pageInfo": {
+            "__typename": "PageInfo",
+            "endCursor": "ZWNiOGQ2ZjItZTgyZS0xMWYxLWFhNGYtNGEwNDgwZjAxMDBjfA==",
+            "hasNextPage": false
+          }
+        }
+      }
+    },
+    "extensions": {
+      "traceID": "8998ff3564a03d03c93902121d8ae63c"
+    }
+  }
+}
