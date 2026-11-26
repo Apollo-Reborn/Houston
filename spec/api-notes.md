@@ -10,7 +10,7 @@ Sources: the Reddit iOS app 2026.46.0, captured 2026-11-23 and 2026-11-24, and r
 |---|---|---|
 | `/api/info.json` | `FeedPostDetailsByIds` (batch) or `PostInfoById` | Direct |
 | `/comments/<post>.json` | `PostInfoById` + `PostInfoByIdComments` | Direct; the first page is smaller (see "Comments") |
-| `/comments/<post>/_/<comment>.json?context=3` | `PostInfoByIdComments` with `focusedCommentContext: {commentId}`, `numParents: 3` | Direct |
+| `/comments/<post>/_/<comment>.json?context=3` | `PostInfoByIdComments` with `focusedCommentContext: {commentId}`, `numParents: 3` | Partial: only top-level focused comments are captured; how a focused *reply* and its ancestors come back isn't |
 | `/api/morechildren.json` | `PostInfoByIdComments` with `after` set to a `MoreComments` cursor, plus `sort` | Direct; the legacy `more` stub has to stand for the cursor |
 | `/r/<sub>/<sort>.json` | `SubredditFeedSdui` → `FeedPostDetailsByIds` | Direct |
 | `/r/<sub>/about.json` | `SubredditsForNames` | Direct |
@@ -46,7 +46,7 @@ Sources: the Reddit iOS app 2026.46.0, captured 2026-11-23 and 2026-11-24, and r
 
 ## Feeds
 
-- Feed variables: `sort` (`BEST`, `HOT`, `NEW`, `TOP`, …), a separate `time` for Top (`ALL`, `WEEK`, …), `subredditName` for a subreddit. Page 2 adds `after` (the previous reply's `pageInfo.endCursor`, a base64 fullname) and `distance: 3`.
+- Feed variables: `sort` (`BEST`, `HOT`, `NEW`, `TOP`, …), a separate `time` for Top (`ALL`, `WEEK`, …), `subredditName` for a subreddit. Page 2 adds `after` (the previous reply's `pageInfo.endCursor`, a base64 fullname) (the app also sets `adContextInput.distance`, an ad setting; one replay sent a top-level `distance: 3`, which the app never does).
 - `filterPosts` lists posts the client has already shown; an empty list works.
 - **Ad units** look like posts by `groupId` (a plain `t3_…`), but their unit `id` decodes from base64 to `t3_<id>-<uuid>` and their first cell is an `AdMetadataCell` (every feed fixture). While capturing, a `FeedPostDetailsByIds` batch that contained an ID of the `t3_<id>-<uuid>` form was rejected (observed, not kept as a fixture), so only plain post IDs may go in.
 - Feeds mix post cells with other units (carousels, community recommendations, previews) that have no legacy equivalent.

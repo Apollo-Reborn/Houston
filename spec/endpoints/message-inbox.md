@@ -4,6 +4,8 @@ Comment replies, post replies and username mentions. Private messages aren't her
 
 **Partial fit:** the notification feed has the list and read state, but each item needs a second lookup for the comment itself.
 
+**Blocked on a capture; built last.** The lookup is a focused read of the reply (`comments.md` "Single thread"), and a focused read of a reply hasn't been captured, so the lookup's reply shape is unknown. Decision: until that capture exists, Houston declines both endpoints (`code: "unsupported"`) and the inbox stays on `.json`. The rest of this file is the design for when it can be built.
+
 ## Request
 
 `GET /message/<where>.json?limit=25&mark=<bool>&raw_json=1` (Apollo's `messagesInCategory:…markRead:` sends `mark`). The background unread check and the inbox screen both use it, close together, so one notification page answers both (README "Store and cache", 30 s).
@@ -22,9 +24,9 @@ IDs per item:
 | `POST_REPLY` | `comment.id` | `context.post.id` (`PostInboxNotificationContext`) |
 | `USERNAME_MENTION` | parsed from `deeplinkUrl`: `/r/<sub>/comments/<post>/<slug>/<comment>/` (`comment` is null; `BasicInboxNotificationContext`) | from the same URL |
 
-`deeplinkUrl` is `https://www.reddit.com/r/<sub>/comments/<post>/<slug>/<comment>/` for all three (`inbox/replay-desktop-web/*-GetInboxNotificationFeedV2.response.json`); parsing it gives the subreddit too. A URL that doesn't match this form: drop the item.
+`deeplinkUrl`'s **path** is `/r/<sub>/comments/<post>/<slug>/<comment>/` for all three (`inbox/replay-desktop-web/*-GetInboxNotificationFeedV2.response.json`); parsing it gives the subreddit too. Match the path only and ignore the query string: the comment reply's URL ends in `?context=1`. A URL whose path doesn't match: drop the item.
 
-Cost: 1 call for the page plus 1 per new item; items already looked up stay in the store (comments rarely change; 10 minutes). No operation that fetches comments by ID in a batch has been captured; if one turns up, it replaces step 3. Because page sizes are free, Houston may cap a page at the items it could look up within a budget (say 10 new lookups) and return the rest on the next page.
+Cost: 1 call for the page plus 1 per new item; items already looked up stay in the store (comments rarely change; 10 minutes). No operation that fetches comments by ID in a batch has been captured; if one turns up, it replaces step 3. Decision: at most 10 new lookups per legacy request; the items past that go to the next page (page sizes are free). A lookup that fails for one item (the comment was deleted, a 403, a null root) drops that item, not the page. For `unread.json`, a notification page whose items are all read gives an empty page, which would end Apollo's list: fetch the next notification page, within the same 10-lookup budget and at most 3 notification calls, before replying with `after: null`.
 
 ## Reply
 
@@ -56,7 +58,7 @@ A `Listing` of `t1` items with `was_comment: true`, so Apollo builds its comment
 
 Order: the notification feed's order (newest first), as legacy.
 
-`after`: a stored token for the notification cursor (README "Cursors").
+`after`: a stored token for the notification cursor (README "Cursors"). The cursor decodes to the last notification's `id` followed by `|` (`inbox/replay-desktop-web`); Houston keeps it as given.
 
 ## Marking read
 

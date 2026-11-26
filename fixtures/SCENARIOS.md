@@ -83,6 +83,8 @@ Keep: `PostInfoById`, `PostDetailComponents`, `PostInfoByIdComments` (every call
 
 Captured: `post-detail/ios-2026.46.0-2026-11-24`, with Best on both (Apollo `sort=best`; the app's paging calls send `CONFIDENCE`, its first-page calls no `sort`). The replay sends Apollo's two `morechildren` calls as GET on www instead of POST on oauth.
 
+Still to capture (a prerequisite before the comment and inbox endpoints are built, with the user's go-ahead): **a focused read of a reply.** Open a depth-2 or deeper comment from its own link in the Reddit app (the app adds `focusedCommentContext` and `numParents`), and in Apollo tap "Continue thread…" at the end of a deep chain. Keep the `PostInfoByIdComments` calls and Apollo's `/comments/<post>/_/<comment>.json?context=…`. It answers how GraphQL returns the focused comment's ancestors, which `spec/endpoints/comments.md` "Single thread" and `message-inbox.md` depend on.
+
 ### subreddit-feed
 
 The small subreddit on the app's default sort, with its sidebar.
@@ -113,7 +115,7 @@ Keep: the same operations as `subreddit-feed`. Leave out the `PostInfoByIdCommen
 
 Captured: `subreddit-feed-sorts/ios-2026.46.0-2026-11-24` (Reddit app only; the replay fetches Apollo's legacy replies). What it showed:
 - `sort` is `BEST`, `HOT`, `NEW` or `TOP`; Top's range is a separate `time` variable (`ALL`, `WEEK`, …). Switching to Top first fires a call with no `time`, then one with the range.
-- Page 2 adds `after` (the base64 fullname cursor) and `distance: 3`.
+- Page 2 adds `after` (the base64 fullname cursor) and sets `adContextInput.distance` (an ad setting); there's no top-level `distance` in the app's requests.
 - Ad units have a plain `t3_<id>` `groupId`, but their base64 unit `id` decodes to `t3_<id>-<uuid>`, and their first cell is an `AdMetadataCell`. A `FeedPostDetailsByIds` batch containing an ID of the `-<uuid>` form was rejected while capturing (observed, not kept as a fixture), so only plain post IDs go in.
 
 ### home-feed, following-feed, popular-feed
@@ -248,7 +250,7 @@ Captured: `write-vote`, `write-save`, `write-comment`, `write-submit` and `write
   - comments: `CreateComment` with `postId` (top level) or `parentId` (a reply), `UpdateComment` with `commentId`, and `DeleteComment` with `pk` (not `input`);
   - posts: `CreateSubredditPost` with `subredditName`, `title`, `discussionType: COMMENT`, `isNsfw`, `isSpoiler`, `isSendReplies`, `isCommercialCommunication` and a `correlationId` UUID; `DeletePost` with `pk`;
   - polls: `PollVote` with `postId`, `optionId` (reply root `updatePostPollVoteState`, with the poll's counts and `selectedOptionId`).
-- **Comment and post bodies are sent as `content.richText`**, a rich-text JSON document, not markdown. Apollo sends markdown (`text`), so Houston needs either a markdown-to-richtext conversion or another content field the mutation accepts; still open.
+- **Comment and post bodies are sent as `content.richText`**, a rich-text JSON document, not markdown. Apollo sends markdown (`text`), so Houston needs a markdown-to-richtext conversion (decided: a converter; see `spec/richtext.md` and `spec/endpoints/comment.md`).
 - `CreateComment` and `CreateSubredditPost` return the new comment or post in full (`commentInfo`, `post`), enough to render Apollo's legacy reply without another read.
 - **Apollo's submit failed on the alt:** its `/api/submit` on www (cookie and modhash) returned `{"json": {"errors": [["BAD_CAPTCHA", …, "captcha"]]}}`, while the app's `CreateSubredditPost` succeeded. The user's main account (the one with no rate-limit headers) submits fine from Apollo, so the captcha depends on the account (likely age, karma or standing), not on the route alone. Apollo's other writes all worked on www (cookie and `X-Modhash`); their `expected/api-<endpoint>.json` files are Apollo's replies. Vote, save, unsave and del reply `{}`; comment and editusertext reply with old-reddit HTML in `json.data.things[].data` (`content`, `contentHTML`, plus `contentText`, `id`, `parent`, `link`). Their rate-limit headers count against a 600 budget (the website's), not the 100 of cookie `.json` reads.
 - **The desktop-web token can write.** The replays (`tools/refresh/scenarios/write-*.json`, run 5 s apart on the alt) got `ok: true` for every vote, save, unsave, comment, edit, delete, submit and post delete, with the same reply shapes as the app. The submit went through on the alt, the account whose cookie `/api/submit` gets `BAD_CAPTCHA`. The poll vote replied `ok: false` with `Can't vote twice on a poll` (an `OperationError`; the alt had already voted), a business error rather than an auth one.

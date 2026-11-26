@@ -18,7 +18,7 @@ Apollo's form for a text post (`write-submit/ios-2026.46.0-2026-11-24/meta.json`
 | `isCommercialCommunication` | `false` |
 | `correlationId` | a new UUID |
 
-Only text posts (`kind=self`) have been captured (`write-submit/*`, `write-markdown/*`). Link, image, video, gallery and poll posts, and post flair, need their inputs captured: decline them until then. Decline text posts too until the markdown converter exists.
+Decision: link, image, video, gallery and poll posts aren't built until their inputs are captured. Only text posts (`kind=self`) have been captured (`write-submit/*`, `write-markdown/*`). Link, image, video, gallery and poll posts, and post flair, need their inputs captured: decline them until then. Decline text posts too until the markdown converter exists.
 
 ## Reply
 

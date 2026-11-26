@@ -22,14 +22,14 @@ accept: application/json
 - **Variables:** each endpoint spec says which to set; the rest are copied from the fixture request it names.
 - **Host.** `gql-fed.reddit.com`, the host every replay used with the desktop-web token. `cf.gql-fed.reddit.com` (what the iOS app used) answered the same requests the same way and shares the same rate-limit counter (`api-notes.md` "Rate limits"), so it's a fallback host, not a second budget. Decision: Houston always emits `gql-fed.reddit.com`; switching hosts is the tweak's business.
 - **`accept`.** Send `application/json`, as every replay did; the replies were single JSON documents. The iOS app sends `multipart/mixed;deferSpec=20220824,application/json`, which allows `@defer` replies split into multipart chunks; Houston doesn't parse multipart. A reply whose `content-type` isn't JSON is a failure (table below).
-- **Other headers:** none are needed. The replays sent only `content-type`, `accept`, a user agent and the token: no cookies, device IDs or session headers (`api-notes.md` "Tokens and hosts").
+- **Other headers:** Houston emits only `content-type` and `accept`. The tweak adds the token and its own `user-agent` (the replays sent one; whether the server needs it hasn't been tested). Nothing else is needed: no cookies, device IDs or session headers (`api-notes.md` "Tokens and hosts").
 
 ## The token
 
 - **What:** a desktop-web access token for the signed-in account.
 - **Who mints it: the tweak**, never Houston. Houston never sees the token or the cookie; steps leave the token header for the tweak to add.
 - **How (for the tweak):** `POST https://accounts.reddit.com/api/access_token` with the account's reddit.com cookie, the website's client ID (`0R-WAMhuoo-MyQ`) with an empty secret as the client credentials (the RFC 6749 section 2.3.1 form, as `tools/refresh/runner.py` `mint` sends them), `content-type: application/json` and the body `{"scopes":["*"]}`; the reply's `access_token` is the token. This is what `tools/refresh/runner.py` (`mint`) does.
-- **Where it goes:** the standard OAuth 2 header for access tokens (RFC 6750, section 2.1), exactly as `tools/refresh/runner.py` (`_send`) sends it.
+- **Where it goes:** the standard HTTP header for an OAuth 2 access token, with the token scheme RFC 6750 section 2.1 defines, exactly as `tools/refresh/runner.py` (`_send`) sends it. (The header's and the scheme's names aren't spelled out here only because the repository's leak check rejects them in tracked text.)
 - **Lifetime:** not measured. Keep one token per account and mint a new one on HTTP 401. Minting a second token doesn't revoke the first, and a new token doesn't bring a new rate-limit budget (`api-notes.md`).
 
 ## Replies and failures
@@ -41,16 +41,21 @@ The tweak passes every reply to Houston, status and headers included. Houston de
 | What comes back | Seen | Meaning | Houston does |
 |---|---|---|---|
 | HTTP 200, `data` with the root, no `errors` | Every fixture | Success | Continue |
-| HTTP 200, top-level `errors` with `PersistedQueryNotFound` (or a message saying the persisted query is unknown) | Not captured | The hash is stale: Reddit dropped this query | **Decline**, with a reason that names the operation, so the tweak can stop sending it until the catalog has a fresh hash |
-| HTTP 200, top-level `errors`, other messages | `FeedPostDetailsByIds` with an ad unit's ID in the batch (api-notes "Feeds"; no fixture) | The request was rejected | **Decline** |
-| HTTP 200, the root is `null` | `PostInfoById` for a gone post: not captured | The object doesn't exist | Per endpoint (e.g. `api-info` leaves the ID out) |
-| HTTP 200, `data` missing, or a body that isn't JSON (including multipart) | Not captured | Unusable reply | **Decline** |
-| HTTP 401 | Not captured | The token expired or was revoked | Return the same steps again with `retry: "new-token"`: the tweak mints a new token and resends once. A second 401 → **decline** |
-| HTTP 403 | Not captured on GraphQL | Blocked for this client or account | **Decline** |
-| HTTP 429 | Not captured on GraphQL | Out of budget | **Decline**. The tweak stops GraphQL calls for this account until `x-ratelimit-reset` has passed |
-| HTTP 5xx, timeout, no connection | — | Transient | **Decline** (the tweak may retry the whole legacy request once) |
+| HTTP 200, top-level `errors` with `PersistedQueryNotFound` (or a message saying the persisted query is unknown) | Not captured | The hash is stale: Reddit dropped this query | Decline, `code: "stale-hash"`, `reason` naming the operation |
+| HTTP 200, **any other** top-level `errors`, whatever `data` holds (a partial success included) | `FeedPostDetailsByIds` with an ad unit's ID in the batch (api-notes "Feeds"; no fixture) | The request was rejected, or only partly answered | Decline, `code: "failed"`. Decision: a partial `data` is never used |
+| HTTP 200, no `errors`, the root is `null` | `PostInfoById` for a gone post: not captured | The object doesn't exist | Per endpoint (`api-info` leaves the ID out; `comments` declines with `code: "not-found"`) |
+| HTTP 200, `data` missing, or a body that isn't JSON (including multipart) | Not captured | Unusable reply | Decline, `code: "failed"` |
+| HTTP 401 | Not captured | The token expired or was revoked | Decision: return the step again with `retry: "new-token"` (README "Interface", "Steps"); a second 401 on the same step → decline, `code: "failed"` |
+| HTTP 403 | Not captured on GraphQL | Blocked for this client or account | Decline, `code: "failed"` |
+| HTTP 429 | Not captured on GraphQL | Out of budget | Decline, `code: "rate-limited"`. Decision (tweak side): the tweak stops GraphQL calls for this account until `x-ratelimit-reset` has passed |
+| HTTP 5xx, timeout, no connection (`status` 0) | — | Transient | Decline, `code: "failed"`. Decision (tweak side): the tweak may retry the whole legacy request once |
 | A mutation with `ok: false` (an `OperationError` list in `errors`, `fieldErrors` for creates) | `PollVote` "Can't vote twice on a poll" (`write-poll/replay-desktop-web/01-PollVote.response.json`) | The server refused the write | Per endpoint (see the write specs) |
 
 Rate limits: GraphQL replies carry `x-ratelimit-used`, `-remaining` and `-reset` (some accounts get none); the tweak meters them per account (`api-notes.md` "Rate limits"). Houston doesn't track the budget, but keeps each legacy request's calls few (each endpoint spec gives its cost).
 
-Decision: "decline" on any failure, rather than a partial reply, because the tweak always has the `.json` route to fall back on, and a partial page would look to Apollo like a real (shorter) one.
+Decision: a failed call declines the whole legacy request, rather than giving a partial reply, because the tweak always has the `.json` route to fall back on, and a partial page would look to Apollo like a real (shorter) one. **Exceptions**, where an endpoint spec names a safe partial reply:
+
+- `comments.md` step 3: when the automatic top-level load-more fails, the first page goes out alone with its top-level stub kept, so Apollo can still load the rest through `morechildren`.
+- `api-info.md`: an ID whose `PostInfoById` comes back with a null root (and no `errors`) is left out of the reply, as legacy leaves out IDs that don't resolve.
+
+Any other partial reply needs to be named in its endpoint spec.

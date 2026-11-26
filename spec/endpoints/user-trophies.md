@@ -21,7 +21,7 @@ Each trophy, per Apollo's model ([`apollo-notes.md`](../apollo-notes.md) "Models
 | `name` | `name` |
 | `description` | `description` |
 | `icon_70` | `icon70Url` |
-| `icon_40` | `icon70Url` (GraphQL has one size) |
+| `icon_40` | Decision: `icon70Url` too (GraphQL has one size) |
 | `award_id` | `trophyId` |
 | `url` | `url` |
 

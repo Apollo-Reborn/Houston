@@ -14,12 +14,12 @@ GraphQL node: a `SubredditPost` (also `ProfilePost` and `DeletedSubredditPost`, 
 | `id` | `id` without `t3_` | |
 | `created_utc` | `createdAt` | |
 | `title` | `title` | |
-| `url` | `url` | Equal to legacy in the fixtures except for a few galleries and link posts with tracking parameters; take GraphQL's as is |
+| `url` | `url`, except for a gallery whose first item has an `outboundUrl`: then that `outboundUrl` | Legacy does this for every such gallery: 9 of 9 in the replays and 3 of 3 in the iOS captures (so it isn't a scrubber artefact), e.g. `api-info/replay-desktop-web/expected/api-info.json` `children[6]`, `edge-gallery/*/expected/comments-0000004.json`; legacy's `url_overridden_by_dest` then holds GraphQL's `url` (not read by Apollo). Galleries without an outbound link keep GraphQL's `url` (6 of 6). It decides what Apollo opens on tap. Tests compare host and path, since some link posts carry tracking parameters |
 | `permalink` | `permalink` | |
 | `domain` | `domain` | |
 | `author` | `authorInfo.displayName` | `"[deleted]"` when `authorInfo` is null |
 | `author_flair_text` | `authorFlair.text` | null when `authorFlair` is null |
-| `author_flair_richtext` | `authorFlair.richtext` | Legacy wants the flat list `[{"e":"text","t":…}, {"e":"emoji","a":…,"u":…}]` (the emoji mapping is unverified: the fixtures' GraphQL flair is scrubbed to one text node). GraphQL's post `authorFlair.richtext` is a string holding either that list or a `{"document":[…]}` rich-text document; parse it, and for a document take the `par` element's children. `[]` when there's no flair |
+| `author_flair_richtext` | `authorFlair.richtext` | Legacy wants the flat list `[{"e":"text","t":…}, {"e":"emoji","a":…,"u":…}]`; emoji elements survive on the GraphQL side and every paired flair matches after flattening (e.g. `popular-feed/*/04-FeedPostDetailsByIds.response.json`). GraphQL's post `authorFlair.richtext` is a string holding either that list or a `{"document":[…]}` rich-text document; parse it, and for a document take the `par` element's children. `[]` when `authorFlair` is null or its `richtext` is null (a plain-text flair has `type: "text"` and no richtext; legacy sends `[]` then). Legacy leaves the key out on some objects with no flair; tests treat absent and `[]` as equal |
 | `author_cakeday` | `authorInfo.isCakeDayNow` | Legacy sends it only when true; sending `false` is fine |
 | `subreddit` | `subreddit.name` | `ProfilePost`: see below |
 | `subreddit_id` | `subreddit.id` | |
@@ -58,7 +58,7 @@ GraphQL node: a `SubredditPost` (also `ProfilePost` and `DeletedSubredditPost`, 
 | `media_metadata`, `gallery_data` | see "Gallery" | |
 | `crosspost_parent_list` | `[ <crosspostRoot.post as a t3 data object> ]` when `crosspostRoot.type == "POST"`, else absent | `edge-crosspost`. The parent needs the same fields, rendered with this table |
 | `poll_data` | see "Poll" | |
-| `all_awardings` | `awardings[]`, see "Awards" | `[]` is acceptable: awards no longer exist on Reddit |
+| `all_awardings` | `[]` | Decision (see "Awards") |
 | `view_count`, `num_reports`, `approved_by`, `banned_by`, `banned_at_utc`, `mod_note`, `mod_reason_by`, `mod_reason_title` | default `null` | Moderators: `moderationInfo` (null for everyone else in the fixtures) is where they would come from; not captured as a moderator |
 | `approved`, `removed`, `spam`, `ignore_reports` | default `false` | Same |
 | `user_reports`, `mod_reports` | default `[]` | Same |
@@ -69,13 +69,14 @@ GraphQL node: a `SubredditPost` (also `ProfilePost` and `DeletedSubredditPost`, 
 
 | Post | `selftext` |
 |---|---|
-| Self post with `content` | `content.markdown` |
-| Link, image, video or gallery post | `""` |
-| Poll post (`poll` set) | `(content.markdown ?? "") + "\n\n[View Poll](https://www.reddit.com/poll/<id>)"`, with `<id>` the post ID without `t3_`. GraphQL's `content` is null for a poll post with no text (`edge-poll/replay-desktop-web/*-PostInfoById.response.json`); legacy's `selftext` is exactly that link (`edge-poll/*/expected/comments-0000004.json`) |
+| Any post that isn't a poll and isn't deleted or removed | `content.markdown`, or `""` when `content` is null. This includes image, video and gallery posts with body text: 27 of them pair with legacy in the fixtures (12 image, 8 video, 7 gallery), every one equal, e.g. `api-info/replay-desktop-web/expected/api-info.json` `children[5]` and `children[6]`, `edge-gallery/*/expected/comments-0000004.json`. Link posts have no `content` |
+| Poll post (`poll` set) | `(content.markdown ?? "") + "\n\n[View Poll](https://www.reddit.com/poll/<id>)"`, with `<id>` the post ID without `t3_`. Only a poll **without** text is captured; the text-plus-link form for a poll with text is unverified. GraphQL's `content` is null for a poll post with no text (`edge-poll/replay-desktop-web/*-PostInfoById.response.json`); legacy's `selftext` is exactly that link (`edge-poll/*/expected/comments-0000004.json`) |
 | `DeletedSubredditPost` | `"[deleted]"` |
 | `removedByCategory` set and `content` null | `"[deleted]"` when `removedByCategory` is `DELETED`, else `"[removed]"` |
 
 A null `content` means "deleted or removed" **only** for a `DeletedSubredditPost` or when `removedByCategory` is set; otherwise (a poll, a link post) it means no text.
+
+**Take post fields from `PostInfoById` or `FeedPostDetailsByIds`, not from the `postInfoById` inside a `PostInfoByIdComments` reply.** That one is a partial post node (no `content`, no media): in `edge-crosspost/ios-2026.46.0-2026-11-24`, calls 06 and 07 have no `content` for the post whose `08-PostInfoById` has its text, which legacy shows (`expected/comments-0000023.json`).
 
 ### `ProfilePost`
 
@@ -83,7 +84,7 @@ A post on a user's profile rather than in a subreddit (`user-self/replay-desktop
 
 | Legacy | Source |
 |---|---|
-| `subreddit` | `"u_" + <author name>`, the profile's subreddit name (legacy `u_<name>`) |
+| `subreddit` | `profile.name`, which already holds `u_<name>` (`user-self/replay-desktop-web/03-FeedPostDetailsByIds.response.json` `postsInfoByIds[9].profile.name`) |
 | `subreddit_id` | `profile.id` |
 | `subreddit_type` | `"user"` |
 | `can_mod_post` | `profile.modPermissions != null` |
@@ -101,7 +102,7 @@ Carries only `id`, `title`, `permalink`, `url`, `createdAt`, `editedAt`, `commen
 | `domain` | `""` |
 | `url` | `""` (legacy's; GraphQL's URL is dropped) |
 | `permalink` | `permalink`; when it's null (as in `edge-deleted/ios-2026.46.0-2026-11-24/01-PostInfoByIdComments.response.json`), the path of `url` |
-| `subreddit_type` | the subreddit's type from the store if it's there; else `"public"` (decision; legacy said `"private"` for the test subreddit, which Houston can't know without a call) |
+| `subreddit_type` | the `type` of a stored `SubredditsForNames` entry for that subreddit name (never a call just for this); else `"public"`. Decision; legacy said `"private"` for the test subreddit, so tests skip `subreddit_type` on deleted posts |
 | `removed_by_category`, `distinguished`, `link_flair_*`, `author_flair_*` | `null` (flair lists `[]`) |
 | `over_18`, `spoiler`, `locked`, `stickied`, `archived`, `saved`, `hidden` and every other flag | `false` |
 | `score` | `0`, `ups` `0` (legacy kept the real score and the viewer's vote, which GraphQL doesn't return) |
@@ -117,11 +118,16 @@ Carries only `id`, `title`, `permalink`, `url`, `createdAt`, `editedAt`, `commen
 | `thumbnail.url` set | that URL. GraphQL's has more query parameters than legacy's (`?width=140&height=140&auto=…` against `?width=140`); tests compare host and path only |
 | no thumbnail, `isNsfw` | `"nsfw"` |
 | no thumbnail, `isSpoiler` | `"spoiler"` |
-| no thumbnail, `removedByCategory` set, or a `DeletedSubredditPost` | `"default"` (`api-info-deleted-removed-video/replay-desktop-web`: both the deleted and the removed self post) |
+| no thumbnail, a `DeletedSubredditPost` | `"default"` |
 | no thumbnail, `isSelfPost` | `"self"` |
 | otherwise | `"default"` |
 
-From 200 posts paired across the fixtures; one image post had a thumbnail URL where legacy said `"default"`, which is harmless.
+**Legacy isn't consistent for two cases, so tests skip `thumbnail` there:**
+
+- **NSFW self posts:** `"nsfw"` in 5 pairings (`edge-nsfw/*`, `subreddit-feed/*`, `api-info/ios-2026.46.0-2026-11-24`) and `"self"` in 3 (`api-info/replay-desktop-web` `children[0]`, 2 in `user-self/replay-desktop-web`). Decision: `"nsfw"` (it comes first in the table).
+- **Removed self posts** (`removedByCategory` set): `"default"` 3 times and `"self"` 3 times; the same removed post is `"self"` in the iOS capture and `"default"` in the replay (`api-info-deleted-removed-video`). Decision: no special row, so `"self"`.
+
+Open question: the account's NSFW preference may have changed between the captures and the replays (`user-self`'s legacy `about.json` now says `over_18: true`), which would explain both. Nothing records it.
 
 ### Media
 
@@ -149,8 +155,8 @@ From 200 posts paired across the fixtures; one image post had a thumbnail URL wh
 
 | Legacy | Source |
 |---|---|
-| `hls_url` | `streaming.hlsUrl`. GraphQL's is a signed `cf.v.redd.it/…/HLSPlaylist.m3u8?f=…&a=<expiry>,<sig>` URL, legacy's a plain `v.redd.it/…/HLSPlaylist.m3u8`; the signature expires, so a stored post must not outlive it (the 30 s post lifetime is well inside) |
-| `fallback_url` | `packagedMedia.muxedMp4s.recommended.url`, else the largest `playbackMp4s.permutations[].source.url`. Legacy's is a `DASH_<height>.mp4` URL on `v.redd.it`; GraphQL's is a `packaged-media.redd.it` URL, and with the web token `muxedMp4s.recommended` can be null. Whether Apollo derives anything (an audio URL, say) from the `DASH_<n>` form hasn't been checked ([`apollo-notes.md`](apollo-notes.md) "Not checked"); test video playback in the simulator |
+| `hls_url` | Decision: the directory of `streaming.scrubberMediaUrl` + `/HLSPlaylist.m3u8` (`https://v.redd.it/<id>/HLSPlaylist.m3u8`). That's legacy's URL in all 43 paired videos, and it isn't signed. `streaming.hlsUrl` is a signed `cf.v.redd.it/…/HLSPlaylist.m3u8?f=…&a=<expiry>,<sig>` URL that expires; use it only when `scrubberMediaUrl` is missing |
+| `fallback_url` | `packagedMedia.muxedMp4s.recommended.url`, else the largest `playbackMp4s.permutations[].source.url`. Legacy's is a `v.redd.it/<id>/CMAF_<n>.mp4` (39 of 43 pairings) or `DASH_<n>.mp4` (4) URL, with `<n>` usually the smaller of width and height but not always (3 videos fit no rule), so it can't be built from the scrubber URL's base reliably; decision: keep the packaged-media URL. GraphQL's is a `packaged-media.redd.it` URL, and with the web token `muxedMp4s.recommended` can be null. Whether Apollo derives anything (an audio URL, say) from the `CMAF_<n>`/`DASH_<n>` form hasn't been checked ([`apollo-notes.md`](apollo-notes.md) "Not checked"); test video playback in the simulator |
 | `scrubber_media_url` | `streaming.scrubberMediaUrl` |
 | `width`, `height` | `streaming.dimensions` |
 | `duration` | `streaming.duration` |
@@ -160,15 +166,32 @@ From 200 posts paired across the fixtures; one image post had a thumbnail URL wh
 
 ### Gallery
 
-`edge-gallery`. Legacy `gallery_data.items[]` = `{media_id: item.media.id, caption: item.caption, outbound_url: item.outboundUrl, id: Int(item.id)}` in order. `media_metadata[<media.id>]` = `{status: "valid", e: "Image" (or "AnimatedImage"), m: item.media.mimetype, s: {u, x, y}, p: [{u, x, y}…], id}`, with `s` from `media.url`/`width`/`height` and `p` from the sized renditions in ascending width. Apollo reads `media_metadata` itself for each item's `x`, `y`, `u` and `mp4`.
+`edge-gallery`. Legacy `gallery_data.items[]` = `{media_id: item.media.id, id: Int(item.id), caption: item.caption, outbound_url: item.outboundUrl}` in order, with `caption` and `outbound_url` **absent when null** (legacy leaves them out in 27 of 35 items across `api-info`, `edge-gallery`, `following-feed`, `subreddit-feed` and `user-self`).
+
+`media_metadata[<media.id>]` = `{status: "valid", e: "Image", m: item.media.mimetype, s: {u, x, y}, p: [{u, x, y}…], id}`, with `s` from `media.url`/`width`/`height` and `p` from the sized renditions in ascending width. Legacy's `s.u` is a `preview.redd.it/…?width=<w>&format=png&auto=webp` URL where GraphQL's `media.url` is the `i.redd.it` original; both load, and tests compare `x` and `y` only for `s`. An animated gallery item hasn't been captured; it would follow the inline `AnimatedImage` shape below (unverified for galleries). Apollo reads `media_metadata` itself for each item's `x`, `y`, `u` and `mp4`.
+
+### Inline media in self text
+
+Captured: `subreddit-feed/replay-desktop-web` (`expected/r-testsubreddit-best.json` `children[14]`) and `subreddit-feed/ios-2026.46.0-2026-11-24` (`expected/r-testsubreddit-best-2.json` `children[2]`): a self post with a GIF in its body. GraphQL's `content.markdown` is `![img](<media id>)` and `content.richtextMedia` has one `AnimatedImageAsset`; legacy has `selftext` `*Processing img <media id>...*` and a top-level `media_metadata`:
+
+| `media_metadata[<id>]` | Source (`richtextMedia[]` entry) |
+|---|---|
+| `status` | `"valid"` for `status: VALID` |
+| `e` | `"AnimatedImage"` for an `AnimatedImageAsset`, `"Image"` for an image asset (not captured) |
+| `m` | `mimetype` |
+| `s` | `{x: width, y: height, gif: url, mp4: mp4Url}` for an animated asset; `{x, y, u: url}` for an image |
+| `p` | the sized renditions (`small`, `medium`, …) in ascending width, as `{x, y, u}` |
+| `id` | `id` |
+
+Decision: `selftext` keeps GraphQL's `![img](<id>)`, not legacy's "Processing img" placeholder, which looks like a server-side leftover. How Apollo renders either form, and whether it uses `media_metadata` for inline images, hasn't been checked ([`apollo-notes.md`](apollo-notes.md) "Not checked"). The same rule applies to comments.
 
 ### Poll
 
-`edge-poll`. `poll_data` = `{options: [{id, text, vote_count}], total_vote_count: poll.totalVoteCount, user_selection: poll.selectedOptionId, voting_end_timestamp: milliseconds(poll.votingEndsAt)}`. Each option's `vote_count` is **absent** (not `null`) until the user has voted or the poll has ended, as in legacy (`edge-poll/*/expected/comments-0000004.json`). `total_vote_count` is `0` when `totalVoteCount` is null.
+`edge-poll`. `poll_data` = `{options: [{id, text, vote_count}], total_vote_count: poll.totalVoteCount, user_selection: poll.selectedOptionId, voting_end_timestamp: milliseconds(poll.votingEndsAt)}`. Each option's `vote_count` is **absent exactly when GraphQL's `voteCount` is null**, and `voteCount` otherwise (`api-info/*`, `edge-poll/*`, `subreddit-feed/*`; the ended poll in `subreddit-feed/*` has `voteCount: 0` and legacy `vote_count: 0`). `total_vote_count` is `0` when `totalVoteCount` is null.
 
 ### Awards
 
-`awardings[]` → `all_awardings[]`: `{id: award.id, name: award.name, count: total, icon_url: award.icon_128.url, icon_width: 128, resized_icons: [{url, width, height}] from icon_16…icon_96}`. Optional: `[]` loses nothing current.
+Decision: always `[]` (and `gilded: 0` on comments). No fixture has a non-empty `awardings`, and awards no longer exist on Reddit. If they're ever wanted, the unverified mapping would be `awardings[]` → `all_awardings[]`: `{id: award.id, name: award.name, count: total, icon_url: award.icon_128.url, icon_width: 128, resized_icons: [{url, width, height}] from icon_16…icon_96}`. Optional: `[]` loses nothing current.
 
 ## Comment (`t1`)
 
@@ -182,10 +205,10 @@ GraphQL node: a `Comment` (or `DeletedComment`) from `PostInfoByIdComments.postI
 | `author` | `authorInfo.displayName` | `DeletedRedditor` has `displayName: "[deleted]"`; null `authorInfo` (removed) → `"[deleted]"` |
 | `author_fullname` | `authorInfo.id` | Absent when `authorInfo` is null or its `id` is `t2_0` (`DeletedRedditor`) |
 | `author_flair_text` | `authorFlair.text` | |
-| `author_flair_richtext` | `authorFlair.richtext` | A `{"document":[…]}` string on comments; flatten as for posts. `[]` without flair. Unverified for emoji: the fixtures' GraphQL flair is scrubbed to plain text while legacy keeps the emoji elements |
+| `author_flair_richtext` | `authorFlair.richtext` | A `{"document":[…]}` string on comments; flatten as for posts, emoji included (verified on all 613 paired comments). `[]` when `authorFlair` or its `richtext` is null; tests treat absent and `[]` as equal |
 | `author_cakeday` | `authorInfo.isCakeDayNow` | |
 | `body` | `content.markdown` | `"[deleted]"` / `"[removed]"` for a kept tombstone |
-| `depth` | from the tree walk ([`comments.md`](endpoints/comments.md)) | Not in Apollo's comment model ([`apollo-notes.md`](apollo-notes.md) "Models"), but legacy sends it and `morechildren` replies need it to place comments; send it in threads and `morechildren`, leave it out elsewhere |
+| `depth` | derived from the parent chain ([`morechildren.md`](endpoints/morechildren.md) "Reply") | Not in Apollo's comment model ([`apollo-notes.md`](apollo-notes.md) "Models"); Apollo places comments by `parent_id`. Legacy sends it in threads and `morechildren` replies, so Houston copies it there for fidelity and leaves it out elsewhere |
 | `body_html` | `null` | |
 | `score` | `score` | `ups = score`, `downs: 0` |
 | `score_hidden` | `isScoreHidden` | |
@@ -196,23 +219,41 @@ GraphQL node: a `Comment` (or `DeletedComment`) from `PostInfoByIdComments.postI
 | `archived` | `isArchived` | |
 | `distinguished` | `distinguishedAs`, lowercased | |
 | `edited` | `editedAt` | |
-| `send_replies` | `commentPrivateInfo.isSendRepliesEnabled` | Only on your own comments; default `true` |
+| `send_replies` | `commentPrivateInfo.isSendRepliesEnabled` | Only on your own comments; default `true`. As for posts, legacy has the real setting for other people's comments; tests skip it for comments that aren't the viewer's (`isOwnComment` false) |
 | `collapsed_reason_code` | `initiallyCollapsedReason` | Equal in the fixtures (`DELETED`, `LOW_SCORE`), except `MOD_REMOVED`, which legacy reports as `DELETED`; map it to `"DELETED"` |
-| `gilded` | `awardings[].total` summed | `0` is acceptable |
-| `all_awardings` | as for posts | |
+| `gilded` | `0` | Decision (see "Awards") |
+| `all_awardings` | `[]` | Decision (see "Awards") |
 | `parent_id` | the tree entry's `parentId`, or `parent.id` in `UserComments`; the post's fullname at depth 0 | |
 | `link_id` | the post's fullname (`postInfoById.id`, or `postInfo.id` in `UserComments`) | |
 | `link_title` | `postInfo.title` | Read in user and inbox listings; absent in threads |
 | `link_author` | the post's `authorInfo.displayName` | Only where the post is at hand; else absent |
 | `subreddit`, `subreddit_id` | the post's `subreddit.name`, `.id` | |
 | `replies` | a `Listing` of child `t1`s and `more` stubs, or `""` when there are none | Built from the flat `trees` list (see [`comments.md`](endpoints/comments.md)) |
-| `media_metadata` | from `content.richtextMedia` | Images and GIFs in comments. Not captured: no fixture has a non-empty `richtextMedia`. Decision until one does: absent |
+| `media_metadata` | from `content.richtextMedia`, as for posts ("Inline media in self text") | Captured on posts only; no comment with inline media is in the fixtures. Absent when `richtextMedia` is empty |
 | `removed`, `spam`, `approved`, `ignore_reports` | default `false` | Moderator data, as for posts |
 | `approved_by`, `banned_by`, `banned_at_utc`, `mod_note`, `mod_reason_by`, `mod_reason_title` | default `null` | |
 | `user_reports`, `mod_reports` | default `[]` | |
 | `contentText`, `contentHTML`, `link`, `parent` | only in `/api/comment` and `editusertext` replies, which carry nothing else | See [`comment.md`](endpoints/comment.md) |
 
-## `more` stub
+### `DeletedComment`
+
+Carries only `id`, `isRemoved`, `removedByCategory`, `isAdminTakedown`, `moderationInfo` and the collapse fields (`edge-video/ios-2026.46.0-2026-11-24/03-PostInfoByIdComments.response.json`, four of them). When one is kept (it has replies), render it with these values; legacy's are in `edge-video/ios-2026.46.0-2026-11-24/expected/comments-000004.json`:
+
+| Legacy | Value |
+|---|---|
+| `author`, `body` | `"[deleted]"`, no `author_fullname` |
+| `created_utc` | Decision: the post's `createdAt` (GraphQL has none; legacy had the real time, so tests skip it) |
+| `score`, `ups` | Decision: `0` (legacy kept the real score; tests skip it). `downs: 0` |
+| `likes` | `null` |
+| `collapsed_reason_code` | `initiallyCollapsedReason` (`DELETED` there) |
+| `edited` | `false` |
+| `distinguished`, `removed_by_category` | `null` |
+| `score_hidden`, `saved`, `stickied`, `locked`, `archived` and every other flag | `false` |
+| `send_replies` | `true` |
+| `gilded` | `0` |
+| `parent_id`, `link_id`, `subreddit`, `subreddit_id`, `depth`, `replies` | as for any comment |
+
+
 
 Legacy `{"kind": "more", "data": {count, name, id, parent_id, depth, children}}`. Apollo reads `count`, `name`, `parent_id` and `children` (not `depth`: it works out depth from the tree) and sends `name` and `children` back unchanged in `/api/morechildren` (one stub per request) ([`apollo-notes.md`](apollo-notes.md) "Comment trees"). Houston renders one stub per `MoreComments` tree entry:
 
@@ -224,10 +265,10 @@ Legacy `{"kind": "more", "data": {count, name, id, parent_id, depth, children}}`
 | `name` | `t1_` + a synthetic key, `hz-<key>` (see [`morechildren.md`](endpoints/morechildren.md)); `id` the same without `t1_` |
 | `children` | `[ "hz-<key>" ]`: one synthetic ID. Apollo only joins and sends it back |
 
-**Deep-thread stubs.** Legacy shows comments down to depth 9; below that it has only a "continue this thread" stub at depth 10: `count: 0`, `children: []`, `id: "_"`, `name: "t1__"`, `parent_id` = the depth-9 comment (`edge-video/*/expected/comments-000004.json`, four of them, and no comment or other stub deeper than 9 in any `expected/` file). Apollo opens the parent comment's own thread for it instead of calling `morechildren` ([`apollo-notes.md`](apollo-notes.md) "Comment trees"). Rule, by **absolute** depth (after a `morechildren` reply's depths are shifted, [`morechildren.md`](endpoints/morechildren.md)):
+**Deep-thread stubs.** Legacy shows comments down to depth 9; below that it has only a "continue this thread" stub at depth 10: `count: 0`, `children: []`, `id: "_"`, `name: "t1__"`, `parent_id` = the depth-9 comment (`edge-video/*/expected/comments-000004.json`, four of them, and no comment or other stub deeper than 9 in any `expected/` file). Apollo shows "Continue thread…" for any stub with `count: 0` and, on a tap, opens the thread of the comment in its `parent_id` instead of calling `morechildren`; only `count` and `parent_id` are read on that path ([`apollo-notes.md`](apollo-notes.md) "Comment trees"). Every deep stub Houston renders, including one it folds deeper comments into, has `count: 0`. Rule, by **absolute** depth (after a `morechildren` reply's depths are shifted, [`morechildren.md`](endpoints/morechildren.md)):
 
 - A `MoreComments` entry at absolute depth 10 or more renders as this deep stub, whatever its cursor: `deep_comment:t1_<id>` (the usual form, e.g. `post-detail/replay-desktop-web/03` and `edge-video/replay-desktop-web/03`) or a `commenttree:…::10:d1:…` cursor (as in the top-level load-more `post-detail/replay-desktop-web/06`).
-- A comment at absolute depth 10 or more (a reply-chain load-more returns depths relative to the stub, so they can reach 13) isn't rendered; its depth-9 ancestor gets one deep stub instead, however many such comments it has.
+- A comment at absolute depth 10 or more isn't rendered (a reply-chain load-more from a deep stub can reach past 9; no fixture shows one yet, since the deepest `morechildren` reply captured reaches depth 10 only with a stub); its depth-9 ancestor gets one deep stub instead, however many such comments it has.
 - The deep stub's `parent_id` is the depth-9 comment (the entry's `parentId`, which a `deep_comment:` cursor also names). It gets no store entry: Apollo never sends it back.
 
 ## Subreddit (`t5`)

@@ -19,7 +19,7 @@ An empty first page with `hasNextPage: false` is a real answer (no active subscr
 
 ## Calls
 
-`FollowingFeed` with `sort: BEST` and an empty `filterPosts`, `after`/`distance: 3` on later pages (copy the rest from `following-feed/replay-desktop-web/01-FollowingFeed.request.json`), then `FeedPostDetailsByIds`. Reply root `homeV3.elements`.
+`FollowingFeed` with `sort: BEST` and an empty `filterPosts`, `after` on later pages (no `distance`: [`subreddit-listing.md`](subreddit-listing.md) "Calls") (copy the rest from `following-feed/replay-desktop-web/01-FollowingFeed.request.json`), then `FeedPostDetailsByIds`. Reply root `homeV3.elements`.
 
 Paging and post selection: the feed page algorithm in [`subreddit-listing.md`](subreddit-listing.md).
 

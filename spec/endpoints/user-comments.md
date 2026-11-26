@@ -19,7 +19,7 @@ A `Listing` of `t1`, `after` = the last comment's fullname (or `null` at the end
 |---|---|
 | `link_id` | `postInfo.id` |
 | `link_title` | `postInfo.title` |
-| `subreddit`, `subreddit_id` | `postInfo.subreddit.name`, `.id` |
+| `subreddit`, `subreddit_id` | `postInfo.subreddit.name`, `.id`. When `postInfo` is a `DeletedSubredditPost` (it then has only `id`, `isNsfw` and `title`; `user-self/replay-desktop-web/04-UserComments.response.json`), `subreddit` comes from the comment's `permalink` (`/r/<sub>/comments/…`) and `subreddit_id` from a stored `SubredditsForNames` entry, else absent. Legacy still has both there (`expected/user-houston_test_user-comments.json`); tests skip `subreddit_id` for it |
 | `parent_id` | `parent.id`, or `postInfo.id` when `parent` is null (a top-level comment) |
 | `over_18` | `postInfo.isNsfw` |
 | `replies` | `""` |

@@ -12,7 +12,7 @@ Votes on a post. Apollo's form (`write-vote/ios-2026.46.0-2026-11-24/meta.json`)
 
 On `ok: true`: `{}`, as legacy (`write-vote/ios-2026.46.0-2026-11-24/expected/api-vote*.json`). On `ok: false`: decline, so the tweak retries on `.json` and Apollo sees a legacy error if that fails too. A vote is idempotent (it sets a state rather than toggling), so the retry is safe even if the mutation had applied. Don't update the store on `ok: false`. `errors[].code` was `null` in the only captured failure; it isn't used.
 
-Store: set the post's `voteState` and adjust its `score` by the difference, so a re-render within the store lifetime shows the vote.
+Decision: on `ok: true`, set the stored post's `voteState` and adjust its `score` by the difference (new vote − old vote), so a re-render within the store lifetime shows the vote. A post that isn't in the store is left alone.
 
 ## Fixtures
 

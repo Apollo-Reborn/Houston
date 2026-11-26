@@ -6,15 +6,15 @@ Comments are where GraphQL saves the least: a desktop-web token gets only 25 com
 
 ## Request
 
-`GET /comments/<post>.json?sort=<sort>&limit=<n>&raw_json=1` (the replay sent Apollo's `api_type=json&limit=100&raw_json=1&sort=best`, `post-detail/replay-desktop-web/meta.json`). With a comment: `/comments/<post>/_/<comment>.json?context=3`.
+`GET /comments/<post>.json?sort=<sort>&limit=<n>&raw_json=1`. Decisions: no `sort` → `CONFIDENCE`; `limit` is ignored, since page sizes are free in comment trees too (the first page holds what the two calls return, about 214 comments with the web token). (the replay sent Apollo's `api_type=json&limit=100&raw_json=1&sort=best`, `post-detail/replay-desktop-web/meta.json`). With a comment: `/comments/<post>/_/<comment>.json?context=3`.
 
 ## Calls
 
 1. `PostInfoById` (`id: t3_<post>`) for the post, unless it's in the store. If `postInfoById` is null (the post is gone; not captured), decline. The app sends it alongside the comment call; it's independent.
 2. `PostInfoByIdComments` with `id: t3_<post>`, `count: 200`, `maxDepth: 10`, `isTruncatedFetch: false`, `sort` from the table below. Copy the other variables from `post-detail/replay-desktop-web/03-PostInfoByIdComments.request.json`. Leave out the app's truncated preview fetch (`isTruncatedFetch: true`, `truncate: 8`): it isn't needed.
-3. **One automatic top-level load-more**: if the reply ends with a `MoreComments` entry at depth 0 with `count > 0`, call `PostInfoByIdComments` again with `after` = that entry's `more.cursor` and the same `sort`, and splice its comments in place of the stub (see [`morechildren.md`](morechildren.md) for depth and parents). With the web token the first call returned 25 comments and this one 189 (`post-detail/replay-desktop-web`, calls 03 and 06). Don't follow any further stubs automatically. If this call fails ([`transport.md`](../transport.md)), reply with the first page alone and keep the stub, which Apollo can load later through `morechildren`.
+3. **One automatic top-level load-more**: if the reply ends with a `MoreComments` entry at depth 0 with `count > 0`, call `PostInfoByIdComments` again with `after` = that entry's `more.cursor` and the same `sort`, and splice its comments in place of the stub (see [`morechildren.md`](morechildren.md) for depth and parents). With the web token the first call returned 25 comments and this one 189 (`post-detail/replay-desktop-web`, calls 03 and 06). Don't follow any further stubs automatically. The load-more reply usually ends with its own depth-0 stub (`post-detail/replay-desktop-web/06` does); it becomes the thread's trailing top-level stub, which Apollo loads through `morechildren` when the user reaches the bottom. If this call fails ([`transport.md`](../transport.md)), reply with the first page alone and keep the stub, which Apollo can load later through `morechildren`.
 
-For a single thread, step 2 adds `focusedCommentContext: {commentId: "t1_<comment>"}` and `numParents: <context>` (3 in every capture: `edge-deleted-comment/*`, `edge-removed-comment/*`), and step 3 is skipped.
+For a single thread, step 2 adds `focusedCommentContext: {commentId: "t1_<comment>"}` and `numParents: <context>` (decision: `numParents` = the request's `context`, default 3 when it's absent; 3 is the only value captured, in `edge-deleted-comment/*` and `edge-removed-comment/*`), and step 3 is skipped.
 
 | Legacy `sort` | GraphQL `sort` | Seen |
 |---|---|---|
@@ -52,7 +52,9 @@ Legacy's stub order matches: in `post-detail/*/expected/comments-0000004.json` t
 
 With `focusedCommentContext`, GraphQL doesn't return only the focused thread. In `edge-deleted-comment/replay-desktop-web` and `edge-removed-comment/replay-desktop-web` (the focused comment is top-level, with no replies) the reply held the focused comment **and two other top-level comments**, all at depth 0 with `parentId: null`. Legacy's `context=3` read returns only the focused comment's ancestors (up to `context` of them), the focused comment and its subtree. So the renderer:
 
-- keeps the focused comment (matched by ID) and its subtree. **Decline** when the focused comment isn't in `trees`, or when it's a reply (its entry has a non-null `parentId`): how GraphQL returns the ancestors of a reply hasn't been captured, so Houston doesn't guess them;
+- keeps the focused comment (matched by ID) and its subtree. **Decline** when the focused comment isn't in `trees` (`code: "not-found"`), or when it's a reply (its entry has a non-null `parentId`; `code: "unsupported"`);
+
+  **Decision: focused reads of a reply stay on `.json` until one is captured.** How GraphQL returns a focused reply and its ancestors (with `numParents` > 0) hasn't been captured, so Houston doesn't guess. This covers two of Apollo's paths: a link to a reply, and "Continue thread…", which always opens a depth-9 comment's thread ([`apollo-notes.md`](../apollo-notes.md) "Comment trees"). Both work today through `.json`. The capture is listed in `fixtures/SCENARIOS.md` ("Still to capture") as a prerequisite before this part and the inbox are built;
 - drops every other entry;
 - then applies the tombstone rule, except to the focused comment itself: a reply-less deleted or removed focused comment is **kept**, rendered as the `[deleted]` or `[removed]` placeholder. Legacy returned an empty comment listing here (`expected/comments-0000004-_-0000000000006.json` in both scenarios); Houston departs from it on purpose (README "Deleted and removed content"), so tests for these two fixtures expect the post plus a listing holding the one placeholder comment, not the legacy file's empty listing.
 
@@ -65,6 +67,9 @@ With `focusedCommentContext`, GraphQL doesn't return only the focused thread. In
 | `edge-*/*` | One post of each kind with its comments; `expected/comments-0000004.json` |
 | `edge-edited` | Edited post and comment (`editedAt`) |
 | `edge-deleted-comment`, `edge-removed-comment` | Focused reads of tombstones; `expected/comments-0000004-_-0000000000006.json` (replay only) |
+| `edge-stickied/replay-desktop-web` | A stickied post; replay only (no iOS capture) |
+
+Two scenarios name their expected file with a 6-digit post ID (`edge-video/*/expected/comments-000004.json`, `edge-stickied/*`), because IDs are numbered per import; test globs should match `comments-*.json`.
 
 ## Test notes
 

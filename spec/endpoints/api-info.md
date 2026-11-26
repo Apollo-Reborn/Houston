@@ -4,7 +4,7 @@ Posts by fullname. The first endpoint to build: one GraphQL call, a plain listin
 
 ## Request
 
-`GET /api/info.json?id=t3_a,t3_b,…` (Apollo also sends `raw_json=1`). The `ios-…` legacy replies in `api-info/` and `api-info-deleted-removed-video/` were fetched without `raw_json=1`, so their text is HTML-escaped (their `meta.json` marks this with `"raw_json": false`). Compare text fields against the `replay-desktop-web` replies. Every captured request asked for posts only. A request containing other kinds (`t1_`, `t5_`) isn't covered by this spec: Houston declines it and the tweak falls back to `.json`.
+`GET /api/info.json?id=t3_a,t3_b,…` (Apollo also sends `raw_json=1`). Decisions for odd input: duplicate IDs are fetched once and rendered once, at their first position; an empty or missing `id` → reply with an empty listing; more than 100 IDs → decline (`unsupported`); an ID is plain only in lowercase base 36 (`t3_[0-9a-z]+`). The `ios-…` legacy replies in `api-info/` and `api-info-deleted-removed-video/` were fetched without `raw_json=1`, so their text is HTML-escaped (their `meta.json` marks this with `"raw_json": false`). Compare text fields against the `replay-desktop-web` replies. Every captured request asked for posts only. A request containing other kinds (`t1_`, `t5_`) isn't covered by this spec: Houston declines it and the tweak falls back to `.json`.
 
 ## Calls
 
@@ -14,7 +14,7 @@ Posts by fullname. The first endpoint to build: one GraphQL call, a plain listin
    The reply's order is always the request's, whichever IDs came from the store and whichever from the call.
 3. Only plain `t3_` IDs (base 36 after the prefix) may go in. A batch holding an ad's `t3_<id>-<uuid>` failed while capturing (api-notes "Feeds"; observed, no fixture). Apollo never sends such IDs to `/api/info.json`, so any other ID means decline, not filter.
 
-`PostInfoById` returns the same post node one at a time and may stand in for a batch of one; the app used it per post when opening each (`api-info/*` calls 04–12, `api-info-deleted-removed-video/*`). It is also how a deleted post comes back (`DeletedSubredditPost`); whether `FeedPostDetailsByIds` returns deleted posts or leaves them out hasn't been captured, so when a requested ID is missing from a batch reply, fetch it with `PostInfoById` before deciding it's gone: at most 5 such calls per request (decision), and an ID whose `postInfoById` comes back null is left out of the reply.
+`PostInfoById` (variables copied from `api-info/replay-desktop-web/02-PostInfoById.request.json`, changing only `id`) returns the same post node one at a time and may stand in for a batch of one; the app used it per post when opening each (`api-info/*` calls 04–12, `api-info-deleted-removed-video/*`). It is also how a deleted post comes back (`DeletedSubredditPost`); whether `FeedPostDetailsByIds` returns deleted posts or leaves them out hasn't been captured, so when a requested ID is missing from a batch reply, fetch it with `PostInfoById` before deciding it's gone: at most 5 such calls per request (decision), and an ID whose `postInfoById` comes back null is left out of the reply.
 
 Request variables: copy the captured request (`api-info/ios-2026.46.0-2026-11-24/01-FeedPostDetailsByIds.request.json`) and change only `ids`.
 
@@ -23,6 +23,8 @@ Request variables: copy the captured request (`api-info/ios-2026.46.0-2026-11-24
 ```json
 {"kind": "Listing", "data": {"after": null, "before": null, "dist": <n>, "modhash": "", "geo_filter": "", "children": [{"kind": "t3", "data": {…}}, …]}}
 ```
+
+`dist` is the number of children (decision; Apollo doesn't read it).
 
 - One child per requested ID that exists, **in request order** (legacy keeps it: `api-info/ios-2026.46.0-2026-11-24` asked in a different order from the GraphQL calls and `expected/api-info.json` follows the request).
 - IDs that don't resolve are left out, not returned as errors.
@@ -44,4 +46,4 @@ The 10 posts in `api-info` cover self, image, link, gallery, NSFW and flaired po
 - The two iOS-source `expected/api-info.json` files were fetched without `raw_json=1`, so their text fields are HTML-escaped (`&gt;`, `&lt;`); Apollo always sends `raw_json=1`. Compare text fields against the `replay-desktop-web` files only.
 
 - Compare only the fields in [`things.md`](../things.md) "Post". Scores, comment counts and upvote ratios move between the GraphQL call and the legacy call; compare them loosely.
-- `url` differs for a few posts (tracking parameters, gallery URLs); compare as "both present".
+- `url`: galleries follow the outbound-link rule in [`things.md`](../things.md) "Post"; compare host and path, since some link posts carry tracking parameters.
