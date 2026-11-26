@@ -4,7 +4,7 @@
     "content-type": "application/json",
     "x-ratelimit-used": "10",
     "x-ratelimit-remaining": "740.0",
-    "x-ratelimit-reset": "75"
+    "x-ratelimit-reset": "69"
   },
   "body": {
     "data": {
@@ -59,7 +59,7 @@
             "authorCommunityBadge": null,
             "authorFlair": {
               "__typename": "AuthorFlair",
-              "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+              "richtext": "[{\"e\":\"text\",\"t\":\"Placeholder flair\"}]",
               "template": {
                 "__typename": "FlairTemplate",
                 "allowableContent": "ALL",
@@ -68,7 +68,7 @@
                 "isEditable": false,
                 "isModOnly": true,
                 "maxEmojis": 1,
-                "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                "richtext": "[{\"e\":\"text\",\"t\":\"Placeholder flair\"}]",
                 "text": "Placeholder flair",
                 "textColor": "LIGHT",
                 "type": "richtext"
@@ -259,7 +259,7 @@
             "moderationInfo": null,
             "outboundLink": {
               "__typename": "OutboundLink",
-              "expiresAt": "2026-11-24T07:08:44.627040+0000",
+              "expiresAt": "2026-11-26T06:28:50.212393+0000",
               "url": "https://i.redd.it/houstonmedia0008.png"
             },
             "permalink": "/r/ApolloReborn/comments/000000h/placeholder_title/",
@@ -274,7 +274,7 @@
               "viewCountTotals": null
             },
             "removedByCategory": null,
-            "score": 324,
+            "score": 325,
             "subreddit": {
               "__typename": "Subreddit",
               "activeCount": 0,
@@ -391,7 +391,7 @@
                 "primaryColor": "#8400FF"
               },
               "submitText": "",
-              "subscribersCount": 8454,
+              "subscribersCount": 8465,
               "suggestedCommentSort": null,
               "tippingStatus": null,
               "title": "Placeholder title",
@@ -416,7 +416,7 @@
             "tombstone": null,
             "translatedLanguage": null,
             "trend": null,
-            "upvoteRatio": 0.9879518072289156,
+            "upvoteRatio": 0.987987987987988,
             "url": "https://i.redd.it/houstonmedia0008.png",
             "voteState": "NONE"
           },
@@ -558,7 +558,7 @@
         "moderationInfo": null,
         "outboundLink": {
           "__typename": "OutboundLink",
-          "expiresAt": "2026-11-24T07:08:44.600522+0000",
+          "expiresAt": "2026-11-26T06:28:50.185662+0000",
           "url": "https://i.redd.it/houstonmedia0008.png"
         },
         "permalink": "/r/apolloapp/comments/000000c/placeholder_title/",
@@ -686,7 +686,7 @@
             "primaryColor": null
           },
           "submitText": "",
-          "subscribersCount": 736070,
+          "subscribersCount": 736084,
           "suggestedCommentSort": null,
           "tippingStatus": null,
           "title": "Placeholder title",
@@ -717,7 +717,7 @@
       }
     },
     "extensions": {
-      "traceID": "8d336a713aef45825bf420feebfffb74"
+      "traceID": "e349bef5a45e09a860aa8727f6312fb1"
     }
   }
 }

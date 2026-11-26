@@ -2,9 +2,9 @@
   "status": 200,
   "headers": {
     "content-type": "application/json",
-    "x-ratelimit-used": "7",
-    "x-ratelimit-remaining": "743.0",
-    "x-ratelimit-reset": "85"
+    "x-ratelimit-used": "1",
+    "x-ratelimit-remaining": "749.0",
+    "x-ratelimit-reset": "596"
   },
   "body": {
     "data": {
@@ -64,8 +64,8 @@
           },
           "communityStats": {
             "__typename": "SubredditStats",
-            "weeklyActiveUsersCount": 1793071,
-            "weeklyContributionsCount": 23059
+            "weeklyActiveUsersCount": 1799479,
+            "weeklyContributionsCount": 21630
           },
           "communityStatus": null,
           "createdAt": "2013-05-15T05:25:28.584000+0000",
@@ -83,7 +83,7 @@
               "version": "4"
             }
           ],
-          "id": "t5_000004",
+          "id": "t5_000008",
           "interstitialWarningMessage": null,
           "isChatPostCreationAllowed": false,
           "isChatPostFeatureEnabled": false,
@@ -105,7 +105,7 @@
             "isChatEnabled": false,
             "isPostEnabled": false
           },
-          "isSubscribed": false,
+          "isSubscribed": true,
           "isThumbnailsEnabled": true,
           "isUserBanned": false,
           "manuallyExposedFeatureVariants": [
@@ -133,7 +133,7 @@
           ],
           "modPermissions": null,
           "name": "oddlysatisfying",
-          "notificationLevel": null,
+          "notificationLevel": "LOW",
           "path": "/r/oddlysatisfying/",
           "postFlairSettings": {
             "__typename": "PostFlairSettings",
@@ -165,7 +165,7 @@
             "primaryColor": "#00A6A5"
           },
           "submitText": "Placeholder text.",
-          "subscribersCount": 12784790.0,
+          "subscribersCount": 12787227.0,
           "suggestedCommentSort": null,
           "tippingStatus": null,
           "title": "Placeholder title",
@@ -186,7 +186,7 @@
       ]
     },
     "extensions": {
-      "traceID": "c4b6069524380507391585e27a2258e1"
+      "traceID": "19a181a59e895ee0737faf87cf505086"
     }
   }
 }

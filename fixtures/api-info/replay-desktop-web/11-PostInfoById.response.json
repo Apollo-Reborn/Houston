@@ -4,7 +4,7 @@
     "content-type": "application/json",
     "x-ratelimit-used": "11",
     "x-ratelimit-remaining": "739.0",
-    "x-ratelimit-reset": "73"
+    "x-ratelimit-reset": "68"
   },
   "body": {
     "data": {
@@ -51,7 +51,7 @@
         "authorOnlyInfo": null,
         "automatedFeedback": null,
         "awardings": [],
-        "commentCount": 0,
+        "commentCount": 1,
         "content": null,
         "createdAt": "2026-11-24T04:44:04.543000+0000",
         "crosspostCount": null,
@@ -60,7 +60,7 @@
         "devvit": null,
         "discussionType": "COMMENT",
         "distinguishedAs": null,
-        "domain": "self.houston_test_alt",
+        "domain": "self.TestSubreddit",
         "editedAt": null,
         "flair": null,
         "gallery": null,
@@ -97,7 +97,7 @@
         "moderationInfo": null,
         "outboundLink": {
           "__typename": "OutboundLink",
-          "expiresAt": "2026-11-24T07:08:46.109523+0000",
+          "expiresAt": "2026-11-26T06:28:51.761896+0000",
           "url": "https://www.reddit.com/r/TestSubreddit/comments/000000d/poll/"
         },
         "permalink": "/r/TestSubreddit/comments/000000d/poll/",
@@ -106,31 +106,31 @@
           "options": [
             {
               "__typename": "PostPollOption",
-              "activeCommunityMemberCount": null,
+              "activeCommunityMemberCount": 0,
               "id": "00000001",
               "imageUrl": null,
               "text": "Option 1",
-              "voteCount": null
+              "voteCount": 1
             },
             {
               "__typename": "PostPollOption",
-              "activeCommunityMemberCount": null,
+              "activeCommunityMemberCount": 0,
               "id": "00000002",
               "imageUrl": null,
               "text": "Second option",
-              "voteCount": null
+              "voteCount": 0
             },
             {
               "__typename": "PostPollOption",
-              "activeCommunityMemberCount": null,
+              "activeCommunityMemberCount": 0,
               "id": "00000003",
               "imageUrl": null,
               "text": "Option three",
-              "voteCount": null
+              "voteCount": 0
             }
           ],
-          "selectedOptionId": null,
-          "totalVoteCount": 0,
+          "selectedOptionId": "00000001",
+          "totalVoteCount": 1,
           "votingEndsAt": "2026-11-27T04:44:04.568000+0000"
         },
         "postEventInfo": null,
@@ -275,7 +275,7 @@
           "subscribersCount": 2,
           "suggestedCommentSort": null,
           "tippingStatus": null,
-          "title": "houston_test_alt",
+          "title": "TestSubreddit",
           "type": "PRIVATE",
           "yearInReviewSettings": {
             "__typename": "YearInReviewSettings",
@@ -295,7 +295,7 @@
       }
     },
     "extensions": {
-      "traceID": "29142770ccb349595911b24773f83040"
+      "traceID": "0e6f911d55542f99e104bb5245e091bc"
     }
   }
 }

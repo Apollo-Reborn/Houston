@@ -2,9 +2,9 @@
   "status": 200,
   "headers": {
     "content-type": "application/json",
-    "x-ratelimit-used": "8",
-    "x-ratelimit-remaining": "742.0",
-    "x-ratelimit-reset": "84"
+    "x-ratelimit-used": "2",
+    "x-ratelimit-remaining": "748.0",
+    "x-ratelimit-reset": "595"
   },
   "body": {
     "data": {
@@ -237,23 +237,23 @@
             {
               "__typename": "SubredditRulesWidget",
               "display": "compact",
-              "id": "widget_rules-000004"
+              "id": "widget_rules-000008"
             },
             {
               "__typename": "IdCardWidget",
               "currentlyViewingText": "",
-              "id": "widget_id-card-000004",
+              "id": "widget_id-card-000008",
               "subscribersText": ""
             },
             {
               "__typename": "ModeratorWidget",
-              "id": "widget_moderators-000004",
+              "id": "widget_moderators-000008",
               "moderators": [
                 {
                   "__typename": "SubredditMember",
                   "flair": {
                     "__typename": "AuthorFlair",
-                    "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                    "richtext": "[{\"e\":\"text\",\"t\":\"Placeholder flair\"}]",
                     "template": {
                       "__typename": "FlairTemplate",
                       "allowableContent": "ALL",
@@ -290,7 +290,7 @@
                   "__typename": "SubredditMember",
                   "flair": {
                     "__typename": "AuthorFlair",
-                    "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                    "richtext": "[{\"e\":\"text\",\"t\":\"Placeholder flair\"}]",
                     "template": {
                       "__typename": "FlairTemplate",
                       "allowableContent": "ALL",
@@ -345,7 +345,7 @@
                   "__typename": "SubredditMember",
                   "flair": {
                     "__typename": "AuthorFlair",
-                    "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                    "richtext": "[{\"e\":\"text\",\"t\":\"Placeholder flair\"}]",
                     "template": {
                       "__typename": "FlairTemplate",
                       "allowableContent": "ALL",
@@ -494,7 +494,7 @@
       }
     },
     "extensions": {
-      "traceID": "79f5c8a1414247003a6a053f8dbdb0ca"
+      "traceID": "e515ec46928d76d1a0a1557afe4887b9"
     }
   }
 }

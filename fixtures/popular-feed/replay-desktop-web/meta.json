@@ -3,7 +3,7 @@
     "client": "replay",
     "version": "desktop-web"
   },
-  "date": "2026-11-24",
+  "date": "2026-11-26",
   "account_type": "api-key-free-ratelimited",
   "hosts": [
     "gql-fed.reddit.com",
@@ -43,9 +43,9 @@
       "status": 200,
       "headers": {
         "content-type": "application/json; charset=UTF-8",
-        "x-ratelimit-used": "4",
-        "x-ratelimit-remaining": "96.0",
-        "x-ratelimit-reset": "91"
+        "x-ratelimit-used": "10",
+        "x-ratelimit-remaining": "90.0",
+        "x-ratelimit-reset": "23"
       }
     },
     {
@@ -55,14 +55,14 @@
         "method": "GET",
         "host": "oauth.reddit.com",
         "path": "/r/popular/hot.json",
-        "query": "raw_json=1&limit=25&after=t3_000003k"
+        "query": "raw_json=1&limit=25&after=t3_000003t"
       },
       "status": 200,
       "headers": {
         "content-type": "application/json; charset=UTF-8",
-        "x-ratelimit-used": "6",
-        "x-ratelimit-remaining": "94.0",
-        "x-ratelimit-reset": "88"
+        "x-ratelimit-used": "12",
+        "x-ratelimit-remaining": "88.0",
+        "x-ratelimit-reset": "20"
       }
     }
   ]

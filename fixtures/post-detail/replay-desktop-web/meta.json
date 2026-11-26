@@ -3,7 +3,7 @@
     "client": "replay",
     "version": "desktop-web"
   },
-  "date": "2026-11-24",
+  "date": "2026-11-26",
   "account_type": "api-key-free-ratelimited",
   "hosts": [
     "gql-fed.reddit.com",
@@ -54,9 +54,9 @@
       "status": 200,
       "headers": {
         "content-type": "application/json; charset=UTF-8",
-        "x-ratelimit-used": "1",
-        "x-ratelimit-remaining": "99.0",
-        "x-ratelimit-reset": "345"
+        "x-ratelimit-used": "13",
+        "x-ratelimit-remaining": "87.0",
+        "x-ratelimit-reset": "7"
       }
     },
     {
@@ -71,9 +71,9 @@
       "status": 200,
       "headers": {
         "content-type": "application/json; charset=UTF-8",
-        "x-ratelimit-used": "2",
-        "x-ratelimit-remaining": "98.0",
-        "x-ratelimit-reset": "344"
+        "x-ratelimit-used": "14",
+        "x-ratelimit-remaining": "86.0",
+        "x-ratelimit-reset": "6"
       }
     },
     {
@@ -83,14 +83,14 @@
         "method": "GET",
         "host": "oauth.reddit.com",
         "path": "/api/morechildren.json",
-        "query": "api_type=json&children=00000000000bo&id=t1_00000000000bo&limit_children=0&link_id=t3_0000004&raw_json=1&sort=best"
+        "query": "api_type=json&children=00000000000bs&id=t1_00000000000bs&limit_children=0&link_id=t3_0000004&raw_json=1&sort=best"
       },
       "status": 200,
       "headers": {
         "content-type": "application/json; charset=UTF-8",
-        "x-ratelimit-used": "4",
-        "x-ratelimit-remaining": "96.0",
-        "x-ratelimit-reset": "340"
+        "x-ratelimit-used": "16",
+        "x-ratelimit-remaining": "84.0",
+        "x-ratelimit-reset": "3"
       }
     },
     {
@@ -100,14 +100,14 @@
         "method": "GET",
         "host": "oauth.reddit.com",
         "path": "/api/morechildren.json",
-        "query": "api_type=json&children=000000000009g,000000000009j,00000000000ch,000000000009n,000000000009q,00000000000ar,00000000000a3,00000000000b0,000000000009y,000000000009t,00000000000a6,00000000000au,00000000000aa,00000000000ad,000000000009v,00000000000a0,00000000000af,00000000000b7,00000000000ax,00000000000b4,00000000000ci,00000000000al,00000000000aj,00000000000ap,00000000000cj,00000000000bb,00000000000ck,00000000000bd,00000000000cl,00000000000cm,00000000000bf,00000000000bj,00000000000b9&id=t1_000000000009g&limit_children=0&link_id=t3_0000004&raw_json=1&sort=best"
+        "query": "api_type=json&children=000000000009i,000000000009l,00000000000cl,000000000009p,000000000009s,00000000000au,00000000000a5,00000000000b3,00000000000a0,000000000009v,00000000000a8,00000000000ax,00000000000ac,00000000000af,000000000009x,00000000000a2,00000000000ah,00000000000ba,00000000000b0,00000000000b7,00000000000cm,00000000000ao,00000000000am,00000000000as,00000000000cn,00000000000be,00000000000co,00000000000bg,00000000000cp,00000000000cq,00000000000bj,00000000000bn,00000000000bc&id=t1_000000000009i&limit_children=0&link_id=t3_0000004&raw_json=1&sort=best"
       },
       "status": 200,
       "headers": {
         "content-type": "application/json; charset=UTF-8",
-        "x-ratelimit-used": "6",
-        "x-ratelimit-remaining": "94.0",
-        "x-ratelimit-reset": "337"
+        "x-ratelimit-used": "18",
+        "x-ratelimit-remaining": "82.0",
+        "x-ratelimit-reset": "0"
       }
     }
   ]

@@ -86,7 +86,9 @@
         "x-ratelimit-used": "94",
         "x-ratelimit-remaining": "6.0",
         "x-ratelimit-reset": "220"
-      }
+      },
+      "note": "Requested without raw_json=1, so text fields in the expected reply are HTML-escaped (&amp;, &lt;, &gt;) as Reddit returns them by default. Compare text with escaping applied, or use the replay-desktop-web reply (raw_json=1) for unescaped text.",
+      "raw_json": false
     }
   ]
 }

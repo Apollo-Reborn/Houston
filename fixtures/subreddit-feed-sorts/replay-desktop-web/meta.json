@@ -3,7 +3,7 @@
     "client": "replay",
     "version": "desktop-web"
   },
-  "date": "2026-11-24",
+  "date": "2026-11-26",
   "account_type": "api-key-free-ratelimited",
   "hosts": [
     "gql-fed.reddit.com",
@@ -74,9 +74,9 @@
       "status": 200,
       "headers": {
         "content-type": "application/json; charset=UTF-8",
-        "x-ratelimit-used": "4",
-        "x-ratelimit-remaining": "96.0",
-        "x-ratelimit-reset": "69"
+        "x-ratelimit-used": "2",
+        "x-ratelimit-remaining": "98.0",
+        "x-ratelimit-reset": "580"
       }
     },
     {
@@ -86,14 +86,14 @@
         "method": "GET",
         "host": "oauth.reddit.com",
         "path": "/r/oddlysatisfying/hot.json",
-        "query": "api_type=json&limit=25&raw_json=1&after=t3_000001w"
+        "query": "api_type=json&limit=25&raw_json=1&after=t3_000001t"
       },
       "status": 200,
       "headers": {
         "content-type": "application/json; charset=UTF-8",
-        "x-ratelimit-used": "6",
-        "x-ratelimit-remaining": "94.0",
-        "x-ratelimit-reset": "66"
+        "x-ratelimit-used": "4",
+        "x-ratelimit-remaining": "96.0",
+        "x-ratelimit-reset": "577"
       }
     },
     {
@@ -108,9 +108,9 @@
       "status": 200,
       "headers": {
         "content-type": "application/json; charset=UTF-8",
-        "x-ratelimit-used": "8",
-        "x-ratelimit-remaining": "92.0",
-        "x-ratelimit-reset": "63"
+        "x-ratelimit-used": "6",
+        "x-ratelimit-remaining": "94.0",
+        "x-ratelimit-reset": "574"
       }
     },
     {
@@ -125,9 +125,9 @@
       "status": 200,
       "headers": {
         "content-type": "application/json; charset=UTF-8",
-        "x-ratelimit-used": "9",
-        "x-ratelimit-remaining": "91.0",
-        "x-ratelimit-reset": "61"
+        "x-ratelimit-used": "7",
+        "x-ratelimit-remaining": "93.0",
+        "x-ratelimit-reset": "572"
       }
     },
     {
@@ -142,9 +142,9 @@
       "status": 200,
       "headers": {
         "content-type": "application/json; charset=UTF-8",
-        "x-ratelimit-used": "10",
-        "x-ratelimit-remaining": "90.0",
-        "x-ratelimit-reset": "60"
+        "x-ratelimit-used": "8",
+        "x-ratelimit-remaining": "92.0",
+        "x-ratelimit-reset": "571"
       }
     }
   ]

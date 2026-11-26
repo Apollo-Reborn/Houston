@@ -4,7 +4,7 @@
     "content-type": "application/json",
     "x-ratelimit-used": "5",
     "x-ratelimit-remaining": "745.0",
-    "x-ratelimit-reset": "82"
+    "x-ratelimit-reset": "77"
   },
   "body": {
     "data": {
@@ -56,7 +56,7 @@
           "__typename": "Content",
           "markdown": "A place for members of r/TestSubreddit to chat with each other\n\ntest",
           "preview": "A place for members of r/TestSubreddit to chat with each other test",
-          "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"t\":\"A place for members of \"},{\"e\":\"r/\",\"l\":false,\"t\":\"houston_test_alt\"},{\"e\":\"text\",\"t\":\" to chat with each other\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"text\",\"t\":\"test\"}],\"e\":\"par\"}]}",
+          "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"t\":\"A place for members of \"},{\"e\":\"r/\",\"l\":false,\"t\":\"TestSubreddit\"},{\"e\":\"text\",\"t\":\" to chat with each other\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"text\",\"t\":\"test\"}],\"e\":\"par\"}]}",
           "richtextMedia": [],
           "translationInfo": {
             "__typename": "TranslationInfo",
@@ -71,7 +71,7 @@
         "devvit": null,
         "discussionType": "CHAT",
         "distinguishedAs": null,
-        "domain": "self.houston_test_alt",
+        "domain": "self.TestSubreddit",
         "editedAt": "2026-09-20T21:11:08.420000+0000",
         "flair": null,
         "gallery": null,
@@ -108,7 +108,7 @@
         "moderationInfo": null,
         "outboundLink": {
           "__typename": "OutboundLink",
-          "expiresAt": "2026-11-24T07:08:37.083712+0000",
+          "expiresAt": "2026-11-26T06:28:42.645896+0000",
           "url": "https://www.reddit.com/r/TestSubreddit/comments/000007/rtestsubreddit_lounge/"
         },
         "permalink": "/r/TestSubreddit/comments/000007/rtestsubreddit_lounge/",
@@ -255,7 +255,7 @@
           "subscribersCount": 2,
           "suggestedCommentSort": null,
           "tippingStatus": null,
-          "title": "houston_test_alt",
+          "title": "TestSubreddit",
           "type": "PRIVATE",
           "yearInReviewSettings": {
             "__typename": "YearInReviewSettings",
@@ -275,7 +275,7 @@
       }
     },
     "extensions": {
-      "traceID": "ea83a52e925f86357ddfebab44d2b167"
+      "traceID": "e8767917336b47714872a149a79f4336"
     }
   }
 }

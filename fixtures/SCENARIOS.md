@@ -114,7 +114,7 @@ Keep: the same operations as `subreddit-feed`. Leave out the `PostInfoByIdCommen
 Captured: `subreddit-feed-sorts/ios-2026.46.0-2026-11-24` (Reddit app only; the replay fetches Apollo's legacy replies). What it showed:
 - `sort` is `BEST`, `HOT`, `NEW` or `TOP`; Top's range is a separate `time` variable (`ALL`, `WEEK`, …). Switching to Top first fires a call with no `time`, then one with the range.
 - Page 2 adds `after` (the base64 fullname cursor) and `distance: 3`.
-- Ad units' feed IDs look like `t3_<id>-<uuid>`. `FeedPostDetailsByIds` rejects a batch that contains one, so only plain post IDs go in.
+- Ad units have a plain `t3_<id>` `groupId`, but their base64 unit `id` decodes to `t3_<id>-<uuid>`, and their first cell is an `AdMetadataCell`. A `FeedPostDetailsByIds` batch containing an ID of the `-<uuid>` form was rejected while capturing (observed, not kept as a fixture), so only plain post IDs go in.
 
 ### home-feed, following-feed, popular-feed
 

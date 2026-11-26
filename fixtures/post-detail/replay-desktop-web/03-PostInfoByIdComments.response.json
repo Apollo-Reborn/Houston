@@ -2,9 +2,9 @@
   "status": 200,
   "headers": {
     "content-type": "application/json",
-    "x-ratelimit-used": "3",
-    "x-ratelimit-remaining": "747.0",
-    "x-ratelimit-reset": "351"
+    "x-ratelimit-used": "30",
+    "x-ratelimit-remaining": "720.0",
+    "x-ratelimit-reset": "13"
   },
   "body": {
     "data": {
@@ -16,7 +16,7 @@
           "adEligibility": {
             "__typename": "PostAdEligibility",
             "adEligibility": "ELIGIBLE",
-            "expiresAt": "2026-11-24T19:29:08.565000+0000"
+            "expiresAt": "2026-11-26T05:44:46.380000+0000"
           },
           "appliedSort": "CONFIDENCE",
           "pageInfo": {
@@ -39,7 +39,7 @@
                 "authorCommunityBadge": null,
                 "authorFlair": {
                   "__typename": "AuthorFlair",
-                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtext": "[{\"e\":\"text\",\"t\":\"Placeholder flair\"}]",
                   "template": {
                     "__typename": "FlairTemplate",
                     "id": "cec85476-5d70-11f1-acad-3acebfd84340"
@@ -125,7 +125,7 @@
               "more": {
                 "__typename": "MoreComments",
                 "count": 1,
-                "cursor": "commenttree:0000001l,::1:d1:t1_0000000000007"
+                "cursor": "commenttree:0000001m,::1:d1:t1_0000000000007"
               },
               "node": null,
               "parentId": "t1_0000000000007"
@@ -389,7 +389,7 @@
               "more": {
                 "__typename": "MoreComments",
                 "count": 7,
-                "cursor": "commenttree:0000001m,::1:ex:,WSWtcO{V@:(:4v{h'Zl"
+                "cursor": "commenttree:0000001n,::1:ex:,WSWtcO{V@:(:4v{h'Zl"
               },
               "node": null,
               "parentId": "t1_000000000000b"
@@ -409,7 +409,7 @@
                 "authorCommunityBadge": null,
                 "authorFlair": {
                   "__typename": "AuthorFlair",
-                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtext": "[{\"e\":\"text\",\"t\":\"Placeholder flair\"}]",
                   "template": {
                     "__typename": "FlairTemplate",
                     "id": "cec85476-5d70-11f1-acad-3acebfd84340"
@@ -435,9 +435,9 @@
                   "displayName": "user_5",
                   "icon": {
                     "__typename": "MediaSource",
-                    "url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_0.png"
+                    "url": "https://styles.redditmedia.com/houstonmedia0004.jpeg?frame=1&auto=webp&crop=256:256,smart"
                   },
-                  "id": "t2_00000000i",
+                  "id": "t2_00000000j",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -464,7 +464,7 @@
                 "createdAt": "2026-10-25T17:21:11.411000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000000j",
+                "id": "t1_000000000000k",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -480,7 +480,7 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000000j/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000000k/",
                 "removedByCategory": null,
                 "score": 45,
                 "tombstone": null,
@@ -521,7 +521,7 @@
                     "__typename": "MediaSource",
                     "url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_3.png"
                   },
-                  "id": "t2_00000k",
+                  "id": "t2_00000l",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -548,7 +548,7 @@
                 "createdAt": "2026-10-25T22:22:17.179000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000000l",
+                "id": "t1_000000000000m",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -564,13 +564,13 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000000l/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000000m/",
                 "removedByCategory": null,
                 "score": 3,
                 "tombstone": null,
                 "voteState": "NONE"
               },
-              "parentId": "t1_000000000000j"
+              "parentId": "t1_000000000000k"
             },
             {
               "__typename": "CommentTree",
@@ -603,9 +603,9 @@
                   "displayName": "user_7",
                   "icon": {
                     "__typename": "MediaSource",
-                    "url": "https://styles.redditmedia.com/houstonmedia0004.png?frame=1&auto=webp&crop=256:256,smart"
+                    "url": "https://styles.redditmedia.com/houstonmedia0005.png?frame=1&auto=webp&crop=256:256,smart"
                   },
-                  "id": "t2_00000n",
+                  "id": "t2_00000o",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -632,7 +632,7 @@
                 "createdAt": "2026-10-25T22:31:27.915000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000000o",
+                "id": "t1_000000000000p",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -648,13 +648,13 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000000o/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000000p/",
                 "removedByCategory": null,
                 "score": 4,
                 "tombstone": null,
                 "voteState": "NONE"
               },
-              "parentId": "t1_000000000000l"
+              "parentId": "t1_000000000000m"
             },
             {
               "__typename": "CommentTree",
@@ -663,10 +663,10 @@
               "more": {
                 "__typename": "MoreComments",
                 "count": 2,
-                "cursor": "commenttree:0000001n,::3:d1:t1_000000000000o"
+                "cursor": "commenttree:0000001o,::3:d1:t1_000000000000p"
               },
               "node": null,
-              "parentId": "t1_000000000000o"
+              "parentId": "t1_000000000000p"
             },
             {
               "__typename": "CommentTree",
@@ -675,10 +675,10 @@
               "more": {
                 "__typename": "MoreComments",
                 "count": 2,
-                "cursor": "commenttree:0000001o,::1:ex:,WSS2A0)pK"
+                "cursor": "commenttree:0000001p,::1:ex:,WSS2A0)pK"
               },
               "node": null,
-              "parentId": "t1_000000000000j"
+              "parentId": "t1_000000000000k"
             },
             {
               "__typename": "CommentTree",
@@ -713,7 +713,7 @@
                     "__typename": "MediaSource",
                     "url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_2.png"
                   },
-                  "id": "t2_00000r",
+                  "id": "t2_00000s",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -740,7 +740,7 @@
                 "createdAt": "2026-10-25T18:00:40.376000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000000s",
+                "id": "t1_000000000000t",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -756,7 +756,7 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000000s/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000000t/",
                 "removedByCategory": null,
                 "score": 13,
                 "tombstone": null,
@@ -771,10 +771,10 @@
               "more": {
                 "__typename": "MoreComments",
                 "count": 2,
-                "cursor": "commenttree:0000001p,::1:d1:t1_000000000000s"
+                "cursor": "commenttree:0000001q,::1:d1:t1_000000000000t"
               },
               "node": null,
-              "parentId": "t1_000000000000s"
+              "parentId": "t1_000000000000t"
             },
             {
               "__typename": "CommentTree",
@@ -807,9 +807,9 @@
                   "displayName": "user_11",
                   "icon": {
                     "__typename": "MediaSource",
-                    "url": "https://styles.redditmedia.com/houstonmedia0005.png?frame=1&auto=webp&crop=256:256,smart"
+                    "url": "https://styles.redditmedia.com/houstonmedia0006.png?frame=1&auto=webp&crop=256:256,smart"
                   },
-                  "id": "t2_00001r",
+                  "id": "t2_00001s",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -836,7 +836,7 @@
                 "createdAt": "2026-10-25T18:05:56.390000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000001s",
+                "id": "t1_000000000001t",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -852,7 +852,7 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000001s/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000001t/",
                 "removedByCategory": null,
                 "score": 7,
                 "tombstone": null,
@@ -893,7 +893,7 @@
                     "__typename": "MediaSource",
                     "url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_4.png"
                   },
-                  "id": "t2_00001t",
+                  "id": "t2_00001u",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -920,7 +920,7 @@
                 "createdAt": "2026-10-25T17:39:06.237000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000001u",
+                "id": "t1_000000000001v",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -936,7 +936,7 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000001u/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000001v/",
                 "removedByCategory": null,
                 "score": 13,
                 "tombstone": null,
@@ -959,7 +959,7 @@
                 "authorCommunityBadge": null,
                 "authorFlair": {
                   "__typename": "AuthorFlair",
-                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtext": "[{\"e\":\"text\",\"t\":\"Placeholder flair\"}]",
                   "template": {
                     "__typename": "FlairTemplate",
                     "id": "cec85476-5d70-11f1-acad-3acebfd84340"
@@ -985,9 +985,9 @@
                   "displayName": "user_5",
                   "icon": {
                     "__typename": "MediaSource",
-                    "url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_0.png"
+                    "url": "https://styles.redditmedia.com/houstonmedia0004.jpeg?frame=1&auto=webp&crop=256:256,smart"
                   },
-                  "id": "t2_00000000i",
+                  "id": "t2_00000000j",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -1014,7 +1014,7 @@
                 "createdAt": "2026-10-25T17:41:00.743000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000001v",
+                "id": "t1_000000000001w",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -1030,13 +1030,13 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000001v/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000001w/",
                 "removedByCategory": null,
                 "score": 8,
                 "tombstone": null,
                 "voteState": "NONE"
               },
-              "parentId": "t1_000000000001u"
+              "parentId": "t1_000000000001v"
             },
             {
               "__typename": "CommentTree",
@@ -1045,10 +1045,10 @@
               "more": {
                 "__typename": "MoreComments",
                 "count": 5,
-                "cursor": "commenttree:0000001w,::1:ex:,WRyNx|BJH"
+                "cursor": "commenttree:0000001x,::1:ex:,WRyNx|BJH"
               },
               "node": null,
-              "parentId": "t1_000000000001u"
+              "parentId": "t1_000000000001v"
             },
             {
               "__typename": "CommentTree",
@@ -1083,7 +1083,7 @@
                     "__typename": "MediaSource",
                     "url": "[redacted]"
                   },
-                  "id": "t2_00001x",
+                  "id": "t2_00001y",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -1110,7 +1110,7 @@
                 "createdAt": "2026-10-25T18:42:01.253000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000001y",
+                "id": "t1_000000000001z",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -1126,7 +1126,7 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000001y/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000001z/",
                 "removedByCategory": null,
                 "score": 6,
                 "tombstone": null,
@@ -1149,7 +1149,7 @@
                 "authorCommunityBadge": null,
                 "authorFlair": {
                   "__typename": "AuthorFlair",
-                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtext": "[{\"e\":\"text\",\"t\":\"Placeholder flair\"}]",
                   "template": {
                     "__typename": "FlairTemplate",
                     "id": "fc98ec00-6b79-11f1-8c4c-b2711fe0f8fa"
@@ -1177,7 +1177,7 @@
                     "__typename": "MediaSource",
                     "url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_2.png"
                   },
-                  "id": "t2_0000001z",
+                  "id": "t2_00000020",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -1204,7 +1204,7 @@
                 "createdAt": "2026-10-25T20:40:43.891000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_0000000000020",
+                "id": "t1_0000000000021",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -1220,13 +1220,13 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/0000000000020/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/0000000000021/",
                 "removedByCategory": null,
                 "score": 5,
                 "tombstone": null,
                 "voteState": "NONE"
               },
-              "parentId": "t1_000000000001y"
+              "parentId": "t1_000000000001z"
             },
             {
               "__typename": "CommentTree",
@@ -1235,10 +1235,10 @@
               "more": {
                 "__typename": "MoreComments",
                 "count": 1,
-                "cursor": "commenttree:00000021,::1:ex:,WS?JQkzt~"
+                "cursor": "commenttree:00000022,::1:ex:,WS?JQkzt~"
               },
               "node": null,
-              "parentId": "t1_000000000001y"
+              "parentId": "t1_000000000001z"
             },
             {
               "__typename": "CommentTree",
@@ -1257,7 +1257,7 @@
                 "authorInfo": {
                   "__typename": "UnavailableRedditor",
                   "displayName": "user_16",
-                  "id": "t2_000022",
+                  "id": "t2_000023",
                   "isPermanentlySuspended": true
                 },
                 "awardings": [],
@@ -1278,7 +1278,7 @@
                 "createdAt": "2026-10-25T19:05:01.695000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_0000000000023",
+                "id": "t1_0000000000024",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -1294,7 +1294,7 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/0000000000023/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/0000000000024/",
                 "removedByCategory": null,
                 "score": 6,
                 "tombstone": null,
@@ -1309,10 +1309,10 @@
               "more": {
                 "__typename": "MoreComments",
                 "count": 1,
-                "cursor": "commenttree:00000024,::1:d1:t1_0000000000023"
+                "cursor": "commenttree:00000025,::1:d1:t1_0000000000024"
               },
               "node": null,
-              "parentId": "t1_0000000000023"
+              "parentId": "t1_0000000000024"
             },
             {
               "__typename": "CommentTree",
@@ -1345,9 +1345,9 @@
                   "displayName": "user_17",
                   "icon": {
                     "__typename": "MediaSource",
-                    "url": "https://styles.redditmedia.com/houstonmedia0006.jpg?frame=1&auto=webp&crop=256:256,smart"
+                    "url": "https://styles.redditmedia.com/houstonmedia0007.jpg?frame=1&auto=webp&crop=256:256,smart"
                   },
-                  "id": "t2_000026",
+                  "id": "t2_000027",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -1374,7 +1374,7 @@
                 "createdAt": "2026-10-25T21:04:58.354000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_0000000000027",
+                "id": "t1_0000000000028",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -1390,7 +1390,7 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/0000000000027/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/0000000000028/",
                 "removedByCategory": null,
                 "score": 6,
                 "tombstone": null,
@@ -1431,7 +1431,7 @@
                     "__typename": "MediaSource",
                     "url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_3.png"
                   },
-                  "id": "t2_000028",
+                  "id": "t2_000029",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -1458,7 +1458,7 @@
                 "createdAt": "2026-10-26T01:05:08.254000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_0000000000029",
+                "id": "t1_000000000002a",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -1474,13 +1474,13 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/0000000000029/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002a/",
                 "removedByCategory": null,
                 "score": 4,
                 "tombstone": null,
                 "voteState": "NONE"
               },
-              "parentId": "t1_0000000000027"
+              "parentId": "t1_0000000000028"
             },
             {
               "__typename": "CommentTree",
@@ -1497,7 +1497,7 @@
                 "authorCommunityBadge": null,
                 "authorFlair": {
                   "__typename": "AuthorFlair",
-                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtext": "[{\"e\":\"text\",\"t\":\"Placeholder flair\"}]",
                   "template": {
                     "__typename": "FlairTemplate",
                     "id": "fc98ec00-6b79-11f1-8c4c-b2711fe0f8fa"
@@ -1523,9 +1523,9 @@
                   "displayName": "user_19",
                   "icon": {
                     "__typename": "MediaSource",
-                    "url": "https://styles.redditmedia.com/houstonmedia0007.jpg?frame=1&auto=webp&crop=256:256,smart"
+                    "url": "https://styles.redditmedia.com/houstonmedia0008.jpg?frame=1&auto=webp&crop=256:256,smart"
                   },
-                  "id": "t2_00000002b",
+                  "id": "t2_00000002c",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -1552,7 +1552,7 @@
                 "createdAt": "2026-10-26T03:35:20.179000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000002c",
+                "id": "t1_000000000002d",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -1568,13 +1568,13 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002c/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002d/",
                 "removedByCategory": null,
                 "score": 7,
                 "tombstone": null,
                 "voteState": "NONE"
               },
-              "parentId": "t1_0000000000029"
+              "parentId": "t1_000000000002a"
             },
             {
               "__typename": "CommentTree",
@@ -1591,7 +1591,7 @@
                 "authorCommunityBadge": null,
                 "authorFlair": {
                   "__typename": "AuthorFlair",
-                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtext": "[{\"e\":\"text\",\"t\":\"Placeholder flair\"}]",
                   "template": {
                     "__typename": "FlairTemplate",
                     "id": "fc98ec00-6b79-11f1-8c4c-b2711fe0f8fa"
@@ -1619,7 +1619,7 @@
                     "__typename": "MediaSource",
                     "url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_2.png"
                   },
-                  "id": "t2_0000001z",
+                  "id": "t2_00000020",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -1646,7 +1646,7 @@
                 "createdAt": "2026-10-25T17:27:05.725000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000002d",
+                "id": "t1_000000000002e",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -1662,7 +1662,7 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002d/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002e/",
                 "removedByCategory": null,
                 "score": 10,
                 "tombstone": null,
@@ -1685,7 +1685,7 @@
                 "authorCommunityBadge": null,
                 "authorFlair": {
                   "__typename": "AuthorFlair",
-                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtext": "[{\"e\":\"text\",\"t\":\"Placeholder flair\"}]",
                   "template": {
                     "__typename": "FlairTemplate",
                     "id": "cec85476-5d70-11f1-acad-3acebfd84340"
@@ -1711,9 +1711,9 @@
                   "displayName": "user_5",
                   "icon": {
                     "__typename": "MediaSource",
-                    "url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_0.png"
+                    "url": "https://styles.redditmedia.com/houstonmedia0004.jpeg?frame=1&auto=webp&crop=256:256,smart"
                   },
-                  "id": "t2_00000000i",
+                  "id": "t2_00000000j",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -1743,10 +1743,10 @@
                           "height": 180,
                           "width": 216
                         },
-                        "url": "https://external-preview.redd.it/houstonmedia0008.gif?width=216&auto=webp"
+                        "url": "https://external-preview.redd.it/houstonmedia0009.gif?width=216&auto=webp"
                       },
                       "mimetype": "image/gif",
-                      "mp4Url": "https://external-preview.redd.it/houstonmedia0008.gif?width=240&format=mp4",
+                      "mp4Url": "https://external-preview.redd.it/houstonmedia0009.gif?width=240&format=mp4",
                       "obfuscated_large": null,
                       "obfuscated_medium": null,
                       "obfuscated_small": null,
@@ -1760,10 +1760,10 @@
                           "height": 90,
                           "width": 108
                         },
-                        "url": "https://external-preview.redd.it/houstonmedia0008.gif?width=108&auto=webp"
+                        "url": "https://external-preview.redd.it/houstonmedia0009.gif?width=108&auto=webp"
                       },
                       "status": "VALID",
-                      "url": "https://external-preview.redd.it/houstonmedia0008.gif?auto=webp",
+                      "url": "https://external-preview.redd.it/houstonmedia0009.gif?auto=webp",
                       "width": 240,
                       "xlarge": null,
                       "xxlarge": null,
@@ -1779,7 +1779,7 @@
                 "createdAt": "2026-10-25T17:32:22.967000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000002e",
+                "id": "t1_000000000002f",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -1795,13 +1795,13 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002e/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002f/",
                 "removedByCategory": null,
                 "score": 12,
                 "tombstone": null,
                 "voteState": "NONE"
               },
-              "parentId": "t1_000000000002d"
+              "parentId": "t1_000000000002e"
             },
             {
               "__typename": "CommentTree",
@@ -1836,7 +1836,7 @@
                     "__typename": "MediaSource",
                     "url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_4.png"
                   },
-                  "id": "t2_00002f",
+                  "id": "t2_00002g",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -1863,7 +1863,7 @@
                 "createdAt": "2026-10-25T22:44:42.288000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000002g",
+                "id": "t1_000000000002h",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -1879,13 +1879,13 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002g/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002h/",
                 "removedByCategory": null,
                 "score": 3,
                 "tombstone": null,
                 "voteState": "NONE"
               },
-              "parentId": "t1_000000000002e"
+              "parentId": "t1_000000000002f"
             },
             {
               "__typename": "CommentTree",
@@ -1918,9 +1918,9 @@
                   "displayName": "user_21",
                   "icon": {
                     "__typename": "MediaSource",
-                    "url": "https://styles.redditmedia.com/houstonmedia0009.png?frame=1&auto=webp&crop=256:256,smart"
+                    "url": "https://styles.redditmedia.com/houstonmedia0010.png?frame=1&auto=webp&crop=256:256,smart"
                   },
-                  "id": "t2_00002i",
+                  "id": "t2_00002j",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -1947,7 +1947,7 @@
                 "createdAt": "2026-10-25T18:08:34.428000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000002j",
+                "id": "t1_000000000002k",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -1963,7 +1963,7 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002j/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002k/",
                 "removedByCategory": null,
                 "score": 5,
                 "tombstone": null,
@@ -1986,7 +1986,7 @@
                 "authorCommunityBadge": null,
                 "authorFlair": {
                   "__typename": "AuthorFlair",
-                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtext": "[{\"a\":\":apollobot:\",\"e\":\"emoji\",\"u\":\"https://emoji.redditmedia.com/houstonmedia0011\"},{\"e\":\"text\",\"t\":\"Placeholder flair\"}]",
                   "template": {
                     "__typename": "FlairTemplate",
                     "id": "f4c0370c-5d70-11f1-8cf2-c26b797a3c52"
@@ -2012,9 +2012,9 @@
                   "displayName": "user_22",
                   "icon": {
                     "__typename": "MediaSource",
-                    "url": "https://styles.redditmedia.com/houstonmedia0011.png?frame=1&auto=webp&crop=256:256,smart"
+                    "url": "https://styles.redditmedia.com/houstonmedia0012.png?frame=1&auto=webp&crop=256:256,smart"
                   },
-                  "id": "t2_00002l",
+                  "id": "t2_00002m",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -2041,7 +2041,7 @@
                 "createdAt": "2026-10-25T19:07:21.301000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000002m",
+                "id": "t1_000000000002n",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -2057,13 +2057,13 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002m/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002n/",
                 "removedByCategory": null,
                 "score": 3,
                 "tombstone": null,
                 "voteState": "NONE"
               },
-              "parentId": "t1_000000000002j"
+              "parentId": "t1_000000000002k"
             },
             {
               "__typename": "CommentTree",
@@ -2096,9 +2096,9 @@
                   "displayName": "user_23",
                   "icon": {
                     "__typename": "MediaSource",
-                    "url": "https://styles.redditmedia.com/houstonmedia0012.png?frame=1&auto=webp&crop=256:256,smart"
+                    "url": "https://styles.redditmedia.com/houstonmedia0013.png?frame=1&auto=webp&crop=256:256,smart"
                   },
-                  "id": "t2_0000002o",
+                  "id": "t2_0000002p",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -2125,7 +2125,7 @@
                 "createdAt": "2026-10-25T19:47:46.722000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000002p",
+                "id": "t1_000000000002q",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -2141,7 +2141,7 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002p/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002q/",
                 "removedByCategory": null,
                 "score": 4,
                 "tombstone": null,
@@ -2156,10 +2156,10 @@
               "more": {
                 "__typename": "MoreComments",
                 "count": 10,
-                "cursor": "commenttree:0000002q,::1:d1:t1_000000000002p"
+                "cursor": "commenttree:0000002r,::1:d1:t1_000000000002q"
               },
               "node": null,
-              "parentId": "t1_000000000002p"
+              "parentId": "t1_000000000002q"
             },
             {
               "__typename": "CommentTree",
@@ -2194,7 +2194,7 @@
                     "__typename": "MediaSource",
                     "url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_0.png"
                   },
-                  "id": "t2_00002r",
+                  "id": "t2_00002s",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -2221,7 +2221,7 @@
                 "createdAt": "2026-10-26T05:02:19.824000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000002s",
+                "id": "t1_000000000002t",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -2237,7 +2237,7 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002s/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002t/",
                 "removedByCategory": null,
                 "score": 4,
                 "tombstone": null,
@@ -2276,9 +2276,9 @@
                   "displayName": "user_25",
                   "icon": {
                     "__typename": "MediaSource",
-                    "url": "https://styles.redditmedia.com/houstonmedia0013.png?frame=1&auto=webp&crop=256:256,smart"
+                    "url": "https://styles.redditmedia.com/houstonmedia0014.png?frame=1&auto=webp&crop=256:256,smart"
                   },
-                  "id": "t2_00000002u",
+                  "id": "t2_00000002v",
                   "isBlocked": false,
                   "isCakeDayNow": false,
                   "profile": {
@@ -2305,7 +2305,7 @@
                 "createdAt": "2026-10-25T20:26:18.065000+0000",
                 "distinguishedAs": null,
                 "editedAt": null,
-                "id": "t1_000000000002v",
+                "id": "t1_000000000002w",
                 "initiallyCollapsedReason": null,
                 "isAdminTakedown": false,
                 "isArchived": false,
@@ -2321,7 +2321,7 @@
                 "isStickied": false,
                 "isTranslatable": false,
                 "moderationInfo": null,
-                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002v/",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000002w/",
                 "removedByCategory": null,
                 "score": 3,
                 "tombstone": null,
@@ -2336,10 +2336,10 @@
               "more": {
                 "__typename": "MoreComments",
                 "count": 4,
-                "cursor": "commenttree:0000002w,::1:d1:t1_000000000002v"
+                "cursor": "commenttree:0000002x,::1:d1:t1_000000000002w"
               },
               "node": null,
-              "parentId": "t1_000000000002v"
+              "parentId": "t1_000000000002w"
             },
             {
               "__typename": "CommentTree",
@@ -2348,7 +2348,7 @@
               "more": {
                 "__typename": "MoreComments",
                 "count": 210,
-                "cursor": "commenttree:0000002x,::0:ex:,WRu\\H7!cE:-\"~[zU!:\".m+-t\\\"?LT\"o&\"\"fuw1k%3+}E'|\"#9J%U#Q]^r\\g$~gck~U#Q46J6y%N-N$Ut)?6/Hiv(Oh(K/7(RKy#ab~o|)A(\\"
+                "cursor": "commenttree:0000002y,::0:ex:,WRu\\H7!cE:-\"~[zU!:\".m+-t\\\"?LT\"o&\"\"fuw1k%3+}E'|\"#9J%U#Q]^r\\g$~gck~U#Q46J6y%N-N$Ut)?6/Hiv(Oh(K/7(RKy#ab~o|)A(\\"
               },
               "node": null,
               "parentId": null
@@ -2359,7 +2359,7 @@
         "isNsfw": false,
         "subreddit": {
           "__typename": "Subreddit",
-          "id": "t5_00000v",
+          "id": "t5_00000w",
           "isQuarantined": false,
           "name": "ApolloReborn",
           "prefixedName": "r/ApolloReborn",
@@ -2370,7 +2370,7 @@
       }
     },
     "extensions": {
-      "traceID": "c2b641797c572329d2a2d65086d9a935"
+      "traceID": "4025de047274d925f18aeea083b26a10"
     }
   }
 }
