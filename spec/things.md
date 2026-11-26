@@ -76,7 +76,7 @@ GraphQL node: a `SubredditPost` (also `ProfilePost` and `DeletedSubredditPost`, 
 
 A null `content` means "deleted or removed" **only** for a `DeletedSubredditPost` or when `removedByCategory` is set; otherwise (a poll, a link post) it means no text.
 
-**Take post fields from `PostInfoById` or `FeedPostDetailsByIds`, not from the `postInfoById` inside a `PostInfoByIdComments` reply.** That one is a partial post node (no `content`, no media): in `edge-crosspost/ios-2026.46.0-2026-11-24`, calls 06 and 07 have no `content` for the post whose `08-PostInfoById` has its text, which legacy shows (`expected/comments-0000023.json`).
+**Take post fields from `PostInfoById` or `FeedPostDetailsByIds`, not from the `postInfoById` inside a `PostComments` or `PostInfoByIdComments` reply.** That one is a partial post node (no `content`, no media): in `edge-crosspost/ios-2026.46.0-2026-11-24`, calls 06 and 07 have no `content` for the post whose `08-PostInfoById` has its text, which legacy shows (`expected/comments-0000023.json`).
 
 ### `ProfilePost`
 
@@ -195,14 +195,14 @@ Decision: always `[]` (and `gilded: 0` on comments). No fixture has a non-empty 
 
 ## Comment (`t1`)
 
-GraphQL node: a `Comment` (or `DeletedComment`) from `PostInfoByIdComments.postInfoById.commentForest.trees[].node`, `UserComments.redditorInfoByName.comments.edges[].node`, or `CreateComment`/`UpdateComment` replies. Fixtures: `post-detail/*` (`expected/comments-0000004.json`), `edge-edited`, `edge-deleted-comment`, `edge-removed-comment`, `user/*` (`expected/user-*-comments.json`).
+GraphQL node: a `Comment` (or `DeletedComment`) from `PostComments.postInfoById.commentForest.trees[].node` (Android, threads), `PostInfoByIdComments.postInfoById.commentForest.trees[].node` (iOS, inbox lookups), `UserComments.redditorInfoByName.comments.edges[].node`, or `CreateComment`/`UpdateComment` replies. Fixtures: `post-detail-android`, `deep-thread-android` and `edge-android` (`replay-android-web`; every field below checked against legacy on 131 shared edge comments), `post-detail/*` (`expected/comments-0000004.json`), `edge-edited`, `edge-deleted-comment`, `edge-removed-comment`, `user/*` (`expected/user-*-comments.json`).
 
 | Legacy field | Source | Notes |
 |---|---|---|
 | `kind` | `"t1"` | |
 | `id` | `id` without `t1_` | |
 | `created_utc` | `createdAt` | |
-| `author` | `authorInfo.displayName` | `DeletedRedditor` has `displayName: "[deleted]"`; null `authorInfo` (removed) → `"[deleted]"` |
+| `author` | Android: `authorInfo.name`; iOS: `authorInfo.displayName` | Observed: Android's `authorInfo` has `name` and no `displayName` (`android-comments-shape`); its `DeletedRedditor` has `name: "[deleted]"`, `id: "t2_0"`, and `UnavailableRedditor` (suspended) has the real name. Null `authorInfo` (removed) → `"[deleted]"` |
 | `author_fullname` | `authorInfo.id` | Absent when `authorInfo` is null or its `id` is `t2_0` (`DeletedRedditor`) |
 | `author_flair_text` | `authorFlair.text` | |
 | `author_flair_richtext` | `authorFlair.richtext` | A `{"document":[…]}` string on comments; flatten as for posts, emoji included (verified on all 613 paired comments). `[]` when `authorFlair` or its `richtext` is null; tests treat absent and `[]` as equal |
@@ -219,17 +219,18 @@ GraphQL node: a `Comment` (or `DeletedComment`) from `PostInfoByIdComments.postI
 | `archived` | `isArchived` | |
 | `distinguished` | `distinguishedAs`, lowercased | |
 | `edited` | `editedAt` | |
-| `send_replies` | `commentPrivateInfo.isSendRepliesEnabled` | Only on your own comments; default `true`. As for posts, legacy has the real setting for other people's comments; tests skip it for comments that aren't the viewer's (`isOwnComment` false) |
+| `send_replies` | iOS: `commentPrivateInfo.isSendRepliesEnabled`; Android: none, default `true` | Observed: Android's comment node has no `commentPrivateInfo` and no `isOwnComment` (`android-comments-shape`). So on the Android route `send_replies` is `true` even on the viewer's own comments where they turned replies off. **Open question:** whether any `PostComments` include flag brings it back. Tests skip `send_replies` except on the viewer's own comments, recognised by `author` = the request's `username` (README "Interface"); on the Android route they skip it there too until the open question is settled |
 | `collapsed_reason_code` | `initiallyCollapsedReason` | Equal in the fixtures (`DELETED`, `LOW_SCORE`), except `MOD_REMOVED`, which legacy reports as `DELETED`; map it to `"DELETED"` |
 | `gilded` | `0` | Decision (see "Awards") |
 | `all_awardings` | `[]` | Decision (see "Awards") |
 | `parent_id` | the tree entry's `parentId`, or `parent.id` in `UserComments`; the post's fullname at depth 0 | |
 | `link_id` | the post's fullname (`postInfoById.id`, or `postInfo.id` in `UserComments`) | |
 | `link_title` | `postInfo.title` | Read in user and inbox listings; absent in threads |
-| `link_author` | the post's `authorInfo.displayName` | Only where the post is at hand; else absent |
+| `link_author` | the post's `authorInfo.displayName` (`authorInfo.name` from an Android post node) | Only where the post is at hand; else absent |
 | `subreddit`, `subreddit_id` | the post's `subreddit.name`, `.id` | |
 | `replies` | a `Listing` of child `t1`s and `more` stubs, or `""` when there are none | Built from the flat `trees` list (see [`comments.md`](endpoints/comments.md)) |
 | `media_metadata` | from `content.richtextMedia`, as for posts ("Inline media in self text") | Captured on posts only; no comment with inline media is in the fixtures. Absent when `richtextMedia` is empty |
+| (not rendered) | Android's `languageCode`, `content.typeHint` | Extra Android fields, observed in `android-comments-shape`; ignored |
 | `removed`, `spam`, `approved`, `ignore_reports` | default `false` | Moderator data, as for posts |
 | `approved_by`, `banned_by`, `banned_at_utc`, `mod_note`, `mod_reason_by`, `mod_reason_title` | default `null` | |
 | `user_reports`, `mod_reports` | default `[]` | |
@@ -237,15 +238,20 @@ GraphQL node: a `Comment` (or `DeletedComment`) from `PostInfoByIdComments.postI
 
 ### `DeletedComment`
 
-Carries only `id`, `isRemoved`, `removedByCategory`, `isAdminTakedown`, `moderationInfo` and the collapse fields (`edge-video/ios-2026.46.0-2026-11-24/03-PostInfoByIdComments.response.json`, four of them). When one is kept (it has replies), render it with these values; legacy's are in `edge-video/ios-2026.46.0-2026-11-24/expected/comments-000004.json`:
+**Android** (`PostComments`, observed in `android-comments-shape`, `deep-thread-android`, `edge-android`, `big-thread-android`): it carries only `createdAt`, `isInitiallyCollapsed`, `moderationInfo` and `removedByCategory`, and **no `id`**. Recover its ID from the next entry: every returned tombstone had replies, so the next entry is its first child, at depth + 1, and that child's `parentId` is the tombstone's ID. Observed for all 123 tombstones in those replays. If the next entry isn't one level deeper, the tombstone has no visible child; drop it, which the tombstone rule would do anyway.
+
+**iOS** (`PostInfoByIdComments`): `id`, `isRemoved`, `removedByCategory`, `isAdminTakedown`, `moderationInfo` and the collapse fields, but no `createdAt` (`edge-video/ios-2026.46.0-2026-11-24/03-PostInfoByIdComments.response.json`, four of them).
+
+When one is kept (it has replies), render it with these values. Legacy's are in `edge-video/ios-2026.46.0-2026-11-24/expected/comments-000004.json` and `deep-thread-android/replay-android-web/expected/`:
 
 | Legacy | Value |
 |---|---|
+| `id` | Android: the recovered ID; iOS: `id` |
 | `author`, `body` | `"[deleted]"`, no `author_fullname` |
-| `created_utc` | Decision: the post's `createdAt` (GraphQL has none; legacy had the real time, so tests skip it) |
+| `created_utc` | Android: `createdAt`, which matched legacy in every pairing (`edge-android`, 6). iOS: decision: the post's `createdAt`, since iOS has none; tests skip it there |
 | `score`, `ups` | Decision: `0` (legacy kept the real score; tests skip it). `downs: 0` |
 | `likes` | `null` |
-| `collapsed_reason_code` | `initiallyCollapsedReason` (`DELETED` there) |
+| `collapsed_reason_code` | `initiallyCollapsedReason` (iOS; `DELETED` there). Android has only `isInitiallyCollapsed`: decision: `"DELETED"` when it's true, else `null` |
 | `edited` | `false` |
 | `distinguished`, `removed_by_category` | `null` |
 | `score_hidden`, `saved`, `stickied`, `locked`, `archived` and every other flag | `false` |
@@ -253,23 +259,24 @@ Carries only `id`, `isRemoved`, `removedByCategory`, `isAdminTakedown`, `moderat
 | `gilded` | `0` |
 | `parent_id`, `link_id`, `subreddit`, `subreddit_id`, `depth`, `replies` | as for any comment |
 
-
+## `more` stub
 
 Legacy `{"kind": "more", "data": {count, name, id, parent_id, depth, children}}`. Apollo reads `count`, `name`, `parent_id` and `children` (not `depth`: it works out depth from the tree) and sends `name` and `children` back unchanged in `/api/morechildren` (one stub per request) ([`apollo-notes.md`](apollo-notes.md) "Comment trees"). Houston renders one stub per `MoreComments` tree entry:
 
 | Legacy | Value |
 |---|---|
 | `parent_id` | the tree entry's `parentId`, or the post's fullname at depth 0 |
-| `depth` | the tree entry's `depth` |
+| `depth` | derived from the parent chain, as for comments ([`morechildren.md`](endpoints/morechildren.md) "Reply") |
 | `count` | `more.count` |
 | `name` | `t1_` + a synthetic key, `hz-<key>` (see [`morechildren.md`](endpoints/morechildren.md)); `id` the same without `t1_` |
 | `children` | `[ "hz-<key>" ]`: one synthetic ID. Apollo only joins and sends it back |
 
 **Deep-thread stubs.** Legacy shows comments down to depth 9; below that it has only a "continue this thread" stub at depth 10: `count: 0`, `children: []`, `id: "_"`, `name: "t1__"`, `parent_id` = the depth-9 comment (`edge-video/*/expected/comments-000004.json`, four of them, and no comment or other stub deeper than 9 in any `expected/` file). Apollo shows "Continue thread…" for any stub with `count: 0` and, on a tap, opens the thread of the comment in its `parent_id` instead of calling `morechildren`; only `count` and `parent_id` are read on that path ([`apollo-notes.md`](apollo-notes.md) "Comment trees"). Every deep stub Houston renders, including one it folds deeper comments into, has `count: 0`. Rule, by **absolute** depth (after a `morechildren` reply's depths are shifted, [`morechildren.md`](endpoints/morechildren.md)):
 
-- A `MoreComments` entry at absolute depth 10 or more renders as this deep stub, whatever its cursor: `deep_comment:t1_<id>` (the usual form, e.g. `post-detail/replay-desktop-web/03` and `edge-video/replay-desktop-web/03`) or a `commenttree:…::10:d1:…` cursor (as in the top-level load-more `post-detail/replay-desktop-web/06`).
+- A `MoreComments` entry at absolute depth 10 or more renders as this deep stub, whatever its cursor. Android's are `commenttree:…::10:d1:t1_<parent>` cursors (observed: 13 on the deep thread, `deep-thread-android`; none of the `deep_comment:` form). iOS used `deep_comment:t1_<id>` (`post-detail/replay-desktop-web/03`, `edge-video/replay-desktop-web/03`) and sometimes the `commenttree:…::10:d1:…` form (`post-detail/replay-desktop-web/06`).
 - A comment at absolute depth 10 or more isn't rendered (a reply-chain load-more from a deep stub can reach past 9; no fixture shows one yet, since the deepest `morechildren` reply captured reaches depth 10 only with a stub); its depth-9 ancestor gets one deep stub instead, however many such comments it has.
-- The deep stub's `parent_id` is the depth-9 comment (the entry's `parentId`, which a `deep_comment:` cursor also names). It gets no store entry: Apollo never sends it back.
+- The deep stub's `parent_id` is the depth-9 comment (the entry's `parentId`, which the cursor also names). It gets no store entry: Apollo never sends it back.
+- **In a single-thread read**, apply these limits to the depths **after** renumbering ([`comments.md`](endpoints/comments.md) "Single thread"). Observed: legacy shows the reply of a depth-9 focused comment inline, at renumbered depth 4 for `context=3` and 9 for `context=8`, though it's at absolute depth 10 (`focused-followup-android/replay-android-web/expected/`). In the GraphQL reply that comment is a depth-10 stub; the extra load-more turns it into the comment.
 
 ## Subreddit (`t5`)
 

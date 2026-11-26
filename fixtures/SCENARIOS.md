@@ -83,7 +83,7 @@ Keep: `PostInfoById`, `PostDetailComponents`, `PostInfoByIdComments` (every call
 
 Captured: `post-detail/ios-2026.46.0-2026-11-24`, with Best on both (Apollo `sort=best`; the app's paging calls send `CONFIDENCE`, its first-page calls no `sort`). The replay sends Apollo's two `morechildren` calls as GET on www instead of POST on oauth.
 
-Still to capture (a prerequisite before the comment and inbox endpoints are built, with the user's go-ahead): **a focused read of a reply.** Open a depth-2 or deeper comment from its own link in the Reddit app (the app adds `focusedCommentContext` and `numParents`), and in Apollo tap "Continue thread…" at the end of a deep chain. Keep the `PostInfoByIdComments` calls and Apollo's `/comments/<post>/_/<comment>.json?context=…`. It answers how GraphQL returns the focused comment's ancestors, which `spec/endpoints/comments.md` "Single thread" and `message-inbox.md` depend on. Partly answered since: `inbox-open-reply` captured the app's focused read of a depth-1 reply, and the `focused-*` replays cover deeper ones; Apollo's "Continue thread…" side is still uncaptured.
+Resolved, no longer to capture: **a focused read of a reply.** It was listed here as a prerequisite for the comment and inbox endpoints. Replays answered it without a hand capture: Android's `PostComments` with `count` and `maxDepth: 10` (`focused-diag-maxdepth`, `focused-followup-android`), the iOS lookup at a small `count` (`focused-count-ios`), and the app's own inbox lookup (`inbox-open-reply`).
 
 ### android-comments-shape
 

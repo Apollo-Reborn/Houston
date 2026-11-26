@@ -6,15 +6,15 @@ How requests go over the wire (persisted queries, host, token, failures) is in [
 
 ## Endpoints
 
-In build order: `/api/info.json` first (one call, a plain listing, and its legacy route is often blocked), then the reads, then the writes, and the inbox last: its comment lookup needs a focused read of a reply, which hasn't been captured (`comments.md` "Single thread").
+In build order: `/api/info.json` first (one call, a plain listing, and its legacy route is often blocked), then the reads, then the writes.
 
-**Default route.** The tweak tries routes in order per endpoint, and `.json` stays first for every endpoint until Houston's version has passed its fixture tests and has run as an opt-in setting with no new problems; only then does Houston become the first route, with `.json` as the fallback. API-key (OAuth) accounts don't use Houston for these endpoints at all. Where a spec says "the default route stays `.json`", it means this.
+**Default route.** The tweak tries routes in order per endpoint, and `.json` stays first for every endpoint until Houston's version has passed its fixture tests and has run as an opt-in setting with no new problems; only then does Houston become the first route, with `.json` as the fallback. API-key (OAuth) accounts don't use Houston for these endpoints at all. Where a spec says "the default route stays `.json`", it means this. Decision: comments are no exception any more. They had been held on `.json` because the iOS operation's first page was small, and Android's `PostComments` removed that reason ([`comments.md`](endpoints/comments.md)).
 
 | Legacy endpoint | Spec | Operations |
 |---|---|---|
 | `/api/info.json` | [`api-info.md`](endpoints/api-info.md) | `FeedPostDetailsByIds` |
-| `/comments/<post>.json` (and `/comments/<post>/_/<comment>.json`) | [`comments.md`](endpoints/comments.md) | `PostInfoById`, `PostInfoByIdComments` |
-| `/api/morechildren.json` | [`morechildren.md`](endpoints/morechildren.md) | `PostInfoByIdComments` |
+| `/comments/<post>.json` (and `/comments/<post>/_/<comment>.json`) | [`comments.md`](endpoints/comments.md) | `PostInfoById`, Android `PostComments` |
+| `/api/morechildren.json` | [`morechildren.md`](endpoints/morechildren.md) | Android `PostComments` |
 | `/r/<sub>/<sort>.json` | [`subreddit-listing.md`](endpoints/subreddit-listing.md) | `SubredditFeedSdui`, `FeedPostDetailsByIds` |
 | `/r/<sub>/about.json` | [`subreddit-about.md`](endpoints/subreddit-about.md) | `SubredditsForNames` |
 | `/best.json` (front page) | [`front-page.md`](endpoints/front-page.md) | `FollowingFeed`, `FeedPostDetailsByIds` |
@@ -29,7 +29,7 @@ In build order: `/api/info.json` first (one call, a plain listing, and its legac
 | `/subreddits/search.json` | [`subreddits-search.md`](endpoints/subreddits-search.md) | `SearchDynamic` |
 | `/users/search.json` | [`users-search.md`](endpoints/users-search.md) | `SearchDynamic` |
 | `/message/messages.json`, `sent.json` | [`message-messages.md`](endpoints/message-messages.md) | none (chat is Matrix) |
-| `/message/inbox.json`, `unread.json` | [`message-inbox.md`](endpoints/message-inbox.md) | `GetInboxNotificationFeedV2` + a comment lookup. **Built last**: blocked on a capture (see the endpoint) |
+| `/message/inbox.json`, `unread.json` | [`message-inbox.md`](endpoints/message-inbox.md) | `GetInboxNotificationFeedV2`, a focused `PostInfoByIdComments` lookup per item, `MarkNotificationAsRead` for `mark=true` |
 | `/api/vote` | [`vote.md`](endpoints/vote.md) | `UpdatePostVoteState` |
 | `/api/save`, `/api/unsave` | [`save.md`](endpoints/save.md) | `UpdatePostSaveState`, `UpdateCommentSaveState` |
 | `/api/comment` | [`comment.md`](endpoints/comment.md) | `CreateComment` |
@@ -50,6 +50,8 @@ These operations are in the fixtures but back no legacy endpoint here:
 | `GetAccount` (`launch`) | Would back `/api/v1/me`; not specified yet ([`api-me.md`](endpoints/api-me.md)) |
 | `FetchStructuredStyleAndWidgets`, `GetModerators`, `SubredditTaxonomyTopics` | Sidebar widgets, moderators and topics: other legacy endpoints (`/r/<sub>/about/moderators`, widgets) that aren't specified yet |
 | `UserPublicTrophies` | The newer achievements case; `/api/v1/user/<name>/trophies` uses `UserTrophies` |
+| `PostInfoByIdComments` (iOS) | Used only for inbox lookups ([`message-inbox.md`](endpoints/message-inbox.md)); thread reads moved to Android's `PostComments` |
+| `UpdateInboxActivitySeenStateV2` | The inbox's "seen" state (the badge); legacy has none |
 | `PostDetailComponents` | Display components for the app's post page; replies differ by token and legacy rendering doesn't need them |
 | `HomeFeedSdui` | The app's For You feed, which isn't the front page ([`front-page.md`](endpoints/front-page.md)) |
 
@@ -159,7 +161,7 @@ Feed cursors that decode to a fullname are kept as fullnames rather than tokens,
 Decision: **render what legacy renders**, with one exception (a focused tombstone, below).
 
 - **Comments.** A `DeletedComment`, or a `Comment` with `isRemoved: true`, that has no replies is **left out** of `/comments/…` and `morechildren` listings, as legacy does. The server already does this for a normal thread read: `edge-edited` (the same post as `edge-deleted-comment` and `edge-removed-comment`) returns only the two live comments, with no tombstone. Houston still drops any reply-less tombstone it gets, as a safety net.
-- **A focused tombstone is kept.** In the single-thread read (`/comments/<post>/_/<comment>.json`, Apollo's link to one comment), GraphQL returns the focused comment even when it's a reply-less tombstone. Legacy returns an empty comment listing there (`edge-deleted-comment/replay-desktop-web/expected/comments-0000004-_-0000000000006.json`, and the same file in `edge-removed-comment`). Houston deliberately departs from legacy here and renders the tombstone, so someone opening a link to a deleted or removed comment sees that it was deleted or removed, instead of a thread with nothing in it.
+- **A focused tombstone is kept.** In the single-thread read (`/comments/<post>/_/<comment>.json`, Apollo's link to one comment), GraphQL returns the focused comment even when it's a reply-less tombstone. Legacy returns an empty comment listing there (`edge-deleted-comment/replay-desktop-web/expected/comments-0000004-_-0000000000006.json`, and the same file in `edge-removed-comment`). On the Android route a reply-less focused tombstone hasn't been captured, and an Android `DeletedComment` has no `id` to match, so until it is, that read declines ([`comments.md`](endpoints/comments.md) "Single thread"). Houston deliberately departs from legacy here and renders the tombstone, so someone opening a link to a deleted or removed comment sees that it was deleted or removed, instead of a thread with nothing in it.
 - **Tombstone placeholder.** A tombstone that's kept (it has replies, or it's the focused comment) renders as legacy's placeholder: `author: "[deleted]"`, `body: "[deleted]"` for `DELETED` and `"[removed]"` for `MODERATOR`, `removed_by_category` from GraphQL for a removed `Comment` (lowercased; a kept `DeletedComment` sends `null`, as legacy does, with the rest of its fields per [`things.md`](things.md) "`DeletedComment`"; legacy left the key out on the one kept removed comment captured, `edge-video/ios-2026.46.0-2026-11-24`, so tests skip it), `author_fullname` absent, so its replies keep a parent. "No replies" means no child in the reply and no `MoreComments` stub under it (`childCount == 0`).
 - **Posts.** Deleted and removed posts still render (legacy shows them). The field rules (a `DeletedSubredditPost`'s defaults, `[deleted]`/`[removed]` text, thumbnails) are in [`things.md`](things.md) "Self text" and "`DeletedSubredditPost`"; that's the one place they're kept.
 - In user listings (`user-comments`, `user-submitted`) GraphQL leaves deleted items out, and so does legacy. A *live* comment on a *deleted* post still appears: its `postInfo` is then a `DeletedSubredditPost` with no `subreddit` ([`user-comments.md`](endpoints/user-comments.md)).
@@ -180,14 +182,14 @@ Decision: the lifetimes below are starting values, to be tuned once the endpoint
 |---|---|---|---|
 | `FeedPostDetailsByIds`, `PostInfoById` (posts) | `api-info`, the post half of `comments`, feed pages built from the same IDs | 30 s | `/api/info.json` is often called right after a feed loads, for posts already on screen |
 | `SubredditFeedSdui`, `FollowingFeed`, `PopularFeedSdui`, `ProfileFeedSdui` pages | the next page of the same feed only (leftover posts after a 25-post page) | 2 min | A first feed call holds 6–7 posts and later ones about 25; a legacy page of 25 leaves a remainder |
-| `PostInfoByIdComments` (first page and load-more pages), with the tree's stub keys | `comments` (same post, same sort), `morechildren` for stubs in the same tree | 5 min, refreshed whenever the tree or any of its stubs is read (the whole tree, keys included) | Stubs point into the tree; cursors need the tree to be resolved |
+| `PostComments` (thread pages, load-more pages and focused reads), with the tree's stub keys | `comments` (same post, same sort), `morechildren` for stubs in the same tree | 5 min, refreshed whenever the tree or any of its stubs is read (the whole tree, keys included) | Stubs point into the tree; cursors need the tree to be resolved |
 | `CommunityDrawerItemsV2` | `subreddits/mine/subscriber.json` and `moderator.json`, every page of one walk | 60 s | Apollo walks pages of 100 one after another and fires the walk for every account on a timer; one drawer call answers the whole walk |
 | `SubredditsForNames` | `subreddit-about`, subscription details | 10 min | Rarely changes |
 | `GetRedditorByNameApollo` | `user-about` | 2 min | |
 | `ProfileFeedSdui` + `UserComments` | `user-submitted`, `user-comments`, `user-overview` of the same user | 2 min | Overview is the merge of the other two |
 | `SearchDynamic` pages | the next page of the same query, tab and sort | 2 min | Pages of 7: one legacy page spans several calls |
 | `GetInboxNotificationFeedV2` | `message/inbox.json` and `unread.json` | 30 s | Apollo fetches inbox and unread close together |
-| Inbox comment lookups (`PostInfoByIdComments`, focused) | the same comment in later inbox pages | 10 min | A comment's body and author rarely change; each lookup is a call |
+| Inbox comment lookups (`PostInfoByIdComments`, focused) | the same comment in later inbox pages | Decision: about 2 min. A fresh `/comments` read holding the comment updates it | Each lookup is a call, but a replier's edit shouldn't lag in the inbox list |
 
 Decision: writes update the store: a vote or save changes the stored entity, a new comment is inserted into its stored tree, a deleted one is removed.
 

@@ -4,7 +4,7 @@ Comment replies, post replies and username mentions. Private messages aren't her
 
 **Partial fit:** the notification feed has the list and read state, but each item needs a second lookup for the comment itself.
 
-**Blocked on a capture; built last.** The lookup is a focused read of the reply (`comments.md` "Single thread"), and a focused read of a reply hasn't been captured, so the lookup's reply shape is unknown. Decision: until that capture exists, Houston declines both endpoints (`code: "unsupported"`) and the inbox stays on `.json`. The rest of this file is the design for when it can be built.
+The lookup is the same focused read the Reddit app makes when a reply notification is opened (`inbox-open-reply/ios-2026.46.0-2026-11-26`), now captured and replayed with the web token (`inbox-open-reply/replay-desktop-web`, `focused-count-ios/replay-desktop-web`).
 
 ## Request
 
@@ -14,7 +14,13 @@ Comment replies, post replies and username mentions. Private messages aren't her
 
 1. `GetInboxNotificationFeedV2` with `pageSize: 20` (copy from `inbox/replay-desktop-web/*-GetInboxNotificationFeedV2.request.json`), `after` on later pages. Reply root `notificationInboxV2.elements`.
 2. Keep items whose `context.messageType` is `COMMENT_REPLY`, `POST_REPLY` or `USERNAME_MENTION`; drop the rest (`GAMIFICATION_REMINDER`, announcements). For `unread.json`, keep only items with `readAt == null`.
-3. **Comment lookup**, per kept item not in the store: `PostInfoByIdComments` with the post's ID, `focusedCommentContext: {commentId}`, `numParents: 0` and `count: 1` (the focused-read form in [`comments.md`](comments.md)). It returns the comment (author, full body, parent, vote, distinguished) and the post's title and subreddit in one call. `numParents: 0` and `count: 1` haven't been captured; confirm with a replay that they cut the reply down, else use the captured `numParents: 3` and pick the comment by ID.
+3. **Comment lookup**, per kept item not in the store: iOS `PostInfoByIdComments` (variables copied from `inbox-open-reply/ios-2026.46.0-2026-11-26/05-PostInfoByIdComments.request.json`), with `id` = the post, `focusedCommentContext: {commentId}`, `numParents: 3`, `maxDepth: 10`, `sort: CONFIDENCE`, `callerContext: {referrer: INBOX}`, and **`count: 1`**.
+   - The app sends `count: 200`. Decision: `count: 1`, since it returns only what the lookup needs.
+   - Observed (`focused-count-ios/replay-desktop-web`, on a depth-9 reply): `count` 1 and 5 gave the same 5 entries (16 KB): 2 ancestors, the focused comment, a stub for its replies and one sibling-branch stub, with none of the rest of the thread. The ancestors don't count against `count`.
+   - With `count: 200` the same lookup also lists the thread's other top-level comments (`inbox-open-reply/replay-desktop-web/03`).
+   - Decision: iOS rather than Android's `PostComments`, because it's the same client as the notification feed. Android's smallest focused form was 17 entries and 38 KB (`focused-count-android`).
+   - **Use:** take the focused comment (by ID) and its `parentId`, and the post's `title`, `commentCount` and `subreddit` from `postInfoById`; ignore everything else. Observed: the parent and the reply match legacy's `context=3` read of the same reply (`inbox-open-reply/replay-desktop-web`: same IDs, authors and parents).
+   - **Depths aren't the same convention between calls.** Absolute at `count: 200` (parent 0, reply 1, `inbox-open-reply`), relative to the focused comment at `count: 1` (ancestors −2 and −1, the comment 0, `focused-count-ios`). The lookup doesn't render depths, so it ignores them.
 
 IDs per item:
 
@@ -26,7 +32,7 @@ IDs per item:
 
 `deeplinkUrl`'s **path** is `/r/<sub>/comments/<post>/<slug>/<comment>/` for all three (`inbox/replay-desktop-web/*-GetInboxNotificationFeedV2.response.json`); parsing it gives the subreddit too. Match the path only and ignore the query string: the comment reply's URL ends in `?context=1`. A URL whose path doesn't match: drop the item.
 
-Cost: 1 call for the page plus 1 per new item; items already looked up stay in the store (comments rarely change; 10 minutes). No operation that fetches comments by ID in a batch has been captured; if one turns up, it replaces step 3. Decision: at most 10 new lookups per legacy request; the items past that go to the next page (page sizes are free). A lookup that fails for one item (the comment was deleted, a 403, a null root) drops that item, not the page. For `unread.json`, a notification page whose items are all read gives an empty page, which would end Apollo's list: fetch the next notification page, within the same 10-lookup budget and at most 3 notification calls, before replying with `after: null`.
+Cost: 1 call for the page plus 1 per new item (about 16 KB each). Decision: a looked-up comment stays in the store for about **2 minutes**, not longer, so a replier's edit doesn't lag in the inbox list; and a fresh `/comments` thread read that holds the same comment updates the stored entry. No operation that fetches comments by ID in a batch has been captured; if one turns up, it replaces step 3. Decision: at most 10 new lookups per legacy request; the items past that go to the next page (page sizes are free). A lookup that fails for one item (the comment was deleted, a 403, a null root) drops that item, not the page. For `unread.json`, a notification page whose items are all read gives an empty page, which would end Apollo's list: fetch the next notification page, within the same 10-lookup budget and at most 3 notification calls, before replying with `after: null`.
 
 ## Reply
 
@@ -38,14 +44,14 @@ A `Listing` of `t1` items with `was_comment: true`, so Apollo builds its comment
 | `id` | the comment's ID without `t1_` |
 | `created_utc` | the looked-up comment's `createdAt`. The notification's `sentAt` is 1 to 7 s later than legacy's value (`inbox/replay-desktop-web`); use it only if the lookup failed |
 | `was_comment` | `true` |
-| `new` | `readAt == null` |
+| `new` | `readAt == null`. Observed: legacy's `new` is a separate read state. After the reply was marked read with `MarkNotificationAsRead`, legacy `inbox.json` still showed it `new: true` (`inbox-open-reply/replay-desktop-web`). Houston follows GraphQL's state, the one the Reddit app shows, so tests don't compare `new` with legacy's |
 | `subject` | `"comment reply"`, `"post reply"`, `"username mention"` by type |
 | `type` | `comment_reply`, `post_reply`, `username_mention`. Apollo's model doesn't read it ([`apollo-notes.md`](../apollo-notes.md) "Inbox"), but send it as legacy does |
-| `author` | the looked-up comment's `authorInfo.displayName` |
-| `dest` | the signed-in user's name |
+| `author` | the looked-up comment's `authorInfo.displayName` (an iOS node) |
+| `dest` | the request's `username` (README "Interface") |
 | `body` | the looked-up comment's `content.markdown` |
 | `body_html` | `null` |
-| `parent_id` | the looked-up comment's parent (`context.comment.parent.id` for a comment reply; the post for a post reply or a top-level mention) |
+| `parent_id` | the looked-up comment's tree entry `parentId`, or the post when it's null (`context.comment.parent.id` gives the same for a comment reply) |
 | `context` | the comment's permalink + `?context=3` (legacy: `/r/<sub>/comments/<post>/<slug>/<comment>/?context=3`) |
 | `link_title` | the looked-up post's `title` (the lookup's `postInfoById.title`); `context.post.title` for a `POST_REPLY` is the same and may be used before the lookup |
 | `num_comments` | the looked-up post's `commentCount` (legacy sends it; Apollo's message model doesn't read it, see [`apollo-notes.md`](../apollo-notes.md)) |
@@ -62,7 +68,13 @@ Order: the notification feed's order (newest first), as legacy.
 
 ## Marking read
 
-`mark=true` asks legacy to mark the returned items read. The app's equivalent hasn't been captured (opening the inbox sent `UpdateInboxActivitySeenStateV2`, which is "seen", not "read"). Until it is: with `mark=true`, Houston still answers but leaves read state alone, and unread counts may linger in Apollo (check this in the simulator when the endpoint is first run). `/api/read_message` and `/api/read_all_messages` aren't covered.
+`mark=true` asks legacy to mark the returned items read. The GraphQL equivalent is **`MarkNotificationAsRead`** with `{input: {notificationId}}`, the notification's `id` from the feed. Observed:
+- the app sends it when it opens an item (`inbox-open-reply/ios-2026.46.0-2026-11-26/03`);
+- it works with the desktop-web token, replying `{markNotificationAsRead: {ok: true, errors: null}}` (`inbox-open-reply/replay-desktop-web/02`).
+
+Decision: with `mark=true`, send one `MarkNotificationAsRead` per unread item the reply returns, after the lookups, and render those items with `new` as they were before marking (legacy marks the items it returns, which still show as new in that reply). A failed mark doesn't fail the reply: the item stays unread in GraphQL and is marked again on the next `mark=true` read.
+
+`UpdateInboxActivitySeenStateV2` (`{lastSentAt}`, sent when the app opens the inbox) is "seen", the badge, not "read"; legacy has no equivalent, and Houston doesn't send it. Decision. `/api/read_message` and `/api/read_all_messages` aren't covered.
 
 ## Fixtures
 
@@ -71,4 +83,6 @@ Order: the notification feed's order (newest first), as legacy.
 | `inbox/ios-2026.46.0-2026-11-24` | The app's notification feed: a mention, a comment reply, a post reply and a reminder |
 | `inbox/replay-desktop-web` | Web token; `expected/message-inbox.json` and `message-unread.json` (the same three replies, all `new`) |
 
-No fixture holds a comment lookup for an inbox item yet; the edge scenarios' focused reads (`edge-deleted-comment`, `edge-removed-comment`) show the call's shape.
+| `inbox-open-reply/ios-2026.46.0-2026-11-26` | The app opening an unread comment reply: the feed, `UpdateInboxActivitySeenStateV2`, `MarkNotificationAsRead`, the focused lookup (`count: 200`) and the post |
+| `inbox-open-reply/replay-desktop-web` | The same with the web token (one `MarkNotificationAsRead`, no seen-state call), with legacy `inbox.json?mark=false` and the reply's `context=3` read |
+| `focused-count-ios/replay-desktop-web` | The lookup at `count` 1 and 5 on a depth-9 reply |

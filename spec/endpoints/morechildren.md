@@ -26,13 +26,28 @@ So the synthetic stub Houston rendered comes back unchanged, and its `name` is t
 
 When [`comments.md`](comments.md) (or a previous `morechildren` reply) renders a `MoreComments` entry, it stores `{post, cursor, sort, parent fullname, depth}` under a new key and renders the stub with `name: "t1_hz-<key>"`, `id: "hz-<key>"`, `children: ["hz-<key>"]` (see [`things.md`](../things.md) "`more` stub"). `-` never occurs in a real ID, so a request whose `id` or `children` hold `hz-` is Houston's; anything else is a real legacy stub (from a `.json` page) and goes to the `.json` route.
 
-The key is per account and lives as long as the thread's tree in the store (5 min, refreshed on use). A missing key (expired, or the app restarted) can't be recovered: Houston declines and the tweak falls back to `.json`, which fails for a synthetic ID; the tweak then shows its usual load error and a pull to refresh rebuilds the thread. Keys should outlive the time a user plausibly spends in one thread, so refresh the lifetime whenever the thread or any of its stubs is read.
+The key is per account and lives as long as the thread's tree in the store (decision: 5 min, refreshed whenever the thread or any of its stubs is read). A missing key (expired, or the app restarted) can't be recovered: Houston declines and the tweak falls back to `.json`, which fails for a synthetic ID; the tweak then shows its usual load error and a pull to refresh rebuilds the thread. Keys should outlive the time a user plausibly spends in one thread, so refresh the lifetime whenever the thread or any of its stubs is read.
 
 ## Calls
 
-`PostInfoByIdComments` with `id` = the post, `after` = the stored cursor, `sort` = the stored sort (`CONFIDENCE` for Best; see [`comments.md`](comments.md) for the others), `count: 200`, `maxDepth: 10`, `isTruncatedFetch: false`. One call per request; the web token's first-page limit doesn't apply here (a load-more returned 189 comments, `post-detail/replay-desktop-web` call 06).
+**Android `PostComments`** (template `catalog/android-2026.46.0/PostComments.request.json`), as for the thread ([`comments.md`](comments.md)):
+- `id`: the post;
+- `after`: the stored cursor;
+- `sortType`: the stored sort;
+- `count`: as in [`comments.md`](comments.md): Apollo's thread `limit` capped at 200, decision, or unset;
+- the required booleans, and `includeCommentsHtmlField: false`.
 
-Both cursor kinds go the same way: `commenttree:<id>,::<depth>:ex:…` (the rest of a sibling list) and `commenttree:<id>,::<depth>:d1:<parent>` (one reply chain). Seen requests: `post-detail/*` calls with `after` (two in each capture).
+One call per request.
+
+Both cursor kinds go the same way: `commenttree:<id>,::<depth>:ex:…` (the rest of a sibling list) and `commenttree:<id>,::<depth>:d1:<parent>` (one reply chain).
+
+- **Reply-chain stubs** (observed): a load-more of a depth-1 stub returned its comment at depth 0 below the stub, with the right `parentId` (`android-comments-shape/replay-android-web/03`, `post-detail-android/replay-android-web`). A depth-5 stub on the deep thread behaved the same (`deep-thread-android/replay-android-web`).
+- **The trailing top-level stub** (`::0:ex:`) is how a big thread pages; `pageInfo` has no `endCursor`. Observed on a 2,745-comment thread (`big-thread-android/replay-android-web`, `count` unset):
+  - the first page held 929 comments (2.2 MB), with a top-level stub of `count` 1,207;
+  - each load-more on the previous page's top-level stub returned 139, 124, 111 and 99 comments (334 KB down to 237 KB), almost all top-level, with no repeats;
+  - the stub shrank to 667 after five calls, so the whole thread would take about 11 calls.
+
+  Each reply ends with a new top-level stub, which becomes the thread's new trailing stub.
 
 ## Reply
 
@@ -45,7 +60,7 @@ Legacy's reply is a flat list, not a tree:
 - Every comment is a separate `t1` with an **absolute** `depth`, its `parent_id`, and `replies: ""`; Apollo places each one under its `parent_id`. In `post-detail/*/expected/api-morechildren-2.json` the top-level load-more returned 67 comments at depths 0 to 5, all with `replies: ""`.
 - New stubs inside the reply go in the list after their siblings, with fresh keys.
 
-GraphQL's load-more reply is again a flat `trees` list, and every entry carries its `parentId` (null only for entries directly under the post). **Its `depth` values can't be trusted to mean the same thing in every reply.** For the same reply-chain load-more (a stub at depth 1 under a depth-0 comment):
+GraphQL's load-more reply is again a flat `trees` list, and every entry carries its `parentId` (null only for entries directly under the post). **Its `depth` values can't be trusted to mean the same thing in every reply.** Android's `PostComments` restarts at 0 below the stub (observed, above). The iOS operation, which this spec used before, showed both conventions for the same reply-chain load-more (a stub at depth 1 under a depth-0 comment):
 
 - with the app's token, `post-detail/ios-2026.46.0-2026-11-24/05-PostInfoByIdComments.response.json` returns **absolute** depths 1–4, equal to legacy's `expected/api-morechildren.json`;
 - with the web token, `post-detail/replay-desktop-web/05-PostInfoByIdComments.response.json` returns depths 0–3, **restarting at 0** below the stub.
@@ -59,7 +74,7 @@ The `parentId`s are right in both. So the renderer derives depth from parents an
 
 The same rule works for first pages ([`comments.md`](comments.md)), where `depth` and the parent chain agree in every fixture; the renderer may use it there too and keep `depth` as a cross-check.
 
-Tombstones follow README "Deleted and removed content": a reply-less one is left out. Whether the server already leaves them out of load-more pages, as it does for a thread's first read, hasn't been captured.
+Tombstones follow README "Deleted and removed content": a reply-less one is left out. A `DeletedComment` has no `id`; recover it from its first child ([`things.md`](../things.md) "`DeletedComment`"). Observed: no reply-less tombstone came back in any Android load-more (`big-thread-android`).
 
 If a stub's cursor returns nothing (the comments were deleted meanwhile), reply with an empty `things` list; Apollo removes the row.
 
@@ -68,7 +83,9 @@ If a stub's cursor returns nothing (the comments were deleted meanwhile), reply 
 | Fixture | Covers |
 |---|---|
 | `post-detail/ios-2026.46.0-2026-11-24` | The app's paging calls (`after` set, `sort: CONFIDENCE`); `expected/api-morechildren.json` (a reply chain, 7 comments) and `api-morechildren-2.json` (the top-level remainder, 67 comments) |
-| `post-detail/replay-desktop-web` | Web token: a reply-chain load-more (call 05, 7 comments) and the top-level load-more (call 06, 189 comments) |
+| `post-detail/replay-desktop-web` | Web token, iOS operation: a reply-chain load-more (call 05, 7 comments) and the top-level load-more (call 06, 189 comments) |
+| `post-detail-android/replay-android-web`, `deep-thread-android/replay-android-web` | Android: reply-chain load-mores at depth 1 and 5, with legacy's `morechildren` replies (`expected/api-morechildren*.json`) |
+| `big-thread-android/replay-android-web` | Android: five pages of a 2,745-comment thread through its trailing top-level stub |
 
 ## Test notes
 

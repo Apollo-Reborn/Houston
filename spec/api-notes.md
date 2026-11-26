@@ -9,9 +9,9 @@ Sources: the Reddit iOS app 2026.46.0, captured 2026-11-23 and 2026-11-24, and r
 | Legacy endpoint | GraphQL | Fit |
 |---|---|---|
 | `/api/info.json` | `FeedPostDetailsByIds` (batch) or `PostInfoById` | Direct |
-| `/comments/<post>.json` | `PostInfoById` + `PostInfoByIdComments` | Direct; the first page is smaller (see "Comments") |
-| `/comments/<post>/_/<comment>.json?context=3` | `PostInfoByIdComments` with `focusedCommentContext: {commentId}`, `numParents: 3` | Partial: only top-level focused comments are captured; how a focused *reply* and its ancestors come back isn't |
-| `/api/morechildren.json` | `PostInfoByIdComments` with `after` set to a `MoreComments` cursor, plus `sort` | Direct; the legacy `more` stub has to stand for the cursor |
+| `/comments/<post>.json` | `PostInfoById` + Android `PostComments` | Direct (see "Comments" and "Clients") |
+| `/comments/<post>/_/<comment>.json?context=3` | Android `PostComments` with `focusedCommentContext: {commentId}`, `count: 200`, `maxDepth: 10`, plus one load-more | Direct, after cropping to `context` ancestors (see "Comments") |
+| `/api/morechildren.json` | Android `PostComments` with `after` set to a `MoreComments` cursor, plus `sortType` | Direct; the legacy `more` stub has to stand for the cursor |
 | `/r/<sub>/<sort>.json` | `SubredditFeedSdui` → `FeedPostDetailsByIds` | Direct |
 | `/r/<sub>/about.json` | `SubredditsForNames` | Direct |
 | `/best.json` (front page) | `FollowingFeed` → `FeedPostDetailsByIds` | Closest match, not identical (see "Feeds") |
@@ -22,7 +22,7 @@ Sources: the Reddit iOS app 2026.46.0, captured 2026-11-23 and 2026-11-24, and r
 | `/user/<name>/overview.json` | none: merge the two above by `createdAt` | The merge reproduced the legacy first page exactly; needs both cursors behind one `after` |
 | `/api/v1/user/<name>/trophies` | `UserTrophies` | The legacy read returns 403 to cookie requests on www and oauth.reddit.com |
 | `/search.json`, `/subreddits/search.json`, `/users/search.json` | `SearchDynamic` | Works, with smaller pages and a different relevance order (see "Search") |
-| `/message/inbox.json`, `unread.json` | `GetInboxNotificationFeedV2` | Partial: each item needs a second lookup (see "Inbox") |
+| `/message/inbox.json`, `unread.json` | `GetInboxNotificationFeedV2`, a focused `PostInfoByIdComments` per item, `MarkNotificationAsRead` | Partial: each item needs a second lookup (see "Inbox") |
 | `/message/messages.json`, `sent.json` | none | Chat runs on Matrix, not GraphQL (see "Inbox") |
 | `/api/vote`, `save`, `unsave`, `comment`, `editusertext`, `del`, `submit` | one mutation each (see "Writes") | Direct; bodies need converting to rich text |
 
@@ -54,17 +54,31 @@ Sources: the Reddit iOS app 2026.46.0, captured 2026-11-23 and 2026-11-24, and r
 
 ## Comments
 
-- `PostInfoByIdComments` returns a flat list of `trees`, each a comment or a `MoreComments` stub, with a `depth`. A stub carries `count` and `cursor`:
+- **Both clients' comment operations return the same flat `trees` list,** each entry a comment or a `MoreComments` stub, with a `depth`, `parentId` and `childCount`. They are the iOS app's `PostInfoByIdComments` and the Android app's `PostComments` (`android-comments-shape`). A stub carries `count` and `cursor` (Android adds `isTooDeepForCount`):
   - `commenttree:<id>,::<depth>:ex:…` or `commenttree:<id>,::<depth>:d1:<parent>` for more replies in a chain, or more top-level comments at depth 0;
-  - `deep_comment:t1_<id>` at depth 10, the legacy "continue this thread".
-- **Paging:** send the stub's cursor as `after`, with `sort` (`CONFIDENCE` is Best). The app's first-page calls send no `sort`.
-- **First pages are small with a desktop-web token:** 25 comments, against 200 with the app's token; a load-more page then returned 189. Rendering a full legacy first page takes one extra top-level load-more.
+  - at depth 10, the legacy "continue this thread": `deep_comment:t1_<id>` on iOS, a `commenttree:…::10:d1:` cursor on Android.
+- **Paging:** send the stub's cursor as `after`, with the sort. There's no `endCursor`; a thread's rest hangs off its trailing depth-0 stub. On a 2,745-comment thread each such load-more returned 99 to 139 comments (`big-thread-android`).
+- **First pages with a desktop-web token:**
+  - iOS: 25 comments, against 200 with the app's token.
+  - Android with `count` unset: whole threads up to a few hundred comments, and about 900 on bigger ones. `count` is capped at 200 and honoured below that.
+- **Depths in a load-more** restart at 0 below the stub with the web token. With the app's token on iOS they were absolute. Deriving depths from `parentId` works for both.
+- **Focused reads** (`focusedCommentContext`):
+  - Android needs `count` and `maxDepth: 10` set, or the forest fails with `DEPENDENCY_FAILURE`. It ignores `numParents` and returns the focused comment's whole chain from the root, a stub for its replies, the chain's side branches and then the rest of the thread (`focused-followup-android`).
+  - iOS honours a small `count` and returns just the chain near the comment, with depths relative to it at `count: 1` (`focused-count-ios`).
 - **Deleted and removed comments:**
-  - a deleted comment is a separate `DeletedComment` type with `isRemoved: false` and `removedByCategory: "DELETED"`;
+  - a deleted comment is a separate `DeletedComment` type with `removedByCategory: "DELETED"`. iOS's has an `id` and no `createdAt`; Android's has `createdAt` and **no `id`**;
   - a comment removed by a moderator stays a `Comment` with `isRemoved: true`, `removedByCategory: "MODERATOR"`, and null author, content, flair and stats.
 
   A normal thread read leaves out a deleted or removed comment that has no replies: on the same post, `edge-edited`'s thread had only the live comments. Only a read focused on that comment (`focusedCommentContext`) returns the tombstone, where the legacy single-thread read returns an empty comment listing.
+- **Order:** every Best/Top/New/Controversial/Old/Q&A first page matched legacy's order (`comment-sorts-android`), except swaps between siblings of nearly equal Best score, which both clients' operations show.
 - Edited posts and comments have `editedAt` set; nothing else changes.
+
+## Clients
+
+- **Android operations work with the desktop-web token.** Reddit's Android app pins its certificates, so its calls can't be captured. Its operation names, persisted hashes and variable signatures were found statically in the 2026.46.0 app and written up as request templates (`catalog/android-2026.46.0/`). Sending the persisted hash works; sending query text was refused.
+- **In use:** `PostComments` (comment threads, `morechildren`, single-thread reads). `PostsByIds` and `SearchPosts` have templates but aren't used by the spec.
+- **An explicit `count` on `PostComments` is capped at 200.** Unset returns more on a first page.
+- **Hash lifetime:** older Android hashes kept working after the app stopped using them, for an unknown time; the `stale-hash` decline ([`transport.md`](transport.md)) covers one going away.
 
 ## Search
 
@@ -78,9 +92,10 @@ Sources: the Reddit iOS app 2026.46.0, captured 2026-11-23 and 2026-11-24, and r
 
 ## Inbox
 
-- Notifications come from `GetInboxNotificationFeedV2`. Map `messageType` to the legacy `type` (`COMMENT_REPLY` → `comment_reply`, `POST_REPLY` → `post_reply`, `USERNAME_MENTION` → `username_mention`), and `readAt == null` to `new: true`. Other types, such as reminders, have no legacy equivalent.
+- Notifications come from `GetInboxNotificationFeedV2`. Map `messageType` to the legacy `type` (`COMMENT_REPLY` → `comment_reply`, `POST_REPLY` → `post_reply`, `USERNAME_MENTION` → `username_mention`), and `readAt == null` to `new: true`. **The two read states are separate:** after `MarkNotificationAsRead` set `readAt`, legacy `inbox.json` still showed the item `new: true` (`inbox-open-reply/replay-desktop-web`). Other types, such as reminders, have no legacy equivalent.
 - **A mention has no comment object.** Its post and comment IDs only appear in `deeplinkUrl` (`/r/<sub>/comments/<post>/<slug>/<comment>/`).
-- **Each item needs a second lookup:** a legacy inbox item also needs `author`, the full `body`, `link_title`, `subreddit`, `parent_id`, `context` and `num_comments`, which the notification doesn't carry. No operation that fetches comments by ID in a batch has been captured yet.
+- **Each item needs a second lookup:** a legacy inbox item also needs `author`, the full `body`, `link_title`, `subreddit`, `parent_id`, `context` and `num_comments`, which the notification doesn't carry. The app's lookup is a focused `PostInfoByIdComments` (`callerContext: {referrer: INBOX}`, `inbox-open-reply`); with `count: 1` it's about 16 KB. No operation that fetches comments by ID in a batch has been captured.
+- **Marking read** is `MarkNotificationAsRead` `{input: {notificationId}}`, which works with the desktop-web token. Opening the inbox also sends `UpdateInboxActivitySeenStateV2`, the "seen" state.
 - **Chat isn't GraphQL.** Chats and messages go to `matrix.redditspace.com` over the standard Matrix client API, with the same kind of access token. The legacy message endpoints return empty lists for accounts that use chat.
 
 ## Writes
