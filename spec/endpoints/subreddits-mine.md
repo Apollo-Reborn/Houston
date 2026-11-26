@@ -1,6 +1,6 @@
 # `/subreddits/mine/subscriber.json`, `/subreddits/mine/moderator.json`
 
-The user's subscriptions and moderated subreddits. Apollo walks them in pages of 100 (`limit=100`, then `after` until it's null), one page after another, and its refresh timer starts the subscriber walk for every signed-in account at once. An account with 1,900 subscriptions spent about 80 legacy requests per walk.
+The user's subscriptions and moderated subreddits. Apollo walks them in pages of 100 (`limit=100`, then `after` until it's null), one page after another ([`apollo-notes.md`](../apollo-notes.md) "Subscriptions and timing"), and its refresh timer starts the subscriber walk for every signed-in account at once. An account with 1,900 subscriptions spent about 80 legacy requests per walk.
 
 ## Calls
 
@@ -28,9 +28,9 @@ The drawer node is thin: `id`, `name`, `prefixedName`, `type`, `isNsfw`, `isQuar
 | `user_is_moderator` | `modPermissions != null`, and `true` for every item of the moderator list |
 | `icon_img`, `community_icon`, `key_color`, `primary_color` | `styles`, as in [`things.md`](../things.md) |
 
-Not in the drawer: `subscribers`, `title`, `public_description`, `created_utc`, `submit_text`, `accounts_active`, flair settings and the other `about.json` fields. Phase 5 renders them as defaults (`subscribers: 0`, `title: ""`, `public_description: ""`, `created_utc: 0`) and records whether any of Apollo's subscription screens shows them. If one does, fill them with `SubredditsForNames` in batches of names (it takes a list; batches above 1 name haven't been captured, so confirm the limit with a replay first) and cache them for 10 minutes.
+Not in the drawer: `subscribers`, `title`, `public_description`, `created_utc`, `submit_text`, `accounts_active`, flair settings and the other `about.json` fields. Decision: render them as defaults (`subscribers: 0`, `title: ""`, `public_description: ""`, `created_utc: 0`), and check in the simulator whether any of Apollo's subscription screens shows them. If one does, fill them with `SubredditsForNames` in batches of names (it takes a list; batches above 1 name haven't been captured, so confirm the limit with a replay first) and cache them for 10 minutes.
 
-**Order.** Legacy and the drawer return the same subreddits in different orders (`launch/replay-desktop-web`: 5 subreddits, neither alphabetical). Render in drawer order; phase 5 checks in the simulator whether any Apollo screen depends on legacy's order (its subscription list sorts alphabetically on screen as far as anyone has seen, which would make the order moot).
+**Order.** Legacy and the drawer return the same subreddits in different orders (`launch/replay-desktop-web`: 5 subreddits, neither alphabetical). Render in drawer order, and check in the simulator whether any Apollo screen depends on legacy's order (not checked).
 
 ## Fixtures
 

@@ -1,6 +1,6 @@
 # `/api/save`, `/api/unsave`
 
-Saves and unsaves a post or a comment. Legacy form parameter: `id` (a fullname); `category` (save folders, Reddit Premium) isn't translated: decline a request that sets it.
+Saves and unsaves a post or a comment. Apollo's form (`write-save/ios-2026.46.0-2026-11-24/meta.json`): `id` (a fullname), `api_type=json`, `raw_json=1`; `category` (save folders, Reddit Premium) isn't translated: decline a request that sets it.
 
 ## Calls
 

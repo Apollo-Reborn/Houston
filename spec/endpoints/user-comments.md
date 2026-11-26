@@ -24,7 +24,7 @@ A `Listing` of `t1`, `after` = the last comment's fullname (or `null` at the end
 | `over_18` | `postInfo.isNsfw` |
 | `replies` | `""` |
 
-Legacy also sends `link_author`, `link_permalink`, `link_url` and `num_comments`; Apollo's comment model reads `link_author` only, which `postInfo` doesn't carry. Leave it out (Apollo shows the comment without it) unless phase 5 finds a screen that needs it, in which case the posts can be batched through `FeedPostDetailsByIds`.
+Legacy also sends `link_author`, `link_permalink`, `link_url` and `num_comments`; Apollo's comment model reads `link_author` only ([`apollo-notes.md`](../apollo-notes.md) "Models"), which `postInfo` doesn't carry. Leave it out (Apollo shows the comment without it) unless running it in the simulator shows a screen that needs it, in which case the posts can be batched through `FeedPostDetailsByIds`.
 
 ## Fixtures
 

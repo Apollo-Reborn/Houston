@@ -4,16 +4,19 @@ Loads the comments behind one `more` stub: a "load more comments" row, or the tr
 
 ## How Apollo calls it
 
-Apollo sends **one stub per request**, exactly as it parsed it: `POST /api/morechildren.json` with
+Apollo sends **one stub per request**, exactly as it parsed it ([`apollo-notes.md`](../apollo-notes.md) "Comment trees"): `POST /api/morechildren.json` with a form body (`post-detail/ios-2026.46.0-2026-11-24/meta.json`, both calls):
 
-| Parameter | Value |
+| Field | Value |
 |---|---|
 | `link_id` | the post's fullname |
 | `id` | the stub's `name` |
 | `children` | the stub's `children`, joined with `,` |
-| `sort` | the thread's sort |
-| `limit_children` | `false` |
+| `sort` | the thread's sort in legacy's words (`best` in the captures) |
+| `limit_children` | `0` |
 | `api_type` | `json` |
+| `raw_json` | `1` |
+
+Decision: Houston uses the sort stored with the stub, not the form's `sort`. They should agree (Apollo sends the sort of the thread the stub came from); if they don't, the stored one is what the cursor was made with.
 
 It never builds, splits or merges stubs, and only requests a stub with `count > 0`. A deep-thread stub (`count: 0`, `id: "_"`) never reaches this endpoint: Apollo opens the parent comment's thread instead (a `/comments/<post>/_/<comment>.json` read).
 
@@ -44,7 +47,7 @@ Legacy's reply is a flat list, not a tree:
 
 GraphQL's load-more reply is again a flat `trees` list, but **its depths restart at 0** below the stub, and at depth 0 `parentId` is the stub's parent (a `t1_` for a reply chain; null for the top-level stub, meaning the post). So:
 
-- `depth` = the stored stub depth + the entry's depth;
+- `depth` = the stored stub depth + the entry's depth; then apply the depth limit (comments at absolute depth 10 or more collapse into one deep-thread stub under their depth-9 ancestor, and a stub at 10 or more is a deep-thread stub: [`things.md`](../things.md) "Deep-thread stubs"). `post-detail/replay-desktop-web/06` (the top-level load-more, so relative and absolute depths agree) has a `commenttree:…::10:d1:…` stub at depth 10 that becomes one;
 - `parent_id` = the entry's `parentId`, or for depth 0 with a null `parentId`, the stored parent (the post);
 - deeper entries take their parent from the walk, as in [`comments.md`](comments.md).
 

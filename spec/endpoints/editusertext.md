@@ -1,6 +1,6 @@
 # `/api/editusertext`
 
-Edits a comment (or a self post's text). Legacy form parameters: `thing_id`, `text` (markdown), `api_type=json`.
+Edits a comment (or a self post's text). Apollo's form (`write-comment/ios-2026.46.0-2026-11-24/meta.json`): `thing_id`, `text` (markdown), `api_type=json`, `raw_json=1`.
 
 ## Calls
 

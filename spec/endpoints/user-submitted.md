@@ -6,7 +6,7 @@ A user's posts.
 
 `ProfileFeedSdui` with `username`, `sort: NEW`, and `after` on later pages (copy the rest from `user/replay-desktop-web/02-ProfileFeedSdui.request.json`). Reply root `profileFeed.elements`, the same cell structure as the other feeds. Then `FeedPostDetailsByIds`.
 
-Paging and post selection: the feed page algorithm in [`subreddit-listing.md`](subreddit-listing.md). Profile pages are about 25 posts per call (26, then 25 in `user/replay-desktop-web`), so a legacy page is usually one feed call plus one details call.
+Paging and post selection: the feed page algorithm in [`subreddit-listing.md`](subreddit-listing.md). Profile pages are about 25 posts per call (25 posts and a `sort_cell` header, then 25, in `user/replay-desktop-web`; no ads), so a legacy page is usually one feed call plus one details call.
 
 | Legacy `sort` | GraphQL | Seen |
 |---|---|---|

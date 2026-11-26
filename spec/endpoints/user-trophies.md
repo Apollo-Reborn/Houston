@@ -8,13 +8,13 @@ A user's trophy case. The legacy read returns 403 to cookie requests on both www
 
 ## Reply
 
-Legacy shape (from Reddit's API documentation and Apollo's model, not a capture):
+Sources: Reddit's API documentation and Apollo's trophy model, not a capture; tests check the shape below but have no legacy file to compare values with. Legacy shape:
 
 ```json
 {"kind": "TrophyList", "data": {"trophies": [{"kind": "t6", "data": {…}}, …]}}
 ```
 
-Each trophy, per Apollo's model:
+Each trophy, per Apollo's model ([`apollo-notes.md`](../apollo-notes.md) "Models"):
 
 | Legacy | Source |
 |---|---|
@@ -33,4 +33,4 @@ Apollo's model has no `id` or `created_utc` key for trophies, so `grantedAt` isn
 
 ## Test notes
 
-Since there's no legacy reply, test that every trophy renders with the fields above and that Apollo shows them (phase 5, in the simulator).
+Since there's no legacy reply, test that every trophy renders with the fields above and that Apollo shows them (in the simulator, when the endpoint is first run).

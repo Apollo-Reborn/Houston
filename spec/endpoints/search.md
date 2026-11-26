@@ -13,7 +13,10 @@ Apollo's legacy searches only worked on oauth.reddit.com in the captures (www ga
 `SearchDynamic` with `query` and two key/value lists (copy the rest from `search/replay-desktop-web/02-SearchDynamic.request.json`):
 
 - `searchComponentOptions`: `pane: posts`, plus the captured `mode`, `treatment`, `include_spellcheck`, `translated`, `pref_allow_nsfw`, `is_eligible_for_kwf`; on later pages an `after` entry with the previous `pageInfo.endCursor`.
-- `filters`: `safe_search: auto`; with a sort, also `sort` and the `SearchAppliedState` entries the app sent with it (`search/replay-desktop-web/04-SearchDynamic.request.json`).
+- `filters`, as captured per page:
+  - first page, relevance: `safe_search: auto` only (`search/replay-desktop-web/02`);
+  - every later page, and any page with a sort: `safe_search: auto` plus the `SearchAppliedState` entries (`component: SearchAppliedState`, `experience_selection: posts_v2`, `experience_version: default`, `structure_type: search`), and `sort` when there is one (`03`, a later page without a sort; `04`, a first page sorted New).
+- The All pane (`pane: ""` or `all`, `safe_search: unset`, `01`) is the app's mixed results page; Houston doesn't use it.
 
 | Legacy `sort` | `filters` `sort` | Seen |
 |---|---|---|
@@ -29,7 +32,7 @@ Replies are `search.dynamic.components.main.edges[].node.children[]`. For this e
 
 ## Paging
 
-Apollo accepts a page of any size above zero (README "What Apollo reads"), so how many search calls go into one legacy page is Houston's choice. Every page also needs one `FeedPostDetailsByIds` call for the posts not already in the store. Three ways to page; the spec allows all three, and phase 5 picks one by measuring them.
+Apollo accepts a page of any size above zero (README "What Apollo reads"), so how many search calls go into one legacy page is Houston's choice. Every page also needs one `FeedPostDetailsByIds` call for the posts not already in the store. Three ways to page; the spec allows all three. Decision for the first build: adaptive; measure the others once it runs in the app.
 
 **Adaptive (the recommended starting point):**
 
@@ -52,7 +55,7 @@ About 5 calls per page: the cheapest per post for a user who scrolls far, but th
 
 In every mode:
 
-- **Never return an empty page with an `after`.** Apollo ends the list on a page with no items, whatever `after` says. If a search call's results are all dropped extras, make another call before replying, or reply with `after: null` once `hasNextPage` is false.
+- **Never return an empty page with an `after`.** Apollo ends the list on a page with no items, whatever `after` says ([`apollo-notes.md`](../apollo-notes.md) "Listings and paging"). If a search call's results are all dropped extras, make another call before replying, or reply with `after: null` once `hasNextPage` is false.
 - The cursor is opaque base64 JSON and can't be rebuilt from a post ID, so a missing or expired token ends the list.
 
 **To check in the simulator** before choosing a small first page: when 7 posts don't fill the screen (iPad, compact mode), Apollo must request the next page by itself. Apollo loads more when the last row appears, which should happen at once, but that hasn't been tested. If it doesn't, make the first page 2 search calls (14 posts).

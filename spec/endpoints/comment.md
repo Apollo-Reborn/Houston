@@ -1,6 +1,6 @@
 # `/api/comment`
 
-Posts a comment: a top-level reply to a post, or a reply to a comment. Legacy form parameters (Reddit's documented API): `thing_id` (the parent's fullname), `text` (markdown), `api_type=json`.
+Posts a comment: a top-level reply to a post, or a reply to a comment. Apollo's form (`write-comment/ios-2026.46.0-2026-11-24/meta.json`): `thing_id` (the parent's fullname), `text` (markdown), `api_type=json`, `raw_json=1`.
 
 ## Calls
 
@@ -10,7 +10,7 @@ Posts a comment: a top-level reply to a post, or a reply to a comment. Legacy fo
 
 ## Reply
 
-`CreateComment` returns `ok`, `errors`, `fieldErrors` and `commentInfo`, the new comment in full. Legacy's reply is small, and it's all Apollo gets (`write-comment/ios-2026.46.0-2026-11-24/expected/api-comment.json`):
+`CreateComment` returns `ok`, `errors`, `fieldErrors` and `commentInfo`, the new comment in full. Legacy's reply is small, and it's all Apollo gets; Apollo reads it as a comment and ignores the HTML ([`apollo-notes.md`](../apollo-notes.md) "Writes") (`write-comment/ios-2026.46.0-2026-11-24/expected/api-comment.json`):
 
 ```json
 {"json": {"errors": [], "data": {"things": [{"kind": "t1", "data": {"id": "t1_…", "parent": "t3_…", "link": "t3_…", "contentText": "<markdown>", "contentHTML": "…", "content": "…", "replies": ""}}]}}}
@@ -25,7 +25,7 @@ Posts a comment: a top-level reply to a post, or a reply to a comment. Legacy fo
 | `contentHTML`, `content` | `""`: Apollo doesn't read them |
 | `replies` | `""` |
 
-On `ok: false` or `fieldErrors`, reply in legacy's error form, `{"json": {"errors": [[<code>, <message>, <field>]]}}`, with the code `"SUBMIT_VALIDATION"` (generic) and the GraphQL message; the exact legacy codes for GraphQL's failures haven't been mapped.
+On `ok: false` or `fieldErrors`, reply in legacy's error form, `{"json": {"errors": [[<code>, <message>, <field>]]}}`, with the code `"SUBMIT_VALIDATION"` and the GraphQL message. Decision: that code is a placeholder (only `BAD_CAPTCHA` has been captured as a legacy error, `write-submit/ios-2026.46.0-2026-11-24/expected/api-submit.json`), and `errors[].code` from GraphQL, `null` in the one captured failure, isn't used; the exact legacy codes for GraphQL's failures haven't been mapped.
 
 Store: insert the comment (built per [`things.md`](../things.md) "Comment" from `commentInfo`) into its thread, if the thread is stored.
 

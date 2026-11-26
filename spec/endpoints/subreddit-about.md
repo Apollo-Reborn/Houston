@@ -21,4 +21,4 @@ The sidebar widgets (`FetchStructuredStyleAndWidgets`), moderators (`GetModerato
 
 ## Test notes
 
-`subscribers` drifts between calls; `accounts_active` is null in legacy and `activeCount` in GraphQL (0 for the test subreddit), so compare loosely. `header_img` was a different image in one pairing (`legacyBannerBackgroundImage`); confirm with a fresh replay before treating it as a bug.
+`subscribers` drifts between calls; legacy leaves `accounts_active` out of all three `about.json` files while GraphQL has `activeCount` (0 for the test subreddit), so tests skip it; legacy's `is_crosspostable_subreddit: null` counts as `false`. `header_img` was a different image in one pairing (`legacyBannerBackgroundImage`); confirm with a fresh replay before treating it as a bug.

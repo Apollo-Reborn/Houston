@@ -4,7 +4,7 @@ The signed-in user's front page: posts from their subscriptions.
 
 ## Fit: close, not identical
 
-Decided for the spec: **`FollowingFeed` backs the front page, and its differences are accepted and documented.** The default route stays `.json` for this endpoint until phase 5 has run it as an opt-in; whether "close" is good enough for the default is the plan's phase 5/8 decision.
+Decided for the spec: **`FollowingFeed` backs the front page, and its differences are accepted and documented.** The default route stays `.json` for this endpoint (README "Default route"). Whether "close" is good enough to make Houston the first route is decided after it has run as an opt-in, not by this spec.
 
 What differs from legacy (`following-feed/*`, `home-feed/*`):
 
@@ -31,8 +31,8 @@ A `Listing` of `t3`, as in [`subreddit-listing.md`](subreddit-listing.md).
 
 | Fixture | Covers |
 |---|---|
-| `following-feed/ios-2026.46.0-2026-11-24` | First page (9 posts) |
-| `following-feed/replay-desktop-web` | Two pages (9, then 30 posts); `expected/best.json` and `best-2.json` |
+| `following-feed/ios-2026.46.0-2026-11-24` | First page (7 posts and 2 ads) |
+| `following-feed/replay-desktop-web` | Two pages (7 posts and 2 ads, then 25 and 5); `expected/best.json` and `best-2.json` |
 | `home-feed/*` | For You, for comparison only; `expected/best.json` |
 
 ## Test notes

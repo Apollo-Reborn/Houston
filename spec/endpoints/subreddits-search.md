@@ -10,7 +10,7 @@ Paging as in [`search.md`](search.md): calls until `limit` (3 calls for 25), lef
 
 ## Reply
 
-A `Listing` of `t5`. `community` carries `id`, `name`, `path`, `prefixedName`, `publicDescriptionText`, `subscribersCount`, `isNsfw`, `isQuarantined`, `isSubscribed` and `styles` (`icon`, `legacyIcon`); render those per [`things.md`](../things.md) "Subreddit" and default the rest. If phase 5 finds Apollo's search results need more (`title`, `subreddit_type`), batch the names through `SubredditsForNames`.
+A `Listing` of `t5`. `community` carries `id`, `name`, `path`, `prefixedName`, `publicDescriptionText`, `subscribersCount`, `isNsfw`, `isQuarantined`, `isSubscribed` and `styles` (`icon`, `legacyIcon`); render those per [`things.md`](../things.md) "Subreddit" and default the rest. If running it in the simulator shows Apollo's search results need more (`title`, `subreddit_type`), batch the names through `SubredditsForNames`.
 
 The order matched legacy's in the replay.
 

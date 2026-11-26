@@ -48,7 +48,7 @@ Sources: the Reddit iOS app 2026.46.0, captured 2026-11-23 and 2026-11-24, and r
 
 - Feed variables: `sort` (`BEST`, `HOT`, `NEW`, `TOP`, …), a separate `time` for Top (`ALL`, `WEEK`, …), `subredditName` for a subreddit. Page 2 adds `after` (the previous reply's `pageInfo.endCursor`, a base64 fullname) and `distance: 3`.
 - `filterPosts` lists posts the client has already shown; an empty list works.
-- **Ad units** have IDs like `t3_<id>-<uuid>`. `FeedPostDetailsByIds` rejects a batch that contains one, so only plain post IDs may go in.
+- **Ad units** look like posts by `groupId` (a plain `t3_…`), but their unit `id` decodes from base64 to `t3_<id>-<uuid>` and their first cell is an `AdMetadataCell` (every feed fixture). While capturing, a `FeedPostDetailsByIds` batch that contained an ID of the `t3_<id>-<uuid>` form was rejected (observed, not kept as a fixture), so only plain post IDs may go in.
 - Feeds mix post cells with other units (carousels, community recommendations, previews) that have no legacy equivalent.
 - **The app's For You tab (`HomeFeedSdui`) isn't the front page.** It's recommendation-driven: only about 1 in 60 posts came from a subscribed subreddit. **`FollowingFeed`** is subscriptions only and pages, so it's the closest match to `/best.json`. Its order isn't `best.json`'s, though (some posts are marked `subscribed_personalized_sort`), and it left out quiet subscriptions that `best.json` included.
 

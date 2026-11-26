@@ -2,11 +2,13 @@
 
 How Houston answers each legacy endpoint Apollo calls with Reddit's GraphQL API: which operations to call, how their replies map onto the legacy JSON, and which rules every renderer shares. One file per endpoint is in [`endpoints/`](endpoints/); the field tables for the objects they share (posts, comments, subreddits, users, `more` stubs) are in [`things.md`](things.md).
 
-Background on how the API behaves is in [`api-notes.md`](api-notes.md), the rich-text body format in [`richtext.md`](richtext.md), and the captures behind every claim in [`../fixtures/`](../fixtures/) (steps and findings in [`SCENARIOS.md`](../fixtures/SCENARIOS.md)). Fixture paths below are relative to `fixtures/` and name a scenario and source folder, e.g. `api-info/ios-2026.46.0-2026-11-24`.
+How requests go over the wire (persisted queries, host, token, failures) is in [`transport.md`](transport.md). Where each claim about Apollo's own behaviour comes from is in [`apollo-notes.md`](apollo-notes.md). Background on how the API behaves is in [`api-notes.md`](api-notes.md), the rich-text body format in [`richtext.md`](richtext.md), and the captures behind every claim in [`../fixtures/`](../fixtures/) (steps and findings in [`SCENARIOS.md`](../fixtures/SCENARIOS.md)). Fixture paths below are relative to `fixtures/` and name a scenario and source folder, e.g. `api-info/ios-2026.46.0-2026-11-24`.
 
 ## Endpoints
 
-In the order phase 3 and 5 build them. "Default route" is what Houston should be until the endpoint passes its scenarios (see the plan's phase 8).
+In build order: `/api/info.json` first (one call, a plain listing, and its legacy route is often blocked), then the reads, then the writes.
+
+**Default route.** The tweak tries routes in order per endpoint, and `.json` stays first for every endpoint until Houston's version has passed its fixture tests and has run as an opt-in setting with no new problems; only then does Houston become the first route, with `.json` as the fallback. API-key (OAuth) accounts don't use Houston for these endpoints at all. Where a spec says "the default route stays `.json`", it means this.
 
 | Legacy endpoint | Spec | Operations |
 |---|---|---|
@@ -34,12 +36,62 @@ In the order phase 3 and 5 build them. "Default route" is what Houston should be
 | `/api/editusertext` | [`editusertext.md`](endpoints/editusertext.md) | `UpdateComment` |
 | `/api/del` | [`del.md`](endpoints/del.md) | `DeleteComment`, `DeletePost` |
 | `/api/submit` | [`submit.md`](endpoints/submit.md) | `CreateSubredditPost` |
+| `/api/v1/me` (and `/api/me.json`) | [`api-me.md`](endpoints/api-me.md) | not translated yet (`GetAccount`) |
+
+### Captured but not used
+
+These operations are in the fixtures but back no legacy endpoint here:
+
+| Operation | Why |
+|---|---|
+| `PollVote` | Apollo has no legacy poll-vote route; Apollo-Reborn's poll voting is its own tweak feature, which may move to Houston later as a direct operation. Only the iOS capture shows a successful reply; the replay got "Can't vote twice on a poll" |
+| `GetCommunityHighlights` (`direct-highlights`, `subreddit-feed*`) | A direct feature (Community Highlights), not a legacy endpoint |
+| `BadgeCountsV2` (`launch`, `inbox`) | The app's unread badges; Apollo gets counts from `/api/v1/me` and the inbox |
+| `GetAccount` (`launch`) | Would back `/api/v1/me`; not specified yet ([`api-me.md`](endpoints/api-me.md)) |
+| `FetchStructuredStyleAndWidgets`, `GetModerators`, `SubredditTaxonomyTopics` | Sidebar widgets, moderators and topics: other legacy endpoints (`/r/<sub>/about/moderators`, widgets) that aren't specified yet |
+| `UserPublicTrophies` | The newer achievements case; `/api/v1/user/<name>/trophies` uses `UserTrophies` |
+| `PostDetailComponents` | Display components for the app's post page; replies differ by token and legacy rendering doesn't need them |
+| `HomeFeedSdui` | The app's For You feed, which isn't the front page ([`front-page.md`](endpoints/front-page.md)) |
+
+## Interface
+
+Houston is a pure library: the tweak does all networking and calls Houston through one entry point that takes and returns Foundation types (dictionaries, strings, data).
+
+**Input**, one call per legacy request:
+
+| Key | Value |
+|---|---|
+| `account` | An opaque string the tweak chooses per signed-in account (its `t2_` ID, say). Houston keys its store by it and never interprets it |
+| `method`, `path`, `query`, `form` | Apollo's legacy request: `GET` or `POST`, the path (`/r/pics/hot.json`), the URL query parameters and, for `POST`, the form fields, all as strings |
+| `responses` | Absent on the first call. On later calls, the replies to the steps Houston returned last time: per step its `id`, HTTP `status`, `headers` and `body` |
+| `now` | The current time (epoch seconds), so store lifetimes are testable |
+
+**Output**, exactly one of:
+
+| `kind` | Contents | The tweak then |
+|---|---|---|
+| `steps` | A list of GraphQL requests, each with an `id`, `host`, `path`, `method`, `headers` and `body` ([`transport.md`](transport.md)), and optionally `retry: "new-token"` | Adds the token header, sends them (they're independent; in parallel is fine), and calls Houston again with the same input plus `responses` |
+| `reply` | The legacy reply: HTTP `status` (200 unless an endpoint says otherwise) and the JSON `body` | Hands it to Apollo as if it came from Reddit |
+| `decline` | A `reason` string | Uses the next route (`.json`), as if Houston didn't exist for this request |
+
+A legacy request takes one or more rounds of `steps` before its `reply`; each endpoint spec's "Calls" section is that sequence. A request that would need more than 6 rounds is declined.
+
+A second entry point clears an account's store (sign-out, account removal, account switch if the tweak wants a clean slate).
+
+### Terms
+
+- **Planner:** the part of Houston that turns a legacy request plus the store into the next `steps`.
+- **Renderer:** the part that builds the legacy reply from the store once nothing is missing.
+- **Decline:** the `decline` output. Every "decline" in this spec means: Houston gives no answer, and the tweak's next route answers.
+- **The `.json` route:** the tweak's existing way of answering the request from Reddit's legacy `.json` and `/api/` endpoints with the account's cookie.
+- **Store, fresh:** see "Store and cache". An entry is fresh while its lifetime hasn't passed.
+- **Decision:** marks a rule that is a design choice rather than something a capture showed.
 
 ## What Apollo reads
 
 Apollo parses legacy JSON into model objects with a fixed list of key paths per model, and ignores everything else. Those lists are in [`things.md`](things.md). A renderer must fill every field on its list; fields not on it can be left out of Houston's output, even where legacy sends them (e.g. `pwls`, `treatment_tags`, `gildings`, `name` on posts and comments). The `expected/` files show the full legacy reply; renderer tests compare only the listed fields.
 
-Rules that follow from how Apollo reads them:
+Rules that follow from how Apollo reads them (sources in [`apollo-notes.md`](apollo-notes.md)):
 
 - **Listings** must have `kind: "Listing"` and `data.children`, each child with `kind` and `data`. Unknown kinds are dropped. `data.after` and `data.before` drive paging; `dist`, `modhash` and `geo_filter` aren't read.
 - **Page sizes are free.** Apollo never compares a page's size with `limit`, so a page may hold fewer or more items than asked for. **But an empty page ends a feed**, even with an `after`. A renderer must keep fetching until it has at least one item, or return `after: null`.
@@ -52,7 +104,7 @@ Rules that follow from how Apollo reads them:
 - **IDs.** GraphQL IDs are fullnames (`t3_…`, `t1_…`, `t5_…`, `t2_…`). Legacy `id` drops the prefix; `*_id` and `*_fullname` fields keep it.
 - **Timestamps.** GraphQL sends ISO 8601 (`2026-11-24T04:47:09.150000+0000`); legacy sends epoch seconds as a float. `created_utc = seconds(createdAt)`. `created` (local time) isn't read.
 - **`edited`** is `false` when `editedAt` is null, else the epoch seconds of `editedAt`. Apollo turns any true-ish number into a date.
-- **Enums** become lowercase strings: `distinguishedAs: MODERATOR` → `distinguished: "moderator"`, `removedByCategory: MODERATOR` → `"moderator"`, `subreddit.type: PRIVATE` → `subreddit_type: "private"`, `suggestedCommentSort: NEW` → `suggested_sort: "new"`. `suggestedCommentSort: BLANK` → `null` (`edge-*` fixtures).
+- **Enums** become lowercase strings: `distinguishedAs: MODERATOR` → `distinguished: "moderator"`, `removedByCategory: MODERATOR` → `"moderator"`, `subreddit.type: PRIVATE` → `subreddit_type: "private"`, `suggestedCommentSort: NEW` → `suggested_sort: "new"`. `suggestedCommentSort: BLANK` → `null` (`edge-*` fixtures), and `null` stays `null`.
 - **Votes.** `voteState` `UP` → `likes: true`, `DOWN` → `false`, `NONE` → `null`.
 - **Score.** `ups = score`, `downs = 0`. Legacy and GraphQL scores differ by a few points (vote fuzzing and timing), so tests compare scores loosely.
 - **Missing fields.** A field Apollo reads that GraphQL doesn't have gets the value a normal, non-moderator legacy reply has: `null` for moderation fields (`approved_by`, `banned_by`, `mod_note`, `num_reports`, …), `[]` for report lists, `false` for flags. [`things.md`](things.md) gives each default.
@@ -68,41 +120,48 @@ Legacy cursors are fullnames (`after=t3_…`); GraphQL cursors differ by operati
 | User comments | `pageInfo.endCursor`, base64 of a `t1_` fullname | The decoded fullname, as above. |
 | Overview | two cursors (posts and comments) | A token for a stored pair (see [`user-overview.md`](endpoints/user-overview.md)). |
 | Search | opaque base64 JSON | A token for the stored cursor plus any results fetched but not yet returned (see [`search.md`](endpoints/search.md)). |
-| Inbox | `pageInfo.endCursor`, opaque | A token for the stored cursor. |
+| Inbox | `pageInfo.endCursor`: the base64 of the last notification's `id` (a UUID) | A token for the stored cursor. (Since it decodes to an ID, a token-free scheme like the feeds' would also work; decision: keep the token, since the format isn't documented.) |
 | Comment threads | `MoreComments.cursor`, per stub | The stub itself stands for the cursor (see [`morechildren.md`](endpoints/morechildren.md)). |
 
-A **stored token** looks like a fullname so it survives anything that expects one: `t3_` (or `t1_` for comment listings) followed by `hz-` and a short key into the store, e.g. `t3_hz-1a2b`. Real IDs are base 36 and never contain `-`, so a token can't be mistaken for a post, and the key is per account. What a `.json` route does with such a token is untested, so when the tweak falls back to `.json` mid-list it should drop a `hz-` token (start from the first page) rather than send it. When a token is missing from the store (expired, app restarted), the renderer answers with an empty page and `after: null` rather than guessing; Apollo then shows the end of the list, and a pull to refresh starts over.
+Decision: a **stored token** looks like a fullname so it survives anything that expects one: `t3_` (or `t1_` for comment listings) followed by `hz-` and a short key into the store, e.g. `t3_hz-1a2b`. Real IDs are base 36 and never contain `-`, so a token can't be mistaken for a post, and the key is per account. What a `.json` route does with such a token is untested, so when the tweak falls back to `.json` mid-list it should drop a `hz-` token (start from the first page) rather than send it. When a token is missing from the store (expired, app restarted), the renderer answers with an empty page and `after: null` rather than guessing; Apollo then shows the end of the list, and a pull to refresh starts over.
 
 Feed cursors that decode to a fullname are kept as fullnames rather than tokens, so a legacy `after` Apollo saved before switching routes still works, and so does the reverse (`.json` fallback after a GraphQL page).
 
 ## Deleted and removed content
 
-Decided for phase 3: **render what legacy renders**, with one exception (a focused tombstone, below).
+Decision: **render what legacy renders**, with one exception (a focused tombstone, below).
 
 - **Comments.** A `DeletedComment`, or a `Comment` with `isRemoved: true`, that has no replies is **left out** of `/comments/…` and `morechildren` listings, as legacy does. The server already does this for a normal thread read: `edge-edited` (the same post as `edge-deleted-comment` and `edge-removed-comment`) returns only the two live comments, with no tombstone. Houston still drops any reply-less tombstone it gets, as a safety net.
 - **A focused tombstone is kept.** In the single-thread read (`/comments/<post>/_/<comment>.json`, Apollo's link to one comment), GraphQL returns the focused comment even when it's a reply-less tombstone. Legacy returns an empty comment listing there (`edge-deleted-comment/replay-desktop-web/expected/comments-0000004-_-0000000000006.json`, and the same file in `edge-removed-comment`). Houston deliberately departs from legacy here and renders the tombstone, so someone opening a link to a deleted or removed comment sees that it was deleted or removed, instead of a thread with nothing in it.
-- **Tombstone placeholder.** A tombstone that's kept (it has replies, or it's the focused comment) renders as legacy's placeholder: `author: "[deleted]"`, `body: "[deleted]"` for `DELETED` and `"[removed]"` for `MODERATOR`, `removed_by_category` from GraphQL, `author_fullname` absent, so its replies keep a parent. "No replies" means no child in the reply and no `MoreComments` stub under it (`childCount == 0`).
-- **Posts.** Deleted and removed posts still render (legacy shows them). A `DeletedSubredditPost` carries only `id`, `title`, `permalink`, `url`, `createdAt`, `editedAt`, `commentCount`, `isSelfPost`, `suggestedCommentSort` and `subreddit`; render it with `author: "[deleted]"`, no `author_fullname`, `selftext: "[deleted]"`, `removed_by_category: null` and `thumbnail: "default"` (`api-info-deleted-removed-video`). Legacy also kept the score and the viewer's vote, which GraphQL doesn't return for it: send `score: 0`, `likes: null`. A post removed by a moderator stays a `SubredditPost` with `removedByCategory: MODERATOR`; its author and body are present when the viewer wrote it, and legacy shows them (`edge-removed`). When they're null, use `"[deleted]"` and `"[removed]"`.
+- **Tombstone placeholder.** A tombstone that's kept (it has replies, or it's the focused comment) renders as legacy's placeholder: `author: "[deleted]"`, `body: "[deleted]"` for `DELETED` and `"[removed]"` for `MODERATOR`, `removed_by_category` from GraphQL (lowercased; legacy left the key out on the one kept removed comment captured, `edge-video/ios-2026.46.0-2026-11-24`, so tests skip it), `author_fullname` absent, so its replies keep a parent. "No replies" means no child in the reply and no `MoreComments` stub under it (`childCount == 0`).
+- **Posts.** Deleted and removed posts still render (legacy shows them). The field rules (a `DeletedSubredditPost`'s defaults, `[deleted]`/`[removed]` text, thumbnails) are in [`things.md`](things.md) "Self text" and "`DeletedSubredditPost`"; that's the one place they're kept.
 - In user listings (`user-comments`, `user-submitted`) GraphQL leaves deleted items out, and so does legacy.
 
 The alternative, showing every tombstone, would make Apollo show rows the website doesn't, and Apollo already has its own UI for deleted comments that have replies.
 
 ## Store and cache
 
-Houston keeps GraphQL replies split into entities (posts, comments, subreddits, users) and listing pages, per account, with short lifetimes (the plan's "Store"). Which operation's data may answer which endpoint:
+Houston keeps GraphQL replies split into entities (posts, comments, subreddits, users) and listing pages, with short lifetimes.
+
+- **Where:** in memory, inside Houston. Nothing is written to disk, so the store is empty after every app launch; the rules for missing stored tokens and stub keys assume exactly that.
+- **Per account:** every entry is keyed by the `account` string of the request that fetched it (see "Interface"). One account's data never answers another's request.
+- **Size:** capped (decision: about 2,000 posts and 5,000 comments in all), oldest-used entries dropped first. A 200-comment thread adds up quickly.
+
+Decision: the lifetimes below are starting values, to be tuned once the endpoints run in the app. Which operation's data may answer which endpoint:
 
 | Data from | May answer | Lifetime | Why |
 |---|---|---|---|
 | `FeedPostDetailsByIds`, `PostInfoById` (posts) | `api-info`, the post half of `comments`, feed pages built from the same IDs | 30 s | `/api/info.json` is often called right after a feed loads, for posts already on screen |
-| `SubredditFeedSdui`, `FollowingFeed`, `PopularFeedSdui`, `ProfileFeedSdui` pages | the next page of the same feed only (leftover posts after a 25-post page) | 2 min | Pages are fetched in feed calls of about 10; a legacy page of 25 leaves a remainder |
+| `SubredditFeedSdui`, `FollowingFeed`, `PopularFeedSdui`, `ProfileFeedSdui` pages | the next page of the same feed only (leftover posts after a 25-post page) | 2 min | A first feed call holds 6–7 posts and later ones about 25; a legacy page of 25 leaves a remainder |
 | `PostInfoByIdComments` (first page and load-more pages) | `comments` (same post, same sort), `morechildren` for stubs in the same tree | 5 min | Stubs point into the tree; cursors need the tree to be resolved |
 | `CommunityDrawerItemsV2` | `subreddits/mine/subscriber.json` and `moderator.json`, every page of one walk | 60 s | Apollo walks pages of 100 one after another and fires the walk for every account on a timer; one drawer call answers the whole walk |
 | `SubredditsForNames` | `subreddit-about`, subscription details | 10 min | Rarely changes |
 | `GetRedditorByNameApollo` | `user-about` | 2 min | |
 | `ProfileFeedSdui` + `UserComments` | `user-submitted`, `user-comments`, `user-overview` of the same user | 2 min | Overview is the merge of the other two |
 | `SearchDynamic` pages | the next page of the same query, tab and sort | 2 min | Pages of 7: one legacy page spans several calls |
-| `GetInboxNotificationFeedV2` (+ comment lookups) | `message/inbox.json` and `unread.json` | 30 s | Apollo fetches inbox and unread close together |
+| `GetInboxNotificationFeedV2` | `message/inbox.json` and `unread.json` | 30 s | Apollo fetches inbox and unread close together |
+| Inbox comment lookups (`PostInfoByIdComments`, focused) | the same comment in later inbox pages | 10 min | A comment's body and author rarely change; each lookup is a call |
 
-Writes update the store (the plan's phase 6): a vote or save changes the stored entity, a new comment is inserted into its stored tree, a deleted one is removed.
+Writes update the store: a vote or save changes the stored entity, a new comment is inserted into its stored tree, a deleted one is removed.
 
-Concurrent identical requests are coalesced by the tweak, not Houston; Houston's planner returns the same steps for both, and the second finds the store filled.
+Concurrent identical requests are coalesced by the tweak, not Houston; if two arrive anyway, the planner returns the same steps for both, and whichever finishes second finds the store filled.

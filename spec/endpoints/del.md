@@ -1,6 +1,6 @@
 # `/api/del`
 
-Deletes the user's own post or comment. Legacy form parameter: `id` (a fullname).
+Deletes the user's own post or comment. Apollo's form (`write-comment/ios-2026.46.0-2026-11-24/meta.json`): `id` (a fullname), `api_type=json`, `raw_json=1`.
 
 ## Calls
 

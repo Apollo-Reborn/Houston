@@ -18,8 +18,8 @@ A `Listing` of `t3`, as in [`subreddit-listing.md`](subreddit-listing.md).
 
 | Fixture | Covers |
 |---|---|
-| `popular-feed/ios-2026.46.0-2026-11-24` | Two pages (9 and 29 posts) |
-| `popular-feed/replay-desktop-web` | Two pages (9 and 30); `expected/r-popular-hot.json` and `r-popular-hot-2.json` |
+| `popular-feed/ios-2026.46.0-2026-11-24` | Two pages (7 posts + 2 ads, then 25 + 4) |
+| `popular-feed/replay-desktop-web` | Two pages (7 + 2 ads, then 25 + 5); `expected/r-popular-hot.json` and `r-popular-hot-2.json` |
 
 ## Test notes
 
