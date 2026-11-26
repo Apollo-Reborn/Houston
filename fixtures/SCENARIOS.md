@@ -156,7 +156,7 @@ Captured: `count-check-android/replay-android-web` (2026-11-26, 6 GraphQL and 2 
 
 ### post-detail-android, deep-thread-android, edge-android, big-thread-android
 
-Replay only: steps 5–7 of the Android comments plan. Each runs Android's `PostComments` (`count` unset unless noted), next to Apollo's legacy reads:
+Replay only: checks of Android's `PostComments` against legacy on a post page, a thread with chains past depth 10, the edge posts and a thread big enough to page. Each runs Android's `PostComments` (`count` unset unless noted), next to Apollo's legacy reads:
 - `post-detail-android`: the long thread, with a reply-chain load-more, the legacy thread and its two `morechildren`.
 - `deep-thread-android`: the edge video post (2,745 comments, chains past depth 10), with a load-more of a depth-5 chain stub and the legacy thread plus its chain `morechildren`. The legacy top-level `morechildren` is left out: its children list made the replay's GET URL too long (HTTP 414).
 - `edge-android`: the 14 edge posts, each with legacy `/comments/<post>.json`.

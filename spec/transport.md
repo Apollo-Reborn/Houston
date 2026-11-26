@@ -47,7 +47,7 @@ The tweak passes every reply to Houston, status and headers included. Houston de
 | HTTP 200, `data` missing, or a body that isn't JSON (including multipart) | Not captured | Unusable reply | Decline, `code: "failed"` |
 | HTTP 401 | Not captured | The token expired or was revoked | Decision: return the step again with `retry: "new-token"` (README "Interface", "Steps"); a second 401 on the same step → decline, `code: "failed"` |
 | HTTP 403 | Not captured on GraphQL | Blocked for this client or account | Decline, `code: "failed"` |
-| HTTP 429 | Not captured on GraphQL | Out of budget | Decline, `code: "rate-limited"`. Decision (tweak side): the tweak stops GraphQL calls for this account until `x-ratelimit-reset` has passed |
+| HTTP 429 | Not captured on GraphQL | Out of budget | Decline, `code: "rate-limited"`. Decision (tweak side): the tweak stops GraphQL calls for this account until `x-ratelimit-reset` has passed. It does this on any step that gets HTTP 429, whatever Houston answers next, since a step whose failure Houston ignores (the inbox marks, `message-inbox.md` "Marking read") ends in a `reply`, not a `rate-limited` decline |
 | HTTP 5xx, timeout, no connection (`status` 0) | — | Transient | Decline, `code: "failed"`. Decision (tweak side): the tweak may retry the whole legacy request once |
 | A mutation with `ok: false` (an `OperationError` list in `errors`, `fieldErrors` for creates) | `PollVote` "Can't vote twice on a poll" (`write-poll/replay-desktop-web/01-PollVote.response.json`) | The server refused the write | Per endpoint (see the write specs) |
 

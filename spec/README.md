@@ -83,7 +83,7 @@ Houston is a pure library: the tweak does all networking and calls Houston throu
 
 **Steps.**
 - `id`s are unique within a request's rounds (decision: `"<round>-<n>"`, from 1). A step sent again after a 401 keeps its `id`.
-- `retry: "new-token"` is per step: Houston sets it on a step whose last reply was HTTP 401 and that hasn't been retried yet (`state` records which). The tweak mints a new token before sending such a step. A step that gets a second 401 → `decline` with `code: "failed"`.
+- `retry: "new-token"` is per step: Houston sets it on a step whose last reply was HTTP 401 and that hasn't been retried yet (`state` records which). The tweak mints a new token before sending such a step. A step that gets a second 401 → `decline` with `code: "failed"`. Exception: the inbox's `MarkNotificationAsRead` steps are never retried, and a 401 on one doesn't change the reply ([`message-inbox.md`](endpoints/message-inbox.md) "Marking read").
 - The tweak may change a step's `host` to `cf.gql-fed.reddit.com` ([`transport.md`](transport.md) "Host") and may add its token and `user-agent` headers. It changes nothing else.
 
 **Rounds.** A legacy request takes one or more rounds of `steps` before its `reply`; each endpoint spec's "Calls" section is that sequence. Decision: a request that would need more than 8 rounds is declined (the longest planned walks: a feed page of 4 feed calls + details is 5 rounds; a search page of 3 calls + details is 4; a 401 retry adds one).
