@@ -201,6 +201,146 @@ class ScenarioFileTests(unittest.TestCase):
         self.assertIn("calls: up to 4 GraphQL, 2 cookie .json", text)
 
 
+TEMPLATE = {
+    "operationName": "PostThing",
+    "variables": {"id": "t3_<post id>", "sortType": "CONFIDENCE", "count": 10, "flag": False},
+    "extensions": {"persistedQuery": {"version": 1, "sha256Hash": "ab" * 32}},
+    "provenance": {"client": "android", "notes": ["not sent"]},
+}
+
+
+def write_scenario_tree(root, scen, template=TEMPLATE):
+    """A repository-like root with catalog/test-1/PostThing.request.json and one scenario file."""
+    os.makedirs(os.path.join(root, "catalog", "test-1"))
+    with open(os.path.join(root, "catalog", "test-1", "PostThing.request.json"), "w") as f:
+        json.dump(template, f)
+    sdir = os.path.join(root, "scenarios")
+    os.makedirs(sdir)
+    with open(os.path.join(sdir, scen["name"] + ".json"), "w") as f:
+        json.dump(scen, f)
+    return sdir
+
+
+def template_scenario(**step):
+    base = {"name": "tpl", "kind": "graphql", "template": "catalog/test-1/PostThing.request.json",
+            "variables": {"id": "{post_id}", "count": None, "extra": True}}
+    base.update(step)
+    return {"name": "tpl", "targets": {"post_id": "posts.one"}, "steps": [base]}
+
+
+class TemplateStepTests(unittest.TestCase):
+    def load(self, scen, template=TEMPLATE):
+        with tempfile.TemporaryDirectory() as root:
+            sdir = write_scenario_tree(root, scen, template)
+            return sc.load_scenario(scen["name"], sdir, root=root)
+
+    def test_template_supplies_operation_and_merges_variables(self):
+        step = self.load(template_scenario())["steps"][0]
+        self.assertEqual(step["operationName"], "PostThing")
+        self.assertEqual(step["sha256Hash"], "ab" * 32)
+        # step wins, null removes, template values the step doesn't mention stay
+        self.assertEqual(step["variables"], {"id": "{post_id}", "sortType": "CONFIDENCE", "flag": False,
+                                             "extra": True})
+        call = sc.build_call(step, {"post_id": "t3_abc"})
+        self.assertEqual(call["body"], {
+            "operationName": "PostThing",
+            "variables": {"id": "t3_abc", "sortType": "CONFIDENCE", "flag": False, "extra": True},
+            "extensions": {"persistedQuery": {"version": 1, "sha256Hash": "ab" * 32}}})
+        self.assertNotIn("provenance", json.dumps(call))
+
+    def test_template_placeholder_must_be_replaced(self):
+        scen = template_scenario(variables={"count": 5})
+        with self.assertRaisesRegex(sc.ScenarioError, "set id in the step"):
+            self.load(scen)
+
+    def test_template_must_be_under_catalog(self):
+        for path in ("fixtures/x/01-Op.request.json", "catalog/../fixtures/x.json", "/etc/passwd"):
+            with self.assertRaisesRegex(sc.ScenarioError, "under catalog/"):
+                self.load(template_scenario(template=path))
+
+    def test_template_step_cannot_also_name_the_operation(self):
+        with self.assertRaisesRegex(sc.ScenarioError, "from the template"):
+            self.load(template_scenario(operationName="Other"))
+
+    def test_missing_or_broken_template(self):
+        with self.assertRaisesRegex(sc.ScenarioError, "can't read template"):
+            self.load(template_scenario(template="catalog/test-1/Nope.request.json"))
+        with self.assertRaisesRegex(sc.ScenarioError, "needs operationName"):
+            self.load(template_scenario(), template={"variables": {}})
+
+    def test_dry_run_shows_template_path(self):
+        scen = self.load(template_scenario())
+        lines = []
+
+        class A:
+            min_interval = 1.5
+            safety_margin = 20
+        refresh.dry_run(scen, A, out=lines.append)
+        text = "\n".join(lines)
+        self.assertIn("PostThing", text)
+        self.assertIn("(template catalog/test-1/PostThing.request.json)", text)
+        self.assertIn("writes fixtures/tpl/replay-desktop-web/", text)
+        self.assertEqual(sc.plan_counts(scen)["graphql"], 1)
+
+    def test_real_catalog_templates_resolve(self):
+        cat = os.path.join(sc.ROOT, "catalog")
+        if not os.path.isdir(cat):
+            self.skipTest("no catalog/")
+        found = 0
+        for client in sorted(os.listdir(cat)):
+            d = os.path.join(cat, client)
+            if not os.path.isdir(d):
+                continue
+            for fn in sorted(os.listdir(d)):
+                if not fn.endswith(".request.json"):
+                    continue
+                with open(os.path.join(d, fn)) as f:
+                    tpl = json.load(f)
+                # replace every <...> value so the template resolves
+                variables = {k: ("{x}" if sc._has_template_placeholder(v) else v)
+                             for k, v in tpl.get("variables", {}).items()}
+                step = sc.resolve_template({"kind": "graphql", "template": f"catalog/{client}/{fn}",
+                                            "variables": variables})
+                self.assertEqual(step["operationName"], tpl["operationName"], fn)
+                self.assertRegex(step["sha256Hash"], r"^[0-9a-f]{64}$", fn)
+                found += 1
+        self.assertGreater(found, 0)
+
+    def test_template_step_runs(self):
+        scen = self.load(template_scenario())
+        r, _, _ = make_runner([("PostThing", (200, JSON_OK, {"data": {"ok": True}}))])
+        r.mint()
+        self.assertEqual(r.run(scen, {"post_id": "t3_abc"}), 1)
+        _, url, _, body = r.transport.sent[-1]
+        self.assertIn("gql-fed.reddit.com", url)
+        sent = json.loads(body)
+        self.assertEqual(sent["operationName"], "PostThing")
+        self.assertEqual(sent["variables"]["id"], "t3_abc")
+        self.assertNotIn("count", sent["variables"])
+        self.assertNotIn("provenance", sent)
+
+class SourceTests(unittest.TestCase):
+    def load(self, **extra):
+        scen = dict({"name": "src", "steps": [{"kind": "legacy", "path": "/api/me.json"}]}, **extra)
+        with tempfile.TemporaryDirectory() as root:
+            return sc.load_scenario("src", write_scenario_tree(root, scen), root=root)
+
+    def test_default_source(self):
+        self.assertEqual(self.load()["source"], "replay-desktop-web")
+
+    def test_custom_source(self):
+        self.assertEqual(self.load(source="replay-android-web")["source"], "replay-android-web")
+
+    def test_bad_source(self):
+        for bad in ("ios-2026.1", "replay-", "../replay-x", "replay-Desktop", 3):
+            with self.assertRaises(sc.ScenarioError, msg=bad):
+                self.load(source=bad)
+
+    def test_every_scenario_has_a_source(self):
+        for name in sc.list_scenarios():
+            self.assertRegex(sc.load_scenario(name)["source"], r"^replay-", name)
+
+
 class PacingTests(unittest.TestCase):
     def test_pacer_waits_min_interval(self):
         clock = FakeClock()
@@ -483,6 +623,45 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(compare.pair_calls(base, rep, {}, {}), [(0, 0, "position")])
 
 
+    def test_compare_two_replays(self):
+        with tempfile.TemporaryDirectory() as root:
+            write_folder(root, "scen", "replay-desktop-web", [("Op", {}, {"data": {"a": 1, "web": 1}})])
+            write_folder(root, "scen", "replay-android-web", [("Op", {}, {"data": {"a": 1, "droid": 1}}),
+                                                              ("Only", {}, {"data": {}})])
+
+            class A:
+                scenario = "scen"
+                replay = "replay-android-web"
+                against = "replay-desktop-web"
+                baseline = None
+            lines = []
+            self.assertEqual(refresh.cmd_compare(A, fixtures_root=root, out=lines.append), 0)
+            text = "\n".join(lines)
+            self.assertIn("Op: 2 differences", lines)
+            self.assertIn("only in desktop-web: data.web", text)
+            self.assertIn("only in android-web: data.droid", text)
+            self.assertIn("Only: only in android-web (1 calls)", lines)
+            self.assertTrue(lines[0].endswith(os.path.join("scen", "replay-desktop-web")))
+
+    def test_compare_unknown_folder_and_no_ios(self):
+        with tempfile.TemporaryDirectory() as root:
+            write_folder(root, "scen", "replay-desktop-web", [])
+
+            class A:
+                scenario = "scen"
+                replay = "replay-android-web"
+                against = None
+                baseline = None
+            err = io.StringIO()
+            from contextlib import redirect_stderr
+            with redirect_stderr(err):
+                self.assertEqual(refresh.cmd_compare(A, fixtures_root=root, out=lambda *_: None), 2)
+                A.replay = None
+                self.assertEqual(refresh.cmd_compare(A, fixtures_root=root, out=lambda *_: None), 2)
+            self.assertIn("no fixture folder 'replay-android-web'", err.getvalue())
+            self.assertIn("compare two replays with --against", err.getvalue())
+
+
 def write_folder(root, scen, name, calls, date="2026-01-01", ids=None):
     d = os.path.join(root, scen, name)
     os.makedirs(d)
@@ -583,6 +762,24 @@ class InstallTests(unittest.TestCase):
         refresh.install_replay(new, new + ".map.local.json", self.scen_dir)
         self.assertEqual(os.listdir(os.path.join(self.scen_dir, "replay-desktop-web")), ["fresh.json"])
         self.assertEqual(self.listing(), ["replay-desktop-web", "replay-desktop-web.map.local.json"])
+
+
+    def test_other_source_writes_its_own_folder(self):
+        self.assertEqual(self.install("2026-01-01"), 0)
+        import subprocess
+
+        def real(cmd, **kw):
+            return subprocess.run(cmd + ["--config", os.path.join(self.root, "none.json")], capture_output=True, **kw)
+        self.assertEqual(refresh.import_and_install(self.har, "edge-image", "2026-01-02", "test", self.fixtures,
+                                                    run=real, log=self.log.append, source="replay-android-web"), 0)
+        self.assertEqual(self.listing(), ["replay-android-web", "replay-android-web.map.local.json",
+                                          "replay-desktop-web", "replay-desktop-web.map.local.json"])
+        with open(os.path.join(self.scen_dir, "replay-android-web", "meta.json")) as f:
+            meta = json.load(f)
+        self.assertEqual(meta["date"], "2026-01-02")
+        self.assertEqual(meta.get("source"), {"client": "replay", "version": "android-web"})
+        with open(os.path.join(self.scen_dir, "replay-desktop-web", "meta.json")) as f:
+            self.assertEqual(json.load(f)["date"], "2026-01-01")  # the other replay is untouched
 
 
 if __name__ == "__main__":

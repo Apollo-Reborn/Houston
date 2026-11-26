@@ -85,6 +85,34 @@ Captured: `post-detail/ios-2026.46.0-2026-11-24`, with Best on both (Apollo `sor
 
 Still to capture (a prerequisite before the comment and inbox endpoints are built, with the user's go-ahead): **a focused read of a reply.** Open a depth-2 or deeper comment from its own link in the Reddit app (the app adds `focusedCommentContext` and `numParents`), and in Apollo tap "Continue thread…" at the end of a deep chain. Keep the `PostInfoByIdComments` calls and Apollo's `/comments/<post>/_/<comment>.json?context=…`. It answers how GraphQL returns the focused comment's ancestors, which `spec/endpoints/comments.md` "Single thread" and `message-inbox.md` depend on.
 
+### android-comments-shape
+
+Replay only: Android's `PostComments` (request template `catalog/android-2026.46.0/PostComments.request.json`) with the desktop-web token, on the long thread and on the edge video post (chains deeper than 10), to learn its reply shape and what `count`, `maxDepth` and `truncate` do. No legacy steps. Source folder `replay-android-web`.
+
+Captured: `android-comments-shape/replay-android-web` (2026-11-26, 8 calls). What it showed:
+- **Same shape as iOS.** The reply root is `postInfoById.commentForest`, with `trees[]` entries holding `depth`, `parentId`, `childCount` and either `node` or `more` (`count`, `cursor`, plus a new `isTooDeepForCount`). `pageInfo` has `commentCount` and `hasNextPage` but **no `endCursor`**: the rest of a thread is reached through its trailing depth-0 `commenttree:…::0:ex:…` stub. The post node is partial (`id`, `title`, `commentCount`, `isLocked`, `isNsfw`, `subreddit`), as on iOS.
+- **`count` unset gets whole threads.** The long thread (270 comments): 268 comments and 2 stubs in one call, `hasNextPage: false` (717 KB). `count: 200`: 200 comments, 5 stubs, `hasNextPage: true`. The video post (2,745 comments): 929 comments, 217 stubs, a top-level stub of 1,207 (2.2 MB).
+- **`maxDepth`:** unset and 10 gave identical replies (comments to depth 9, stubs at 10). `maxDepth: 3` gave comments to depth 2 and stubs at depth 3. So unset means 10.
+- **`truncate: 8`** gave an 8-comment preview on both threads; unset is the full tree.
+- **Deep stubs** at depth 10 are `commenttree:…::10:d1:t1_<parent>` cursors (13 on the video post), not iOS's `deep_comment:` form; their `parentId` is the depth-9 comment.
+- **A reply-chain load-more** (`after` = a depth-1 stub's cursor) returned its comment at depth 0, with the right `parentId`: depths restart below the stub, as with the iOS operation and the web token.
+- **Tombstones:** all 41 `DeletedComment`s returned had replies; reply-less ones are left out, as on iOS.
+- **Comment nodes** match iOS's except: the author's name is `authorInfo.name` (there's no `displayName`; `DeletedRedditor` has `name: "[deleted]"`, `id: "t2_0"`), and `commentPrivateInfo`, `isOwnComment`, `commentStats`, `isGildable`, `tombstone` and `annotations` are absent; `languageCode` and `content.typeHint` are extra.
+
+### comment-sorts-android
+
+Replay only: Android's `PostComments` on the long thread with each `sortType`, and Apollo's legacy `/comments/<post>.json?sort=` for each legacy sort. `LIVE` and `RANDOM` weren't sent: they have no legacy counterpart, and a refused enum stops a run.
+
+Captured: `comment-sorts-android/replay-android-web` (2026-11-26, 6 GraphQL and 6 legacy calls). **Every sort matches legacy:** `CONFIDENCE` = `best`, `TOP` = `top`, `NEW` = `new`, `CONTROVERSIAL` = `controversial`, `OLD` = `old`, `QA` = `qa`. For each, the first 10 top-level comments are identical, and every comment both replies hold (91 to 99, legacy being limited to `limit=100`) is in the same depth-first order. Android returned all 268 comments of the thread for every sort.
+
+### focused-android
+
+Replay only: Android's `PostComments` with `focusedCommentContext: {commentId}` on a top-level comment, a depth-2 reply and a depth-9 reply of the long thread, each with `numParents` 3 and 0, plus Apollo's legacy single-thread reads (`context=3` for each, `context=8` for the depth-9 reply).
+
+Captured: `focused-android/replay-android-web` (2026-11-26, 6 GraphQL and 4 legacy calls). What it showed:
+- **Every focused `PostComments` call failed**, the top-level one included: `errors: [{message: "Dependency failure", path: ["postInfoById", "commentForest"], extensions: {code: "DEPENDENCY_FAILURE"}}]`, with the post's fields returned and `commentForest: null`. The same input shape (`{commentId}`) works on the iOS `PostInfoByIdComments` for a top-level comment (`edge-deleted-comment`), so either Android's `FocusedCommentContext` needs other fields, the focused form needs other variables (`count`, `maxDepth`, `callerContext`), or the web token can't use it on this operation. Not settled.
+- **Legacy's single-thread reads** (`expected/`): one top-level entry, then the focused comment's ancestors one per level (up to `context` of them), the focused comment, and its replies, with depths **renumbered from 0** at the first ancestor shown. For the depth-9 reply, `context=3` shows depths 0–4 and `context=8` depths 0–9.
+
 ### subreddit-feed
 
 The small subreddit on the app's default sort, with its sidebar.

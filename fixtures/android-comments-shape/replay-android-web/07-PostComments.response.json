@@ -1,0 +1,624 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "10",
+    "x-ratelimit-remaining": "740.0",
+    "x-ratelimit-reset": "471"
+  },
+  "body": {
+    "data": {
+      "postInfoById": {
+        "__typename": "SubredditPost",
+        "commentCount": 2602,
+        "commentForest": {
+          "__typename": "CommentForest",
+          "appliedSort": "CONFIDENCE",
+          "pageInfo": {
+            "commentCount": 2745,
+            "hasNextPage": true
+          },
+          "trees": [
+            {
+              "childCount": 36,
+              "depth": 0,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "attributes": {},
+                  "iconSmall": {
+                    "url": "https://www.redditstatic.com/avatars/defaults/v2/avatar_default_3.png"
+                  },
+                  "id": "t2_000000ci",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "name": "user_112",
+                  "profile": {
+                    "isNsfw": false
+                  },
+                  "snoovatarIcon": null
+                },
+                "awardings": [
+                  {
+                    "__typename": "AwardingTotal",
+                    "award": {
+                      "__typename": "Award",
+                      "id": "award_free_bravo",
+                      "name": "Bravo",
+                      "static_icon_16": {
+                        "__typename": "MediaSource",
+                        "dimensions": {
+                          "height": 16,
+                          "width": 16
+                        },
+                        "url": "https://i.redd.it/houstonmedia0008.png"
+                      },
+                      "static_icon_24": {
+                        "__typename": "MediaSource",
+                        "dimensions": {
+                          "height": 24,
+                          "width": 24
+                        },
+                        "url": "https://i.redd.it/houstonmedia0009.png"
+                      },
+                      "static_icon_32": {
+                        "__typename": "MediaSource",
+                        "dimensions": {
+                          "height": 32,
+                          "width": 32
+                        },
+                        "url": "https://i.redd.it/houstonmedia0010.png"
+                      },
+                      "static_icon_48": {
+                        "__typename": "MediaSource",
+                        "dimensions": {
+                          "height": 48,
+                          "width": 48
+                        },
+                        "url": "https://i.redd.it/houstonmedia0011.png"
+                      },
+                      "static_icon_64": {
+                        "__typename": "MediaSource",
+                        "dimensions": {
+                          "height": 64,
+                          "width": 64
+                        },
+                        "url": "https://i.redd.it/houstonmedia0012.png"
+                      },
+                      "tags": [
+                        "award:quick_give",
+                        "award:unlimited_free",
+                        "award:legacy",
+                        "award:sort:10"
+                      ]
+                    },
+                    "awardingByCurrentUser": [],
+                    "total": 1
+                  }
+                ],
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  },
+                  "typeHint": "TEXT"
+                },
+                "createdAt": "2022-01-26T21:38:18.086000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_00000cj",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "languageCode": null,
+                "permalink": "/r/oddlysatisfying/comments/0000ch/placeholder_title/00000cj/",
+                "removedByCategory": null,
+                "score": 10527,
+                "voteState": "NONE"
+              },
+              "parentId": null
+            },
+            {
+              "childCount": 22,
+              "depth": 1,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "attributes": {},
+                  "iconSmall": {
+                    "url": "[redacted]"
+                  },
+                  "id": "t2_000000ck",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "name": "user_113",
+                  "profile": {
+                    "isNsfw": false
+                  },
+                  "snoovatarIcon": null
+                },
+                "awardings": [],
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  },
+                  "typeHint": "TEXT"
+                },
+                "createdAt": "2022-01-26T21:41:00.476000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_00000cl",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "languageCode": null,
+                "permalink": "/r/oddlysatisfying/comments/0000ch/placeholder_title/00000cl/",
+                "removedByCategory": null,
+                "score": 5795,
+                "voteState": "NONE"
+              },
+              "parentId": "t1_00000cj"
+            },
+            {
+              "childCount": 17,
+              "depth": 2,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "attributes": {},
+                  "iconSmall": {
+                    "url": "https://preview.redd.it/houstonmedia0140.png?width=50&height=50&auto=webp"
+                  },
+                  "id": "t2_0000cm",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "name": "user_114",
+                  "profile": {
+                    "isNsfw": false
+                  },
+                  "snoovatarIcon": {
+                    "url": "https://i.redd.it/houstonmedia0141.png"
+                  }
+                },
+                "awardings": [],
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  },
+                  "typeHint": "TEXT"
+                },
+                "createdAt": "2022-01-26T22:44:35.630000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_00000cn",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "languageCode": null,
+                "permalink": "/r/oddlysatisfying/comments/0000ch/placeholder_title/00000cn/",
+                "removedByCategory": null,
+                "score": 1769,
+                "voteState": "NONE"
+              },
+              "parentId": "t1_00000cl"
+            },
+            {
+              "childCount": 5,
+              "depth": 3,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "attributes": {},
+                  "iconSmall": {
+                    "url": "https://preview.redd.it/houstonmedia0142.png?width=50&height=50&auto=webp"
+                  },
+                  "id": "t2_000000co",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "name": "user_115",
+                  "profile": {
+                    "isNsfw": false
+                  },
+                  "snoovatarIcon": {
+                    "url": "https://i.redd.it/houstonmedia0143.png"
+                  }
+                },
+                "awardings": [],
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  },
+                  "typeHint": "TEXT"
+                },
+                "createdAt": "2022-01-27T04:57:00.773000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_00000cp",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "languageCode": null,
+                "permalink": "/r/oddlysatisfying/comments/0000ch/placeholder_title/00000cp/",
+                "removedByCategory": null,
+                "score": 82,
+                "voteState": "NONE"
+              },
+              "parentId": "t1_00000cn"
+            },
+            {
+              "childCount": 1,
+              "depth": 4,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "attributes": {},
+                  "iconSmall": {
+                    "url": "https://styles.redditmedia.com/houstonmedia0144.jpg?width=50&height=50&frame=1&auto=webp&crop=50:50,smart"
+                  },
+                  "id": "t2_000000cr",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "name": "user_116",
+                  "profile": {
+                    "isNsfw": true
+                  },
+                  "snoovatarIcon": null
+                },
+                "awardings": [],
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  },
+                  "typeHint": "RTJSON"
+                },
+                "createdAt": "2022-01-27T07:13:26.878000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_00000cs",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "languageCode": null,
+                "permalink": "/r/oddlysatisfying/comments/0000ch/placeholder_title/00000cs/",
+                "removedByCategory": null,
+                "score": 4,
+                "voteState": "NONE"
+              },
+              "parentId": "t1_00000cp"
+            },
+            {
+              "childCount": 0,
+              "depth": 5,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "attributes": {},
+                  "iconSmall": {
+                    "url": "https://styles.redditmedia.com/houstonmedia0145.jpg?width=50&height=50&frame=1&auto=webp&crop=50:50,smart"
+                  },
+                  "id": "t2_000000cu",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "name": "user_117",
+                  "profile": {
+                    "isNsfw": false
+                  },
+                  "snoovatarIcon": null
+                },
+                "awardings": [],
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  },
+                  "typeHint": "TEXT"
+                },
+                "createdAt": "2024-11-02T23:14:03.655000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_00000cv",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "languageCode": null,
+                "permalink": "/r/oddlysatisfying/comments/0000ch/placeholder_title/00000cv/",
+                "removedByCategory": null,
+                "score": 1,
+                "voteState": "NONE"
+              },
+              "parentId": "t1_00000cs"
+            },
+            {
+              "childCount": 2,
+              "depth": 4,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": null,
+                "awardings": [],
+                "content": null,
+                "createdAt": "2022-01-27T05:21:51.767000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_00000cw",
+                "initiallyCollapsedReason": "MOD_REMOVED",
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isInitiallyCollapsed": true,
+                "isLocked": false,
+                "isOP": false,
+                "isRemoved": true,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "languageCode": null,
+                "permalink": "/r/oddlysatisfying/comments/0000ch/placeholder_title/00000cw/",
+                "removedByCategory": "MODERATOR",
+                "score": 43,
+                "voteState": "NONE"
+              },
+              "parentId": "t1_00000cp"
+            },
+            {
+              "childCount": 1,
+              "depth": 5,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "attributes": {},
+                  "iconSmall": {
+                    "url": "https://styles.redditmedia.com/houstonmedia0146.png?width=50&height=50&frame=1&auto=webp&crop=50:50,smart"
+                  },
+                  "id": "t2_000000cy",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "name": "user_118",
+                  "profile": {
+                    "isNsfw": false
+                  },
+                  "snoovatarIcon": {
+                    "url": "https://i.redd.it/houstonmedia0147.png"
+                  }
+                },
+                "awardings": [],
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  },
+                  "typeHint": "RTJSON"
+                },
+                "createdAt": "2022-01-27T13:03:46.255000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_00000cz",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "languageCode": null,
+                "permalink": "/r/oddlysatisfying/comments/0000ch/placeholder_title/00000cz/",
+                "removedByCategory": null,
+                "score": 5,
+                "voteState": "NONE"
+              },
+              "parentId": "t1_00000cw"
+            },
+            {
+              "childCount": 1,
+              "depth": 6,
+              "more": {
+                "count": 1,
+                "cursor": "commenttree:0000029j,::6:d1:t1_00000cz",
+                "isTooDeepForCount": false
+              },
+              "node": null,
+              "parentId": "t1_00000cz"
+            },
+            {
+              "childCount": 11,
+              "depth": 3,
+              "more": {
+                "count": 11,
+                "cursor": "commenttree:0000029k,::3:ex:&X9F3|",
+                "isTooDeepForCount": false
+              },
+              "node": null,
+              "parentId": "t1_00000cn"
+            },
+            {
+              "childCount": 4,
+              "depth": 2,
+              "more": {
+                "count": 4,
+                "cursor": "commenttree:0000029l,::2:ex:&X6Bm,",
+                "isTooDeepForCount": false
+              },
+              "node": null,
+              "parentId": "t1_00000cl"
+            },
+            {
+              "childCount": 13,
+              "depth": 1,
+              "more": {
+                "count": 13,
+                "cursor": "commenttree:0000029m,::1:ex:&X5hYV",
+                "isTooDeepForCount": false
+              },
+              "node": null,
+              "parentId": "t1_00000cj"
+            },
+            {
+              "childCount": 2708,
+              "depth": 0,
+              "more": {
+                "count": 2708,
+                "cursor": "commenttree:0000029n,::0:ex:&X5f2T",
+                "isTooDeepForCount": false
+              },
+              "node": null,
+              "parentId": null
+            }
+          ]
+        },
+        "id": "t3_0000ch",
+        "isLocked": false,
+        "isNsfw": false,
+        "subreddit": {
+          "id": "t5_0001z6",
+          "isQuarantined": false,
+          "moderation": {
+            "isShowCommentRemovalReasonPrompt": true
+          },
+          "name": "oddlysatisfying",
+          "prefixedName": "r/oddlysatisfying",
+          "tippingStatus": null
+        },
+        "title": "Placeholder title"
+      }
+    },
+    "extensions": {
+      "traceID": "e94c46bbe93de897f2c608d796ef8686"
+    }
+  }
+}

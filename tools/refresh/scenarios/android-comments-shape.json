@@ -1,0 +1,91 @@
+{
+  "name": "android-comments-shape",
+  "source": "replay-android-web",
+  "description": "Step 2 of houston-android-comments-plan.md: the reply shape of Android's PostComments with a desktop-web token, and what count, maxDepth and truncate do. The long thread: count unset and 200, then a reply-chain load-more (top-level paging is left to a bigger thread: this one has no top-level stub). A thread with chains deeper than 10 (the edge video post): maxDepth unset, 10 and 3, and truncate 8. No legacy steps.",
+  "derived_from": [
+    "catalog/android-2026.46.0/PostComments.request.json"
+  ],
+  "targets": {
+    "post_id": "long_thread.post_id",
+    "deep_post_id": "edge_content.video_post"
+  },
+  "steps": [
+    {
+      "name": "long-count-unset",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}"
+      },
+      "extract": {
+        "chain_cursor": {
+          "path": "data.postInfoById.commentForest.trees.*.more.cursor",
+          "filter_regex": "commenttree:[^,]*,::[1-9][0-9]*:.*",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "name": "long-count-200",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "count": 200
+      }
+    },
+    {
+      "name": "long-chain-load-more",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "after": "{chain_cursor|join}"
+      }
+    },
+    {
+      "name": "deep-maxdepth-unset",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{deep_post_id}"
+      }
+    },
+    {
+      "name": "deep-maxdepth-10",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{deep_post_id}",
+        "maxDepth": 10
+      }
+    },
+    {
+      "name": "deep-maxdepth-3",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{deep_post_id}",
+        "maxDepth": 3
+      }
+    },
+    {
+      "name": "deep-truncate-8",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{deep_post_id}",
+        "truncate": 8
+      }
+    },
+    {
+      "name": "long-truncate-8",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "truncate": 8
+      }
+    }
+  ]
+}

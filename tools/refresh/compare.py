@@ -1,5 +1,5 @@
 """Compare the JSON shape (keys and types, not values) of replayed GraphQL replies with the
-hand-captured iOS fixture of the same scenario."""
+hand-captured iOS fixture of the same scenario, or with another replay of it."""
 
 import json
 import os
@@ -49,8 +49,14 @@ def _under(path, roots):
     return any(path.startswith(r + ".") or path.startswith(r + "[]") for r in roots)
 
 
-def diff_shapes(base, other):
-    """Differences between two reply bodies, as lines. base = iOS capture, other = replay."""
+def diff_shapes(base, other, labels=("ios", "replay")):
+    """Differences between two reply bodies, as lines. base = iOS capture (or the other replay),
+    other = replay; labels name them in the output."""
+    a, b = labels
+    w = len("only in ") + max(len(a), len(b)) + 2
+
+    def tag(t):
+        return f"{t:<{w}}"
     bt, btn = shape(base)
     ot, otn = shape(other)
     lines = []
@@ -60,18 +66,18 @@ def diff_shapes(base, other):
     for p in only_base:
         if not _under(p, roots_b):
             roots_b.append(p)
-            lines.append(f"  - only in ios:    {p}  ({'/'.join(sorted(bt[p]))})")
+            lines.append(f"  - {tag(f'only in {a}:')}{p}  ({'/'.join(sorted(bt[p]))})")
     for p in only_other:
         if not _under(p, roots_o):
             roots_o.append(p)
-            lines.append(f"  + only in replay: {p}  ({'/'.join(sorted(ot[p]))})")
+            lines.append(f"  + {tag(f'only in {b}:')}{p}  ({'/'.join(sorted(ot[p]))})")
     for p in sorted(set(bt) & set(ot)):
         if bt[p] != ot[p]:
-            lines.append(f"  ~ type:           {p}  ios={'/'.join(sorted(bt[p]))} replay={'/'.join(sorted(ot[p]))}")
+            lines.append(f"  ~ {tag('type:')}{p}  {a}={'/'.join(sorted(bt[p]))} {b}={'/'.join(sorted(ot[p]))}")
     for p in sorted(set(btn) & set(otn)):
         if btn[p] != otn[p]:
-            lines.append(f"  ~ __typename:     {p}  ios={','.join(sorted(btn[p]))} "
-                         f"replay={','.join(sorted(otn[p]))}")
+            lines.append(f"  ~ {tag('__typename:')}{p}  {a}={','.join(sorted(btn[p]))} "
+                         f"{b}={','.join(sorted(otn[p]))}")
     return lines
 
 
@@ -101,9 +107,22 @@ def latest_folder(fixtures_root, scenario, prefix):
     return max(found, key=lambda p: (_meta_date(p), os.path.basename(p)))
 
 
-def replay_folder(fixtures_root, scenario):
-    d = os.path.join(fixtures_root, scenario, REPLAY_NAME)
+def replay_folder(fixtures_root, scenario, name=REPLAY_NAME):
+    d = os.path.join(fixtures_root, scenario, name)
     return d if os.path.isdir(d) else None
+
+
+def folder_labels(baseline, replay):
+    """Short names for the two sides: ios/replay against a capture, else the replay names without
+    their replay- prefix (desktop-web, android-web)."""
+    bn, rn = os.path.basename(os.path.normpath(baseline)), os.path.basename(os.path.normpath(replay))
+    if bn.startswith("ios-"):
+        return "ios", "replay"
+
+    def short(n):
+        return n[len("replay-"):] if n.startswith("replay-") else n
+    a, b = short(bn), short(rn)
+    return (a, b) if a != b else ("baseline", "replay")
 
 
 def load_real_ids(folder):
@@ -154,7 +173,7 @@ def id_key(variables, real_ids):
     return tuple(key) or None
 
 
-def pair_calls(base, rep, base_ids, rep_ids):
+def pair_calls(base, rep, base_ids, rep_ids, base_label="ios"):
     """Pair one operation's calls. When both sides have maps and ID variables, calls pair by real
     ID, and a replay call whose ID the capture doesn't have stays unpaired (comparing two different
     posts would mislead). Otherwise calls pair by position. Returns [(base_index or None,
@@ -167,7 +186,7 @@ def pair_calls(base, rep, base_ids, rep_ids):
         if k is not None and any(bk is not None for bk in base_keys):
             i = next((i for i, bk in enumerate(base_keys) if bk == k and i not in used), None)
             if i is None:
-                pairs.append((None, j, "no ios call with the same id"))
+                pairs.append((None, j, f"no {base_label} call with the same id"))
             else:
                 used.add(i)
                 pairs.append((i, j, "id"))
@@ -192,6 +211,8 @@ def compare_folders(baseline, replay):
         by_op_base.setdefault(op, []).append((vars_, body))
     for op, vars_, body in graphql_calls(replay):
         by_op_rep.setdefault(op, []).append((vars_, body))
+    labels = folder_labels(baseline, replay)
+    bl, rl = labels
     lines = [f"baseline: {os.path.relpath(baseline)}", f"replay:   {os.path.relpath(replay)}"]
     if base_ids is None or rep_ids is None:
         lines.append("pairing: by position (no .map.local.json for one side, so IDs can't be matched)")
@@ -200,24 +221,24 @@ def compare_folders(baseline, replay):
     for op in sorted(set(by_op_base) | set(by_op_rep), key=str):
         b, r = by_op_base.get(op, []), by_op_rep.get(op, [])
         if not b:
-            lines.append(f"{op}: only in replay ({len(r)} calls)")
+            lines.append(f"{op}: only in {rl} ({len(r)} calls)")
             continue
         if not r:
-            lines.append(f"{op}: only in ios ({len(b)} calls)")
+            lines.append(f"{op}: only in {bl} ({len(b)} calls)")
             continue
-        for i, j, how in pair_calls(b, r, base_ids, rep_ids):
+        for i, j, how in pair_calls(b, r, base_ids, rep_ids, bl):
             label = f"{op} #{j + 1}" if len(r) > 1 else op
             if len(r) > 1 or len(b) > 1:
                 rid = (r[j][0].get("id") or "") if isinstance(r[j][0].get("id"), str) else ""
-                label += f" [replay {rid}" if rid else " ["
+                label += f" [{rl} {rid}" if rid else " ["
                 if i is not None:
                     bid = b[i][0].get("id") if isinstance(b[i][0].get("id"), str) else ""
-                    label += (" " if rid else "") + f"<-> ios #{i + 1}" + (f" {bid}" if bid else "")
+                    label += (" " if rid else "") + f"<-> {bl} #{i + 1}" + (f" {bid}" if bid else "")
                 label += f", by {how}]" if i is not None else f", {how}]"
             if i is None:
                 lines.append(f"{label}: not compared")
                 continue
-            diffs = diff_shapes(b[i][1], r[j][1])
+            diffs = diff_shapes(b[i][1], r[j][1], labels)
             lines.append(f"{label}: " + (f"{len(diffs)} differences" if diffs else "same shape"))
             lines.extend(diffs)
     return lines

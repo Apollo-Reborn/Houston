@@ -1,0 +1,24 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "PostComments",
+  "variables": {
+    "id": "t3_0000004",
+    "sortType": "NEW",
+    "includePremiumAvatarTreatment": false,
+    "includeConsistencyToken": false,
+    "includeCommentsHtmlField": false
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "8c657ab0d49589c62b5878c7654547c6bdfeab0158f948b9812595288c6a3f8f"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "operationName": "PostsByIds",
+  "variables": {
+    "ids": [
+      "t3_<post id>"
+    ]
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "9387c79b28bb3ad289995669a4d7708cc94c93fe5be36209eef28995aa03d751"
+    }
+  },
+  "provenance": {
+    "client": "android",
+    "app": "com.reddit.frontpage",
+    "version": "2026.46.0",
+    "extracted": "2026-11-25",
+    "method": "static: APK decompiled; operation name, persisted ID and variable signature only (no query text)",
+    "confirmed": "2026-11-25: accepted with a desktop-web token; 1, 60, 61, 100, 200 and 300 ids each returned every post",
+    "notes": [
+      "Every other variable keeps its default. Note includeDeletedPosts and includePostTombstone default to false.",
+      "Not used by the spec yet (houston-android-comments-plan.md section 4 recommends keeping FeedPostDetailsByIds)."
+    ]
+  }
+}

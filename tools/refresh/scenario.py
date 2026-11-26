@@ -22,6 +22,11 @@ import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCENARIO_DIR = os.path.join(HERE, "scenarios")
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+DEFAULT_SOURCE = "replay-desktop-web"
+SOURCE_NAME = re.compile(r"replay-[a-z0-9]+(?:-[a-z0-9]+)*")
+# A template's base values like "t3_<post id>" are placeholders for the scenario to fill.
+TEMPLATE_PLACEHOLDER = re.compile(r"<[^<>]+>")
 
 PLACEHOLDER = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)(?:\|([a-z_]+))?\}")
 FULLNAME_PREFIX = re.compile(r"^t[1-9]_")
@@ -55,10 +60,23 @@ def list_scenarios(scenario_dir=SCENARIO_DIR):
     return names
 
 
-def load_scenario(name, scenario_dir=SCENARIO_DIR):
-    """Return the resolved scenario dict for `name`, with `targets` holding its bindings.
+def load_scenario(name, scenario_dir=SCENARIO_DIR, root=ROOT):
+    """Return the resolved scenario dict for `name`, with `targets` holding its bindings, `source`
+    set, and template steps resolved (see resolve_template; `root` is where template paths start).
 
     Several families may share a name pattern (e.g. `edge-{item}`); the one that has the item wins."""
+    return _finish(_find_scenario(name, scenario_dir), root)
+
+
+def _finish(scen, root):
+    source = scen.setdefault("source", DEFAULT_SOURCE)
+    if not isinstance(source, str) or not SOURCE_NAME.fullmatch(source):
+        raise ScenarioError(f"{scen['name']}: source '{source}' must look like replay-<client>-<token>")
+    scen["steps"] = [resolve_template(step, root) if step.get("template") else step for step in scen["steps"]]
+    return scen
+
+
+def _find_scenario(name, scenario_dir):
     missing = None
     for fn in sorted(os.listdir(scenario_dir)):
         if not fn.endswith(".json"):
@@ -90,6 +108,59 @@ def load_scenario(name, scenario_dir=SCENARIO_DIR):
 def _read(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def resolve_template(step, root=ROOT):
+    """Fill a GraphQL step's operation from a catalog request template.
+
+    `template` is a path under catalog/ (from the repository root). The template supplies
+    operationName and sha256Hash; the step's `variables` are merged over the template's, the step
+    winning, and a step value of null removes the variable (to send it unset). The template's
+    `provenance` isn't sent. Every template value still holding a `<...>` placeholder must be
+    replaced by the step."""
+    path = step["template"]
+    label = step.get("name") or path
+    if step.get("kind") != "graphql":
+        raise ScenarioError(f"{label}: only graphql steps can use a template")
+    if "operationName" in step or "sha256Hash" in step:
+        raise ScenarioError(f"{label}: a template step takes operationName and sha256Hash from the template")
+    norm = os.path.normpath(path)
+    if os.path.isabs(path) or norm.split(os.sep)[0] != "catalog" or ".." in norm.split(os.sep):
+        raise ScenarioError(f"{label}: template '{path}' must be a path under catalog/")
+    try:
+        tpl = _read(os.path.join(root, norm))
+        op = tpl["operationName"]
+        pq = tpl["extensions"]["persistedQuery"]
+        sha = pq["sha256Hash"]
+    except OSError as e:
+        raise ScenarioError(f"{label}: can't read template '{path}': {e.strerror}") from None
+    except (ValueError, KeyError, TypeError):
+        raise ScenarioError(f"{label}: template '{path}' needs operationName and "
+                            "extensions.persistedQuery.sha256Hash") from None
+    if pq.get("version", 1) != 1:
+        raise ScenarioError(f"{label}: template '{path}' has persistedQuery version {pq.get('version')}")
+    variables = dict(tpl.get("variables") or {})
+    for k, v in (step.get("variables") or {}).items():
+        if v is None:
+            variables.pop(k, None)
+        else:
+            variables[k] = v
+    left = sorted(k for k, v in variables.items() if _has_template_placeholder(v))
+    if left:
+        raise ScenarioError(f"{label}: set {', '.join(left)} in the step (the template's value is a placeholder)")
+    out = {k: v for k, v in step.items()}
+    out.update(operationName=op, sha256Hash=sha, variables=variables)
+    return out
+
+
+def _has_template_placeholder(v):
+    if isinstance(v, str):
+        return bool(TEMPLATE_PLACEHOLDER.search(v))
+    if isinstance(v, dict):
+        return any(_has_template_placeholder(x) for x in v.values())
+    if isinstance(v, list):
+        return any(_has_template_placeholder(x) for x in v)
+    return False
 
 
 # ---------------------------------------------------------------- targets
@@ -290,7 +361,8 @@ def describe_step(step):
     if step["kind"] == "graphql":
         vars_with_ph = sorted(_paths_with_placeholders(step["variables"]))
         detail = ", ".join(vars_with_ph) if vars_with_ph else "(no placeholders)"
-        return f"POST {step.get('host', 'gql-fed.reddit.com')}/  {step['operationName']}  [{detail}]"
+        tpl = f"  (template {step['template']})" if step.get("template") else ""
+        return f"POST {step.get('host', 'gql-fed.reddit.com')}/  {step['operationName']}  [{detail}]{tpl}"
     q = step.get("query", {})
     qs = "&".join(f"{k}={v}" for k, v in sorted(q.items()))
     return f"{step.get('method', 'GET')} {step.get('host', 'www.reddit.com')}{step['path']}" + (f"?{qs}" if qs else "")

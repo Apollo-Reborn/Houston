@@ -25,7 +25,9 @@ Replays use the desktop-web token, the one Houston itself will use. Its replies 
 
 1. Mints a desktop-web token (`POST accounts.reddit.com/api/access_token`, client `0R-WAMhuoo-MyQ`, with the cookie).
 2. Runs the steps in order: GraphQL steps go to `gql-fed.reddit.com` with the token; legacy steps go to `www.reddit.com` with the cookie and `Referer: https://www.reddit.com/`. If www answers with its 403 HTML block page, the call is retried once on `oauth.reddit.com` with the cookie.
-3. Writes the calls to a HAR in a temporary folder, imports it with `scrub.py import … --source replay-desktop-web --date <today>` into a hidden temporary folder beside the replay, runs `check` on it, and only then swaps it in for `fixtures/<scenario>/replay-desktop-web/` (and `replay-desktop-web.map.local.json`, gitignored). The HAR is deleted whatever happens.
+3. Writes the calls to a HAR in a temporary folder, imports it with `scrub.py import … --source <source> --date <today>` into a hidden temporary folder beside the replay, runs `check` on it, and only then swaps it in for `fixtures/<scenario>/<source>/` (and `<source>.map.local.json`, gitignored). The HAR is deleted whatever happens.
+
+`<source>` is the scenario's `source` field, `replay-desktop-web` unless the scenario says otherwise. A scenario that replays another client's operations names its own (`"source": "replay-android-web"` for steps from `catalog/android-*` templates), so its folder sits beside the desktop-web one instead of replacing it.
 
 Each run replaces the scenario's replay folder, so `git diff` after a refresh shows exactly what Reddit changed, and the repository keeps one copy instead of one per date. The run date is in `meta.json` (`date`). If the run stops part-way, or the import or `check` fails, nothing is replaced and the previous replay stays as it was.
 
@@ -50,7 +52,7 @@ The alt is rate-limited, and the budget is shared with whatever else the account
 
 Each file in `scenarios/` lists steps:
 
-- **GraphQL:** `operationName`, `sha256Hash`, `host`, `variables`.
+- **GraphQL:** `operationName`, `sha256Hash`, `host`, `variables`. Or, instead of `operationName` and `sha256Hash`, a `template`: a request template under `catalog/` (e.g. `"template": "catalog/android-2026.46.0/PostComments.request.json"`). The template supplies the operation name and hash, and the step's `variables` are merged over the template's: the step's value wins, and `null` removes the variable so it's sent unset. A template value that is still a `<...>` placeholder (`"t3_<post id>"`) must be set by the step, or the scenario won't load. The template's `provenance` isn't sent. `--dry-run` shows each step's template path.
 - **Legacy:** `method`, `host`, `path`, `query` (and `form` for a POST read).
 
 Strings can hold placeholders:
@@ -76,10 +78,16 @@ A file with `items` defines a family: `edge.json` is named `edge-{item}` and pro
 
 ## `compare`
 
-`compare <scenario>` takes the scenario's `replay-desktop-web/` folder and its newest `ios-*` capture (by `meta.json` date; or pass `--replay` / `--baseline`), pairs their GraphQL calls, and prints where the reply shapes differ: keys only one side has, type changes (including `null` against a value), and `__typename` differences. Values aren't compared. Keys that are data rather than schema (media IDs, fullnames) are folded together. A difference can come from the token or from the content itself (a post with no awards has no award fields), so read it against the capture.
+`compare <scenario>` takes the scenario's replay folder (its `source`, usually `replay-desktop-web/`) and its newest `ios-*` capture (by `meta.json` date), pairs their GraphQL calls, and prints where the reply shapes differ: keys only one side has, type changes (including `null` against a value), and `__typename` differences. Values aren't compared. Keys that are data rather than schema (media IDs, fullnames) are folded together. A difference can come from the token or from the content itself (a post with no awards has no award fields), so read it against the capture.
+
+`--replay` and `--baseline` pick other folders, by name inside `fixtures/<scenario>/` or as a path. To compare two replays of the same scenario when there's no iOS capture of the operation, name the other replay with `--against` (the same as `--baseline`); the output then labels the sides by client:
+
+```bash
+python3 tools/refresh/refresh.py compare <scenario> --replay replay-android-web --against replay-desktop-web
+```
 
 Calls of the same operation are paired by their ID variables (`id` and similar) when both folders have their `.map.local.json`: each import numbers IDs on its own, so `t3_0000006` in one folder and in the other are usually different posts, and only the local maps translate them back to the same real post. A replay call whose post the capture doesn't have is listed as not compared. Without the maps (in CI, say), calls pair by position.
 
 ## Clean-room rule
 
-Operation names, hashes and variable shapes in `scenarios/` come only from the request files in `fixtures/*/*/NN-*.request.json`, with their placeholder IDs swapped for target placeholders. Don't take requests, variables or code from other clients (Hydra or anything else); see [`CONTRIBUTING.md`](../../CONTRIBUTING.md). To add an operation, capture it first, import it as a fixture, then write the step from that request file.
+Operation names, hashes and variable shapes in `scenarios/` come only from the request files in `fixtures/*/*/NN-*.request.json`, with their placeholder IDs swapped for target placeholders, or from the request templates in `catalog/<client>-<version>/` (see its README), which a step names with `template`. Don't take requests, variables or code from other clients (Hydra or anything else); see [`CONTRIBUTING.md`](../../CONTRIBUTING.md). To add an operation, capture it first, import it as a fixture, then write the step from that request file. When the operation has a template and is later captured, switch the step to the captured request.

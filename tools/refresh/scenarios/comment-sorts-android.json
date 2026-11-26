@@ -1,0 +1,145 @@
+{
+  "name": "comment-sorts-android",
+  "source": "replay-android-web",
+  "description": "Step 3 of houston-android-comments-plan.md: Android's PostComments with each CommentSort value on the long thread (count unset), and Apollo's legacy /comments/<post>.json with each legacy sort, to map Apollo's sorts to sortType and compare orders. LIVE and RANDOM aren't sent: they have no legacy counterpart, and a refused enum would stop the run.",
+  "derived_from": [
+    "catalog/android-2026.46.0/PostComments.request.json"
+  ],
+  "targets": {
+    "post_id": "long_thread.post_id"
+  },
+  "steps": [
+    {
+      "name": "sort-confidence",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "sortType": "CONFIDENCE"
+      }
+    },
+    {
+      "name": "sort-top",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "sortType": "TOP"
+      }
+    },
+    {
+      "name": "sort-new",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "sortType": "NEW"
+      }
+    },
+    {
+      "name": "sort-controversial",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "sortType": "CONTROVERSIAL"
+      }
+    },
+    {
+      "name": "sort-old",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "sortType": "OLD"
+      }
+    },
+    {
+      "name": "sort-qa",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "sortType": "QA"
+      }
+    },
+    {
+      "name": "legacy-best",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    },
+    {
+      "name": "legacy-top",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "top"
+      }
+    },
+    {
+      "name": "legacy-new",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "new"
+      }
+    },
+    {
+      "name": "legacy-controversial",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "controversial"
+      }
+    },
+    {
+      "name": "legacy-old",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "old"
+      }
+    },
+    {
+      "name": "legacy-qa",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "qa"
+      }
+    }
+  ]
+}

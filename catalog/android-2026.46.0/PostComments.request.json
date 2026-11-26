@@ -1,0 +1,30 @@
+{
+  "operationName": "PostComments",
+  "variables": {
+    "id": "t3_<post id>",
+    "sortType": "CONFIDENCE",
+    "includePremiumAvatarTreatment": false,
+    "includeConsistencyToken": false,
+    "includeCommentsHtmlField": false
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "8c657ab0d49589c62b5878c7654547c6bdfeab0158f948b9812595288c6a3f8f"
+    }
+  },
+  "provenance": {
+    "client": "android",
+    "app": "com.reddit.frontpage",
+    "version": "2026.46.0",
+    "extracted": "2026-11-25",
+    "method": "static: APK decompiled; operation name, persisted ID and variable signature only (no query text)",
+    "confirmed": "2026-11-25: accepted with a desktop-web token on gql-fed.reddit.com (alt account); `count` unset returned 888-962 comments on threads of 1,000-2,800; an explicit `count` is capped at 200",
+    "notes": [
+      "Variables left out are unset: count, maxDepth, truncate, after, filter, focusedCommentContext, numParents and the optional include flags (their defaults apply).",
+      "includePremiumAvatarTreatment and includeConsistencyToken are required (non-null) in the signature.",
+      "includeCommentsHtmlField defaults to true; Houston sends false because it renders body_html as null.",
+      "Other variables in the signature: after, maxDepth, count, truncate, filter (CommentTreeFilter), focusedCommentContext (FocusedCommentContext), numParents, includeCommentTombstone, skipPostInfoFragment, withConsistencyToken, pdpConsistencyToken, callerContext (CommentForestContextInput), and optional include flags."
+    ]
+  }
+}

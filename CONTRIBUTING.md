@@ -8,6 +8,8 @@ Houston is written from captures of Reddit's own clients and from the mapping sp
 - If you've read another client's GraphQL code closely, write or review specs rather than library code.
 - Specs describe behavior in prose and tables, not code or code-shaped pseudocode.
 - Each operation in `catalog/` records where it was captured from (client, version, date).
+- Replay steps are derived only from fixture request files, or from request templates in `catalog/<client>-<version>/`. A template is written by hand from an operation's name, persisted ID and variable signature, never from its query text, and records its provenance. When an operation that has a template is later captured, the captured request file replaces the template.
+- Never commit a query document, from an APK or anywhere else. A persisted hash is all a request needs.
 
 ## Fixtures
 
