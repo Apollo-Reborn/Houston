@@ -10,7 +10,7 @@ Editing a post's text (`thing_id` starting `t3_`) needs the post edit mutation, 
 
 ## Reply
 
-`UpdateComment` returns `ok`, `errors`, `fieldErrors` and the new `content`. Render legacy's small reply (`write-comment/ios-2026.46.0-2026-11-24/expected/api-editusertext.json`) as for [`comment.md`](comment.md): `id` = `thing_id`, `contentText` = `content.markdown`. `parent` and `link` aren't in `UpdateComment`'s reply: take them from the stored comment, or fetch nothing and send the post's fullname in both when the comment isn't stored (Apollo already holds the comment it edited; whether it uses these two fields after an edit hasn't been checked).
+`UpdateComment` returns `ok`, `errors`, `fieldErrors` and the new `content`. Render legacy's small reply (`write-comment/ios-2026.46.0-2026-11-24/expected/api-editusertext.json`) as for [`comment.md`](comment.md): `id` = `thing_id`, `contentText` = `content.markdown`. `parent` and `link` aren't in `UpdateComment`'s reply: take them from the stored comment. Decision: when the comment isn't stored, leave `parent` and `link` out and fetch nothing: the form has only `thing_id` and the reply has no post, so Houston has no value to send (Apollo already holds the comment it edited; whether it uses these two fields after an edit hasn't been checked).
 
 Store: replace the comment's body and set `editedAt` to now.
 

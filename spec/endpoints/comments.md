@@ -56,7 +56,7 @@ A JSON array of two listings:
 Observed against legacy on every shared comment: the same parents, the same derived depths and the same comment fields:
 - `post-detail-android`: 96 comments (legacy 96 of Android's 268);
 - `deep-thread-android`: 99 (of 929);
-- `edge-android`: 137 (131 live, 6 tombstones), on the edge posts that have comments (`10`, `12`, `13`, `14`).
+- `edge-android`: 137 on the edge posts that have comments: 129 live, 6 `DeletedComment` and 2 removed `Comment` (`10`: 99, all 8 tombstones among them; `12`: 32; `13`: 1; `14`: 5).
 
 Legacy's 8 visible tombstones on the deep thread are all among Android's.
 

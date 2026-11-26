@@ -86,7 +86,7 @@ Houston is a pure library: the tweak does all networking and calls Houston throu
 - `retry: "new-token"` is per step: Houston sets it on a step whose last reply was HTTP 401 and that hasn't been retried yet (`state` records which). The tweak mints a new token before sending such a step. A step that gets a second 401 → `decline` with `code: "failed"`. Exception: the inbox's `MarkNotificationAsRead` steps are never retried, and a 401 on one doesn't change the reply ([`message-inbox.md`](endpoints/message-inbox.md) "Marking read").
 - The tweak may change a step's `host` to `cf.gql-fed.reddit.com` ([`transport.md`](transport.md) "Host") and may add its token and `user-agent` headers. It changes nothing else.
 
-**Rounds.** A legacy request takes one or more rounds of `steps` before its `reply`; each endpoint spec's "Calls" section is that sequence. Decision: a request that would need more than 8 rounds is declined (the longest planned walks: a feed page of 4 feed calls + details is 5 rounds; a search page of 3 calls + details is 4; an `unread.json` page of 3 notification calls, then lookups and posts, then marks, is 5; a 401 retry adds one).
+**Rounds.** A legacy request takes one or more rounds of `steps` before its `reply`; each endpoint spec's "Calls" section is that sequence. Decision: a request that would need more than 8 rounds is declined (the longest planned walks: a feed page of 4 feed calls + details is 5 rounds; a search page of 3 calls + details is 4; an `unread.json` page of 3 notification calls, then lookups and posts, then marks, is 5, or 7 when dropped lookups empty a page; a user overview page is 6; a 401 retry adds one).
 
 **Decline codes:**
 
@@ -173,7 +173,7 @@ Houston keeps GraphQL replies split into entities (posts, comments, subreddits, 
 
 - **Where:** in memory, inside Houston. Nothing is written to disk, so the store is empty after every app launch; the rules for missing stored tokens and stub keys assume exactly that.
 - **Per account:** every entry is keyed by the `account` string of the request that fetched it (see "Interface"). One account's data never answers another's request.
-- **Size:** capped (decision: about 2,000 posts and 5,000 comments in all), oldest-used entries dropped first. A 200-comment thread adds up quickly.
+- **Size:** capped (decision: about 2,000 posts and 5,000 comments in all), oldest-used entries dropped first. A 200-comment thread adds up quickly. Decision: stub keys, feed walks' returned-ID lists, and listing, search, overview and inbox tokens have their own cap, about 5,000 entries in all, also oldest-used first, so a big thread's comments never evict the token or key a user is about to send back.
 
 Decision: the lifetimes below are starting values, to be tuned once the endpoints run in the app. Which operation's data may answer which endpoint:
 
@@ -189,7 +189,7 @@ Decision: the lifetimes below are starting values, to be tuned once the endpoint
 | `ProfileFeedSdui` + `UserComments` | `user-submitted`, `user-comments`, `user-overview` of the same user | 2 min | Overview is the merge of the other two |
 | Feed walks' returned post IDs ([`subreddit-listing.md`](endpoints/subreddit-listing.md) "The walk's returned IDs") | the duplicate check of later pages of the same walk only | Decision: 10 min from the last page; at most 1,000 IDs per walk, oldest dropped | A user scrolls a feed for minutes; a lost list only means a rare repeated post |
 | `SearchDynamic` pages | the next page of the same query, tab and sort | 2 min | Pages of 7: one legacy page spans several calls |
-| `GetInboxNotificationFeedV2` | `message/inbox.json` and `unread.json` | 30 s | Apollo fetches inbox and unread close together |
+| `GetInboxNotificationFeedV2` | `message/inbox.json` and `unread.json` | 30 s. Decision: an `ok: true` `MarkNotificationAsRead` sets `readAt` on the stored item | Apollo fetches inbox and unread close together |
 | Inbox `after` tokens (cursor plus carried items, [`message-inbox.md`](endpoints/message-inbox.md) "Reply") | the next page of the same endpoint | Decision: 10 min | A user may read a page for minutes before scrolling |
 | Inbox comment lookups (`PostInfoByIdComments`, focused) | the same comment in later inbox pages | Decision: about 2 min. A fresh `/comments` read holding the comment updates it | Each lookup is a call, but a replier's edit shouldn't lag in the inbox list |
 
