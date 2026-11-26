@@ -167,6 +167,8 @@ RESET_SUB_TYPENAMES = {"RelatedPostsFeedUnit", "CrossPostCell"}
 # (Anchored, so a subreddit operation such as SubredditUserFlairs isn't caught.)
 USER_OPERATION_RE = re.compile(r"^(Get)?(User|Redditor|Profile|Account|Identity)|Trophies")
 USER_NAME_VARIABLES = {"name", "username", "userName", "redditorName"}
+# Old-reddit HTML attribute with a bare subreddit name (/api/comment replies): data-subreddit="Name".
+DATA_SUBREDDIT_RE = re.compile(r'(data-subreddit=(?:\\?"|&quot;|\'))([A-Za-z0-9_]{2,21})(?=\\?"|&quot;|\')')
 # "self.<subreddit>" domains of text posts.
 SELF_DOMAIN_RE = re.compile(r"(?<![A-Za-z0-9_.])(self\.)([A-Za-z0-9_]{2,21})(?![A-Za-z0-9_])")
 
@@ -911,6 +913,7 @@ class Scrubber:
         if self.sub_fakes:
             s = SUB_PATH_RE.sub(lambda m: m.group(1) + self.sub_fakes.get(m.group(2).lower(), m.group(2)), s)
             s = SELF_DOMAIN_RE.sub(lambda m: m.group(1) + self.sub_fakes.get(m.group(2).lower(), m.group(2)), s)
+            s = DATA_SUBREDDIT_RE.sub(lambda m: m.group(1) + self.sub_fakes.get(m.group(2).lower(), m.group(2)), s)
         # 4b. capturing accounts' names anywhere
         for rx, fake in self.global_names:
             s = self._name_sub(rx, fake, s)

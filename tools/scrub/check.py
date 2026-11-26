@@ -78,6 +78,10 @@ HTML_FULLNAME = re.compile(r"(?:thing_|id-|report-|form-|fullname=(?:\\?\"|'|&qu
 RT_USER_ELEMENT = re.compile(r'\{[^{}]*?\\?"e\\?":\s*\\?"u/\\?"[^{}]*\}')
 RT_TEXT = re.compile(r'\\?"t\\?":\s*\\?"([^"\\]*)')
 
+# Old-reddit HTML: data-subreddit="X" must name the same subreddit as data-subreddit-prefixed="r/X".
+DATA_SUB = re.compile(r'data-subreddit=(?:\\?"|&quot;|\')([^"&\'\\]*)')
+DATA_SUB_PREFIXED = re.compile(r'data-subreddit-prefixed=(?:\\?"|&quot;|\')r/([^"&\'\\]*)')
+
 B64_RE = re.compile(r"^[A-Za-z0-9+/_-]{12,}={0,2}$")
 
 
@@ -164,6 +168,12 @@ def _scan_string(s, file, path, findings, identities, is_key=False):
             t = RT_TEXT.search(m.group(0))
             if t and not _PLACEHOLDER_USERNAME.match(t.group(1)):
                 findings.append(Finding(file, path, "real username in a rich-text mention", _mask(t.group(1))))
+    if "data-subreddit" in s:
+        subs = {m.group(1).lower() for m in DATA_SUB.finditer(s)}
+        prefixed = {m.group(1).lower() for m in DATA_SUB_PREFIXED.finditer(s)}
+        if subs and prefixed and subs != prefixed:
+            findings.append(Finding(file, path, "data-subreddit differs from data-subreddit-prefixed",
+                                    _mask(sorted(subs - prefixed)[0] if subs - prefixed else "")))
     for m in HTML_FULLNAME.finditer(s):
         if not m.group(1).startswith("0"):
             findings.append(Finding(file, path, "unscrubbed ID in HTML", _mask(m.group(0))))

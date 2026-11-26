@@ -1137,5 +1137,25 @@ class SpecReviewGapsTest(unittest.TestCase):
         self.assertEqual(out["data"]["body"], scrub.PH_TEXT)
 
 
+class DataSubredditAttributeTest(unittest.TestCase):
+    def test_data_subreddit_follows_subreddit_rule(self):
+        sc = scrub.Scrubber({"accounts": [{"username": "mainaccount7"}, {"username": "SharedName42"}],
+                             "subreddit_renames": {"SharedName42": "TestSubreddit"}})
+        html = ('&lt;div class="thing" data-subreddit="SharedName42" data-subreddit-prefixed="r/SharedName42" '
+                'data-author="SharedName42"&gt;&lt;/div&gt;')
+        node = {"kind": "t1", "data": {"subreddit": "SharedName42", "content": html}}
+        sc.collect(node)
+        out = sc.scrub(node)["data"]["content"]
+        self.assertIn('data-subreddit="TestSubreddit"', out)
+        self.assertIn('data-subreddit-prefixed="r/TestSubreddit"', out)
+        self.assertIn('data-author="houston_test_alt"', out)  # the account's name stays the user placeholder
+        found = []
+        check._scan_string(html.replace('="SharedName42"', '="houston_test_alt"', 1), "f", "$", found, None)
+        self.assertIn("data-subreddit differs from data-subreddit-prefixed", [x.label for x in found])
+        found = []
+        check._scan_string(out, "f", "$", found, None)
+        self.assertEqual(found, [])
+
+
 if __name__ == "__main__":
     unittest.main()
