@@ -9,7 +9,7 @@ Posts by fullname. The first endpoint to build: one GraphQL call, a plain listin
 ## Calls
 
 1. Drop IDs already in the store (fresh for 30 s, see README "Store and cache").
-2. One `FeedPostDetailsByIds` with `ids` = the remaining fullnames, in request order. The app batched up to 11 in one call (`api-info/ios-2026.46.0-2026-11-24`, call 03); legacy accepts 100. Decision: split larger requests into batches of 25 (untested above 11; if a batch of 25 is refused, lower it).
+2. One `FeedPostDetailsByIds` with `ids` = the remaining fullnames, in request order. The app batched up to 11 in one call (`api-info/ios-2026.46.0-2026-11-24`, call 03); legacy accepts 100. Observed with the web token (`api-info-batch-size/replay-desktop-web`): batches of 25 and of 100 public posts both succeeded, each returning every requested post, in request order, with no `null` elements (25 posts, 512 KB; 100 posts, 2.2 MB). Each counted as one call against the rate limit (`x-ratelimit-used` rose by 1 per call). Decision: one batch of up to 100, legacy's own limit, so a legacy request is always one call; more than 100 IDs already declines ("Request"). Not measured: reply time, and parse time for a 2.2 MB reply on a device. If that proves slow, split into batches of 25 sent together in one round.
 
    The reply's order is always the request's, whichever IDs came from the store and whichever from the call. When the store covers every ID, Houston replies on round 1 with no steps.
 3. Only plain `t3_` IDs (base 36 after the prefix) may go in. A batch holding an ad's `t3_<id>-<uuid>` failed while capturing (api-notes "Feeds"; observed, no fixture). Apollo never sends such IDs to `/api/info.json`, so any other ID means decline, not filter.
@@ -38,6 +38,7 @@ Request variables: copy the captured request (`api-info/ios-2026.46.0-2026-11-24
 | `api-info/ios-2026.46.0-2026-11-24` | Three `FeedPostDetailsByIds` batches (5, 1 and 11 posts) and nine `PostInfoById` (calls 04–12); `expected/api-info.json` is Apollo's request for 9 of them in its own order |
 | `api-info/replay-desktop-web` | The same with the desktop-web token: one batch of 10 plus `PostInfoById` for each; `expected/api-info.json` for all 10 |
 | `api-info-deleted-removed-video/*` | A deleted post (`DeletedSubredditPost`), a removed post and a video post, one `PostInfoById` each, with `expected/api-info.json` |
+| `api-info-batch-size/replay-desktop-web` | Batches of 25 and 100 public posts (IDs from legacy `/r/<sub>/new.json?limit=100`, `expected/r-oddlysatisfying-new.json`): both succeed, in request order |
 
 The 10 posts in `api-info` cover self, image, link, gallery, NSFW and flaired posts from the test subreddit; the `edge-*` scenarios add the rest of the post kinds (their post is the first listing of `expected/comments-*.json`).
 

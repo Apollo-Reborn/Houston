@@ -142,6 +142,15 @@ Captured: `focused-count-ios/replay-desktop-web` and `focused-count-android/repl
 - **iOS:** 5 entries (16 KB): **2** ancestors, the focused comment, a stub for its reply and one stub for a sibling branch. No rest of the thread. Depths are **relative to the focused comment**: the ancestors are at −2 and −1, the focused comment at 0 and its reply stub at 1. `numParents: 3` gave 2 ancestors, where legacy's `context=3` shows 3.
 - **Android:** 17 entries (38 KB): all 9 ancestors at absolute depths 0–8 (`numParents` is ignored), the focused comment at 9, its reply stub, the chain's side-branch stubs, then one more top-level comment and a stub (`hasNextPage: true`). With `count: 200` the same read was about 199 entries.
 
+### api-info-batch-size
+
+Replay only: how big a `FeedPostDetailsByIds` batch the web token accepts. Legacy `/r/<busy subreddit>/new.json?limit=100` supplies 100 public post IDs; then one batch of the first 25 and one of all 100, with the variables of `api-info/ios-2026.46.0-2026-11-24/01` and only `ids` changed.
+
+Captured: `api-info-batch-size/replay-desktop-web` (2026-11-26, 2 GraphQL calls and 1 legacy call). What it showed:
+- **Both batches succeeded:** HTTP 200, no `errors`. 25 IDs gave 25 `SubredditPost`s (512 KB); 100 gave 100 (2.2 MB).
+- **Request order is kept**, and there were no `null` elements. No missing, deleted or removed IDs were in the batches, so their handling isn't shown.
+- **Each batch is one call** against the rate limit, whatever its size.
+
 ### count-check-android, tombstone-flag-android
 
 Replay only, for the third spec review: Android's `PostComments` on the long thread with `count` 100 and 300, against legacy `limit=100`; the long thread's depth-2 reply focused (`count: 200`, `maxDepth: 10`, `numParents: 3`) and a load-more on its reply stub; its top-level comment focused the same way, with legacy `context=3`; and the edge post's reply-less deleted comment focused, with `includeCommentTombstone: true`. `tombstone-flag-android` repeats the depth-2 focus with the flag and the deleted focus without it.

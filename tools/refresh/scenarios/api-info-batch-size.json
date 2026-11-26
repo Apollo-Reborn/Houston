@@ -1,0 +1,105 @@
+{
+  "name": "api-info-batch-size",
+  "description": "FeedPostDetailsByIds batch sizes with the web token: one batch of 25 and one of 100 public post IDs, taken from legacy /r/<busy subreddit>/new.json?limit=100. Variables copied from api-info/ios-2026.46.0-2026-11-24/01, only ids changed. Settles the batch size /api/info.json uses, and whether the reply keeps request order.",
+  "derived_from": [
+    "fixtures/api-info/ios-2026.46.0-2026-11-24"
+  ],
+  "targets": {
+    "subreddit": "busy_subreddit.name"
+  },
+  "steps": [
+    {
+      "name": "legacy-new-100",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/r/{subreddit}/new.json",
+      "query": {
+        "limit": "100",
+        "raw_json": "1"
+      },
+      "extract": {
+        "ids25": {
+          "path": "data.children.*.data.name",
+          "filter_regex": "t3_[0-9a-z]+",
+          "limit": 25
+        },
+        "ids100": {
+          "path": "data.children.*.data.name",
+          "filter_regex": "t3_[0-9a-z]+",
+          "limit": 100
+        }
+      }
+    },
+    {
+      "name": "batch-25",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "FeedPostDetailsByIds",
+      "sha256Hash": "9a850d8edd30f4753731249f1feb895afdc9c45963f84e4a953a297778e2b63c",
+      "variables": {
+        "featureVariantNames": [
+          "mod_guide_subreddit_rollout"
+        ],
+        "ids": "{ids25}",
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentPostUnits": false,
+        "includeCommunityPermissions": true,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostInfo": true,
+        "includeDeletedPostSharePermalink": true,
+        "includeDownloadCount": true,
+        "includeFeatureVariants": true,
+        "includeFeedTrend": false,
+        "includeIsTextEditable": true,
+        "includeLinkedCommentInfo": true,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePlaybackMp4s": true,
+        "includePostAIDisclosure": false,
+        "includePostAIInfoSheetContent": false,
+        "includeProfileFlair": false,
+        "includePublisherAttribution": false,
+        "includeRepostCount": true,
+        "includeSocialProofViewCount": false,
+        "includeSubredditBackgroundColor": false,
+        "includeSubredditChannelsState": true
+      }
+    },
+    {
+      "name": "batch-100",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "FeedPostDetailsByIds",
+      "sha256Hash": "9a850d8edd30f4753731249f1feb895afdc9c45963f84e4a953a297778e2b63c",
+      "variables": {
+        "featureVariantNames": [
+          "mod_guide_subreddit_rollout"
+        ],
+        "ids": "{ids100}",
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentPostUnits": false,
+        "includeCommunityPermissions": true,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostInfo": true,
+        "includeDeletedPostSharePermalink": true,
+        "includeDownloadCount": true,
+        "includeFeatureVariants": true,
+        "includeFeedTrend": false,
+        "includeIsTextEditable": true,
+        "includeLinkedCommentInfo": true,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePlaybackMp4s": true,
+        "includePostAIDisclosure": false,
+        "includePostAIInfoSheetContent": false,
+        "includeProfileFlair": false,
+        "includePublisherAttribution": false,
+        "includeRepostCount": true,
+        "includeSocialProofViewCount": false,
+        "includeSubredditBackgroundColor": false,
+        "includeSubredditChannelsState": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "desktop-web"
+  },
+  "date": "2026-11-26",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com",
+    "oauth.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "legacy",
+      "expected": "expected/r-oddlysatisfying-new.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/r/oddlysatisfying/new.json",
+        "query": "limit=100&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "2",
+        "x-ratelimit-remaining": "98.0",
+        "x-ratelimit-reset": "487"
+      }
+    },
+    {
+      "kind": "graphql",
+      "request": "01-FeedPostDetailsByIds.request.json",
+      "response": "01-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-FeedPostDetailsByIds.request.json",
+      "response": "02-FeedPostDetailsByIds.response.json"
+    }
+  ]
+}
