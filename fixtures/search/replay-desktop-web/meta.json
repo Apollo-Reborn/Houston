@@ -3,7 +3,7 @@
     "client": "replay",
     "version": "desktop-web"
   },
-  "date": "2026-11-24",
+  "date": "2026-11-26",
   "account_type": "api-key-free-ratelimited",
   "hosts": [
     "gql-fed.reddit.com",
@@ -18,8 +18,8 @@
     },
     {
       "kind": "graphql",
-      "request": "02-SearchDynamic.request.json",
-      "response": "02-SearchDynamic.response.json"
+      "request": "02-FeedPostDetailsByIds.request.json",
+      "response": "02-FeedPostDetailsByIds.response.json"
     },
     {
       "kind": "graphql",
@@ -28,8 +28,8 @@
     },
     {
       "kind": "graphql",
-      "request": "04-SearchDynamic.request.json",
-      "response": "04-SearchDynamic.response.json"
+      "request": "04-FeedPostDetailsByIds.request.json",
+      "response": "04-FeedPostDetailsByIds.response.json"
     },
     {
       "kind": "graphql",
@@ -38,8 +38,8 @@
     },
     {
       "kind": "graphql",
-      "request": "06-SearchDynamic.request.json",
-      "response": "06-SearchDynamic.response.json"
+      "request": "06-FeedPostDetailsByIds.request.json",
+      "response": "06-FeedPostDetailsByIds.response.json"
     },
     {
       "kind": "graphql",
@@ -48,8 +48,33 @@
     },
     {
       "kind": "graphql",
-      "request": "08-SearchDynamic.request.json",
-      "response": "08-SearchDynamic.response.json"
+      "request": "08-FeedPostDetailsByIds.request.json",
+      "response": "08-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "09-SearchDynamic.request.json",
+      "response": "09-SearchDynamic.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "10-SearchDynamic.request.json",
+      "response": "10-SearchDynamic.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "11-FeedPostDetailsByIds.request.json",
+      "response": "11-FeedPostDetailsByIds.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "12-SearchDynamic.request.json",
+      "response": "12-SearchDynamic.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "13-SearchDynamic.request.json",
+      "response": "13-SearchDynamic.response.json"
     },
     {
       "kind": "legacy",
@@ -65,7 +90,7 @@
         "content-type": "application/json; charset=UTF-8",
         "x-ratelimit-used": "2",
         "x-ratelimit-remaining": "98.0",
-        "x-ratelimit-reset": "414"
+        "x-ratelimit-reset": "373"
       }
     },
     {
@@ -75,14 +100,14 @@
         "method": "GET",
         "host": "oauth.reddit.com",
         "path": "/search.json",
-        "query": "q=apple&raw_json=1&limit=25&type=link&sort=relevance&after=t3_000004w"
+        "query": "q=apple&raw_json=1&limit=25&type=link&sort=relevance&after=t3_000004z"
       },
       "status": 200,
       "headers": {
         "content-type": "application/json; charset=UTF-8",
         "x-ratelimit-used": "4",
         "x-ratelimit-remaining": "96.0",
-        "x-ratelimit-reset": "411"
+        "x-ratelimit-reset": "370"
       }
     },
     {
@@ -99,7 +124,7 @@
         "content-type": "application/json; charset=UTF-8",
         "x-ratelimit-used": "6",
         "x-ratelimit-remaining": "94.0",
-        "x-ratelimit-reset": "408"
+        "x-ratelimit-reset": "367"
       }
     },
     {
@@ -116,7 +141,7 @@
         "content-type": "application/json; charset=UTF-8",
         "x-ratelimit-used": "8",
         "x-ratelimit-remaining": "92.0",
-        "x-ratelimit-reset": "405"
+        "x-ratelimit-reset": "364"
       }
     },
     {
@@ -133,7 +158,7 @@
         "content-type": "application/json; charset=UTF-8",
         "x-ratelimit-used": "10",
         "x-ratelimit-remaining": "90.0",
-        "x-ratelimit-reset": "402"
+        "x-ratelimit-reset": "361"
       }
     }
   ]

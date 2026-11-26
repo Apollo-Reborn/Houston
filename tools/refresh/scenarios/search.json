@@ -2,7 +2,8 @@
   "name": "search",
   "description": "Search for the search term: the default (All) results, two pages of Posts, Posts sorted New, Communities, Media, Comments and People, then Apollo's legacy search.json (two pages and New), subreddits/search.json and users/search.json.",
   "derived_from": [
-    "fixtures/search/ios-2026.46.0-2026-11-24"
+    "fixtures/search/ios-2026.46.0-2026-11-24",
+    "fixtures/api-info/replay-desktop-web"
   ],
   "targets": {
     "term": "search_term.term"
@@ -81,7 +82,51 @@
           }
         ],
         "skipVerificationStatus": false
+      },
+      "extract": {
+        "ids_all": {
+          "path": "data.search.dynamic.components.main.edges.*.node.children.*.post.id",
+          "filter_prefix": "t3_"
+        }
       }
+    },
+    {
+      "name": "details-all",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "FeedPostDetailsByIds",
+      "sha256Hash": "9a850d8edd30f4753731249f1feb895afdc9c45963f84e4a953a297778e2b63c",
+      "variables": {
+        "featureVariantNames": [
+          "mod_guide_subreddit_rollout"
+        ],
+        "ids": "{ids_all}",
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentPostUnits": false,
+        "includeCommunityPermissions": true,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostInfo": true,
+        "includeDeletedPostSharePermalink": true,
+        "includeDownloadCount": true,
+        "includeFeatureVariants": true,
+        "includeFeedTrend": false,
+        "includeIsTextEditable": true,
+        "includeLinkedCommentInfo": true,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePlaybackMp4s": true,
+        "includePostAIDisclosure": false,
+        "includePostAIInfoSheetContent": false,
+        "includeProfileFlair": false,
+        "includePublisherAttribution": false,
+        "includeRepostCount": true,
+        "includeSocialProofViewCount": false,
+        "includeSubredditBackgroundColor": false,
+        "includeSubredditChannelsState": true
+      },
+      "skip_if_missing": [
+        "ids_all"
+      ]
     },
     {
       "name": "posts-1",
@@ -164,8 +209,50 @@
       "extract": {
         "posts_after": {
           "path": "data.search.dynamic.components.main.pageInfo.endCursor"
+        },
+        "ids_posts_1": {
+          "path": "data.search.dynamic.components.main.edges.*.node.children.*.post.id",
+          "filter_prefix": "t3_"
         }
       }
+    },
+    {
+      "name": "details-posts-1",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "FeedPostDetailsByIds",
+      "sha256Hash": "9a850d8edd30f4753731249f1feb895afdc9c45963f84e4a953a297778e2b63c",
+      "variables": {
+        "featureVariantNames": [
+          "mod_guide_subreddit_rollout"
+        ],
+        "ids": "{ids_posts_1}",
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentPostUnits": false,
+        "includeCommunityPermissions": true,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostInfo": true,
+        "includeDeletedPostSharePermalink": true,
+        "includeDownloadCount": true,
+        "includeFeatureVariants": true,
+        "includeFeedTrend": false,
+        "includeIsTextEditable": true,
+        "includeLinkedCommentInfo": true,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePlaybackMp4s": true,
+        "includePostAIDisclosure": false,
+        "includePostAIInfoSheetContent": false,
+        "includeProfileFlair": false,
+        "includePublisherAttribution": false,
+        "includeRepostCount": true,
+        "includeSocialProofViewCount": false,
+        "includeSubredditBackgroundColor": false,
+        "includeSubredditChannelsState": true
+      },
+      "skip_if_missing": [
+        "ids_posts_1"
+      ]
     },
     {
       "name": "posts-2",
@@ -267,6 +354,50 @@
       },
       "skip_if_missing": [
         "posts_after"
+      ],
+      "extract": {
+        "ids_posts_2": {
+          "path": "data.search.dynamic.components.main.edges.*.node.children.*.post.id",
+          "filter_prefix": "t3_"
+        }
+      }
+    },
+    {
+      "name": "details-posts-2",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "FeedPostDetailsByIds",
+      "sha256Hash": "9a850d8edd30f4753731249f1feb895afdc9c45963f84e4a953a297778e2b63c",
+      "variables": {
+        "featureVariantNames": [
+          "mod_guide_subreddit_rollout"
+        ],
+        "ids": "{ids_posts_2}",
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentPostUnits": false,
+        "includeCommunityPermissions": true,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostInfo": true,
+        "includeDeletedPostSharePermalink": true,
+        "includeDownloadCount": true,
+        "includeFeatureVariants": true,
+        "includeFeedTrend": false,
+        "includeIsTextEditable": true,
+        "includeLinkedCommentInfo": true,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePlaybackMp4s": true,
+        "includePostAIDisclosure": false,
+        "includePostAIInfoSheetContent": false,
+        "includeProfileFlair": false,
+        "includePublisherAttribution": false,
+        "includeRepostCount": true,
+        "includeSocialProofViewCount": false,
+        "includeSubredditBackgroundColor": false,
+        "includeSubredditChannelsState": true
+      },
+      "skip_if_missing": [
+        "ids_posts_2"
       ]
     },
     {
@@ -366,7 +497,51 @@
           }
         ],
         "skipVerificationStatus": false
+      },
+      "extract": {
+        "ids_posts_new": {
+          "path": "data.search.dynamic.components.main.edges.*.node.children.*.post.id",
+          "filter_prefix": "t3_"
+        }
       }
+    },
+    {
+      "name": "details-posts-new",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "FeedPostDetailsByIds",
+      "sha256Hash": "9a850d8edd30f4753731249f1feb895afdc9c45963f84e4a953a297778e2b63c",
+      "variables": {
+        "featureVariantNames": [
+          "mod_guide_subreddit_rollout"
+        ],
+        "ids": "{ids_posts_new}",
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentPostUnits": false,
+        "includeCommunityPermissions": true,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostInfo": true,
+        "includeDeletedPostSharePermalink": true,
+        "includeDownloadCount": true,
+        "includeFeatureVariants": true,
+        "includeFeedTrend": false,
+        "includeIsTextEditable": true,
+        "includeLinkedCommentInfo": true,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePlaybackMp4s": true,
+        "includePostAIDisclosure": false,
+        "includePostAIInfoSheetContent": false,
+        "includeProfileFlair": false,
+        "includePublisherAttribution": false,
+        "includeRepostCount": true,
+        "includeSocialProofViewCount": false,
+        "includeSubredditBackgroundColor": false,
+        "includeSubredditChannelsState": true
+      },
+      "skip_if_missing": [
+        "ids_posts_new"
+      ]
     },
     {
       "name": "communities",
@@ -528,7 +703,51 @@
           }
         ],
         "skipVerificationStatus": false
+      },
+      "extract": {
+        "ids_media": {
+          "path": "data.search.dynamic.components.main.edges.*.node.children.*.post.id",
+          "filter_prefix": "t3_"
+        }
       }
+    },
+    {
+      "name": "details-media",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "FeedPostDetailsByIds",
+      "sha256Hash": "9a850d8edd30f4753731249f1feb895afdc9c45963f84e4a953a297778e2b63c",
+      "variables": {
+        "featureVariantNames": [
+          "mod_guide_subreddit_rollout"
+        ],
+        "ids": "{ids_media}",
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentPostUnits": false,
+        "includeCommunityPermissions": true,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostInfo": true,
+        "includeDeletedPostSharePermalink": true,
+        "includeDownloadCount": true,
+        "includeFeatureVariants": true,
+        "includeFeedTrend": false,
+        "includeIsTextEditable": true,
+        "includeLinkedCommentInfo": true,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePlaybackMp4s": true,
+        "includePostAIDisclosure": false,
+        "includePostAIInfoSheetContent": false,
+        "includeProfileFlair": false,
+        "includePublisherAttribution": false,
+        "includeRepostCount": true,
+        "includeSocialProofViewCount": false,
+        "includeSubredditBackgroundColor": false,
+        "includeSubredditChannelsState": true
+      },
+      "skip_if_missing": [
+        "ids_media"
+      ]
     },
     {
       "name": "comments",
