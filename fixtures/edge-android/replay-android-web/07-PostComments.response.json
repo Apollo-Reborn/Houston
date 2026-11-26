@@ -1,0 +1,43 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "13",
+    "x-ratelimit-remaining": "737.0",
+    "x-ratelimit-reset": "50"
+  },
+  "body": {
+    "data": {
+      "postInfoById": {
+        "__typename": "SubredditPost",
+        "commentCount": 0,
+        "commentForest": {
+          "__typename": "CommentForest",
+          "appliedSort": "CONFIDENCE",
+          "pageInfo": {
+            "commentCount": null,
+            "hasNextPage": false
+          },
+          "trees": []
+        },
+        "id": "t3_000000b",
+        "isLocked": true,
+        "isNsfw": false,
+        "subreddit": {
+          "id": "t5_000005",
+          "isQuarantined": false,
+          "moderation": {
+            "isShowCommentRemovalReasonPrompt": true
+          },
+          "name": "TestSubreddit",
+          "prefixedName": "r/TestSubreddit",
+          "tippingStatus": null
+        },
+        "title": "locked post"
+      }
+    },
+    "extensions": {
+      "traceID": "76ee57f54a6bdcdeba2ce08ec9c1a8bf"
+    }
+  }
+}

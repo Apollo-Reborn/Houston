@@ -1,0 +1,107 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "19",
+    "x-ratelimit-remaining": "731.0",
+    "x-ratelimit-reset": "31"
+  },
+  "body": {
+    "data": {
+      "postInfoById": {
+        "__typename": "SubredditPost",
+        "commentCount": 1,
+        "commentForest": {
+          "__typename": "CommentForest",
+          "appliedSort": "CONFIDENCE",
+          "pageInfo": {
+            "commentCount": 1,
+            "hasNextPage": false
+          },
+          "trees": [
+            {
+              "childCount": 0,
+              "depth": 0,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "attributes": {},
+                  "iconSmall": {
+                    "url": "https://styles.redditmedia.com/houstonmedia0821]-headshot.png?width=50&height=50&frame=1&auto=webp&crop=50%3A50%2Csmart&s=e6d1f120b7eee0e45867902cf09fdf7635f9bdb2"
+                  },
+                  "id": "t2_000002",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "name": "houston_test_alt",
+                  "profile": {
+                    "isNsfw": false
+                  },
+                  "snoovatarIcon": {
+                    "url": "https://i.redd.it/houstonmedia0822].png"
+                  }
+                },
+                "awardings": [],
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "comment in the poll post",
+                  "preview": "comment in the poll post",
+                  "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"t\":\"comment in the poll post\"}],\"e\":\"par\"}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  },
+                  "typeHint": "RTJSON"
+                },
+                "createdAt": "2026-11-24T19:52:29.478000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_00000000002vu",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": true,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "languageCode": "en",
+                "permalink": "/r/TestSubreddit/comments/00002vt/poll/00000000002vu/",
+                "removedByCategory": null,
+                "score": 1,
+                "voteState": "NONE"
+              },
+              "parentId": null
+            }
+          ]
+        },
+        "id": "t3_00002vt",
+        "isLocked": false,
+        "isNsfw": false,
+        "subreddit": {
+          "id": "t5_000005",
+          "isQuarantined": false,
+          "moderation": {
+            "isShowCommentRemovalReasonPrompt": true
+          },
+          "name": "TestSubreddit",
+          "prefixedName": "r/TestSubreddit",
+          "tippingStatus": null
+        },
+        "title": "Poll"
+      }
+    },
+    "extensions": {
+      "traceID": "33000a8e942687ca1ddb1c29523ef199"
+    }
+  }
+}

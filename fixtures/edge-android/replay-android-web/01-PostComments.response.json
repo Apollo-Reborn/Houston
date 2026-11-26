@@ -1,0 +1,33 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "7",
+    "x-ratelimit-remaining": "743.0",
+    "x-ratelimit-reset": "68"
+  },
+  "body": {
+    "data": {
+      "postInfoById": {
+        "__typename": "DeletedSubredditPost",
+        "commentCount": 0,
+        "commentForest": {
+          "__typename": "CommentForest",
+          "appliedSort": "CONFIDENCE",
+          "pageInfo": {
+            "commentCount": null,
+            "hasNextPage": false
+          },
+          "trees": []
+        },
+        "id": "t3_0000004",
+        "isLocked": false,
+        "isNsfw": false,
+        "title": "deleted post"
+      }
+    },
+    "extensions": {
+      "traceID": "630d681b32353a58a43c9a13dfd86a86"
+    }
+  }
+}

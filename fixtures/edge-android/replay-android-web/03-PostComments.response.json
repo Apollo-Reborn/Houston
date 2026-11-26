@@ -1,0 +1,43 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "9",
+    "x-ratelimit-remaining": "741.0",
+    "x-ratelimit-reset": "62"
+  },
+  "body": {
+    "data": {
+      "postInfoById": {
+        "__typename": "SubredditPost",
+        "commentCount": 0,
+        "commentForest": {
+          "__typename": "CommentForest",
+          "appliedSort": "CONFIDENCE",
+          "pageInfo": {
+            "commentCount": null,
+            "hasNextPage": false
+          },
+          "trees": []
+        },
+        "id": "t3_0000007",
+        "isLocked": false,
+        "isNsfw": true,
+        "subreddit": {
+          "id": "t5_000005",
+          "isQuarantined": false,
+          "moderation": {
+            "isShowCommentRemovalReasonPrompt": true
+          },
+          "name": "TestSubreddit",
+          "prefixedName": "r/TestSubreddit",
+          "tippingStatus": null
+        },
+        "title": "nsfw post"
+      }
+    },
+    "extensions": {
+      "traceID": "e5bcf1d0f69fffe099c3a817a903ed3f"
+    }
+  }
+}

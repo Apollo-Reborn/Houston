@@ -1,0 +1,60 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "android-web"
+  },
+  "date": "2026-11-26",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com",
+    "oauth.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-PostComments.request.json",
+      "response": "01-PostComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-PostComments.request.json",
+      "response": "02-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-000004.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/000004.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "9",
+        "x-ratelimit-remaining": "91.0",
+        "x-ratelimit-reset": "83"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-morechildren.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/api/morechildren.json",
+        "query": "api_type=json&children=00001n5&id=t1_00001n5&limit_children=0&link_id=t3_000004&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "11",
+        "x-ratelimit-remaining": "89.0",
+        "x-ratelimit-reset": "80"
+      }
+    }
+  ]
+}

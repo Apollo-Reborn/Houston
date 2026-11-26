@@ -1,0 +1,122 @@
+{
+  "name": "post-detail-android",
+  "source": "replay-android-web",
+  "description": "Step 5 of houston-android-comments-plan.md: the long thread through Android's PostComments (count unset): the first page, a reply-chain load-more and (if there is one) the top-level stub, next to Apollo's legacy thread and its two morechildren reads.",
+  "derived_from": [
+    "catalog/android-2026.46.0/PostComments.request.json",
+    "tools/refresh/scenarios/post-detail.json (legacy steps)"
+  ],
+  "targets": {
+    "post_id": "long_thread.post_id"
+  },
+  "steps": [
+    {
+      "name": "comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}"
+      },
+      "extract": {
+        "chain_cursor": {
+          "path": "data.postInfoById.commentForest.trees.*.more.cursor",
+          "filter_regex": "commenttree:[^,]*,::[1-9]:d1:.*",
+          "limit": 1
+        },
+        "top_cursor": {
+          "path": "data.postInfoById.commentForest.trees.*.more.cursor",
+          "filter_regex": "commenttree:[^,]*,::0:ex:.*",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "name": "chain-load-more",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "after": "{chain_cursor|join}"
+      },
+      "skip_if_missing": [
+        "chain_cursor"
+      ]
+    },
+    {
+      "name": "top-load-more",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "after": "{top_cursor|join}"
+      },
+      "skip_if_missing": [
+        "top_cursor"
+      ]
+    },
+    {
+      "name": "legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      },
+      "extract": {
+        "chain_more": {
+          "path": "1.data.children.*.data.replies.data.children.*.data.children.0",
+          "limit": 1
+        },
+        "top_more": {
+          "path": "1.data.children.-1.data.children"
+        },
+        "top_more_name": {
+          "path": "1.data.children.-1.data.name"
+        }
+      }
+    },
+    {
+      "name": "legacy-more-replies",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/api/morechildren.json",
+      "query": {
+        "api_type": "json",
+        "children": "{chain_more|join}",
+        "id": "t1_{chain_more|join}",
+        "limit_children": "0",
+        "link_id": "{post_id}",
+        "raw_json": "1",
+        "sort": "best"
+      },
+      "skip_if_missing": [
+        "chain_more"
+      ]
+    },
+    {
+      "name": "legacy-load-more",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/api/morechildren.json",
+      "query": {
+        "api_type": "json",
+        "children": "{top_more|join}",
+        "id": "{top_more_name}",
+        "limit_children": "0",
+        "link_id": "{post_id}",
+        "raw_json": "1",
+        "sort": "best"
+      },
+      "skip_if_missing": [
+        "top_more",
+        "top_more_name"
+      ]
+    }
+  ]
+}

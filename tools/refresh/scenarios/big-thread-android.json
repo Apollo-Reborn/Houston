@@ -1,0 +1,97 @@
+{
+  "name": "big-thread-android",
+  "source": "replay-android-web",
+  "description": "Step 7 of houston-android-comments-plan.md: top-level paging of a 2,700-comment thread (the edge video post) through Android's PostComments: the first page, then up to four load-mores, each on the previous page's top-level stub, until there is none. No legacy steps.",
+  "derived_from": [
+    "catalog/android-2026.46.0/PostComments.request.json"
+  ],
+  "targets": {
+    "post_id": "edge_content.video_post"
+  },
+  "steps": [
+    {
+      "name": "page-1",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}"
+      },
+      "extract": {
+        "top_1": {
+          "path": "data.postInfoById.commentForest.trees.*.more.cursor",
+          "filter_regex": "commenttree:[^,]*,::0:ex:.*",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "name": "page-2",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "after": "{top_1|join}"
+      },
+      "skip_if_missing": [
+        "top_1"
+      ],
+      "extract": {
+        "top_2": {
+          "path": "data.postInfoById.commentForest.trees.*.more.cursor",
+          "filter_regex": "commenttree:[^,]*,::0:ex:.*",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "name": "page-3",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "after": "{top_2|join}"
+      },
+      "skip_if_missing": [
+        "top_2"
+      ],
+      "extract": {
+        "top_3": {
+          "path": "data.postInfoById.commentForest.trees.*.more.cursor",
+          "filter_regex": "commenttree:[^,]*,::0:ex:.*",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "name": "page-4",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "after": "{top_3|join}"
+      },
+      "skip_if_missing": [
+        "top_3"
+      ],
+      "extract": {
+        "top_4": {
+          "path": "data.postInfoById.commentForest.trees.*.more.cursor",
+          "filter_regex": "commenttree:[^,]*,::0:ex:.*",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "name": "page-5",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "after": "{top_4|join}"
+      },
+      "skip_if_missing": [
+        "top_4"
+      ]
+    }
+  ]
+}

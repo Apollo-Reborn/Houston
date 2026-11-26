@@ -1,0 +1,323 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "android-web"
+  },
+  "date": "2026-11-26",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-PostComments.request.json",
+      "response": "01-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-0000004.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/0000004.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "12",
+        "x-ratelimit-remaining": "88.0",
+        "x-ratelimit-reset": "66"
+      }
+    },
+    {
+      "kind": "graphql",
+      "request": "02-PostComments.request.json",
+      "response": "02-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-0000006.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/0000006.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "13",
+        "x-ratelimit-remaining": "87.0",
+        "x-ratelimit-reset": "63"
+      }
+    },
+    {
+      "kind": "graphql",
+      "request": "03-PostComments.request.json",
+      "response": "03-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-0000007.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/0000007.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "14",
+        "x-ratelimit-remaining": "86.0",
+        "x-ratelimit-reset": "60"
+      }
+    },
+    {
+      "kind": "graphql",
+      "request": "04-PostComments.request.json",
+      "response": "04-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-0000008.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/0000008.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "15",
+        "x-ratelimit-remaining": "85.0",
+        "x-ratelimit-reset": "57"
+      }
+    },
+    {
+      "kind": "graphql",
+      "request": "05-PostComments.request.json",
+      "response": "05-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-0000009.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/0000009.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "16",
+        "x-ratelimit-remaining": "84.0",
+        "x-ratelimit-reset": "54"
+      }
+    },
+    {
+      "kind": "graphql",
+      "request": "06-PostComments.request.json",
+      "response": "06-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-00000a.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/00000a.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "17",
+        "x-ratelimit-remaining": "83.0",
+        "x-ratelimit-reset": "51"
+      }
+    },
+    {
+      "kind": "graphql",
+      "request": "07-PostComments.request.json",
+      "response": "07-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-000000b.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/000000b.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "18",
+        "x-ratelimit-remaining": "82.0",
+        "x-ratelimit-reset": "48"
+      }
+    },
+    {
+      "kind": "graphql",
+      "request": "08-PostComments.request.json",
+      "response": "08-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-000000c.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/000000c.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "19",
+        "x-ratelimit-remaining": "81.0",
+        "x-ratelimit-reset": "45"
+      }
+    },
+    {
+      "kind": "graphql",
+      "request": "09-PostComments.request.json",
+      "response": "09-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-000000d.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/000000d.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "20",
+        "x-ratelimit-remaining": "80.0",
+        "x-ratelimit-reset": "42"
+      }
+    },
+    {
+      "kind": "graphql",
+      "request": "10-PostComments.request.json",
+      "response": "10-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-00000e.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/00000e.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "21",
+        "x-ratelimit-remaining": "79.0",
+        "x-ratelimit-reset": "39"
+      }
+    },
+    {
+      "kind": "graphql",
+      "request": "11-PostComments.request.json",
+      "response": "11-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-00002tr.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/00002tr.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "22",
+        "x-ratelimit-remaining": "78.0",
+        "x-ratelimit-reset": "36"
+      }
+    },
+    {
+      "kind": "graphql",
+      "request": "12-PostComments.request.json",
+      "response": "12-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-00002ts.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/00002ts.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "23",
+        "x-ratelimit-remaining": "77.0",
+        "x-ratelimit-reset": "33"
+      }
+    },
+    {
+      "kind": "graphql",
+      "request": "13-PostComments.request.json",
+      "response": "13-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-00002vt.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/00002vt.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "24",
+        "x-ratelimit-remaining": "76.0",
+        "x-ratelimit-reset": "30"
+      }
+    },
+    {
+      "kind": "graphql",
+      "request": "14-PostComments.request.json",
+      "response": "14-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-00002vv.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/00002vv.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "25",
+        "x-ratelimit-remaining": "75.0",
+        "x-ratelimit-reset": "27"
+      }
+    }
+  ]
+}

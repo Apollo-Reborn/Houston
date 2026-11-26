@@ -1,0 +1,77 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "android-web"
+  },
+  "date": "2026-11-26",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com",
+    "oauth.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-PostComments.request.json",
+      "response": "01-PostComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-PostComments.request.json",
+      "response": "02-PostComments.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-0000004.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/0000004.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "1",
+        "x-ratelimit-remaining": "99.0",
+        "x-ratelimit-reset": "115"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-morechildren.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/api/morechildren.json",
+        "query": "api_type=json&children=00000000000cb&id=t1_00000000000cb&limit_children=0&link_id=t3_0000004&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "3",
+        "x-ratelimit-remaining": "97.0",
+        "x-ratelimit-reset": "111"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-morechildren-2.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/api/morechildren.json",
+        "query": "api_type=json&children=000000000009e,000000000009h,00000000000ci,000000000009l,000000000009o,00000000000ap,00000000000a0,00000000000ay,000000000009v,000000000009r,00000000000a3,00000000000as,00000000000a7,00000000000aa,000000000009t,000000000009x,00000000000ac,00000000000b5,00000000000av,00000000000b2,00000000000by,00000000000aj,00000000000ah,00000000000an,00000000000cj,00000000000b9,00000000000c0,00000000000bb,00000000000c3,00000000000bu,00000000000be,00000000000bo,00000000000b7&id=t1_000000000009e&limit_children=0&link_id=t3_0000004&raw_json=1&sort=best"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "5",
+        "x-ratelimit-remaining": "95.0",
+        "x-ratelimit-reset": "108"
+      }
+    }
+  ]
+}

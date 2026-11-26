@@ -1,0 +1,84 @@
+{
+  "name": "deep-thread-android",
+  "source": "replay-android-web",
+  "description": "Step 5 of houston-android-comments-plan.md: a thread with chains deeper than 10 (the edge video post) through Android's PostComments: the first page and a load-more of a reply-chain stub at depth 3 or deeper, next to Apollo's legacy thread and its reply-chain morechildren read. Legacy's top-level load-more is left out: on this thread its children list makes the GET URL too long (HTTP 414), and top-level paging is big-thread-android's job. Top-level paging of this thread is big-thread-android.",
+  "derived_from": [
+    "catalog/android-2026.46.0/PostComments.request.json",
+    "tools/refresh/scenarios/post-detail.json (legacy steps)"
+  ],
+  "targets": {
+    "post_id": "edge_content.video_post"
+  },
+  "steps": [
+    {
+      "name": "comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}"
+      },
+      "extract": {
+        "chain_cursor": {
+          "path": "data.postInfoById.commentForest.trees.*.more.cursor",
+          "filter_regex": "commenttree:[^,]*,::[3-9]:d1:.*",
+          "limit": 1
+        },
+        "top_cursor": {
+          "path": "data.postInfoById.commentForest.trees.*.more.cursor",
+          "filter_regex": "commenttree:[^,]*,::0:ex:.*",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "name": "chain-load-more",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "after": "{chain_cursor|join}"
+      },
+      "skip_if_missing": [
+        "chain_cursor"
+      ]
+    },
+    {
+      "name": "legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      },
+      "extract": {
+        "chain_more": {
+          "path": "1.data.children.*.data.replies.data.children.*.data.children.0",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "name": "legacy-more-replies",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/api/morechildren.json",
+      "query": {
+        "api_type": "json",
+        "children": "{chain_more|join}",
+        "id": "t1_{chain_more|join}",
+        "limit_children": "0",
+        "link_id": "{post_id}",
+        "raw_json": "1",
+        "sort": "best"
+      },
+      "skip_if_missing": [
+        "chain_more"
+      ]
+    }
+  ]
+}

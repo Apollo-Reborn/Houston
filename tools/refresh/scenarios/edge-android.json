@@ -1,0 +1,321 @@
+{
+  "name": "edge-android",
+  "source": "replay-android-web",
+  "description": "Step 6 of houston-android-comments-plan.md: each of the 14 edge-content posts through Android's PostComments (count unset), each next to Apollo's legacy /comments/<post>.json (Best).",
+  "derived_from": [
+    "catalog/android-2026.46.0/PostComments.request.json",
+    "tools/refresh/scenarios/edge.json (targets)"
+  ],
+  "targets": {
+    "deleted": "edge_content.deleted_post",
+    "removed": "edge_content.removed_post",
+    "nsfw": "edge_content.nsfw_post",
+    "spoiler": "edge_content.spoiler_post",
+    "flaired": "edge_content.flaired_post",
+    "stickied": "edge_content.stickied_post",
+    "locked": "edge_content.locked_post",
+    "image": "edge_content.image_post",
+    "gallery": "edge_content.gallery_post",
+    "video": "edge_content.video_post",
+    "link": "edge_content.link_post",
+    "crosspost": "edge_content.crosspost",
+    "poll": "edge_content.poll_post",
+    "edited": "edge_content.edited_post"
+  },
+  "steps": [
+    {
+      "name": "deleted-comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{deleted}"
+      }
+    },
+    {
+      "name": "deleted-legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{deleted|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    },
+    {
+      "name": "removed-comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{removed}"
+      }
+    },
+    {
+      "name": "removed-legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{removed|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    },
+    {
+      "name": "nsfw-comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{nsfw}"
+      }
+    },
+    {
+      "name": "nsfw-legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{nsfw|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    },
+    {
+      "name": "spoiler-comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{spoiler}"
+      }
+    },
+    {
+      "name": "spoiler-legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{spoiler|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    },
+    {
+      "name": "flaired-comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{flaired}"
+      }
+    },
+    {
+      "name": "flaired-legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{flaired|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    },
+    {
+      "name": "stickied-comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{stickied}"
+      }
+    },
+    {
+      "name": "stickied-legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{stickied|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    },
+    {
+      "name": "locked-comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{locked}"
+      }
+    },
+    {
+      "name": "locked-legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{locked|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    },
+    {
+      "name": "image-comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{image}"
+      }
+    },
+    {
+      "name": "image-legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{image|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    },
+    {
+      "name": "gallery-comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{gallery}"
+      }
+    },
+    {
+      "name": "gallery-legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{gallery|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    },
+    {
+      "name": "video-comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{video}"
+      }
+    },
+    {
+      "name": "video-legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{video|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    },
+    {
+      "name": "link-comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{link}"
+      }
+    },
+    {
+      "name": "link-legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{link|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    },
+    {
+      "name": "crosspost-comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{crosspost}"
+      }
+    },
+    {
+      "name": "crosspost-legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{crosspost|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    },
+    {
+      "name": "poll-comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{poll}"
+      }
+    },
+    {
+      "name": "poll-legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{poll|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    },
+    {
+      "name": "edited-comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{edited}"
+      }
+    },
+    {
+      "name": "edited-legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{edited|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    }
+  ]
+}

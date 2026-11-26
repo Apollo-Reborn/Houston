@@ -142,6 +142,21 @@ Captured: `focused-count-ios/replay-desktop-web` and `focused-count-android/repl
 - **iOS:** 5 entries (16 KB): **2** ancestors, the focused comment, a stub for its reply and one stub for a sibling branch. No rest of the thread. Depths are **relative to the focused comment**: the ancestors are at −2 and −1, the focused comment at 0 and its reply stub at 1. `numParents: 3` gave 2 ancestors, where legacy's `context=3` shows 3.
 - **Android:** 17 entries (38 KB): all 9 ancestors at absolute depths 0–8 (`numParents` is ignored), the focused comment at 9, its reply stub, the chain's side-branch stubs, then one more top-level comment and a stub (`hasNextPage: true`). With `count: 200` the same read was about 199 entries.
 
+### post-detail-android, deep-thread-android, edge-android, big-thread-android
+
+Replay only: steps 5–7 of the Android comments plan. Each runs Android's `PostComments` (`count` unset unless noted), next to Apollo's legacy reads:
+- `post-detail-android`: the long thread, with a reply-chain load-more, the legacy thread and its two `morechildren`.
+- `deep-thread-android`: the edge video post (2,745 comments, chains past depth 10), with a load-more of a depth-5 chain stub and the legacy thread plus its chain `morechildren`. The legacy top-level `morechildren` is left out: its children list made the replay's GET URL too long (HTTP 414).
+- `edge-android`: the 14 edge posts, each with legacy `/comments/<post>.json`.
+- `big-thread-android`: the video post's first page, then four load-mores, each on the previous page's top-level stub.
+
+Captured: all four `replay-android-web` (2026-11-26; 23 GraphQL and 19 legacy calls, plus a first `deep-thread-android` attempt of 2 GraphQL and 3 legacy calls that stopped at the 414). What they showed:
+- **The tree matches legacy wherever both have a comment.** Same parents; the same depths when they're derived from the parent chain; the same order, except swaps between siblings of near-equal Best score. Checked on the long thread (96 shared comments), the video post (99) and every edge post with comments (131). The swaps come from the server's own tie-breaking: iOS `PostInfoByIdComments` shows the same swaps against legacy on `edge-crosspost` and `edge-edited`. On the busy video post a few more siblings swapped as votes moved between the calls. Android holds far more: 268 against legacy's 96, and 929 against 99.
+- **Comment fields match on all 131 shared edge comments:** author (`authorInfo.name`), body, created time, edited, distinguished, stickied, score hidden, locked, collapse reason (`MOD_REMOVED` → `DELETED`), vote, saved and flair text.
+- **Tombstones:** reply-less ones are left out, as legacy does. Legacy's 8 visible tombstones on the video post are all among Android's 47, shown there as `[deleted]` or `[removed]`. **An Android `DeletedComment` has no `id`**: only `createdAt`, `isInitiallyCollapsed`, `moderationInfo` and `removedByCategory`. Its ID is its first child's `parentId`; every returned tombstone has a child, and the recovery held for all 123 in these replays. Unlike iOS's, it does have `createdAt`.
+- **Depth and stubs:** comments reach depth 9, with deep stubs at 10 (`commenttree:…::10:d1:`, 13 on the video post); legacy shows `id: "_"` stubs there. A reply-chain load-more returns its comments at depth 0 below the stub, with the right `parentId`s.
+- **Top-level paging** is by the trailing depth-0 `::0:ex:` stub (there's no `endCursor`). After a first page of 929 comments (2.2 MB, top-level stub count 1,207), each load-more on that stub returned 139, 124, 111 and 99 comments (334 KB down to 237 KB), almost all top-level, with no repeats. The stub shrank to 667 after five calls: about 11 calls for the whole thread.
+
 ### subreddit-feed
 
 The small subreddit on the app's default sort, with its sidebar.
