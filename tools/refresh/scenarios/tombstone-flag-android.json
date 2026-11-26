@@ -1,0 +1,45 @@
+{
+  "name": "tombstone-flag-android",
+  "source": "replay-android-web",
+  "description": "Spec review 3 follow-up to count-check-android: does includeCommentTombstone change a focused read of a live reply (the long thread's depth-2 reply, compare with count-check-android 03), and does a focused read of a reply-less deleted comment return it without the flag (compare with count-check-android 06)?",
+  "derived_from": [
+    "catalog/android-2026.46.0/PostComments.request.json"
+  ],
+  "targets": {
+    "post_id": "long_thread.post_id",
+    "d2": "focused.depth2_comment",
+    "tomb_post": "edge_content.edited_post",
+    "tomb": "edge_content.deleted_comment"
+  },
+  "steps": [
+    {
+      "name": "focused-d2-with-tombstone-flag",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "focusedCommentContext": {
+          "commentId": "{d2}"
+        },
+        "numParents": 3,
+        "count": 200,
+        "maxDepth": 10,
+        "includeCommentTombstone": true
+      }
+    },
+    {
+      "name": "focused-tombstone-no-flag",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{tomb_post}",
+        "focusedCommentContext": {
+          "commentId": "{tomb}"
+        },
+        "numParents": 3,
+        "count": 200,
+        "maxDepth": 10
+      }
+    }
+  ]
+}

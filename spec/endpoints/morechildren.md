@@ -24,7 +24,7 @@ So the synthetic stub Houston rendered comes back unchanged, and its `name` is t
 
 ## The stub's key
 
-When [`comments.md`](comments.md) (or a previous `morechildren` reply) renders a `MoreComments` entry, it stores `{post, cursor, sort, parent fullname, depth}` under a new key and renders the stub with `name: "t1_hz-<key>"`, `id: "hz-<key>"`, `children: ["hz-<key>"]` (see [`things.md`](../things.md) "`more` stub"). `-` never occurs in a real ID, so a request whose `id` or `children` hold `hz-` is Houston's; anything else is a real legacy stub (from a `.json` page) and goes to the `.json` route.
+When [`comments.md`](comments.md) (or a previous `morechildren` reply) renders a `MoreComments` entry, it stores `{post, cursor, sort, parent fullname, depth}` under a new key (`depth` is the stub's rendered depth: the renumbered one for a stub in a single-thread read, [`comments.md`](comments.md) "Single thread" step 6) and renders the stub with `name: "t1_hz-<key>"`, `id: "hz-<key>"`, `children: ["hz-<key>"]` (see [`things.md`](../things.md) "`more` stub"). `-` never occurs in a real ID, so a request whose `id` or `children` hold `hz-` is Houston's; anything else is a real legacy stub (from a `.json` page) and goes to the `.json` route.
 
 The key is per account and lives as long as the thread's tree in the store (decision: 5 min, refreshed whenever the thread or any of its stubs is read). A missing key (expired, or the app restarted) can't be recovered: Houston declines and the tweak falls back to `.json`, which fails for a synthetic ID; the tweak then shows its usual load error and a pull to refresh rebuilds the thread. Keys should outlive the time a user plausibly spends in one thread, so refresh the lifetime whenever the thread or any of its stubs is read.
 
@@ -34,7 +34,7 @@ The key is per account and lives as long as the thread's tree in the store (deci
 - `id`: the post;
 - `after`: the stored cursor;
 - `sortType`: the stored sort;
-- `count`: as in [`comments.md`](comments.md): Apollo's thread `limit` capped at 200, decision, or unset;
+- `count`: **unset**. Decision: `/api/morechildren` carries no `limit` (its form fields are above) and the key doesn't store the thread's, so there's nothing to cap it by. Observed with `count` unset in every load-more fixture: a reply chain came back whole (`android-comments-shape/03`, `post-detail-android/02`, `deep-thread-android/02`), and a top-level page held 99–139 comments (`big-thread-android/02`–`05`). The one exception is the single-thread step-4 load-more, which sends `count: 200` like its focused read ([`comments.md`](comments.md) "Single thread");
 - the required booleans, and `includeCommentsHtmlField: false`.
 
 One call per request.
@@ -45,7 +45,7 @@ Both cursor kinds go the same way: `commenttree:<id>,::<depth>:ex:…` (the rest
 - **The trailing top-level stub** (`::0:ex:`) is how a big thread pages; `pageInfo` has no `endCursor`. Observed on a 2,745-comment thread (`big-thread-android/replay-android-web`, `count` unset):
   - the first page held 929 comments (2.2 MB), with a top-level stub of `count` 1,207;
   - each load-more on the previous page's top-level stub returned 139, 124, 111 and 99 comments (334 KB down to 237 KB), almost all top-level, with no repeats;
-  - the stub shrank to 667 after five calls, so the whole thread would take about 11 calls.
+  - the stub shrank to 667 after five calls, so at about 100–110 a page the whole thread would take about 11–12 calls.
 
   Each reply ends with a new top-level stub, which becomes the thread's new trailing stub.
 

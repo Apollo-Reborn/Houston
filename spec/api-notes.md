@@ -60,16 +60,17 @@ Sources: the Reddit iOS app 2026.46.0, captured 2026-11-23 and 2026-11-24, and r
 - **Paging:** send the stub's cursor as `after`, with the sort. There's no `endCursor`; a thread's rest hangs off its trailing depth-0 stub. On a 2,745-comment thread each such load-more returned 99 to 139 comments (`big-thread-android`).
 - **First pages with a desktop-web token:**
   - iOS: 25 comments, against 200 with the app's token.
-  - Android with `count` unset: whole threads up to a few hundred comments, and about 900 on bigger ones. `count` is capped at 200 and honoured below that.
+  - Android with `count` unset: whole threads up to a few hundred comments, and about 900 on bigger ones. `count: 100` gave 100 comments, `200` gave 200 and `300` also gave 200, so an explicit `count` is honoured up to 200 and capped there (`count-check-android/01`–`02`, `android-comments-shape/02`). Focused reads are the exception: `count` 1 and 5 were ignored (`focused-count-android`).
 - **Depths in a load-more** restart at 0 below the stub with the web token. With the app's token on iOS they were absolute. Deriving depths from `parentId` works for both.
 - **Focused reads** (`focusedCommentContext`):
   - Android needs `count` and `maxDepth: 10` set, or the forest fails with `DEPENDENCY_FAILURE`. It ignores `numParents` and returns the focused comment's whole chain from the root, a stub for its replies, the chain's side branches and then the rest of the thread (`focused-followup-android`).
-  - iOS honours a small `count` and returns just the chain near the comment, with depths relative to it at `count: 1` (`focused-count-ios`).
+  - iOS honours a small `count` and returns just the chain near the comment, with depths relative to it at `count: 1` (`focused-count-ios`). With `numParents: 3` it returned 2 ancestors, so `numParents` isn't the number of ancestors you get back.
+  - `includeCommentTombstone: true` only added `tombstone: null` to every live `Comment` and didn't change which entries came back (`tombstone-flag-android`).
 - **Deleted and removed comments:**
   - a deleted comment is a separate `DeletedComment` type with `removedByCategory: "DELETED"`. iOS's has an `id` and no `createdAt`; Android's has `createdAt` and **no `id`**;
   - a comment removed by a moderator stays a `Comment` with `isRemoved: true`, `removedByCategory: "MODERATOR"`, and null author, content, flair and stats.
 
-  A normal thread read leaves out a deleted or removed comment that has no replies: on the same post, `edge-edited`'s thread had only the live comments. Only a read focused on that comment (`focusedCommentContext`) returns the tombstone, where the legacy single-thread read returns an empty comment listing.
+  A normal thread read leaves out a deleted or removed comment that has no replies: on the same post, `edge-edited`'s thread had only the live comments. Only a read focused on that comment (`focusedCommentContext`) returns the tombstone, where the legacy single-thread read returns an empty comment listing. On Android a reply-less deleted top-level focus came back first, still without `id` (`count-check-android/06`).
 - **Order:** every Best/Top/New/Controversial/Old/Q&A first page matched legacy's order (`comment-sorts-android`), except swaps between siblings of nearly equal Best score, which both clients' operations show.
 - Edited posts and comments have `editedAt` set; nothing else changes.
 
@@ -77,7 +78,7 @@ Sources: the Reddit iOS app 2026.46.0, captured 2026-11-23 and 2026-11-24, and r
 
 - **Android operations work with the desktop-web token.** Reddit's Android app pins its certificates, so its calls can't be captured. Its operation names, persisted hashes and variable signatures were found statically in the 2026.46.0 app and written up as request templates (`catalog/android-2026.46.0/`). Sending the persisted hash works; sending query text was refused.
 - **In use:** `PostComments` (comment threads, `morechildren`, single-thread reads). `PostsByIds` and `SearchPosts` have templates but aren't used by the spec.
-- **An explicit `count` on `PostComments` is capped at 200.** Unset returns more on a first page.
+- **An explicit `count` on `PostComments` is capped at 200** (`300` returned 200, `count-check-android/02`). Unset returns more on a first page.
 - **Hash lifetime:** older Android hashes kept working after the app stopped using them, for an unknown time; the `stale-hash` decline ([`transport.md`](transport.md)) covers one going away.
 
 ## Search

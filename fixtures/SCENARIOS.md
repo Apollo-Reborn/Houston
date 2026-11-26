@@ -142,6 +142,18 @@ Captured: `focused-count-ios/replay-desktop-web` and `focused-count-android/repl
 - **iOS:** 5 entries (16 KB): **2** ancestors, the focused comment, a stub for its reply and one stub for a sibling branch. No rest of the thread. Depths are **relative to the focused comment**: the ancestors are at −2 and −1, the focused comment at 0 and its reply stub at 1. `numParents: 3` gave 2 ancestors, where legacy's `context=3` shows 3.
 - **Android:** 17 entries (38 KB): all 9 ancestors at absolute depths 0–8 (`numParents` is ignored), the focused comment at 9, its reply stub, the chain's side-branch stubs, then one more top-level comment and a stub (`hasNextPage: true`). With `count: 200` the same read was about 199 entries.
 
+### count-check-android, tombstone-flag-android
+
+Replay only, for the third spec review: Android's `PostComments` on the long thread with `count` 100 and 300, against legacy `limit=100`; the long thread's depth-2 reply focused (`count: 200`, `maxDepth: 10`, `numParents: 3`) and a load-more on its reply stub; its top-level comment focused the same way, with legacy `context=3`; and the edge post's reply-less deleted comment focused, with `includeCommentTombstone: true`. `tombstone-flag-android` repeats the depth-2 focus with the flag and the deleted focus without it.
+
+Captured: `count-check-android/replay-android-web` (2026-11-26, 6 GraphQL and 2 legacy calls) and `tombstone-flag-android/replay-android-web` (2 GraphQL calls). What they showed:
+- **`count` is honoured up to 200 and capped there.** `count: 100`: 100 comments, 12 stubs (the last a top-level stub of 122), `hasNextPage: true`, 278 KB. `count: 300`: 200 comments and 5 stubs, as `count: 200`.
+- **Against legacy `limit=100`:** legacy held 96 comments (62 top-level), Android 100 (44 top-level). The first 10 top-level comments are the same, in the same order; 72 of legacy's 96 are in Android's page.
+- **Depth-2 focus:** the chain (depths 0–2), a `::3:d1:` stub of 2 for its replies, two side-branch stubs, then the rest of the thread (197 entries). The load-more on the stub returned 2 comments, the reply and its own reply, at depths 0 and 1 with the right `parentId`s and no stubs. Their `createdAt` equals legacy's `created_utc` for the two comments `focused-diag-maxdepth`'s legacy `context=3` read shows at depths 3 and 4.
+- **Top-level focus:** the focused comment first, then a `::1:d1:` stub of 1 for its reply, then the rest of the thread; no side-branch stubs. Legacy `context=3` shows the comment at depth 0 and its reply at depth 1.
+- **Deleted focus:** a `DeletedComment` first at depth 0, without `id` and with no replies, then the post's 5 live comments; the same with and without `includeCommentTombstone`. A plain thread read of the post leaves it out (`edge-android/replay-android-web/14`). The removed comment on the same post isn't in either reply.
+- **`includeCommentTombstone` on a live focus** only added `tombstone: null` to every `Comment`; the entries were the same.
+
 ### post-detail-android, deep-thread-android, edge-android, big-thread-android
 
 Replay only: steps 5–7 of the Android comments plan. Each runs Android's `PostComments` (`count` unset unless noted), next to Apollo's legacy reads:

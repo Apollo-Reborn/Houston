@@ -1,0 +1,123 @@
+{
+  "name": "count-check-android",
+  "source": "replay-android-web",
+  "description": "Spec review 3 replay: Android's PostComments on the long thread with count 100 (Apollo's limit) and count 300 (above the template's 200 cap), against legacy limit=100; the depth-2 focused reply's reply-stub load-more (compare with focused-diag-maxdepth's legacy context=3 file); a focused read of a top-level comment with count 200 and maxDepth 10, with legacy context=3; and a focused read of a deleted comment with includeCommentTombstone true.",
+  "derived_from": [
+    "catalog/android-2026.46.0/PostComments.request.json"
+  ],
+  "targets": {
+    "post_id": "long_thread.post_id",
+    "d2": "focused.depth2_comment",
+    "top": "focused.top_level_comment",
+    "tomb_post": "edge_content.edited_post",
+    "tomb": "edge_content.deleted_comment"
+  },
+  "steps": [
+    {
+      "name": "long-count-100",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "count": 100
+      }
+    },
+    {
+      "name": "long-count-300",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "count": 300
+      }
+    },
+    {
+      "name": "legacy-long-limit-100",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best"
+      }
+    },
+    {
+      "name": "focused-d2",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "focusedCommentContext": {
+          "commentId": "{d2}"
+        },
+        "numParents": 3,
+        "count": 200,
+        "maxDepth": 10
+      },
+      "extract": {
+        "focused_stub": {
+          "path": "data.postInfoById.commentForest.trees.*.more.cursor",
+          "filter_regex": "commenttree:[^,]*,::3:d1:.*",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "name": "focused-d2-stub-load-more",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "after": "{focused_stub|join}",
+        "count": 200,
+        "maxDepth": 10
+      }
+    },
+    {
+      "name": "focused-top",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "focusedCommentContext": {
+          "commentId": "{top}"
+        },
+        "numParents": 3,
+        "count": 200,
+        "maxDepth": 10
+      }
+    },
+    {
+      "name": "legacy-top-context-3",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}/_/{top|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best",
+        "context": "3"
+      }
+    },
+    {
+      "name": "focused-tombstone",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{tomb_post}",
+        "focusedCommentContext": {
+          "commentId": "{tomb}"
+        },
+        "numParents": 3,
+        "count": 200,
+        "maxDepth": 10,
+        "includeCommentTombstone": true
+      }
+    }
+  ]
+}

@@ -226,7 +226,7 @@ GraphQL node: a `Comment` (or `DeletedComment`) from `PostComments.postInfoById.
 | `parent_id` | the tree entry's `parentId`, or `parent.id` in `UserComments`; the post's fullname at depth 0 | |
 | `link_id` | the post's fullname (`postInfoById.id`, or `postInfo.id` in `UserComments`) | |
 | `link_title` | `postInfo.title` | Read in user and inbox listings; absent in threads |
-| `link_author` | the post's `authorInfo.displayName` (`authorInfo.name` from an Android post node) | Only where the post is at hand; else absent |
+| `link_author` | the post's `authorInfo.displayName`, from `PostInfoById` on the Android route (its comments reply's post node has no `authorInfo`, `android-comments-shape/replay-android-web/01`) | Only where the post is at hand; else absent |
 | `subreddit`, `subreddit_id` | the post's `subreddit.name`, `.id` | |
 | `replies` | a `Listing` of child `t1`s and `more` stubs, or `""` when there are none | Built from the flat `trees` list (see [`comments.md`](endpoints/comments.md)) |
 | `media_metadata` | from `content.richtextMedia`, as for posts ("Inline media in self text") | Captured on posts only; no comment with inline media is in the fixtures. Absent when `richtextMedia` is empty |
@@ -238,7 +238,7 @@ GraphQL node: a `Comment` (or `DeletedComment`) from `PostComments.postInfoById.
 
 ### `DeletedComment`
 
-**Android** (`PostComments`, observed in `android-comments-shape`, `deep-thread-android`, `edge-android`, `big-thread-android`): it carries only `createdAt`, `isInitiallyCollapsed`, `moderationInfo` and `removedByCategory`, and **no `id`**. Recover its ID from the next entry: every returned tombstone had replies, so the next entry is its first child, at depth + 1, and that child's `parentId` is the tombstone's ID. Observed for all 123 tombstones in those replays. If the next entry isn't one level deeper, the tombstone has no visible child; drop it, which the tombstone rule would do anyway.
+**Android** (`PostComments`, observed in `android-comments-shape`, `deep-thread-android`, `edge-android`, `big-thread-android`): it carries only `createdAt`, `isInitiallyCollapsed`, `moderationInfo` and `removedByCategory`, and **no `id`**. Recover its ID from the next entry: every returned tombstone had replies, so the next entry is its first child, at depth + 1, and that child's `parentId` is the tombstone's ID. Observed for all 41 tombstones on one 2,745-comment thread, seen in those four fixtures (the smaller threads have none). If the next entry isn't one level deeper, the tombstone has no visible child; drop it, which the tombstone rule would do anyway. The one exception is a focused read whose focus is that tombstone (entry 0, observed in `count-check-android/replay-android-web/06`, with `includeCommentTombstone` and without it in `tombstone-flag-android/02`; still no `id` either way): [`comments.md`](endpoints/comments.md) "Single thread" matches it by position.
 
 **iOS** (`PostInfoByIdComments`): `id`, `isRemoved`, `removedByCategory`, `isAdminTakedown`, `moderationInfo` and the collapse fields, but no `createdAt` (`edge-video/ios-2026.46.0-2026-11-24/03-PostInfoByIdComments.response.json`, four of them).
 

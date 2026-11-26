@@ -56,6 +56,7 @@ Rate limits: GraphQL replies carry `x-ratelimit-used`, `-remaining` and `-reset`
 Decision: a failed call declines the whole legacy request, rather than giving a partial reply, because the tweak always has the `.json` route to fall back on, and a partial page would look to Apollo like a real (shorter) one. **Exceptions**, where an endpoint spec names a safe partial reply:
 
 - `comments.md` "Single thread" step 4: when the load-more for the focused comment's replies fails, the thread goes out with that reply stub kept, so Apollo can still load the replies through `morechildren`.
+- `message-inbox.md`: the post fetch for `link_title` failing (the reply goes out without it), and the `MarkNotificationAsRead` marks, whose replies never change the reply.
 - `api-info.md`: an ID whose `PostInfoById` comes back with a null root (and no `errors`) is left out of the reply, as legacy leaves out IDs that don't resolve.
 
 Any other partial reply needs to be named in its endpoint spec.
