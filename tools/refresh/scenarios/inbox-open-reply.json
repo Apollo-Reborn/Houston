@@ -1,0 +1,142 @@
+{
+  "name": "inbox-open-reply",
+  "description": "Opening a comment-reply notification: the notification feed, MarkNotificationAsRead on that notification (a write: it marks the alt's own notification in the private test subreddit's thread read; it's already read, so this changes nothing; run only with the user's go-ahead), the focused PostInfoByIdComments lookup the app made and the post. Apollo side: /message/inbox.json with mark=false and the legacy single-thread read of the reply with context=3. Leaves out UpdateInboxActivitySeenStateV2 (another write) and PostDetailComponents.",
+  "derived_from": [
+    "fixtures/inbox-open-reply/ios-2026.46.0-2026-11-26"
+  ],
+  "targets": {
+    "post_id": "inbox_open_reply.post_id",
+    "comment_id": "inbox_open_reply.comment_id",
+    "notification_id": "inbox_open_reply.notification_id"
+  },
+  "steps": [
+    {
+      "name": "inbox-feed",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "GetInboxNotificationFeedV2",
+      "sha256Hash": "6cfa5370c71aed51b104097aec7971e12ed7e245cb51fded4c6257e17e5a5291",
+      "variables": {
+        "includeAnnouncement": true,
+        "pageSize": 20
+      }
+    },
+    {
+      "name": "mark-read",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "MarkNotificationAsRead",
+      "sha256Hash": "723668b18121980ea490797ac8287a39fbab245a14e006f439b0ac3c26628e53",
+      "variables": {
+        "input": {
+          "notificationId": "{notification_id}"
+        }
+      }
+    },
+    {
+      "name": "lookup-focused",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "PostInfoByIdComments",
+      "sha256Hash": "20082dd8bfc1fdaa56d59699e3be1dd0a6230a405bb0d0782f20d3f95e05afc9",
+      "variables": {
+        "callerContext": {
+          "referrer": "INBOX"
+        },
+        "count": 200,
+        "fetchAdEligibility": true,
+        "fetchForestLevelPostInfo": true,
+        "focusedCommentContext": {
+          "commentId": "{comment_id}"
+        },
+        "id": "{post_id}",
+        "includeAnnotationTypes": [
+          "RICH_ENTITY_HIGHLIGHT"
+        ],
+        "includeCommentAIDisclosure": false,
+        "includeCommentAIInfoSheetContent": false,
+        "includeCommentAnnotations": true,
+        "includeCommentAwardings": true,
+        "includeCommentSourceLanguage": false,
+        "includeCommentStats": true,
+        "includeCommentTombstone": true,
+        "includeConversationSummary": false,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostSharePermalink": false,
+        "includePlaybackMp4s": true,
+        "includePostVisits": false,
+        "includeSizedCommentAvatar": false,
+        "isPostModeratable": true,
+        "isTruncatedFetch": false,
+        "maxDepth": 10,
+        "numParents": 3,
+        "pdpConsistencyToken": "00000000-0000-4000-8000-000000000000",
+        "sort": "CONFIDENCE"
+      }
+    },
+    {
+      "name": "post",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "PostInfoById",
+      "sha256Hash": "6e540585f549b78b3653508a7b1e5792b6ad476ef424a7c433e7b0d5935743ef",
+      "variables": {
+        "featureVariantNames": [
+          "mod_guide_subreddit_rollout"
+        ],
+        "id": "{post_id}",
+        "includeAllowedMediaInComments": true,
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeAutomatedFeedback": true,
+        "includeCommunityPermissions": true,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostSharePermalink": true,
+        "includeDownloadCount": true,
+        "includeFeatureVariants": true,
+        "includeFeedTrend": true,
+        "includeIsTextEditable": true,
+        "includeLinkedCommentInfo": true,
+        "includeLinkTitle": false,
+        "includeLiveConversations": true,
+        "includeMediaAuth": false,
+        "includeMediaPermissions": true,
+        "includePlaybackMp4s": true,
+        "includePostAIDisclosure": false,
+        "includePostAIInfoSheetContent": false,
+        "includePostTombstone": true,
+        "includeProfileFlair": false,
+        "includePublisherAttribution": false,
+        "includeRepostCount": true,
+        "includeSocialProofViewCount": false,
+        "includeSubredditBackgroundColor": false,
+        "includeSubredditChannelsState": true
+      }
+    },
+    {
+      "name": "legacy-inbox",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/message/inbox.json",
+      "query": {
+        "limit": "25",
+        "mark": "false",
+        "raw_json": "1"
+      }
+    },
+    {
+      "name": "legacy-comment-context",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}/_/{comment_id|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best",
+        "context": "3"
+      }
+    }
+  ]
+}

@@ -1,0 +1,524 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "3",
+    "x-ratelimit-remaining": "747.0",
+    "x-ratelimit-reset": "232"
+  },
+  "body": {
+    "data": {
+      "postInfoById": {
+        "__typename": "SubredditPost",
+        "authorCommunityBadge": null,
+        "commentForest": {
+          "__typename": "CommentForest",
+          "adEligibility": {
+            "__typename": "PostAdEligibility",
+            "adEligibility": "UNKNOWN",
+            "expiresAt": null
+          },
+          "appliedSort": "CONFIDENCE",
+          "pageInfo": {
+            "__typename": "CommentForestPageInfo",
+            "consistencyToken": null
+          },
+          "trees": [
+            {
+              "__typename": "CommentTree",
+              "childCount": 1,
+              "depth": 0,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "annotations": {
+                  "__typename": "CommentAnnotations",
+                  "references": [],
+                  "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"t\":\"this comment has been edited\"}],\"e\":\"par\"}]}"
+                },
+                "authorCommunityBadge": null,
+                "authorFlair": {
+                  "__typename": "AuthorFlair",
+                  "richtext": null,
+                  "template": {
+                    "__typename": "FlairTemplate",
+                    "id": "d704a90e-5769-11eb-af62-0e3231e3aff5"
+                  },
+                  "text": "Awarder",
+                  "textColor": "DARK",
+                  "type": "text"
+                },
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "attributes": {
+                    "__typename": "RedditorAttributes",
+                    "redditHandleInfo": {
+                      "__typename": "RedditorHandleInfo",
+                      "displayName": "houston_test_user",
+                      "prefixedUsername": "u/houston_test_user",
+                      "username": "houston_test_user"
+                    },
+                    "redditorType": "USER",
+                    "verificationStatus": "NONE"
+                  },
+                  "displayName": "houston_test_user",
+                  "icon": {
+                    "__typename": "MediaSource",
+                    "url": "[redacted]"
+                  },
+                  "id": "t2_000001",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "profile": {
+                    "__typename": "Profile",
+                    "isNsfw": false,
+                    "isQuarantined": false
+                  }
+                },
+                "awardings": [],
+                "commentPrivateInfo": {
+                  "__typename": "CommentPrivateInfo",
+                  "isSendRepliesEnabled": true
+                },
+                "commentStats": {
+                  "__typename": "CommentStats",
+                  "viewCountTotals": {
+                    "__typename": "CreatorStatsTotals",
+                    "totalCount": 28
+                  }
+                },
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "this comment has been edited",
+                  "preview": "this comment has been edited",
+                  "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"t\":\"this comment has been edited\"}],\"e\":\"par\"}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "__typename": "TranslationInfo",
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  }
+                },
+                "createdAt": "2026-11-24T15:42:31.847000+0000",
+                "distinguishedAs": null,
+                "editedAt": "2026-11-24T16:18:15.239000+0000",
+                "id": "t1_0000000000007",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isGildable": false,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": true,
+                "isOwnComment": true,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "moderationInfo": null,
+                "permalink": "/r/TestSubreddit/comments/0000008/post_with_comments_test/0000000000007/",
+                "removedByCategory": null,
+                "score": 1,
+                "tombstone": null,
+                "voteState": "UP"
+              },
+              "parentId": null
+            },
+            {
+              "__typename": "CommentTree",
+              "childCount": 0,
+              "depth": 1,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "annotations": {
+                  "__typename": "CommentAnnotations",
+                  "references": [],
+                  "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"t\":\"reply to the comment\"}],\"e\":\"par\"}]}"
+                },
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "attributes": {
+                    "__typename": "RedditorAttributes",
+                    "redditHandleInfo": {
+                      "__typename": "RedditorHandleInfo",
+                      "displayName": "houston_test_alt",
+                      "prefixedUsername": "u/houston_test_alt",
+                      "username": "houston_test_alt"
+                    },
+                    "redditorType": "USER",
+                    "verificationStatus": "NONE"
+                  },
+                  "displayName": "houston_test_alt",
+                  "icon": {
+                    "__typename": "MediaSource",
+                    "url": "https://styles.redditmedia.com/houstonmedia0002]-headshot.png?frame=1&auto=webp&crop=256%3A256%2Csmart&s=336a04e1b8335f350f1947875b5c5fc3b120c1db"
+                  },
+                  "id": "t2_000002",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "profile": {
+                    "__typename": "Profile",
+                    "isNsfw": false,
+                    "isQuarantined": false
+                  }
+                },
+                "awardings": [],
+                "commentPrivateInfo": null,
+                "commentStats": null,
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "reply to the comment",
+                  "preview": "reply to the comment",
+                  "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"t\":\"reply to the comment\"}],\"e\":\"par\"}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "__typename": "TranslationInfo",
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  }
+                },
+                "createdAt": "2026-11-24T17:46:08.926000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_0000000000006",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isGildable": false,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isOwnComment": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "moderationInfo": null,
+                "permalink": "/r/TestSubreddit/comments/0000008/post_with_comments_test/0000000000006/",
+                "removedByCategory": null,
+                "score": 1,
+                "tombstone": null,
+                "voteState": "NONE"
+              },
+              "parentId": "t1_0000000000007"
+            },
+            {
+              "__typename": "CommentTree",
+              "childCount": 0,
+              "depth": 0,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "annotations": {
+                  "__typename": "CommentAnnotations",
+                  "references": [],
+                  "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"t\":\"removed comment by moderator\"}],\"e\":\"par\"}]}"
+                },
+                "authorCommunityBadge": null,
+                "authorFlair": {
+                  "__typename": "AuthorFlair",
+                  "richtext": null,
+                  "template": {
+                    "__typename": "FlairTemplate",
+                    "id": "d704a90e-5769-11eb-af62-0e3231e3aff5"
+                  },
+                  "text": "Awarder",
+                  "textColor": "DARK",
+                  "type": "text"
+                },
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "attributes": {
+                    "__typename": "RedditorAttributes",
+                    "redditHandleInfo": {
+                      "__typename": "RedditorHandleInfo",
+                      "displayName": "houston_test_user",
+                      "prefixedUsername": "u/houston_test_user",
+                      "username": "houston_test_user"
+                    },
+                    "redditorType": "USER",
+                    "verificationStatus": "NONE"
+                  },
+                  "displayName": "houston_test_user",
+                  "icon": {
+                    "__typename": "MediaSource",
+                    "url": "[redacted]"
+                  },
+                  "id": "t2_000001",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "profile": {
+                    "__typename": "Profile",
+                    "isNsfw": false,
+                    "isQuarantined": false
+                  }
+                },
+                "awardings": [],
+                "commentPrivateInfo": {
+                  "__typename": "CommentPrivateInfo",
+                  "isSendRepliesEnabled": true
+                },
+                "commentStats": {
+                  "__typename": "CommentStats",
+                  "viewCountTotals": {
+                    "__typename": "CreatorStatsTotals",
+                    "totalCount": 42
+                  }
+                },
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "removed comment by moderator",
+                  "preview": "removed comment by moderator",
+                  "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"t\":\"removed comment by moderator\"}],\"e\":\"par\"}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "__typename": "TranslationInfo",
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  }
+                },
+                "createdAt": "2026-11-24T15:36:25.079000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_000000000000a",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isGildable": false,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": true,
+                "isOwnComment": true,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "moderationInfo": null,
+                "permalink": "/r/TestSubreddit/comments/0000008/post_with_comments_test/000000000000a/",
+                "removedByCategory": null,
+                "score": 1,
+                "tombstone": null,
+                "voteState": "UP"
+              },
+              "parentId": null
+            },
+            {
+              "__typename": "CommentTree",
+              "childCount": 0,
+              "depth": 0,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "annotations": {
+                  "__typename": "CommentAnnotations",
+                  "references": [],
+                  "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"t\":\"reply to the post\"}],\"e\":\"par\"}]}"
+                },
+                "authorCommunityBadge": null,
+                "authorFlair": null,
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "attributes": {
+                    "__typename": "RedditorAttributes",
+                    "redditHandleInfo": {
+                      "__typename": "RedditorHandleInfo",
+                      "displayName": "houston_test_alt",
+                      "prefixedUsername": "u/houston_test_alt",
+                      "username": "houston_test_alt"
+                    },
+                    "redditorType": "USER",
+                    "verificationStatus": "NONE"
+                  },
+                  "displayName": "houston_test_alt",
+                  "icon": {
+                    "__typename": "MediaSource",
+                    "url": "https://styles.redditmedia.com/houstonmedia0002]-headshot.png?frame=1&auto=webp&crop=256%3A256%2Csmart&s=336a04e1b8335f350f1947875b5c5fc3b120c1db"
+                  },
+                  "id": "t2_000002",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "profile": {
+                    "__typename": "Profile",
+                    "isNsfw": false,
+                    "isQuarantined": false
+                  }
+                },
+                "awardings": [],
+                "commentPrivateInfo": null,
+                "commentStats": null,
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "reply to the post",
+                  "preview": "reply to the post",
+                  "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"t\":\"reply to the post\"}],\"e\":\"par\"}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "__typename": "TranslationInfo",
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  }
+                },
+                "createdAt": "2026-11-24T17:46:00.838000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_0000000000009",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isGildable": false,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isOwnComment": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "moderationInfo": null,
+                "permalink": "/r/TestSubreddit/comments/0000008/post_with_comments_test/0000000000009/",
+                "removedByCategory": null,
+                "score": 1,
+                "tombstone": null,
+                "voteState": "NONE"
+              },
+              "parentId": null
+            },
+            {
+              "__typename": "CommentTree",
+              "childCount": 0,
+              "depth": 0,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "annotations": {
+                  "__typename": "CommentAnnotations",
+                  "references": [],
+                  "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"f\":[[1,0,4],[2,5,6],[8,12,6]],\"t\":\"bold italic strike \"},{\"e\":\"link\",\"t\":\"link\",\"u\":\"https://example.com\"}],\"e\":\"par\"},{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"quote\"}],\"e\":\"par\"}],\"e\":\"blockquote\"},{\"c\":[{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"item one\"}],\"e\":\"par\"}],\"e\":\"li\"},{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"item two\"}],\"e\":\"par\"}],\"e\":\"li\"}],\"e\":\"list\",\"o\":false},{\"c\":[{\"e\":\"text\",\"t\":\"`inline code` and \"},{\"c\":[{\"e\":\"text\",\"t\":\"spoiler\"}],\"e\":\"spoilertext\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"text\",\"t\":\"```\"},{\"e\":\"br\"},{\"e\":\"text\",\"t\":\"code block\"},{\"e\":\"br\"},{\"e\":\"text\",\"t\":\"with multiple lines\"},{\"e\":\"br\"},{\"e\":\"text\",\"t\":\"```\"}],\"e\":\"par\"}]}"
+                },
+                "authorCommunityBadge": null,
+                "authorFlair": {
+                  "__typename": "AuthorFlair",
+                  "richtext": null,
+                  "template": {
+                    "__typename": "FlairTemplate",
+                    "id": "d704a90e-5769-11eb-af62-0e3231e3aff5"
+                  },
+                  "text": "Awarder",
+                  "textColor": "DARK",
+                  "type": "text"
+                },
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "attributes": {
+                    "__typename": "RedditorAttributes",
+                    "redditHandleInfo": {
+                      "__typename": "RedditorHandleInfo",
+                      "displayName": "houston_test_user",
+                      "prefixedUsername": "u/houston_test_user",
+                      "username": "houston_test_user"
+                    },
+                    "redditorType": "USER",
+                    "verificationStatus": "NONE"
+                  },
+                  "displayName": "houston_test_user",
+                  "icon": {
+                    "__typename": "MediaSource",
+                    "url": "[redacted]"
+                  },
+                  "id": "t2_000001",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "profile": {
+                    "__typename": "Profile",
+                    "isNsfw": false,
+                    "isQuarantined": false
+                  }
+                },
+                "awardings": [],
+                "commentPrivateInfo": {
+                  "__typename": "CommentPrivateInfo",
+                  "isSendRepliesEnabled": true
+                },
+                "commentStats": {
+                  "__typename": "CommentStats",
+                  "viewCountTotals": {
+                    "__typename": "CreatorStatsTotals",
+                    "totalCount": 4
+                  }
+                },
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "**bold** *italic* ~~strike~~ [link](https://example.com)\n\n>quote\n\n* item one\n* item two\n\n\\`inline code\\` and >!spoiler!<\n\n\\`\\`\\`  \ncode block  \nwith multiple lines  \n\\`\\`\\`",
+                  "preview": "bold italic strike link quote item one item two `inline code` and [spoiler-text] ``` code block with multiple lines ```",
+                  "richtext": "{\"document\":[{\"c\":[{\"e\":\"text\",\"f\":[[1,0,4],[2,5,6],[8,12,6]],\"t\":\"bold italic strike \"},{\"e\":\"link\",\"t\":\"link\",\"u\":\"https://example.com\"}],\"e\":\"par\"},{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"quote\"}],\"e\":\"par\"}],\"e\":\"blockquote\"},{\"c\":[{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"item one\"}],\"e\":\"par\"}],\"e\":\"li\"},{\"c\":[{\"c\":[{\"e\":\"text\",\"t\":\"item two\"}],\"e\":\"par\"}],\"e\":\"li\"}],\"e\":\"list\",\"o\":false},{\"c\":[{\"e\":\"text\",\"t\":\"`inline code` and \"},{\"c\":[{\"e\":\"text\",\"t\":\"spoiler\"}],\"e\":\"spoilertext\"}],\"e\":\"par\"},{\"c\":[{\"e\":\"text\",\"t\":\"```\"},{\"e\":\"br\"},{\"e\":\"text\",\"t\":\"code block\"},{\"e\":\"br\"},{\"e\":\"text\",\"t\":\"with multiple lines\"},{\"e\":\"br\"},{\"e\":\"text\",\"t\":\"```\"}],\"e\":\"par\"}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "__typename": "TranslationInfo",
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  }
+                },
+                "createdAt": "2026-11-24T20:16:11.038000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_000000000000b",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isGildable": false,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": true,
+                "isOwnComment": true,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "moderationInfo": null,
+                "permalink": "/r/TestSubreddit/comments/0000008/post_with_comments_test/000000000000b/",
+                "removedByCategory": null,
+                "score": 1,
+                "tombstone": null,
+                "voteState": "UP"
+              },
+              "parentId": null
+            }
+          ]
+        },
+        "id": "t3_0000008",
+        "isNsfw": false,
+        "subreddit": {
+          "__typename": "Subreddit",
+          "id": "t5_00000c",
+          "isQuarantined": false,
+          "name": "TestSubreddit",
+          "prefixedName": "r/TestSubreddit",
+          "tippingStatus": null,
+          "type": "PRIVATE"
+        },
+        "suggestedCommentSort": null
+      }
+    },
+    "extensions": {
+      "traceID": "4b379ddd7761895aec11d932407e486f"
+    }
+  }
+}

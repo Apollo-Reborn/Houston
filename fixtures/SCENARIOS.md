@@ -269,7 +269,13 @@ Captured: `inbox-open-reply/ios-2026.46.0-2026-11-26`, opening the comment reply
 - **The lookup is a focused `PostInfoByIdComments`:** `focusedCommentContext: {commentId}`, `numParents: 3`, `count: 200`, `maxDepth: 10`, `sort: CONFIDENCE`, `callerContext: {referrer: INBOX}`. It returned the reply's parent (depth 0), the reply itself (depth 1, its `parentId` the parent), then the thread's other three top-level comments. The thread is small, so this capture doesn't show how far `count: 200` reaches; `focused-count-ios` shows `count: 1` cuts the reply down to the chain.
 - **Marking read is `MarkNotificationAsRead`** with `{input: {notificationId}}`, the notification's `id` from the feed, sent when the item is opened; it replies `ok: true`. Opening the inbox first sent `UpdateInboxActivitySeenStateV2` (`{lastSentAt}`), which is "seen", not "read". This is the call `mark=true` in `message-inbox.md` was missing.
 - Notification IDs are server UUIDs and aren't replaced by the scrubber, as in `inbox/` (the same notifications appear in both).
-- No Apollo or replay side yet: a replay would send `MarkNotificationAsRead`, a write, so it needs a go-ahead.
+- No Apollo side in the capture; the replay adds it (below).
+
+Replayed: `inbox-open-reply/replay-desktop-web` (2026-11-26, with the user's go-ahead for its one write). It sends the notification feed, `MarkNotificationAsRead` once on the comment-reply notification (already read, so it changed nothing), the focused lookup and `PostInfoById`, then Apollo's `/message/inbox.json?mark=false` and the legacy `context=3` read of the reply. It leaves out `UpdateInboxActivitySeenStateV2` (also a write) and `PostDetailComponents`. What it showed:
+- **`MarkNotificationAsRead` works with the desktop-web token:** `{markNotificationAsRead: {ok: true, errors: null}}`.
+- **The lookup's chain matches legacy's single-thread read:** the parent (depth 0, `parentId` null) then the reply (depth 1, `parentId` the parent), with the same IDs and authors as legacy's `context=3` reply. The lookup then lists the thread's three other top-level comments, which legacy doesn't show (dropped when rendering).
+- **Depths aren't the same convention in every iOS focused read.** Here, with `count: 200`, they're absolute (parent 0, reply 1). In `focused-count-ios`, with `count: 1` on a depth-9 reply, they were relative to the focused comment (−2, −1, 0). Derive depths from the parent chain, as `spec/endpoints/morechildren.md` already does.
+- **Legacy and GraphQL read states are separate.** After the notification was marked read (`readAt` set in the feed), legacy `inbox.json` still listed the reply with `new: true`, as it did the unread mention and post reply. Legacy's `new` doesn't follow GraphQL's read state.
 
 ### edge-content
 

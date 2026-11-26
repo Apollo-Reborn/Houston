@@ -1,0 +1,69 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "desktop-web"
+  },
+  "date": "2026-11-26",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com",
+    "www.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-GetInboxNotificationFeedV2.request.json",
+      "response": "01-GetInboxNotificationFeedV2.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-MarkNotificationAsRead.request.json",
+      "response": "02-MarkNotificationAsRead.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-PostInfoByIdComments.request.json",
+      "response": "03-PostInfoByIdComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-PostInfoById.request.json",
+      "response": "04-PostInfoById.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/message-inbox.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/message/inbox.json",
+        "query": "limit=25&mark=false&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "1",
+        "x-ratelimit-remaining": "99.0",
+        "x-ratelimit-reset": "230"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/comments-0000008-_-0000000000006.json",
+      "request": {
+        "method": "GET",
+        "host": "www.reddit.com",
+        "path": "/comments/0000008/_/0000000000006.json",
+        "query": "api_type=json&limit=100&raw_json=1&sort=best&context=3"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "2",
+        "x-ratelimit-remaining": "98.0",
+        "x-ratelimit-reset": "228"
+      }
+    }
+  ]
+}
