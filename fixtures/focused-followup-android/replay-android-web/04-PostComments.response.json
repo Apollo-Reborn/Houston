@@ -1,0 +1,114 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "6",
+    "x-ratelimit-remaining": "744.0",
+    "x-ratelimit-reset": "113"
+  },
+  "body": {
+    "data": {
+      "postInfoById": {
+        "__typename": "SubredditPost",
+        "commentCount": 270,
+        "commentForest": {
+          "__typename": "CommentForest",
+          "appliedSort": "CONFIDENCE",
+          "pageInfo": {
+            "commentCount": 1,
+            "hasNextPage": false
+          },
+          "trees": [
+            {
+              "childCount": 0,
+              "depth": 0,
+              "more": null,
+              "node": {
+                "__typename": "Comment",
+                "authorCommunityBadge": null,
+                "authorFlair": {
+                  "__typename": "AuthorFlair",
+                  "richtext": "[{\"e\":\"text\",\"t\":\"Placeholder flair\"}]",
+                  "template": {
+                    "backgroundColor": "#742DD2",
+                    "id": "cec85476-5d70-11f1-acad-3acebfd84340"
+                  },
+                  "text": "Placeholder flair",
+                  "textColor": "LIGHT"
+                },
+                "authorInfo": {
+                  "__typename": "Redditor",
+                  "accountType": "USER",
+                  "attributes": {},
+                  "iconSmall": {
+                    "url": "https://styles.redditmedia.com/houstonmedia0007.jpeg?width=50&height=50&frame=1&auto=webp&crop=50:50,smart"
+                  },
+                  "id": "t2_00000000h",
+                  "isBlocked": false,
+                  "isCakeDayNow": false,
+                  "name": "user_4",
+                  "profile": {
+                    "isNsfw": true
+                  },
+                  "snoovatarIcon": null
+                },
+                "awardings": [],
+                "content": {
+                  "__typename": "Content",
+                  "markdown": "Placeholder text.",
+                  "preview": "Placeholder text.",
+                  "richtext": "{\"document\": [{\"e\": \"par\", \"c\": [{\"e\": \"text\", \"t\": \"Placeholder text.\"}]}]}",
+                  "richtextMedia": [],
+                  "translationInfo": {
+                    "isTranslated": false,
+                    "translatedLanguage": null
+                  },
+                  "typeHint": "TEXT"
+                },
+                "createdAt": "2026-10-27T19:08:39.196000+0000",
+                "distinguishedAs": null,
+                "editedAt": null,
+                "id": "t1_000000000009m",
+                "initiallyCollapsedReason": null,
+                "isAdminTakedown": false,
+                "isArchived": false,
+                "isCommercialCommunication": false,
+                "isInitiallyCollapsed": false,
+                "isLocked": false,
+                "isOP": false,
+                "isRemoved": false,
+                "isSaved": false,
+                "isScoreHidden": false,
+                "isStickied": false,
+                "isTranslatable": false,
+                "languageCode": "en",
+                "permalink": "/r/ApolloReborn/comments/0000004/placeholder_title/000000000009m/",
+                "removedByCategory": null,
+                "score": 2,
+                "voteState": "NONE"
+              },
+              "parentId": "t1_0000000000005"
+            }
+          ]
+        },
+        "id": "t3_0000004",
+        "isLocked": false,
+        "isNsfw": false,
+        "subreddit": {
+          "id": "t5_00002m",
+          "isQuarantined": false,
+          "moderation": {
+            "isShowCommentRemovalReasonPrompt": true
+          },
+          "name": "ApolloReborn",
+          "prefixedName": "r/ApolloReborn",
+          "tippingStatus": null
+        },
+        "title": "Placeholder title"
+      }
+    },
+    "extensions": {
+      "traceID": "ffe509832862f26412504844122e5a20"
+    }
+  }
+}

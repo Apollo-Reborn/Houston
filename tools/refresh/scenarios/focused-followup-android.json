@@ -1,0 +1,102 @@
+{
+  "name": "focused-followup-android",
+  "source": "replay-android-web",
+  "description": "Focused-read follow-up (houston-android-comments-plan.md): Android's PostComments focused on the long thread's depth-9 reply with count 200 and maxDepth 10, with numParents 3, 8 and 0, then a load-more on the focused comment's reply stub, plus the legacy context=3 and context=8 reads of the same reply. Settles whether numParents caps the ancestors as context does, whether the load-more gives legacy's inline replies, and what numParents 0 returns.",
+  "derived_from": [
+    "catalog/android-2026.46.0/PostComments.request.json"
+  ],
+  "targets": {
+    "post_id": "long_thread.post_id",
+    "d9": "focused.depth9_comment"
+  },
+  "steps": [
+    {
+      "name": "focused-d9-parents-3",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "focusedCommentContext": {
+          "commentId": "{d9}"
+        },
+        "numParents": 3,
+        "count": 200,
+        "maxDepth": 10
+      },
+      "extract": {
+        "focused_stub": {
+          "path": "data.postInfoById.commentForest.trees.*.more.cursor",
+          "filter_regex": "commenttree:[^,]*,::10:d1:.*",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "name": "focused-d9-parents-8",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "focusedCommentContext": {
+          "commentId": "{d9}"
+        },
+        "numParents": 8,
+        "count": 200,
+        "maxDepth": 10
+      }
+    },
+    {
+      "name": "focused-d9-parents-0",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "focusedCommentContext": {
+          "commentId": "{d9}"
+        },
+        "numParents": 0,
+        "count": 200,
+        "maxDepth": 10
+      }
+    },
+    {
+      "name": "focused-stub-load-more",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "after": "{focused_stub|join}",
+        "count": 200,
+        "maxDepth": 10
+      }
+    },
+    {
+      "name": "legacy-d9-context-3",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}/_/{d9|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best",
+        "context": "3"
+      }
+    },
+    {
+      "name": "legacy-d9-context-8",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}/_/{d9|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best",
+        "context": "8"
+      }
+    }
+  ]
+}

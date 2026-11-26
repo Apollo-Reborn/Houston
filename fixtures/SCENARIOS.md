@@ -124,6 +124,15 @@ Captured: both `replay-android-web` (2026-11-26, 2 GraphQL and 2 legacy calls). 
 - **Legacy** (`expected/`): the two ancestors and the focused comment, then the focused comment's two replies inline, depths 0–4, parent IDs the same as GraphQL's.
 - Not shown: whether `numParents` caps the ancestors for a deeper reply (the depth-9 case), and what `numParents: 0` does.
 
+### focused-followup-android
+
+Replay only: Android's `PostComments` in its working focused form (`count: 200`, `maxDepth: 10`) on the long thread's depth-9 reply, with `numParents` 3, 8 and 0, then a load-more on the focused comment's reply stub, plus the legacy `context=3` and `context=8` reads of the same reply.
+
+Captured: `focused-followup-android/replay-android-web` (2026-11-26, 4 GraphQL and 2 legacy calls). What it showed:
+- **`numParents` is ignored.** 3, 8 and 0 gave identical replies: the full chain from the top-level ancestor (depth 0) down to the focused comment (depth 9), all at absolute depths, then a `::10:d1:` stub for the focused comment's reply, then `::<n>:ex:` stubs for the chain's other branches, then the rest of the thread (199 entries in all).
+- **Legacy crops and renumbers.** `context=3` shows the last 3 ancestors, the focused comment and its reply at depths 0–4; `context=8`, the last 8 ancestors at depths 0–9. The first ancestor shown keeps its real `parent_id` (an ancestor that isn't shown). Legacy shows no stubs for the chain's other branches.
+- **The load-more** (`after` = the focused comment's `::10:d1:` stub cursor) returned exactly the one reply legacy shows inline (same comment), at depth 0 below the stub with the focused comment as its `parentId`.
+
 ### subreddit-feed
 
 The small subreddit on the app's default sort, with its sidebar.
