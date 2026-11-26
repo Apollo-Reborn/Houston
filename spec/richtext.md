@@ -91,6 +91,17 @@ The server's `content.markdown` for a document uses `*` for bullets, `>quote` wi
 - What `l` on `r/` and `u/` nodes means. It was `false` for both `r/name` and `u/name`; a `/r/name` form might set it.
 - Flags 4 and 16.
 
+### Phase-3 prerequisites for the converter
+
+`comment`, `editusertext` and `submit` decline until the converter exists, and it can't be finished until these are answered, by a `markdown-sample` replay or from a capture (none of them is settled by the fixtures):
+1. Whether `f` offsets and lengths count UTF-16 code units or code points (above).
+2. What flags 4 and 16 are (above).
+3. How a link with formatting inside it (`[**bold** text](url)`) is written: format runs inside the link's `t`, or the link split into several nodes.
+4. How a list inside a quote, and a quote inside a list item, nest.
+5. How inline formatting inside table cells is written (format runs per cell, or something else).
+6. What `l` on `r/` and `u/` nodes means (above).
+
+Until each is answered, a body that needs it declines rather than guessing (decision); the converter can ship earlier for bodies that use only what the sample settles.
 ## The iOS app's converter
 
 The app's markdown editor produces the same node types for what it supports: paragraphs, emphasis, strikethrough, links, quotes, lists and spoilers. It doesn't support code: inline code and fenced blocks were sent as plain text with the backticks in it, which the server then escapes in `content.markdown`. Use the server's conversion in `markdown-sample` as the reference, not the app's.

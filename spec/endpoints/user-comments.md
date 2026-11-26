@@ -4,7 +4,7 @@ A user's comments.
 
 ## Calls
 
-`UserComments` with `name`, `sort: NEW`, `range: ALL`, and `after` on later pages (copy the rest from `user/replay-desktop-web/06-UserComments.request.json`). Reply root `redditorInfoByName.comments`; 25 comments per call. `pageInfo.endCursor` is the base64 of the last comment's fullname (`dDFf…` = `t1_…`), so `after` works like a feed cursor (README "Cursors").
+`UserComments` with `name`, `sort: NEW`, `range: ALL`, and `after` on later pages (copy the rest from `user/replay-desktop-web/06-UserComments.request.json`). Reply root `redditorInfoByName.comments`; 25 comments per call. Decision: one call per legacy page whatever Apollo's `limit` (a `limit=100` page gets 25 comments; Apollo accepts any page size, README "What Apollo reads"). `pageInfo.endCursor` is the base64 of the last comment's fullname (`dDFf…` = `t1_…`), so `after` works like a feed cursor (README "Cursors").
 
 | Legacy `sort` | GraphQL | Seen |
 |---|---|---|
@@ -13,7 +13,7 @@ A user's comments.
 
 ## Reply
 
-A `Listing` of `t1`, `after` = the last comment's fullname (or `null` at the end). Each comment is rendered per [`things.md`](../things.md) "Comment", plus the post fields a user listing carries, from the node's `postInfo`:
+A `Listing` of `t1`, `after` = the decoded `pageInfo.endCursor` (README "Cursors"; it is the last comment's fullname in every fixture), or `null` when `hasNextPage` is false. Each comment is rendered per [`things.md`](../things.md) "Comment", plus the post fields a user listing carries, from the node's `postInfo`:
 
 | Legacy | Source |
 |---|---|

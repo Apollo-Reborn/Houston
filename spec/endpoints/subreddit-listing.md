@@ -4,7 +4,7 @@ A subreddit's posts. This file also defines the **feed page algorithm** that [`f
 
 ## Request
 
-`GET /r/<sub>/<sort>.json?limit=<n>&after=<fullname>&t=<range>&raw_json=1`. `limit` varies: Apollo asked for 12 on one first page and 25 on the next (`subreddit-feed/ios-2026.46.0-2026-11-24/meta.json`), 25 elsewhere. `/r/<sub>.json` without a sort is Apollo's default sort for that subreddit.
+`GET /r/<sub>/<sort>.json?limit=<n>&after=<fullname>&t=<range>&raw_json=1`. `limit` varies: Apollo asked for 12 on one first page and 25 on the next (`subreddit-feed/ios-2026.46.0-2026-11-24/meta.json`), 25 elsewhere. Every captured request named a sort. Decision: `/r/<sub>.json` without one maps to `BEST`, as the table says; it hasn't been captured.
 
 | Legacy | `SubredditFeedSdui` | Seen |
 |---|---|---|
@@ -13,6 +13,7 @@ A subreddit's posts. This file also defines the **feed page algorithm** that [`f
 | `new` | `sort: NEW` | Yes |
 | `top?t=week` | `sort: TOP`, `time: WEEK` | Yes |
 | `top?t=hour/day/month/year/all` | `time: HOUR`, `DAY`, `MONTH`, `YEAR`, `ALL` | `ALL` seen; the others follow the pattern, unconfirmed |
+| `top` without `t` | `time: DAY` | Decision, not captured (Apollo sent `t` with every `top`) |
 | `rising`, `controversial` | not captured | Decline until a replay confirms the enum value |
 
 `time` per sort, as captured: none for `BEST` (`subreddit-feed/*`, `subreddit-feed-sorts/ios-…/04`), `ALL` for `HOT` and `NEW` (what the replays sent; the app sent `HOT` once without `time`, then again with `ALL`), the range for `TOP`. Multireddits (`/r/a+b/…`) and `/r/all` aren't covered: decline. Other parameters, as decisions: `before` (paging backwards) → decline; `count` and `show` → ignored (Apollo doesn't send `count`, [`apollo-notes.md`](../apollo-notes.md) "Listings and paging"); `limit` over 100 → treated as 100; no `limit` → 25.
@@ -20,6 +21,8 @@ A subreddit's posts. This file also defines the **feed page algorithm** that [`f
 ## Calls
 
 `SubredditFeedSdui` with `subredditName`, `sort`, `time`, an empty `filterPosts`, and on later pages `after`. Decision: no top-level `distance`. The app never sends one: the `distance` it sends on later pages is inside `adContextInput` (values 0 to 3, an ad setting), and only one replay request put `distance: 3` at the top level (`subreddit-feed-sorts/replay-desktop-web/05`); 11 of the 12 captured page-2 requests have none. Copy the remaining variables from `subreddit-feed-sorts/replay-desktop-web/03-SubredditFeedSdui.request.json`. Then `FeedPostDetailsByIds` for the page's post IDs not already in the store.
+
+Decision (not captured): a null `subredditV3` (an unknown, banned or private subreddit) declines with `code: "not-found"`; any top-level `errors` declines `failed` ([`transport.md`](../transport.md)). The same applies to the other feeds' roots (`homeV3`, `popularV3`, `profileFeed`).
 
 ## Feed page algorithm
 
@@ -30,8 +33,8 @@ Feed calls return pages of their own size: on a first call 6–7 posts plus abou
 3. **Pick the posts.** From `elements.edges[].node`:
    - **Drop ads.** An ad unit's `groupId` is a plain `t3_…` like a post's, so it can't be told apart by `groupId`. Its `id` (base64) decodes to `t3_<id>-<uuid>`, and its first cell is an `AdMetadataCell`. Drop a unit when either holds. In every feed fixture the two agree (66 ad units, `home-feed` included); a non-null `adPayload` also marks them, but isn't used as the test. Example: `following-feed/replay-desktop-web/01-FollowingFeed.response.json`, `edges[1]` and `edges[5]`, which are also absent from the following `02-FeedPostDetailsByIds` call's `ids`.
    - **Keep posts:** units whose `groupId` is a plain post fullname (`t3_` followed by base-36 only).
-   - **Drop everything else:** sort headers (`groupId` `sortcell` in subreddit feeds, `sort_cell` in profile feeds), `ProfileVisibilityBannerUnit`, community recommendations (`CarouselCommunityRecommendationsFeedUnit`), carousels (`PostCarousel`) and previews (`PostPreviewComponent`). Decision: drop any unit type not named here too. A crosspost unit's own `groupId` is the crosspost; its `cells[].innerPost` is the parent, which comes in the post's `crosspostRoot` anyway. Drop duplicates of posts already returned on an earlier page of the same walk.
-4. **Post details.** One `FeedPostDetailsByIds` for the picked IDs that aren't in the store (the app covered 29 posts in one call), plain IDs only. Render each per [`things.md`](../things.md) "Post", in feed order.
+   - **Drop everything else:** sort headers (`groupId` `sortcell` in subreddit feeds, `sort_cell` in profile feeds), `ProfileVisibilityBannerUnit`, community recommendations (`CarouselCommunityRecommendationsFeedUnit`), carousels (`PostCarousel`) and previews (`PostPreviewComponent`). Decision: drop any unit type not named here too. A crosspost unit's own `groupId` is the crosspost; its `cells[].innerPost` is the parent, which comes in the post's `crosspostRoot` anyway. Drop duplicates of posts already returned on an earlier page of the same walk, using the walk's returned IDs (below).
+4. **Post details.** One `FeedPostDetailsByIds` for the picked IDs that aren't in the store (the app covered 29 posts in one call), plain IDs only. Render each per [`things.md`](../things.md) "Post", in feed order. Decision: a picked post missing from the details reply (or `null` there) is left out, with no `PostInfoById` fallback (none captured; a feed post that vanished between the two calls is rare, and the page stays one round shorter).
 5. **Page out.** Return the first `limit` posts. `after`:
    - with leftovers: the last returned post's fullname. Store the leftovers, together with the last feed call's `endCursor` (to continue after them), under the key (`account`, path, `sort`, `t`, that `after`);
    - without leftovers and `hasNextPage` true: the decoded `endCursor` of the last feed call (a fullname, which Apollo treats as opaque), so the next request re-encodes exactly the server's cursor;
@@ -41,7 +44,9 @@ Feed calls return pages of their own size: on a first call 6–7 posts plus abou
 6. **Budget.** Decision: at most 4 feed calls per legacy request (plus the details call); stop there and page out what there is.
 7. **Never an empty page with more to come.** Apollo ends the feed on an empty page even if `after` is set ([`apollo-notes.md`](../apollo-notes.md) "Listings and paging"). If a feed call yields no posts (only ads or units) and `hasNextPage` is true, make another call; these extra calls count toward the budget of step 6 (decision); when the budget is spent with no post yet, return an empty page with `after: null`.
 
-**An `after` Houston didn't hand out** (no leftovers stored under it, e.g. after a `.json` fallback page or an app restart): build the cursor from the fullname as in step 2. If the reply's first posts were already returned on this walk (they're in the store as returned), drop them; if the whole reply repeats, decline, so the `.json` route answers.
+**The walk's returned IDs.** Decision: the store keeps, per walk, the IDs of the posts returned so far (README "Store and cache"). A walk is (`account`, path, `sort`, `t`); a request with no `after` starts it over and clears the list. Each page adds its returned IDs. When the list is missing (expired, app restarted), nothing is dropped as a duplicate.
+
+**An `after` Houston didn't hand out** (no leftovers stored under it, e.g. after a `.json` fallback page or an app restart): build the cursor from the fullname as in step 2. Drop the reply's posts that are in the walk's returned IDs; if every post of the reply is dropped that way, decline, so the `.json` route answers.
 
 Cost: a 25-post first page is 2 feed calls + 1 details call (6 + 25 posts, 25 returned, 6 left over); later pages are usually 1 + 1, since a 25-post call plus the leftovers covers a page.
 

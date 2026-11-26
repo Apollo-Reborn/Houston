@@ -17,6 +17,8 @@ A post and its comment tree. The same endpoint with a comment ID, `/comments/<po
    - no `maxDepth` and no `truncate`. Observed: `maxDepth` unset gave the same reply as `maxDepth: 10`, comments down to depth 9 and stubs at 10 (`android-comments-shape/replay-android-web/04` and `05`); `truncate: 8` gave an 8-comment preview (`07`, `08`);
    - `includePremiumAvatarTreatment: false` and `includeConsistencyToken: false` (required by the signature), and `includeCommentsHtmlField: false`. Decision: Houston renders `body_html` as null.
 
+Decision: `PostComments` is always fetched, never answered from the store (README "Store and cache"), so a pull to refresh always shows new comments. The two calls are independent and go out together in round 1; a `PostInfoById` already covered by the store is left out.
+
 Observed against legacy `limit=100` on the same thread (`count-check-android/replay-android-web`, `expected/comments-0000004.json`): legacy held 96 comments, 62 of them top-level; `count: 100` held 100, 44 top-level, with the same first 10 top-level comments in the same order, and 72 of legacy's 96. So the same `limit` gives a page shaped differently from legacy's (fewer top-level comments, more replies); the rest comes through `morechildren`. Tests compare the comments both hold, not the page.
 
 There's no automatic load-more: the first call holds the page. A thread with more comments than fit ends with a trailing depth-0 stub, which Apollo loads through `morechildren` when the user reaches the bottom ([`morechildren.md`](morechildren.md)).
@@ -54,7 +56,7 @@ A JSON array of two listings:
 Observed against legacy on every shared comment: the same parents, the same derived depths and the same comment fields:
 - `post-detail-android`: 96 comments (legacy 96 of Android's 268);
 - `deep-thread-android`: 99 (of 929);
-- `edge-android`: 131, on the edge posts that have comments.
+- `edge-android`: 137 (131 live, 6 tombstones), on the edge posts that have comments (`10`, `12`, `13`, `14`).
 
 Legacy's 8 visible tombstones on the deep thread are all among Android's.
 
@@ -66,6 +68,8 @@ Legacy's 8 visible tombstones on the deep thread are all among Android's.
 1. `PostInfoById` as above.
 2. `PostComments` with `focusedCommentContext: {commentId: "t1_<comment>"}`, **`count: 200` and `maxDepth: 10`**, and `sortType` as above. Observed: with neither, or with `count` alone, the forest fails with `DEPENDENCY_FAILURE` (`focused-android`, `focused-diag-count`); with both it works (`focused-diag-maxdepth`). `numParents` makes no difference: 3, 8 and 0 gave identical replies (`focused-followup-android/replay-android-web`, calls 01–03). Send `numParents: 3`, as the app does. Decision. Don't send `includeCommentTombstone`: Decision. Observed: on a live focus it only adds `tombstone: null` to every `Comment` (`tombstone-flag-android/01` against `count-check-android/03`, same entries), and the deleted focus came back the same with and without it (`count-check-android/06`, `tombstone-flag-android/02`), still with no `id`.
 3. Only when the focused comment has a reply stub: one load-more on it (rendering step 4).
+
+Calls 1 and 2 go out together in round 1; call 3 needs call 2's stub, so it's round 2. Decision.
 
 **What comes back** (observed):
 - the focused comment's chain first: every ancestor from depth 0, at absolute depths (`focused-followup-android/01`, depth 9; `count-check-android/03`, depth 2). A top-level focus is simply first (`count-check-android/05`);
@@ -114,6 +118,7 @@ Two scenarios name their expected file with a 6-digit post ID (`edge-video/*/exp
 ## Test notes
 
 - Compare comment fields per ID with `expected/` for the comments both contain; Android's first page usually holds many more comments than legacy's.
+- **The post half.** No `replay-android-web` folder fetches the post: each holds only `PostComments` calls, and IDs are numbered per import, so another scenario's `PostInfoById` can't stand in. Decision: end-to-end `/comments` tests feed the post from the store (a stored post built from the `expected/` file's post listing), and the post's fields are tested by api-info's post tests ([`api-info.md`](api-info.md)). A `PostInfoById` step in the Android replays would close this; not added (no replay was run for it).
 - **Sibling order:** allow swaps between siblings whose Best scores are nearly equal. Observed in `edge-android` on two small threads, and the iOS operation shows the same swaps against legacy on `edge-crosspost` and `edge-edited`, so it's the server's tie-breaking. On a busy thread more siblings swap as votes move between the GraphQL and legacy calls (`deep-thread-android`: 3 of 55 sibling groups).
 - Scores move between calls; compare them loosely.
 - **Open question:** parse time for large replies on a device. A big thread's unset-`count` page is 2.2 MB (`deep-thread-android`); Apollo's usual `limit=100` read is 278 KB at `count: 100` on a 270-comment thread (`count-check-android/01`), but this needs measuring on an iPhone.

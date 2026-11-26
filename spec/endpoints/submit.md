@@ -12,7 +12,7 @@ Apollo's form for a text post (`write-submit/ios-2026.46.0-2026-11-24/meta.json`
 |---|---|
 | `subredditName` | `sr` |
 | `title` | `title` |
-| `content.richText` | `text`, converted from markdown ([`richtext.md`](../richtext.md)) |
+| `content.richText` | `text`, converted from markdown ([`richtext.md`](../richtext.md)), serialised as a JSON string (observed, `write-submit/replay-desktop-web/01`) |
 | `discussionType` | `COMMENT` |
 | `isNsfw`, `isSpoiler`, `isSendReplies` | `nsfw`, `spoiler`, `sendreplies` |
 | `isCommercialCommunication` | `false` |

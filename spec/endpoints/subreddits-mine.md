@@ -28,7 +28,7 @@ The drawer node is thin: `id`, `name`, `prefixedName`, `type`, `isNsfw`, `isQuar
 | `user_is_moderator` | `modPermissions != null`, and `true` for every item of the moderator list |
 | `icon_img`, `community_icon`, `key_color`, `primary_color` | `styles`, as in [`things.md`](../things.md) |
 
-Not in the drawer: `subscribers`, `title`, `public_description`, `created_utc`, `submit_text`, `accounts_active`, flair settings and the other `about.json` fields. Decision: render them as defaults (`subscribers: 0`, `title: ""`, `public_description: ""`, `created_utc: 0`), and check in the simulator whether any of Apollo's subscription screens shows them. If one does, fill them with `SubredditsForNames` in batches of names (it takes a list; batches above 1 name haven't been captured, so confirm the limit with a replay first) and cache them for 10 minutes.
+Not in the drawer: `subscribers`, `title`, `public_description`, `created_utc`, `submit_text`, `accounts_active`, flair settings and the other `about.json` fields. Decision: render them as defaults ([`things.md`](../things.md) "Subreddit", "Defaults when the node is partial": `subscribers: 0`, `title: ""`, `public_description: ""`, `created_utc: 0`, …), and check in the simulator whether any of Apollo's subscription screens shows them. If one does, fill them with `SubredditsForNames` in batches of names (it takes a list; batches above 1 name haven't been captured, so confirm the limit with a replay first) and cache them for 10 minutes.
 
 **Order.** Legacy and the drawer return the same subreddits in different orders (`launch/replay-desktop-web`: 5 subreddits, neither alphabetical). Render in drawer order, and check in the simulator whether any Apollo screen depends on legacy's order (not checked).
 

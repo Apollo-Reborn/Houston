@@ -10,12 +10,12 @@ Apollo's legacy searches only worked on oauth.reddit.com in the captures (www ga
 
 ## Calls
 
-`SearchDynamic` with `query` and two key/value lists (copy the rest from `search/replay-desktop-web/02-SearchDynamic.request.json`):
+`SearchDynamic` with `query` and two key/value lists (copy the rest from `search/replay-desktop-web/03-SearchDynamic.request.json`, the first Posts page):
 
 - `searchComponentOptions`: `pane: posts`, plus the captured `mode`, `treatment`, `include_spellcheck`, `translated`, `pref_allow_nsfw`, `is_eligible_for_kwf`; on later pages an `after` entry with the previous `pageInfo.endCursor`.
 - `filters`, as captured per page:
-  - first page, relevance: `safe_search: auto` only (`search/replay-desktop-web/02`);
-  - every later page, and any page with a sort: `safe_search: auto` plus the `SearchAppliedState` entries (`component: SearchAppliedState`, `experience_selection: posts_v2`, `experience_version: default`, `structure_type: search`), and `sort` when there is one (`03`, a later page without a sort; `04`, a first page sorted New).
+  - first page, relevance: `safe_search: auto` only (`search/replay-desktop-web/03`; iOS `04`);
+  - every later page, and any page with a sort: `safe_search: auto` plus the `SearchAppliedState` entries (`component: SearchAppliedState`, `experience_selection: posts_v2`, `experience_version: default`, `structure_type: search`), and `sort` when there is one (replay `05`, a later page without a sort; replay `07`, a first page sorted New; iOS `05` and `12`).
 - The All pane (`pane: ""` or `all`, `safe_search: unset`, `01`) is the app's mixed results page; Houston doesn't use it.
 
 | Legacy `sort` | `filters` `sort` | Seen |
@@ -24,7 +24,11 @@ Apollo's legacy searches only worked on oauth.reddit.com in the captures (www ga
 | `new` | `NEW` | Yes |
 | `top`, `comments`, `hot` (with `t`) | not captured | Decline |
 
-Restricting to a subreddit hasn't been captured; decline `restrict_sr` until a replay shows the filter.
+Restricting to a subreddit hasn't been captured; decline `restrict_sr` until a replay shows the filter. Other inputs, as decisions (none captured):
+- `/r/<sub>/search.json` without `restrict_sr`: decline too, since what it searches on the GraphQL side isn't known.
+- `type` other than `link` (or absent, which legacy treats as several types): decline. Apollo's subreddit and user searches use their own endpoints.
+- `t`: ignored for `relevance` and `new`; the sorts that use it decline anyway (table above).
+- A token whose stored query, pane or sort differs from the request's: treated as a missing token (README "Cursors": an empty page with `after: null`).
 
 Replies are `search.dynamic.components.main.edges[].node.children[]`. For this endpoint keep `SearchPost`, `SearchPostWithContentPreview` and `SearchCrosspost` (each has the post under `post`); drop `SearchQuerySuggestion`, `SearchCommunity` (the All pane's community row) and other extras.
 
@@ -37,11 +41,11 @@ Apollo accepts a page of any size above zero (README "What Apollo reads"), so ho
 **Adaptive (the recommended starting point):**
 
 1. A request without `after` (the first page): one search call, 7 posts.
-2. A request with `after` (the user is scrolling): about 3 search calls, 21 posts.
+2. A request with `after` (the user is scrolling): 3 search calls, 21 posts, fewer when `hasNextPage` turns false.
 3. One `FeedPostDetailsByIds` for the page's posts, leaving out those the store already holds (from a feed or a thread view).
 4. `after` is a stored token (README "Cursors") holding the query, pane, sort and the GraphQL cursor. Each page uses whole search calls, so nothing is left over.
 
-The first page costs 2 calls and arrives after 2; later pages cost about 4 calls for 21 posts. Most searches don't go past the top results, so the cheap first page saves the most.
+The first page costs 2 calls and arrives after 2; later pages cost 4 calls for 21 posts. Most searches don't go past the top results, so the cheap first page saves the most.
 
 **Fill to `limit`:**
 

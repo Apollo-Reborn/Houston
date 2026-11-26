@@ -10,7 +10,7 @@ A user's profile header: karma, age, moderator and follow state. Apollo also fet
 
 `{"kind": "t2", "data": {…}}`, rendered per [`things.md`](../things.md) "User". In `user/replay-desktop-web` the karma, `is_gold`, `is_mod`, `has_verified_email` and `created_utc` all matched legacy.
 
-`[deleted]` (Apollo asks for it when a post's author is deleted: `edge-deleted/ios-2026.46.0-2026-11-24/expected/user-5bdeleted-5d-about.json`) never reaches GraphQL: Houston answers it without a call, with the reply that fixture holds: HTTP 404, `{"message": "Not Found", "error": 404}`. Unknown and suspended users: not captured; decline.
+`[deleted]` (Apollo asks for it when a post's author is deleted: `edge-deleted/ios-2026.46.0-2026-11-24/expected/user-5bdeleted-5d-about.json`) never reaches GraphQL: Houston answers it without a call, with the reply that fixture holds: HTTP 404, `{"message": "Not Found", "error": 404}`. Unknown and suspended users: not captured. Decision: a null `redditorInfoByName` declines with `code: "not-found"`; any other failure per [`transport.md`](../transport.md) (`failed`).
 
 ## Fixtures
 

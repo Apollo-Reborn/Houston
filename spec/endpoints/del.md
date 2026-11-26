@@ -15,7 +15,7 @@ Deletes the user's own post or comment. Apollo's form (`write-comment/ios-2026.4
 
 `{}` on `ok: true` (`write-comment/ios-2026.46.0-2026-11-24/expected/api-del*.json`). On `ok: false`, decline.
 
-Store: drop the comment from its thread, or mark the post deleted.
+Store: drop the comment entity, or evict the post (decision: evicting is simplest; the next read fetches the post again and gets its deleted form).
 
 ## Fixtures
 

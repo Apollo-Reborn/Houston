@@ -15,7 +15,7 @@ Paging and post selection: the feed page algorithm in [`subreddit-listing.md`](s
 
 ## Reply
 
-A `Listing` of `t3` with `after` = the last post's fullname.
+A `Listing` of `t3` with `after` as the feed page algorithm gives it ([`subreddit-listing.md`](subreddit-listing.md) step 5).
 
 ## Fixtures
 

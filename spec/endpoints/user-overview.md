@@ -16,6 +16,7 @@ The two are independent and can go out together. Only `sort=new` is covered; dec
 1. Keep a buffer of fetched posts and one of fetched comments, each with its own GraphQL cursor and `hasNextPage`.
 2. Repeatedly take the newer head (`createdAt`) of the two buffers; refill a buffer from its operation when it runs empty and has more.
 3. Stop at `limit` items, or when both lists are exhausted.
+4. **Rounds and budget.** Decision: round 1 sends both operations together, round 2 the details of the posts (`FeedPostDetailsByIds`). Each later round refills the buffers that ran empty (both at once when both did). A posts refill is two rounds (`ProfileFeedSdui`, then its details); a comments refill is one. At most 2 refills of each operation per legacy request; when the budget is spent, page out what's merged so far (never an empty page while either list has more: if nothing was merged, the page ends with `after: null`). That's at most 2 + 2 × 2 = 6 rounds, within README's cap of 8 with room for a 401 retry.
 
 In both replays this reproduced the legacy first page exactly: the same 25 items in the same order (`user/replay-desktop-web`: 24 comments and 1 post; `user-self/replay-desktop-web`).
 

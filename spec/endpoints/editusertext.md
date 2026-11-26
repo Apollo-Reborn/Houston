@@ -4,7 +4,7 @@ Edits a comment (or a self post's text). Apollo's form (`write-comment/ios-2026.
 
 ## Calls
 
-For a comment: `UpdateComment` with `input: {commentId: <thing_id>, content: {richText: <document>}}` (`write-comment/*`, call 02). The markdown conversion is the same as for [`comment.md`](comment.md); decline until the converter exists.
+For a comment: `UpdateComment` with `input: {commentId: <thing_id>, content: {richText: <document>}}` (`write-comment/*`, call 02), with `<document>` serialised as a JSON string, as for [`comment.md`](comment.md). The markdown conversion is the same as for [`comment.md`](comment.md); decline until the converter exists.
 
 Editing a post's text (`thing_id` starting `t3_`) needs the post edit mutation, which hasn't been captured: decline.
 

@@ -195,7 +195,7 @@ Decision: always `[]` (and `gilded: 0` on comments). No fixture has a non-empty 
 
 ## Comment (`t1`)
 
-GraphQL node: a `Comment` (or `DeletedComment`) from `PostComments.postInfoById.commentForest.trees[].node` (Android, threads), `PostInfoByIdComments.postInfoById.commentForest.trees[].node` (iOS, inbox lookups), `UserComments.redditorInfoByName.comments.edges[].node`, or `CreateComment`/`UpdateComment` replies. Fixtures: `post-detail-android`, `deep-thread-android` and `edge-android` (`replay-android-web`; every field below checked against legacy on 131 shared edge comments), `post-detail/*` (`expected/comments-0000004.json`), `edge-edited`, `edge-deleted-comment`, `edge-removed-comment`, `user/*` (`expected/user-*-comments.json`).
+GraphQL node: a `Comment` (or `DeletedComment`) from `PostComments.postInfoById.commentForest.trees[].node` (Android, threads), `PostInfoByIdComments.postInfoById.commentForest.trees[].node` (iOS, inbox lookups), `UserComments.redditorInfoByName.comments.edges[].node`, or `CreateComment`/`UpdateComment` replies. Fixtures: `post-detail-android`, `deep-thread-android` and `edge-android` (`replay-android-web`; every field below checked against legacy on 137 shared edge comments (131 live, 6 tombstones; `edge-android/10`, `12`, `13` and `14`)), `post-detail/*` (`expected/comments-0000004.json`), `edge-edited`, `edge-deleted-comment`, `edge-removed-comment`, `user/*` (`expected/user-*-comments.json`).
 
 | Legacy field | Source | Notes |
 |---|---|---|
@@ -271,6 +271,8 @@ Legacy `{"kind": "more", "data": {count, name, id, parent_id, depth, children}}`
 | `name` | `t1_` + a synthetic key, `hz-<key>` (see [`morechildren.md`](endpoints/morechildren.md)); `id` the same without `t1_` |
 | `children` | `[ "hz-<key>" ]`: one synthetic ID. Apollo only joins and sends it back |
 
+Decision (never observed: across every Android fixture, 1,358 stubs, `isTooDeepForCount` is always `false` and `count` is never 0): a stub above depth 10 with `isTooDeepForCount: true` or `count: 0` renders with `count: 1`, so Apollo shows a load-more row and calls `morechildren` instead of treating it as "Continue thread…".
+
 **Deep-thread stubs.** Legacy shows comments down to depth 9; below that it has only a "continue this thread" stub at depth 10: `count: 0`, `children: []`, `id: "_"`, `name: "t1__"`, `parent_id` = the depth-9 comment (`edge-video/*/expected/comments-000004.json`, four of them, and no comment or other stub deeper than 9 in any `expected/` file). Apollo shows "Continue thread…" for any stub with `count: 0` and, on a tap, opens the thread of the comment in its `parent_id` instead of calling `morechildren`; only `count` and `parent_id` are read on that path ([`apollo-notes.md`](apollo-notes.md) "Comment trees"). Every deep stub Houston renders, including one it folds deeper comments into, has `count: 0`. Rule, by **absolute** depth (after a `morechildren` reply's depths are shifted, [`morechildren.md`](endpoints/morechildren.md)):
 
 - A `MoreComments` entry at absolute depth 10 or more renders as this deep stub, whatever its cursor. Android's are `commenttree:…::10:d1:t1_<parent>` cursors (observed: 13 on the deep thread, `deep-thread-android`; none of the `deep_comment:` form). iOS used `deep_comment:t1_<id>` (`post-detail/replay-desktop-web/03`, `edge-video/replay-desktop-web/03`) and sometimes the `commenttree:…::10:d1:…` form (`post-detail/replay-desktop-web/06`).
@@ -313,7 +315,13 @@ GraphQL node: `SubredditsForNames.subredditsInfoByNames[]`, or a post's `subredd
 | `header_img` | `styles.legacyBannerBackgroundImage` | |
 | `key_color` | `styles.legacyPrimaryColor`, lowercased | `""` when null |
 | `primary_color` | `styles.primaryColor`, lowercased | `""` when null |
-| `header_title`, `submit_link_label`, `submit_text_label`, `whitelist_status`, `community_rules`, `public_traffic`, `is_enrolled_in_new_modmail`, `spam_*` | default `null` / `false` | Not in `SubredditsForNames`; rules come from `/r/<sub>/about/rules`, which Apollo calls separately |
+| `header_title`, `submit_link_label`, `submit_text_label` | default `""` | Not in `SubredditsForNames`. `""` is legacy's value for a subreddit that sets none (`subreddit-feed/*`); the busy one sets them (`subreddit-feed-sorts`), so tests skip these three |
+| `public_traffic` | default `false` | As legacy in all three `about.json` fixtures |
+| `is_enrolled_in_new_modmail` | default `null` | As legacy in all three |
+| `user_is_muted` | default `false` | As legacy in all three |
+| `whitelist_status`, `community_rules`, `spam_comments`, `spam_links`, `spam_selfposts` | absent | Legacy leaves them out in all three; rules come from `/r/<sub>/about/rules`, which Apollo calls separately |
+
+**Defaults when the node is partial.** Decision: the drawer (`subreddits-mine`) and search (`subreddits-search`) nodes carry only some of these sources. Every field the table maps from a source the node lacks takes: `""` for `title`, `public_description`, `description`, `submit_text`, `icon_img`, `community_icon`, `header_img`, `key_color` and `primary_color`, `0` for `subscribers` and `created_utc`, `"public"` for `subreddit_type`, `"any"` for `submission_type`, `true` for `allow_images`, `allow_videos` and `allow_videogifs`, `false` for every `user_is_*`, `user_sr_flair_enabled`, `can_assign_user_flair` and `over18`, and `null` for `user_flair_template_id`, `accounts_active` and `is_crosspostable_subreddit`. The rows above whose source is a default apply as written. These are placeholders, not legacy's values for a given subreddit; whether Apollo shows any of them on those screens is to check in the simulator ([`subreddits-mine.md`](endpoints/subreddits-mine.md)).
 
 ## User (`t2`)
 

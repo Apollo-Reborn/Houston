@@ -10,7 +10,7 @@ What differs from legacy (`following-feed/*`, `home-feed/*`):
 
 - **Order.** `FollowingFeed` is personalised (some posts carry `recommendationContext.typeIdentifier: subscribed_personalized_sort`); `best.json` has its own ranking. The two first pages share posts but not their order.
 - **Quiet subscriptions are missing.** In the replay, posts from two small subscribed subreddits that `best.json` included never appeared in `FollowingFeed`. Whether that's ranking or a recency cutoff is open; with only quiet subscriptions, `FollowingFeed` was empty.
-- **Mixed units.** `PostPreviewComponent` and `CarouselCommunityRecommendationsFeedUnit` appear between posts; they're dropped.
+- **Mixed units.** `PostPreviewComponent` and `CarouselCommunityRecommendationsFeedUnit` appear between posts; they're dropped. Observed: the two previews in `following-feed/replay-desktop-web/01` wrap posts legacy `best.json` doesn't hold.
 - `HomeFeedSdui` (the app's For You tab) is **not** the front page: only about 1 in 60 of its posts came from a subscribed subreddit. Never use it here.
 
 Apollo's other front-page sorts (`/hot.json`, `/new.json`, `/top.json` without a subreddit) map to `FollowingFeed`'s `sort` only if a capture shows it accepts them; the app only sent `BEST`. Decline them until then.
@@ -32,7 +32,7 @@ A `Listing` of `t3`, as in [`subreddit-listing.md`](subreddit-listing.md).
 | Fixture | Covers |
 |---|---|
 | `following-feed/ios-2026.46.0-2026-11-24` | First page (7 posts and 2 ads) |
-| `following-feed/replay-desktop-web` | Two pages (7 posts and 2 ads, then 25 and 5); `expected/best.json` and `best-2.json` |
+| `following-feed/replay-desktop-web` | Two pages (first: 5 posts, 2 ads and 2 `PostPreviewComponent`s; then 25 and 5); `expected/best.json` and `best-2.json`. Each preview wraps a real post that's in neither `02-FeedPostDetailsByIds` nor legacy `best.json`, which is the evidence for dropping previews |
 | `home-feed/*` | For You, for comparison only; `expected/best.json` |
 
 ## Test notes
