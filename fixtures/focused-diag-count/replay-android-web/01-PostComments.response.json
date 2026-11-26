@@ -1,0 +1,47 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "1",
+    "x-ratelimit-remaining": "749.0",
+    "x-ratelimit-reset": "367"
+  },
+  "body": {
+    "errors": [
+      {
+        "message": "Dependency failure",
+        "path": [
+          "postInfoById",
+          "commentForest"
+        ],
+        "extensions": {
+          "code": "DEPENDENCY_FAILURE"
+        }
+      }
+    ],
+    "data": {
+      "postInfoById": {
+        "__typename": "SubredditPost",
+        "commentCount": 270,
+        "commentForest": null,
+        "id": "t3_0000004",
+        "isLocked": false,
+        "isNsfw": false,
+        "subreddit": {
+          "id": "t5_000006",
+          "isQuarantined": false,
+          "moderation": {
+            "isShowCommentRemovalReasonPrompt": true
+          },
+          "name": "ApolloReborn",
+          "prefixedName": "r/ApolloReborn",
+          "tippingStatus": null
+        },
+        "title": "Placeholder title"
+      }
+    },
+    "extensions": {
+      "traceID": "345187a082da826fce53c6df0f5b1a1a"
+    }
+  }
+}

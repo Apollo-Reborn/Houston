@@ -1,0 +1,42 @@
+{
+  "name": "focused-diag-maxdepth",
+  "source": "replay-android-web",
+  "description": "Focused-read diagnostic (houston-android-comments-plan.md, after step 4): Android's PostComments focused on the long thread's depth-2 reply with numParents 3 and count: 200 and maxDepth: 10, after the plain focused form failed with DEPENDENCY_FAILURE. One GraphQL call and the legacy context=3 read of the same reply.",
+  "derived_from": [
+    "catalog/android-2026.46.0/PostComments.request.json"
+  ],
+  "targets": {
+    "post_id": "long_thread.post_id",
+    "d2": "focused.depth2_comment"
+  },
+  "steps": [
+    {
+      "name": "focused-d2",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "focusedCommentContext": {
+          "commentId": "{d2}"
+        },
+        "numParents": 3,
+        "count": 200,
+        "maxDepth": 10
+      }
+    },
+    {
+      "name": "legacy-d2-context-3",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/comments/{post_id|bare}/_/{d2|bare}.json",
+      "query": {
+        "api_type": "json",
+        "limit": "100",
+        "raw_json": "1",
+        "sort": "best",
+        "context": "3"
+      }
+    }
+  ]
+}

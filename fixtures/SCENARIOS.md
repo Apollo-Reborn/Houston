@@ -113,6 +113,17 @@ Captured: `focused-android/replay-android-web` (2026-11-26, 6 GraphQL and 4 lega
 - **Every focused `PostComments` call failed**, the top-level one included: `errors: [{message: "Dependency failure", path: ["postInfoById", "commentForest"], extensions: {code: "DEPENDENCY_FAILURE"}}]`, with the post's fields returned and `commentForest: null`. The same input shape (`{commentId}`) works on the iOS `PostInfoByIdComments` for a top-level comment (`edge-deleted-comment`), so either Android's `FocusedCommentContext` needs other fields, the focused form needs other variables (`count`, `maxDepth`, `callerContext`), or the web token can't use it on this operation. Not settled.
 - **Legacy's single-thread reads** (`expected/`): one top-level entry, then the focused comment's ancestors one per level (up to `context` of them), the focused comment, and its replies, with depths **renumbered from 0** at the first ancestor shown. For the depth-9 reply, `context=3` shows depths 0–4 and `context=8` depths 0–9.
 
+### focused-diag-count, focused-diag-maxdepth
+
+Replay only: diagnostics after `focused-android` failed. Android's `PostComments` focused on the long thread's depth-2 reply with `numParents: 3`, plus the legacy `context=3` read of the same reply, one call each, run in order and stopped once one worked.
+
+Captured: both `replay-android-web` (2026-11-26, 2 GraphQL and 2 legacy calls). What they showed:
+- `focused-diag-count` (`count: 200`): the same `DEPENDENCY_FAILURE` on `commentForest`.
+- **`focused-diag-maxdepth` (`count: 200` and `maxDepth: 10`) works.** So the focused form needs both set, and fails with either missing (`count` alone fails; the earlier calls had neither).
+- **It returns the ancestors.** `trees` starts with the focused comment's chain: its ancestors (here both, at depths 0 and 1; `numParents` 3 was more than the reply has), the focused comment at its **absolute** depth (2), then a `MoreComments` stub under it (`count: 2`, a `::3:d1:` cursor) instead of its replies, then the stubs for the chain's other branches. **After that block, the rest of the thread follows** (62 top-level entries, 190 comments, `hasNextPage: true`), unlike iOS's focused read of a top-level comment, which returned only a few top-level comments.
+- **Legacy** (`expected/`): the two ancestors and the focused comment, then the focused comment's two replies inline, depths 0–4, parent IDs the same as GraphQL's.
+- Not shown: whether `numParents` caps the ancestors for a deeper reply (the depth-9 case), and what `numParents: 0` does.
+
 ### subreddit-feed
 
 The small subreddit on the app's default sort, with its sidebar.
