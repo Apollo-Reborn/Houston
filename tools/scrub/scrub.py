@@ -94,7 +94,7 @@ TEXT_KEYS = {
     "title", "selftext", "selftext_html", "body", "body_html", "markdown", "richtext", "html", "preview",
     "link_title", "subject", "publicdescriptiontext", "public_description", "public_description_html",
     "description", "description_html", "submittext", "submit_text", "submit_text_html", "caption",
-    "plaintext", "translatedtitle", "translatedbody", "rtjson",
+    "plaintext", "translatedtitle", "translatedbody", "rtjson", "posttitle",
 }
 REDDITOR_CONTAINER_KEYS = {"authorinfo", "author", "redditor", "account", "createdbyinfo", "profileowner",
                            "sender", "recipient", "otheruser", "user", "identity", "redditorinfo", "profile",
@@ -379,9 +379,9 @@ class Scrubber:
         """Keys of `node` holding a poll option ID: optionId / selectedOptionId / user_selection anywhere,
         and `id` of a GraphQL PostPollOption or a legacy poll_data option."""
         keys = [k for k in POLL_OPTION_KEYS if k in node]
-        if "PollOption" in str(node.get("__typename", "")) or (
-                parent_key == "options" and ("vote_count" in node or "text" in node)):
-            keys.append("id")
+        if "id" in node and ("PollOption" in str(node.get("__typename", "")) or (
+                parent_key == "options" and ("vote_count" in node or "text" in node))):
+            keys.append("id")  # Android's post fragment returns options without an id
         return keys
 
     def poll_option_fake(self, real):
@@ -408,6 +408,22 @@ class Scrubber:
 
     def user_fake(self, name):
         return self.users.get(name.lower())
+
+    def self_domain_fake(self, node, domain):
+        """A post's `domain` is `self.<subreddit>`, but can name something other than the post's own
+        subreddit (`self.u_<user>` on profile posts, or a name that is a user's). Those get the user's
+        placeholder; a name equal to the post's subreddit is left to the subreddit rules."""
+        name = domain[len("self."):]
+        own = node.get("subreddit")
+        own = own.get("name") if isinstance(own, dict) else own
+        if isinstance(own, str) and own.lower() == name.lower():
+            return None
+        if name.lower().startswith("u_") and self.user_fake(name[2:]):
+            return "self.u_" + self.user_fake(name[2:])
+        if name.lower() in self.sub_fakes:
+            return None
+        fake = self.user_fake(name)
+        return "self." + fake if fake else None
 
     def media_fake(self, real):
         if real not in self.media:
@@ -764,6 +780,11 @@ class Scrubber:
                     fake = self.user_fake(v)
                     out[k] = fake if fake else (v if v.lower() in KEEP_USERNAMES else PH_NAME)
                     continue
+                if k == "domain" and isinstance(v, str) and v.startswith("self."):
+                    fake = self.self_domain_fake(node, v)
+                    if fake:
+                        out[k] = fake
+                        continue
                 if k in cell_text_keys and isinstance(v, str) and v and (force_ph or not self.keep_text(sub)):
                     self.counts["text"] += 1
                     out[k] = self.placeholder_for(nk, v)

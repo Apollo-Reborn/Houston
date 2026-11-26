@@ -1008,6 +1008,23 @@ class LegacyWritesTest(unittest.TestCase):
 
 
 class PollOptionIdsTest(unittest.TestCase):
+    def test_poll_option_without_id(self):
+        sc = scrub.Scrubber({"accounts": []})
+        reply = {"data": {"search": {"poll": {"__typename": "PostPoll", "options": [
+            {"__typename": "PostPollOption", "text": "Option 1", "voteCount": 2},
+            {"__typename": "PostPollOption", "id": "48213977", "text": "Option 2", "voteCount": 0}]}}}}
+        sc.collect(reply)
+        out = sc.scrub(reply)
+        opts = out["data"]["search"]["poll"]["options"]
+        self.assertNotIn("id", opts[0])
+        self.assertTrue(opts[1]["id"].startswith("0") and opts[1]["id"] != "48213977")
+        found = []
+        check._walk(reply, "f", "$", found, None)
+        self.assertEqual([x.label for x in found], ["unscrubbed poll option ID"])
+        found = []
+        check._walk(out, "f", "$", found, None)
+        self.assertEqual(found, [])
+
     def test_poll_option_ids(self):
         sc = scrub.Scrubber({"accounts": []})
         req = {"operationName": "PollVote", "variables": {"input": {"postId": "t3_poll001", "optionId": "48213977"}}}
@@ -1154,6 +1171,64 @@ class DataSubredditAttributeTest(unittest.TestCase):
         self.assertIn("data-subreddit differs from data-subreddit-prefixed", [x.label for x in found])
         found = []
         check._scan_string(out, "f", "$", found, None)
+        self.assertEqual(found, [])
+
+
+class SelfDomainTest(unittest.TestCase):
+    def test_self_domain_naming_a_user(self):
+        sc = scrub.Scrubber({"accounts": []})
+        posts = {"data": {"children": [
+            # a self post whose domain names its author rather than its subreddit
+            {"kind": "t3", "data": {"subreddit": "somesub", "author": "posterperson", "domain": "self.posterperson"}},
+            {"kind": "t3", "data": {"subreddit": "u_posterperson", "author": "posterperson",
+                                    "domain": "self.u_posterperson"}},
+            # a public subreddit that shares its name with a user: the domain is the subreddit's
+            {"kind": "t3", "data": {"subreddit": "sharedname", "author": "sharedname", "domain": "self.sharedname"}},
+            {"kind": "t3", "data": {"subreddit": "somesub", "author": "x", "domain": "self.somesub"}}]}}
+        sc.collect(posts)
+        out = [c["data"] for c in sc.scrub(posts)["data"]["children"]]
+        self.assertEqual(out[0]["domain"], "self." + out[0]["author"])
+        self.assertTrue(out[0]["author"].startswith("user_"))
+        self.assertEqual(out[1]["domain"], "self.u_" + out[0]["author"])
+        self.assertEqual(out[2]["domain"], "self.sharedname")
+        self.assertEqual(out[3]["domain"], "self.somesub")
+        found = []
+        check._walk(posts, "f", "$", found, None)
+        self.assertEqual(len(found), 1)  # only the first: the others name their own subreddit
+        self.assertEqual(found[0].label, "self. domain names neither its subreddit nor a placeholder")
+        found = []
+        check._walk({"kind": "t3", "data": out[0]}, "f", "$", found, None)
+        self.assertEqual(found, [])
+
+    def test_graphql_post_subreddit_object(self):
+        sc = scrub.Scrubber({"accounts": []})
+        node = {"__typename": "SubredditPost", "domain": "self.posterperson",
+                "subreddit": {"__typename": "Subreddit", "name": "somesub"},
+                "authorInfo": {"__typename": "Redditor", "name": "posterperson"}}
+        sc.collect(node)
+        out = sc.scrub(node)
+        self.assertEqual(out["domain"], "self." + out["authorInfo"]["name"])
+
+
+class AndroidPostTitleTest(unittest.TestCase):
+    def test_post_title_follows_keep_text_rule(self):
+        sc = scrub.Scrubber({"accounts": [], "keep_text_subreddits": ["keptsub"]})
+        posts = [{"__typename": "SubredditPost", "postTitle": "Somebody's real title",
+                  "subreddit": {"__typename": "Subreddit", "name": "othersub"}},
+                 {"__typename": "SubredditPost", "postTitle": "Our own test title",
+                  "subreddit": {"__typename": "Subreddit", "name": "keptsub"}}]
+        reply = {"data": {"search": {"general": {"posts": {"edges": [{"node": p} for p in posts]}}}}}
+        sc.collect(reply)
+        out = [e["node"] for e in sc.scrub(reply)["data"]["search"]["general"]["posts"]["edges"]]
+        self.assertEqual(out[0]["postTitle"], scrub.PH_TITLE)
+        self.assertEqual(out[1]["postTitle"], "Our own test title")
+        check._kept_subs.add("keptsub")  # check_paths loads these from scrub.local.json
+        self.addCleanup(check._kept_subs.discard, "keptsub")
+        found = []
+        check._walk(reply, "f", "$", found, None)
+        self.assertEqual([x.label for x in found], ["kept text in a post from r/othersub"])
+        found = []
+        check._walk({"data": out}, "f", "$", found, None)
         self.assertEqual(found, [])
 
 

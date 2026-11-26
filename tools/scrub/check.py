@@ -251,6 +251,19 @@ def _check_cell_group(group, file, path, findings):
     walk(group, path)
 
 
+def _check_post_title(node, tn, file, path, findings):
+    """A post's title (`title`, Android's `postTitle`) stays only for a subreddit that keeps text."""
+    sub = node.get("subreddit")
+    sub = sub.get("name") if isinstance(sub, dict) else sub
+    is_post = tn.endswith("Post") or ("is_self" in node and "subreddit" in node)
+    if not is_post or not isinstance(sub, str) or not sub or DEFAULT_KEPT_SUBS.match(sub) or sub.lower() in _kept_subs:
+        return
+    for k in ("title", "postTitle"):
+        v = node.get(k)
+        if isinstance(v, str) and v and not _PLACEHOLDER_TEXT.match(v) and v not in ("[deleted]", "[removed]"):
+            findings.append(Finding(file, f"{path}.{k}", f"kept text in a post from r/{sub}", _mask(v)))
+
+
 def _check_child_ids(ids, file, path, findings):
     for i, cid in enumerate(ids):
         if not isinstance(cid, str):
@@ -288,6 +301,17 @@ def _walk(node, file, path, findings, identities):
                 v = node.get(key)
                 if isinstance(v, str) and not _PLACEHOLDER_USERNAME.match(v):
                     findings.append(Finding(file, f"{path}.{key}", "real username in a search result", _mask(v)))
+        # A self post's domain is `self.<its subreddit>`; one naming anything else (a profile's
+        # `self.u_<user>`, or a user's name) must be a placeholder.
+        dom = node.get("domain")
+        if isinstance(dom, str) and dom.startswith("self."):
+            own = node.get("subreddit")
+            own = own.get("name") if isinstance(own, dict) else own
+            name = dom[len("self."):]
+            bare = name[2:] if name.lower().startswith("u_") else name
+            if isinstance(own, str) and own.lower() != name.lower() and not _PLACEHOLDER_USERNAME.match(bare):
+                findings.append(Finding(file, f"{path}.domain", "self. domain names neither its subreddit nor a placeholder", _mask(dom)))
+        _check_post_title(node, tn, file, path, findings)
         if isinstance(node.get("cells"), list):
             _check_cell_group(node, file, path, findings)
         data = node.get("data")
