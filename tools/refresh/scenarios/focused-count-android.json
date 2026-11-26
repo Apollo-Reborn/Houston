@@ -1,0 +1,42 @@
+{
+  "name": "focused-count-android",
+  "source": "replay-android-web",
+  "description": "Inbox-lookup cost check: Android's PostComments focused on the long thread's depth-9 reply with maxDepth 10 and count 1 and 5 (count 200 is the known working form). Shows whether a small count cuts the reply down and whether the ancestors count against it.",
+  "derived_from": [
+    "catalog/android-2026.46.0/PostComments.request.json"
+  ],
+  "targets": {
+    "post_id": "long_thread.post_id",
+    "d9": "focused.depth9_comment"
+  },
+  "steps": [
+    {
+      "name": "android-focused-d9-count-1",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "focusedCommentContext": {
+          "commentId": "{d9}"
+        },
+        "numParents": 3,
+        "count": 1,
+        "maxDepth": 10
+      }
+    },
+    {
+      "name": "android-focused-d9-count-5",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/PostComments.request.json",
+      "variables": {
+        "id": "{post_id}",
+        "focusedCommentContext": {
+          "commentId": "{d9}"
+        },
+        "numParents": 3,
+        "count": 5,
+        "maxDepth": 10
+      }
+    }
+  ]
+}

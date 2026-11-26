@@ -1,0 +1,24 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "desktop-web"
+  },
+  "date": "2026-11-26",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-PostInfoByIdComments.request.json",
+      "response": "01-PostInfoByIdComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-PostInfoByIdComments.request.json",
+      "response": "02-PostInfoByIdComments.response.json"
+    }
+  ]
+}

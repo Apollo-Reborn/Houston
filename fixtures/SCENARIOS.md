@@ -133,6 +133,15 @@ Captured: `focused-followup-android/replay-android-web` (2026-11-26, 4 GraphQL a
 - **Legacy crops and renumbers.** `context=3` shows the last 3 ancestors, the focused comment and its reply at depths 0–4; `context=8`, the last 8 ancestors at depths 0–9. The first ancestor shown keeps its real `parent_id` (an ancestor that isn't shown). Legacy shows no stubs for the chain's other branches.
 - **The load-more** (`after` = the focused comment's `::10:d1:` stub cursor) returned exactly the one reply legacy shows inline (same comment), at depth 0 below the stub with the focused comment as its `parentId`.
 
+### focused-count-ios, focused-count-android
+
+Replay only: what an inbox comment lookup costs. Both focused on the long thread's depth-9 reply with a small `count` (1, then 5). iOS `PostInfoByIdComments` uses the variables the Reddit app sent when opening a reply notification (`numParents: 3`, `maxDepth: 10`, `sort: CONFIDENCE`, `callerContext: {referrer: INBOX}`), with `count` changed. Android `PostComments` uses `maxDepth: 10` and `numParents: 3`.
+
+Captured: `focused-count-ios/replay-desktop-web` and `focused-count-android/replay-android-web` (2026-11-26, 2 GraphQL calls each). What they showed:
+- **A small `count` cuts both down, and the ancestors don't count against it.** `count` 1 and 5 gave identical replies on each operation.
+- **iOS:** 5 entries (16 KB): **2** ancestors, the focused comment, a stub for its reply and one stub for a sibling branch. No rest of the thread. Depths are **relative to the focused comment**: the ancestors are at −2 and −1, the focused comment at 0 and its reply stub at 1. `numParents: 3` gave 2 ancestors, where legacy's `context=3` shows 3.
+- **Android:** 17 entries (38 KB): all 9 ancestors at absolute depths 0–8 (`numParents` is ignored), the focused comment at 9, its reply stub, the chain's side-branch stubs, then one more top-level comment and a stub (`hasNextPage: true`). With `count: 200` the same read was about 199 entries.
+
 ### subreddit-feed
 
 The small subreddit on the app's default sort, with its sidebar.

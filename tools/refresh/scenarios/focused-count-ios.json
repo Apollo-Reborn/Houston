@@ -1,0 +1,95 @@
+{
+  "name": "focused-count-ios",
+  "description": "Inbox-lookup cost check: the iOS PostInfoByIdComments focused on the long thread's depth-9 reply, with the variables the Reddit app sent when opening a reply notification (numParents 3, maxDepth 10, sort CONFIDENCE, callerContext referrer INBOX) but count 1 and 5 instead of 200. Shows whether a small count cuts the reply down and whether the ancestors count against it.",
+  "derived_from": [
+    "fixtures/edge-deleted-comment/ios-2026.46.0-2026-11-24"
+  ],
+  "targets": {
+    "post_id": "long_thread.post_id",
+    "d9": "focused.depth9_comment"
+  },
+  "steps": [
+    {
+      "name": "ios-focused-d9-count-1",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "PostInfoByIdComments",
+      "sha256Hash": "20082dd8bfc1fdaa56d59699e3be1dd0a6230a405bb0d0782f20d3f95e05afc9",
+      "variables": {
+        "callerContext": {
+          "referrer": "INBOX"
+        },
+        "count": 1,
+        "fetchAdEligibility": true,
+        "fetchForestLevelPostInfo": true,
+        "focusedCommentContext": {
+          "commentId": "{d9}"
+        },
+        "id": "{post_id}",
+        "includeAnnotationTypes": [
+          "RICH_ENTITY_HIGHLIGHT"
+        ],
+        "includeCommentAIDisclosure": false,
+        "includeCommentAIInfoSheetContent": false,
+        "includeCommentAnnotations": true,
+        "includeCommentAwardings": true,
+        "includeCommentSourceLanguage": false,
+        "includeCommentStats": true,
+        "includeCommentTombstone": true,
+        "includeConversationSummary": false,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostSharePermalink": false,
+        "includePlaybackMp4s": true,
+        "includePostVisits": false,
+        "includeSizedCommentAvatar": false,
+        "isPostModeratable": false,
+        "isTruncatedFetch": false,
+        "maxDepth": 10,
+        "numParents": 3,
+        "pdpConsistencyToken": "00000000-0000-4000-8000-000000000000",
+        "sort": "CONFIDENCE"
+      }
+    },
+    {
+      "name": "ios-focused-d9-count-5",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "PostInfoByIdComments",
+      "sha256Hash": "20082dd8bfc1fdaa56d59699e3be1dd0a6230a405bb0d0782f20d3f95e05afc9",
+      "variables": {
+        "callerContext": {
+          "referrer": "INBOX"
+        },
+        "count": 5,
+        "fetchAdEligibility": true,
+        "fetchForestLevelPostInfo": true,
+        "focusedCommentContext": {
+          "commentId": "{d9}"
+        },
+        "id": "{post_id}",
+        "includeAnnotationTypes": [
+          "RICH_ENTITY_HIGHLIGHT"
+        ],
+        "includeCommentAIDisclosure": false,
+        "includeCommentAIInfoSheetContent": false,
+        "includeCommentAnnotations": true,
+        "includeCommentAwardings": true,
+        "includeCommentSourceLanguage": false,
+        "includeCommentStats": true,
+        "includeCommentTombstone": true,
+        "includeConversationSummary": false,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostSharePermalink": false,
+        "includePlaybackMp4s": true,
+        "includePostVisits": false,
+        "includeSizedCommentAvatar": false,
+        "isPostModeratable": false,
+        "isTruncatedFetch": false,
+        "maxDepth": 10,
+        "numParents": 3,
+        "pdpConsistencyToken": "00000000-0000-4000-8000-000000000000",
+        "sort": "CONFIDENCE"
+      }
+    }
+  ]
+}
