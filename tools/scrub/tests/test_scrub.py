@@ -1067,5 +1067,75 @@ class RichTextMentionTest(unittest.TestCase):
             self.assertEqual([x.label for x in found], ["real username in a rich-text mention"] * n)
 
 
+class SpecReviewGapsTest(unittest.TestCase):
+    """F1, F2, F4, F5 from the spec review: both sides of a GraphQL/legacy pair must agree."""
+
+    EMOJI = "https://emoji.redditmedia.com/abcdefghij123_t5_2qh1i/karma"
+
+    def test_f1_flair_richtext_matches_legacy(self):
+        sc = scrub.Scrubber({"accounts": []})
+        gql_flair = json.dumps([{"e": "emoji", "a": ":karma:", "u": self.EMOJI}, {"e": "text", "t": "My flair"}],
+                               separators=(",", ":"))
+        gql = {"__typename": "Comment", "id": "t1_flair0001", "authorFlair": {
+            "__typename": "AuthorFlair", "richtext": gql_flair, "text": ":karma: My flair", "type": "richtext"}}
+        legacy = {"kind": "t1", "data": {"name": "t1_flair0001", "author_flair_text": ":karma: My flair",
+                  "author_flair_richtext": [{"e": "emoji", "a": ":karma:", "u": self.EMOJI},
+                                            {"e": "text", "t": "My flair"}]}}
+        for d in (gql, legacy):
+            sc.collect(d)
+        og, ol = sc.scrub(gql), sc.scrub(legacy)
+        g_elems = json.loads(og["authorFlair"]["richtext"])
+        self.assertEqual(g_elems, ol["data"]["author_flair_richtext"])
+        self.assertEqual(g_elems[0]["a"], ":karma:")
+        self.assertIn("houstonmedia", g_elems[0]["u"])
+        self.assertEqual(g_elems[1]["t"], "Placeholder flair")
+        self.assertEqual(og["authorFlair"]["richtext"], json.dumps(g_elems, separators=(",", ":")))
+        self.assertNotIn("My flair", json.dumps([og, ol]))
+        found = []
+        check._walk({"__typename": "AuthorFlair", "richtext": scrub.PH_RICHTEXT}, "f", "$", found, None)
+        self.assertEqual([x.label for x in found], ["flair richtext replaced with a body document"])
+        found = []
+        check._walk(og, "f", "$", found, None)
+        self.assertEqual(found, [])
+
+    def test_f2_comment_on_deleted_post_and_profile_post(self):
+        sc = scrub.Scrubber({"accounts": [], "keep_text_subreddits": ["MyTestSub"]})
+        gql = {"__typename": "Comment", "id": "t1_cmt00009", "content": {"markdown": "Cool!"},
+               "postInfo": {"__typename": "DeletedSubredditPost", "id": "t3_gone0009"}}
+        legacy = {"kind": "t1", "data": {"name": "t1_cmt00009", "link_id": "t3_gone0009",
+                                         "subreddit": "MyTestSub", "body": "Cool!"}}
+        gpost = {"__typename": "ProfilePost", "id": "t3_prof0001", "title": "On my profile"}
+        lpost = {"kind": "t3", "data": {"name": "t3_prof0001", "subreddit": "u_someone", "title": "On my profile"}}
+        for d in (gql, legacy, gpost, lpost):
+            sc.collect(d)
+        self.assertEqual(sc.scrub(gql)["content"]["markdown"], "Cool!")
+        self.assertEqual(sc.scrub(legacy)["data"]["body"], "Cool!")
+        self.assertEqual(sc.scrub(gpost)["title"], sc.scrub(lpost)["data"]["title"])
+        self.assertEqual(sc.scrub(gpost)["title"], scrub.PH_TITLE)
+
+    def test_f4_ad_group_id_keeps_its_shape(self):
+        sc = scrub.Scrubber({"accounts": []})
+        uuid = "b9f66d6e-f05f-40ee-88b2-3e62c5b0543f"
+        node = {"__typename": "CellGroup", "groupId": "t3_adpost01",
+                "id": base64.b64encode(f"t3_adpost01-{uuid}".encode()).decode()}
+        sc.collect(node)
+        out = sc.scrub(node)
+        fake = out["groupId"]
+        self.assertRegex(fake, r"^t3_0[0-9a-z]+$")  # plain stays plain: nothing is collapsed
+        self.assertEqual(base64.b64decode(out["id"]).decode(), f"{fake}-{uuid}")
+
+    def test_f5_tombstones_kept(self):
+        sc = scrub.Scrubber({"accounts": []})
+        for body, html in (("[removed]", "&lt;div class=\"md\"&gt;&lt;p&gt;[removed]&lt;/p&gt;\n&lt;/div&gt;"),
+                           ("[deleted]", '<div class="md"><p>[deleted]</p>\n</div>')):
+            d = {"kind": "t1", "data": {"name": "t1_tomb0001", "subreddit": "SomeSub", "author": "[deleted]",
+                                        "body": body, "body_html": html}}
+            out = sc.scrub(d)["data"]
+            self.assertEqual(out["body"], body)
+            self.assertEqual(out["body_html"], html)
+        out = sc.scrub({"kind": "t1", "data": {"subreddit": "SomeSub", "body": "[removed] but more text"}})
+        self.assertEqual(out["data"]["body"], scrub.PH_TEXT)
+
+
 if __name__ == "__main__":
     unittest.main()

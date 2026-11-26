@@ -146,6 +146,18 @@ def richtext_mentions(s):
     return out
 
 
+# Literal tombstone bodies; kept so deleted/removed rendering can be tested.
+TOMBSTONES = {"[removed]", "[deleted]"}
+
+
+def is_tombstone(v):
+    """'[removed]' / '[deleted]', bare or wrapped in Reddit's md HTML (escaped or not)."""
+    if not isinstance(v, str):
+        return False
+    text = re.sub(r"&lt;.*?&gt;|<[^>]*>", "", v).strip()
+    return text in TOMBSTONES
+
+
 # Server-driven cells whose text field isn't in TEXT_KEYS. SubredditRule names are mod-written.
 CELL_TEXT_KEYS = {"PreviewTextCell": ("text",), "SubredditRule": ("name", "shortName", "violationReason")}
 # Containers whose posts come from other subreddits than the page's: subreddit context starts over.
@@ -437,7 +449,9 @@ class Scrubber:
     def is_redditor(node, key):
         typename = str(node.get("__typename", ""))
         pk = norm_key(key).replace("_", "")
-        return any(t in typename for t in REDDITOR_TYPENAMES) or pk in REDDITOR_CONTAINER_KEYS \
+        # (ProfilePost is a post on a profile, not a redditor)
+        return (any(t in typename for t in REDDITOR_TYPENAMES) and not typename.endswith(("Post", "Comment"))) \
+            or pk in REDDITOR_CONTAINER_KEYS \
             or node.get("kind") == "t2"
 
     def collect_string(self, s, depth=0):
@@ -556,6 +570,9 @@ class Scrubber:
         link_id = d.get("link_id")
         if isinstance(name, str) and name.startswith("t1_") and isinstance(link_id, str) and link_id.startswith("t3_"):
             self.comment_post[name[3:]] = link_id[3:]
+            # a legacy comment names its post's subreddit even when the post itself is deleted
+            if isinstance(sub, str) and sub:
+                self.post_sub.setdefault(link_id[3:], sub.lower())
         # legacy /api/comment reply things (id + link) and GraphQL comments (id + postInfo.id)
         cid, link = d.get("id"), d.get("link")
         post_info = d.get("postInfo") if isinstance(d.get("postInfo"), dict) else {}
@@ -798,11 +815,11 @@ class Scrubber:
                     return PH_NAME
             if v and self.is_user_flair_text(nk, in_flair) and (force_ph or not self.keep_text(sub)):
                 self.counts["text"] += 1
-                return PH_RICHTEXT if v.lstrip().startswith(("{", "[")) else PH_FLAIR
+                return self.flair_richtext_placeholder(v) if v.lstrip().startswith(("{", "[")) else PH_FLAIR
             if is_redditor and flat in ("title", "publicdescriptiontext", "description") and v:
                 self.counts["text"] += 1
                 return PH_TEXT
-            if (flat in TEXT_KEYS or nk in TEXT_KEYS) and not in_flair and v \
+            if (flat in TEXT_KEYS or nk in TEXT_KEYS) and not in_flair and v and not is_tombstone(v) \
                     and (force_ph or not self.keep_text(sub)):
                 self.counts["text"] += 1
                 return self.placeholder_for(nk, v)
@@ -824,6 +841,28 @@ class Scrubber:
         if nk in ("author_flair_text", "user_flair_text"):
             return True
         return in_flair == "user" and nk in ("text", "t", "richtext")
+
+    def flair_richtext_placeholder(self, v):
+        """User flair richtext serialised as a JSON element list ('[{"e":"text","t":…},{"e":"emoji",
+        "a":":x:","u":…}]'): replace only the text elements' `t`, as the legacy author_flair_richtext
+        list is scrubbed, so both sides keep the same elements (emoji `a`/`u` included)."""
+        try:
+            elems = json.loads(v)
+        except ValueError:
+            return PH_RICHTEXT
+        if not isinstance(elems, list) or not all(isinstance(e, dict) for e in elems):
+            return PH_RICHTEXT
+        out = []
+        for e in elems:
+            e = dict(e)
+            if e.get("e") == "text" and isinstance(e.get("t"), str):
+                e["t"] = PH_FLAIR
+            for k in ("u", "a"):
+                if isinstance(e.get(k), str):
+                    e[k] = self.scrub_string(e[k])
+            out.append(e)
+        compact = '": "' not in v
+        return json.dumps(out, ensure_ascii=False, separators=(",", ":") if compact else None)
 
     def placeholder_for(self, nk, v):
         if nk in ("title", "link_title", "subject") or nk.endswith("title"):

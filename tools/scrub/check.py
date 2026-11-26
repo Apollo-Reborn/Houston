@@ -259,6 +259,10 @@ def _walk(node, file, path, findings, identities):
                 if isinstance(v, str) and not _PLACEHOLDER_USERNAME.match(v):
                     findings.append(Finding(file, f"{path}.variables.{key}", "real username in a user operation", _mask(v)))
         tn = str(node.get("__typename", ""))
+        # Flair richtext is an element list ('[{"e":"text",…},{"e":"emoji",…}]'); a body-style
+        # {"document": …} there means the importer replaced it wholesale and dropped the emoji.
+        if tn == "AuthorFlair" and isinstance(node.get("richtext"), str) and node["richtext"].lstrip().startswith('{"document"'):
+            findings.append(Finding(file, f"{path}.richtext", "flair richtext replaced with a body document", "{…}"))
         if node.get("e") == "u/" and isinstance(node.get("t"), str) and not _PLACEHOLDER_USERNAME.match(node["t"]):
             findings.append(Finding(file, f"{path}.t", "real username in a rich-text mention", _mask(node["t"])))
         # Poll option IDs: fixture placeholders are zero-padded numbers.
