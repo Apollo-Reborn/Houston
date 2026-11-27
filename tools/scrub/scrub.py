@@ -37,6 +37,8 @@ GQL_HOSTS = {"gql-fed.reddit.com", "cf.gql-fed.reddit.com", "gql.reddit.com"}
 WEB_GQL_PATH = "/svc/shreddit/graphql"
 # POST endpoints that only read (Apollo's "load more comments").
 LEGACY_POST_READS = {"/api/morechildren.json", "/api/morechildren"}
+# Legacy GET reads Apollo makes without a `.json` suffix.
+LEGACY_GET_PATHS = {"/api/v1/me"}
 # Apollo's legacy writes (form-encoded POSTs with an X-Modhash header, which the header allowlist drops).
 LEGACY_POST_WRITES = {"/api/vote", "/api/save", "/api/unsave", "/api/comment", "/api/editusertext",
                       "/api/del", "/api/submit"}
@@ -53,7 +55,7 @@ def classify(entry):
     if host.endswith("reddit.com") and u.path.rstrip("/") == WEB_GQL_PATH:
         return "gql"
     method = req.get("method", "GET").upper()
-    if host in LEGACY_HOSTS and method == "GET" and u.path.endswith(".json"):
+    if host in LEGACY_HOSTS and method == "GET" and (u.path.endswith(".json") or u.path.rstrip("/") in LEGACY_GET_PATHS):
         return "legacy"
     if host in LEGACY_HOSTS and method == "POST" and (u.path.rstrip("/") in LEGACY_POST_READS
                                                       or u.path.rstrip("/").removesuffix(".json") in LEGACY_POST_WRITES):

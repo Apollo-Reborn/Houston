@@ -66,7 +66,21 @@ Captured: `launch/ios-2026.46.0-2026-11-24` (opening on Following, then the comm
 - `GetAccount` takes only `environment: "PRODUCTION"` and `includeIsActionNeeded: true`.
 - `CommunityDrawerItemsV2` is the community list: one call (`pageSize: 1000`, a page cursor per list) returning subscribed subreddits, moderated subreddits, followed users and recently visited subreddits (`recentlyVisitedSubredditIds` is sent by the app; the replay sends it empty). Its subscribed list matched Apollo's `/subreddits/mine/subscriber.json` (same 5 subreddits, different order), so it backs `subscriber.json` and `moderator.json`.
 
-Note: `/api/v1/me` (no `.json`) isn't imported by the scrubber yet; the replay reads `/api/me.json`.
+Note: the `launch` replay reads `/api/me.json`; `/api/v1/me` itself is in `me` below.
+
+### me
+
+| Step | Reddit iOS app | Apollo |
+|---|---|---|
+| 1 | Open the app; wait for the home feed | Force-quit, then open Apollo (API-Key-Free); wait for the home feed |
+
+Needs unread mail on the alt, so `has_mail` is `true`. Keep: `GetAccount`. Apollo: `/api/v1/me` and one of the tweak's `/api/me.json` session probes.
+
+Captured: `me/ios-2026.46.0-2026-11-26`, with two unread inbox items. What it showed:
+- Apollo sends `GET /api/v1/me?api_type=json&raw_json=1`, which goes to www with the session cookie. The reply is HTTP 200 with only `features` (flags and growth experiments) and no account fields (`expected/api-v1-me.json`).
+- `/api/me.json` on www returns the full account wrapped as `{kind: "t2", data: {…}}` (`expected/api-me.json`).
+- `GetAccount`'s `identity.inbox.unreadCount: 2` against legacy `has_mail: true`, `inbox_count: 2`; `modMail.isUnread: false` against `has_mod_mail: false`; karma, `isModerator` and `isEmailVerified` match `link_karma`/`comment_karma`, `is_mod` and `has_verified_email`.
+- `identity.phoneNumber.__typename` reads `[redacted]` (the scrubber's phone rule matches the parent key); `number` and `code` are null.
 
 ### post-detail
 

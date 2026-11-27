@@ -1232,5 +1232,29 @@ class AndroidPostTitleTest(unittest.TestCase):
         self.assertEqual(found, [])
 
 
+class ApiV1MeTest(unittest.TestCase):
+    @staticmethod
+    def entry(method, url, headers=()):
+        return {"request": {"method": method, "url": url, "headers": [{"name": n, "value": v} for n, v in headers]}}
+
+    def test_api_v1_me_is_a_legacy_read(self):
+        self.assertEqual(scrub.classify(self.entry("GET", "https://www.reddit.com/api/v1/me?api_type=json&raw_json=1")),
+                         "legacy")
+        self.assertEqual(scrub.classify(self.entry("GET", "https://oauth.reddit.com/api/v1/me")), "legacy")
+        self.assertEqual(scrub.classify(self.entry("GET", "https://www.reddit.com/api/me.json")), "legacy")
+        # other suffix-less paths stay out
+        self.assertIsNone(scrub.classify(self.entry("GET", "https://www.reddit.com/api/v1/me/prefs")))
+        self.assertIsNone(scrub.classify(self.entry("POST", "https://www.reddit.com/api/v1/me")))
+        self.assertEqual(scrub.slugify("/api/v1/me"), "api-v1-me")
+
+    def test_modhash_header_dropped(self):
+        headers = [{"name": "X-Modhash", "value": "abc123realvalue"}, {"name": "Cookie", "value": "reddit_session=x"},
+                   {"name": "Accept", "value": "application/json"}]
+        self.assertEqual(scrub.safe_headers(headers), {"accept": "application/json"})
+        found = []
+        check._walk({"headers": {"x-modhash": "abc123realvalue"}}, "f", "$", found, None)
+        self.assertEqual([x.label for x in found], ["header not on allowlist"])
+
+
 if __name__ == "__main__":
     unittest.main()
