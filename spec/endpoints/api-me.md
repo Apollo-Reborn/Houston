@@ -8,14 +8,14 @@ The signed-in account: name, karma, mail and moderator flags. Apollo fetches it 
 
 `/api/me.json` isn't covered. Apollo never requests it (the path isn't in its binary); in API-Key-Free mode it's Apollo-Reborn's own session probe, which checks that the cookie session works and reads the `modhash`. `GetAccount` can't answer either: it proves the token, not the cookie, and has no `modhash`. Decision: Houston declines it (`unsupported`, as for any path not in the README's Endpoints table) and it stays on `.json`.
 
-**What an API-Key-Free account gets without Houston** (`me/ios-2026.46.0-2026-11-26`): the tweak sends `/api/v1/me` to www with the session cookie, and Reddit answers HTTP 200 with only a `features` object (feature flags and experiment variants) and no account fields (`expected/api-v1-me.json`). `RDKMe` parses that into a model whose properties are all empty, and `updateCurrentUserWithNewUser:` copies it with no check, so each refresh resets `currentUser`'s `linkKarma`, `commentKarma`, `hasMail`, `hasModeratorMail`, `hasVerifiedEmailAddress`, `isGold`, `isFriend`, `isMod`, `over18`, `inboxCount` and `totalCoins` to zero or `NO`. Users don't see it, because the tweak covers what's visible by other routes: the signed-in account is built from `/api/me.json`, the profile's karma comes from `/user/<name>/about.json`, and the Inbox badge from the inbox requests. Translating this endpoint makes `currentUser` correct; no visible feature is known to depend on it, which is why it's last among the reads.
+**What an API-Key-Free account gets without Houston** (`me/ios-2026.46.0-2026-11-26`): the tweak sends `/api/v1/me` to www with the session cookie, and Reddit answers HTTP 200 with only a `features` object (feature flags and experiment variants) and no account fields (`expected/api-v1-me.json`). `RDKMe` parses that into a model whose properties are all empty, and `updateCurrentUserWithNewUser:` copies it with no check, so each refresh resets `currentUser`'s `linkKarma`, `commentKarma`, `hasMail`, `hasModeratorMail`, `hasVerifiedEmailAddress`, `isGold`, `isFriend`, `isMod`, `over18`, `inboxCount` and `totalCoins` to zero or `NO`. Users don't see it, because the tweak covers what's visible by other routes: the signed-in account is built from `/api/me.json`, the profile's karma comes from `/user/<name>/about.json`, and the Inbox badge from the inbox requests. Translating this endpoint makes `currentUser` correct, except `inboxCount` and `totalCoins`, which still reset to 0 on every refresh: no key in `RDKMe`'s or `RDKUser`'s key paths fills `inboxCount`, and `coins` is a Decision `0` (below). No visible feature is known to depend on it, which is why it's last among the reads.
 
 ## Calls
 
 One round: `GetAccount` with `environment: "PRODUCTION"` and `includeIsActionNeeded: true` (copy `me/ios-2026.46.0-2026-11-26/01-GetAccount.request.json`; the same variables in `launch/*`). Reply root `identity`.
 
 - A fresh stored `GetAccount` for the account (README "Store and cache") answers without a call.
-- Decision: a null `identity`, `identity.redditor`, `identity.redditor.karma`, `identity.inbox` or `identity.modMail` → decline `failed`.
+- Decision: if `identity`, or any field the table below reads (or an object on its path, such as `identity.redditor.karma`), is null or missing → decline `failed`.
 - Decision: if `identity.redditor.name` isn't the request's `username` (compared case-insensitively), decline `failed` and store nothing, so one account's identity never lands on another's `currentUser`.
 - Every other reply per [`transport.md`](../transport.md): a stale hash declines `stale-hash`, a 429 `rate-limited`, other `errors` `failed`, and a 401 is retried once with a new token (README "Steps").
 
@@ -42,7 +42,7 @@ The keys `RDKMe` reads, with `n` = `identity` and `r` = `identity.redditor`:
 | `coins`, `gold_creddits`, `awardee_karma`, `awarder_karma` | Decision: `0` | No GraphQL field; legacy has 0 for all four |
 
 Left out (Decision):
-- `over_18` and `pref_no_profanity`: Apollo parses them but never uses them ([`apollo-notes.md`](../apollo-notes.md) "Key paths per model"); a missing key leaves the property at `NO`.
+- `over_18` and `pref_no_profanity`: Apollo parses them but never uses them ([`apollo-notes.md`](../apollo-notes.md) "Key paths per model"); a missing key leaves the property at `NO`, and `updateCurrentUserWithNewUser:` copies that `NO` onto `currentUser` on every refresh (legacy has `over_18: true` in both fixtures), which nothing reads.
 - `data.subreddit.user_is_subscriber`, inherited from `RDKUser` (whether one follows a user), which has no meaning for oneself and no `data.` object here.
 - `features`, `modhash` and legacy's other keys (`inbox_count`, `total_karma`, `subreddit`, `snoovatar_img`, …), which `RDKMe` doesn't read. A `features` object from a cookie `/api/v1/me` is never stored or merged.
 - Everything else under `identity`: never rendered. In particular `email`, `phoneNumber`, `linkedIdentities` and `preferences` (which holds `preferredLanguages`) are personal data Apollo doesn't read.
