@@ -223,6 +223,9 @@ PLACEHOLDER_WORDS = ("houston_test_user", "houston_test_alt", "houston_test_sub"
                      PH_TITLE, PH_TEXT, PH_SLUG, PH_NAME, PH_FLAIR, "placeholder", "redacted", "user_")
 REDACTED = "[redacted]"
 FAKE_UUID = "00000000-0000-4000-8000-000000000000"
+# Inbox notification IDs keep their links (MarkNotificationAsRead names a feed item), so each gets its own.
+FAKE_NOTIFICATION_UUID = "00000000-0000-4000-8000-{:012d}"
+NOTIFICATION_ID_KEYS = ("notificationId", "notificationIds")
 
 
 def norm_key(k):
@@ -300,6 +303,7 @@ class Scrubber:
         self.media_counter = 0
         self.post_sub = {}     # post bare id -> subreddit name (lower)
         self.poll_options = {}  # real poll option id -> zero-padded numeric placeholder
+        self.notifications = {}  # real inbox notification UUID -> placeholder UUID
         self.comment_post = {}  # comment bare id -> post bare id
         self.counts = {"tokens": 0, "emails": 0, "text": 0, "headers_dropped": 0, "keys_dropped": 0}
         self.global_names = []  # (regex, replacement) for the capturing accounts
@@ -386,6 +390,25 @@ class Scrubber:
             keys.append("id")  # Android's post fragment returns options without an id
         return keys
 
+    @staticmethod
+    def notification_keys(node):
+        """Keys of `node` holding inbox notification UUIDs: `id` of an InboxNotification… node, and
+        `notificationId` / `notificationIds` (MarkNotificationAsRead and friends) anywhere."""
+        keys = [k for k in NOTIFICATION_ID_KEYS if k in node]
+        if "Notification" in str(node.get("__typename", "")) and "id" in node:
+            keys.append("id")
+        return keys
+
+    def notification_fake(self, real):
+        if isinstance(real, list):
+            return [self.notification_fake(v) for v in real]
+        if not isinstance(real, str) or not UUID_RE.match(real):
+            return real
+        r = real.lower()
+        if r not in self.notifications:
+            self.notifications[r] = FAKE_NOTIFICATION_UUID.format(len(self.notifications) + 1)
+        return self.notifications[r]
+
     def poll_option_fake(self, real):
         if isinstance(real, bool) or not isinstance(real, (str, int)) or not str(real).isdigit():
             return real
@@ -444,6 +467,8 @@ class Scrubber:
                 self.register_more_stub(node["data"])
             for k in self.poll_option_keys(node, parent_key):
                 self.poll_option_fake(node[k])
+            for k in self.notification_keys(node):
+                self.notification_fake(node[k])
             if node.get("e") in ("u/", "r/") and isinstance(node.get("t"), str):  # parsed rich text
                 (self.register_user if node["e"] == "u/" else self.register_sub)(node["t"])
             if user_link_key(node):
@@ -769,11 +794,15 @@ class Scrubber:
             is_sub = typename == "Subreddit" or node.get("kind") == "t5" or key == "subreddit"
             link_key = user_link_key(node)
             poll_keys = self.poll_option_keys(node, key)
+            notification_keys = self.notification_keys(node)
             out = {}
             for k, v in node.items():
                 nk = norm_key(k)
                 if k == "t" and node.get("e") in ("u/", "r/") and isinstance(v, str):
                     out[k] = self.mention_fake(node["e"], v)
+                    continue
+                if k in notification_keys and isinstance(v, (str, list)):
+                    out[k] = self.notification_fake(v)
                     continue
                 if k in poll_keys and isinstance(v, (str, int)) and not isinstance(v, bool):
                     out[k] = self.poll_option_fake(v)
@@ -1217,7 +1246,7 @@ def import_har(har_path, scenario, source, date, account_type, out_root, config_
         write_json(map_path, {
             "note": "Real -> placeholder table for debugging. Local only; never commit.",
             "ids": {f"{sc.id_kinds.get(k, '')}_{k}": v for k, v in sc.ids.items()},
-            "users": sc.users, "subreddits": sc.sub_fakes, "media": sc.media, "poll_options": sc.poll_options,
+            "users": sc.users, "subreddits": sc.sub_fakes, "media": sc.media, "poll_options": sc.poll_options, "notifications": sc.notifications,
             "media_paths": {f"{h}{p}": v for (h, p), v in sc.media_paths.items()},
             "counts": sc.counts,
         })

@@ -63,6 +63,7 @@ GLUED_FULLNAME = re.compile(r"[A-Z][a-z]+t[1-9]_([0-9a-z]{5,16})(?![A-Za-z0-9])"
 # GraphQL operations about one user: their name/username variable must be a placeholder.
 _USER_OPERATION = re.compile(r"^(Get)?(User|Redditor|Profile|Account|Identity)|Trophies")
 _USER_VARIABLES = ("name", "username", "userName", "redditorName")
+_UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 _PLACEHOLDER_USERNAME = re.compile(r"^(u/)?(user_\d+|houston_test_[a-z0-9_]*|\[deleted\]|\[removed\]|Placeholder name)$")
 
 # Post/comment IDs in a Reddit permalink or redd.it short link; fixture IDs start with "0".
@@ -296,6 +297,15 @@ def _walk(node, file, path, findings, identities):
             v = node.get(k)
             if isinstance(v, (str, int)) and not isinstance(v, bool) and str(v).isdigit() and not str(v).startswith("0"):
                 findings.append(Finding(file, f"{path}.{k}", "unscrubbed poll option ID", _mask(str(v))))
+        # Inbox notification IDs: placeholders are 00000000-0000-4000-8000-<counter>.
+        note_keys = [k for k in ("notificationId", "notificationIds") if k in node]
+        if "Notification" in tn and "id" in node:
+            note_keys.append("id")
+        for k in note_keys:
+            vals = node[k] if isinstance(node[k], list) else [node[k]]
+            for v in vals:
+                if isinstance(v, str) and _UUID.match(v) and not v.lower().startswith("00000000-0000-4000-8000-"):
+                    findings.append(Finding(file, f"{path}.{k}", "unscrubbed notification ID", _mask(v)))
         if tn.startswith("SearchAuthor") and tn.endswith("Presentation"):
             for key in ("name", "displayName"):
                 v = node.get(key)

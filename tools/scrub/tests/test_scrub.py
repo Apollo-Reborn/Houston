@@ -1256,5 +1256,35 @@ class ApiV1MeTest(unittest.TestCase):
         self.assertEqual([x.label for x in found], ["header not on allowlist"])
 
 
+class NotificationIdTest(unittest.TestCase):
+    REAL = ["3f1c9a2e-8b47-4d21-9e6f-0a5b7c8d9e10", "7a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c8d"]
+
+    def test_notification_ids_mapped_consistently(self):
+        sc = scrub.Scrubber({"accounts": []})
+        feed = {"data": {"notificationInboxV2": {"elements": {"edges": [
+            {"__typename": "InboxElementEdge", "node": {"__typename": "InboxNotificationV2", "id": u}}
+            for u in self.REAL]}}}}
+        mark = {"operationName": "MarkNotificationAsRead",
+                "variables": {"input": {"notificationId": self.REAL[1].upper()}}}
+        bulk = {"variables": {"input": {"notificationIds": self.REAL}}}
+        flair = {"authorFlair": {"template": {"id": "9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"}}}
+        for d in (feed, mark, bulk, flair):
+            sc.collect(d)
+        ofeed, omark, obulk, oflair = (sc.scrub(d) for d in (feed, mark, bulk, flair))
+        ids = [e["node"]["id"] for e in ofeed["data"]["notificationInboxV2"]["elements"]["edges"]]
+        self.assertEqual(ids, ["00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"])
+        self.assertEqual(omark["variables"]["input"]["notificationId"], ids[1])  # still names the feed item
+        self.assertEqual(obulk["variables"]["input"]["notificationIds"], ids)
+        self.assertEqual(oflair, flair)  # a flair template ID is subreddit configuration, kept
+        self.assertEqual(sorted(sc.notifications), sorted(self.REAL))
+        for raw, clean, n in ((feed, ofeed, 2), (mark, omark, 1), (bulk, obulk, 2)):
+            found = []
+            check._walk(raw, "f", "$", found, None)
+            self.assertEqual([x.label for x in found], ["unscrubbed notification ID"] * n)
+            found = []
+            check._walk(clean, "f", "$", found, None)
+            self.assertEqual(found, [])
+
+
 if __name__ == "__main__":
     unittest.main()
