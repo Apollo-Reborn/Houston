@@ -38,7 +38,8 @@ final class APIInfoPlannerTests: XCTestCase {
     // MARK: - Request validation
 
     func testEmptyOrMissingIDRepliesWithEmptyListing() {
-        for query in [[:], ["id": ""]] as [[String: String]] {
+        for query in [[:], ["id": ""], ["raw_json": "1"], ["id": "", "raw_json": "1", "api_type": "json"]]
+            as [[String: String]] {
             var driver = Driver()
             let output = driver.run(query: query) { _ in XCTFail("no call expected"); return .json([:]) }
             XCTAssertEqual(output.kind, "reply")
@@ -47,6 +48,41 @@ final class APIInfoPlannerTests: XCTestCase {
             XCTAssertEqual(data?["dist"] as? Int, 0)
             XCTAssertTrue(data?["after"] is NSNull)
         }
+    }
+
+    /// Subreddit and URL lookups decline, with or without `id`. Apollo sends
+    /// `sr_name=<subreddit>&raw_json=1`, with no `id`, to look up a subreddit.
+    func testSubredditAndURLLookupsAreUnsupported() {
+        let queries: [[String: String]] = [
+            ["sr_name": "pics", "raw_json": "1"],
+            ["sr_name": "pics", "id": ids[0]],
+            ["url": "https://example.com/a", "raw_json": "1"],
+            ["url": "https://example.com/a", "id": ids[0], "raw_json": "1"],
+        ]
+        for query in queries {
+            var driver = Driver()
+            let output = driver.run(query: query) { _ in XCTFail("no call expected"); return .json([:]) }
+            XCTAssertEqual(output.kind, "decline", "\(query)")
+            XCTAssertEqual(output.code, "unsupported", "\(query)")
+        }
+    }
+
+    /// Without IDs, any parameter besides `id`, `raw_json` and `api_type` may
+    /// be another kind of lookup, so it declines rather than replying empty.
+    func testOtherParameterWithoutIDsIsUnsupported() {
+        for query in [["limit": "1"], ["id": "", "count": "1", "raw_json": "1"]] as [[String: String]] {
+            var driver = Driver()
+            let output = driver.run(query: query) { _ in XCTFail("no call expected"); return .json([:]) }
+            XCTAssertEqual(output.code, "unsupported", "\(query)")
+        }
+    }
+
+    /// Apollo sends `api_type=json` with its ID lookups.
+    func testAPITypeWithIDsIsAccepted() {
+        var driver = Driver()
+        let output = driver.run(query: ["id": ids[0], "raw_json": "1", "api_type": "json"]) { self.reply(for: $0) }
+        XCTAssertEqual(output.kind, "reply")
+        XCTAssertEqual(childIDs(output), [ids[0]])
     }
 
     func testRejectsIDsThatArentPlainPosts() {

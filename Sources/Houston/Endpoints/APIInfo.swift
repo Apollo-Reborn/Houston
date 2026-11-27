@@ -33,6 +33,7 @@ enum APIInfo: Endpoint {
     private static let batchKey = "batch"
 
     static func start(_ request: LegacyRequest, store: Store) throws -> EndpointResult {
+        try checkQuery(request.query)
         let ids = try requestedIDs(request.query["id"])
         var rendered: JSONObject = [:]
         var missing: [String] = []
@@ -117,6 +118,25 @@ enum APIInfo: Endpoint {
                 "children": children,
             ] as JSONObject,
         ] as JSONObject)
+    }
+
+    /// Lookups other than by ID, which this endpoint doesn't cover.
+    static let otherLookups = ["sr_name", "url"]
+    /// The parameters an ID lookup may carry besides `id`.
+    static let idLookupExtras: Set<String> = ["raw_json", "api_type"]
+
+    /// Declines `unsupported` for a subreddit (`sr_name`) or URL (`url`)
+    /// lookup, with or without `id`, and for a request without IDs that
+    /// carries any parameter besides `id`, `raw_json` and `api_type`: it may
+    /// be another lookup, so only a bare one gets the empty listing.
+    static func checkQuery(_ query: [String: String]) throws {
+        if let key = otherLookups.first(where: { query[$0] != nil }) {
+            throw Decline(.unsupported, "api-info: \(key) lookups aren't covered")
+        }
+        if (query["id"] ?? "").isEmpty,
+           let key = query.keys.sorted().first(where: { $0 != "id" && !idLookupExtras.contains($0) }) {
+            throw Decline(.unsupported, "api-info: \(key) without id isn't covered")
+        }
     }
 
     /// The `id` parameter as a list of fullnames, duplicates removed (first
