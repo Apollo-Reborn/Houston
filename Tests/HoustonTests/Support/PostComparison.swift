@@ -44,6 +44,9 @@ struct PostComparison {
         "mod_reason_title", "approved", "removed", "spam", "ignore_reports", "user_reports", "mod_reports",
     ]
 
+    /// Left out unless the viewer can moderate the post; then `false`.
+    static let moderatorFlags: Set<String> = ["approved", "removed", "spam", "ignore_reports"]
+
     static let textFields = ["title", "selftext", "author_flair_text", "link_flair_text"]
 
     mutating func compare(_ actual: [String: Any], _ expected: [String: Any], at path: String) {
@@ -65,11 +68,16 @@ struct PostComparison {
         skip.insert("selftext_html")
 
         for field in PostComparison.exactFields where !skip.contains(field) {
-            // Legacy leaves some moderator fields out for non-moderators.
-            if expected[field] == nil && PostComparison.moderatorFields.contains(field) { continue }
-            // A moderator sees real values (`num_reports: 0` on the viewer's own
-            // profile); GraphQL's source for them wasn't captured.
-            if expected["can_mod_post"] as? Bool == true && PostComparison.moderatorFields.contains(field) { continue }
+            if PostComparison.moderatorFlags.contains(field) {
+                // Absent on both sides, or equal.
+                if expected[field] == nil {
+                    if actual[field] != nil { mismatches.append("\(at) \(field): rendered, legacy leaves it out") }
+                    continue
+                }
+            } else if expected[field] == nil && PostComparison.moderatorFields.contains(field) {
+                // Legacy leaves some other moderator fields out too.
+                continue
+            }
             equal(actual[field], expected[field], "\(at) \(field)")
         }
         if compareText {
@@ -163,7 +171,8 @@ struct PostComparison {
         equal(actual ?? [Any](), expected ?? [Any](), what)
     }
 
-    private mutating func preview(_ actual: Any?, _ expected: Any?, _ what: String) {
+    /// `preview.images[0]`: id, sizes, URLs by host and path, and `variants`.
+    mutating func preview(_ actual: Any?, _ expected: Any?, _ what: String) {
         let a = (actual as? [String: Any])?["images"] as? [[String: Any]]
         let e = (expected as? [String: Any])?["images"] as? [[String: Any]]
         guard let ea = e?.first else {
@@ -179,6 +188,23 @@ struct PostComparison {
         } else {
             for (index, pair) in zip(ar, er).enumerated() {
                 sized(pair.0, pair.1, "\(what) resolutions[\(index)]", croppedHeights: true)
+            }
+        }
+        // `enabled` isn't compared: legacy sends both values with no pattern.
+        let av = aa["variants"] as? [String: Any] ?? [:], ev = ea["variants"] as? [String: Any] ?? [:]
+        if Set(av.keys) != Set(ev.keys) {
+            return mismatches.append("\(what) variants: \(av.keys.sorted()) vs legacy \(ev.keys.sorted())")
+        }
+        for (key, expectedVariant) in ev {
+            let a = av[key] as? [String: Any] ?? [:], e = expectedVariant as? [String: Any] ?? [:]
+            sized(a["source"], e["source"], "\(what) variants.\(key).source")
+            let ar = a["resolutions"] as? [Any] ?? [], er = e["resolutions"] as? [Any] ?? []
+            if ar.count != er.count {
+                mismatches.append("\(what) variants.\(key).resolutions: \(ar.count) vs legacy \(er.count)")
+                continue
+            }
+            for (index, pair) in zip(ar, er).enumerated() {
+                sized(pair.0, pair.1, "\(what) variants.\(key).resolutions[\(index)]", croppedHeights: true)
             }
         }
     }

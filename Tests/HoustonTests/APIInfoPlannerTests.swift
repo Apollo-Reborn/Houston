@@ -244,6 +244,8 @@ final class APIInfoPlannerTests: XCTestCase {
     func testStaleHash() {
         for errors in [[["message": "PersistedQueryNotFound"]],
                        [["message": "x", "extensions": ["code": "PERSISTED_QUERY_NOT_FOUND"]]],
+                       [["message": "PERSISTED_QUERY_NOT_FOUND"]],
+                       [["message": "x", "extensions": ["code": "PersistedQueryNotFound"]]],
                        [["message": "Persisted query not found"]]] {
             var driver = Driver()
             let output = driver.run(query: ["id": ids[0]]) { _ in .json(["errors": errors]) }
@@ -326,6 +328,26 @@ final class APIInfoPlannerTests: XCTestCase {
         let engine = Engine(store: Store())
         var input = Driver().input(path: "/api/info.json", query: ["id": ids[0]])
         input.removeValue(forKey: "account")
+        XCTAssertEqual(engine.run(input as NSDictionary).dictionary.code, "failed")
+    }
+
+    /// A response value of the wrong Foundation type is a tweak bug.
+    func testResponseOfWrongTypeFails() throws {
+        let engine = Engine(store: Store())
+        let first = engine.run(Driver().input(path: "/api/info.json", query: ["id": ids[0]]) as NSDictionary).dictionary
+        let stepID = try XCTUnwrap(((first["steps"] as? [NSDictionary])?.first)?["id"] as? String)
+        let good: [String: Any] = ["id": stepID, "status": 200, "headers": [String: String](),
+                                   "body": Data(#"{"data":{"postsInfoByIds":[]}}"#.utf8)]
+        for (key, bad) in [("status", "200" as Any), ("headers", ["x": 1] as Any), ("body", "{}" as Any)] {
+            var input = Driver().input(path: "/api/info.json", query: ["id": ids[0]])
+            input["state"] = first["state"]
+            var response = good
+            response[key] = bad
+            input["responses"] = [response as NSDictionary]
+            XCTAssertEqual(engine.run(input as NSDictionary).dictionary.code, "failed", key)
+        }
+        var input = Driver().input(path: "/api/info.json", query: ["id": ids[0]])
+        input["username"] = 7
         XCTAssertEqual(engine.run(input as NSDictionary).dictionary.code, "failed")
     }
 

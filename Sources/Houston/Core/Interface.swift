@@ -90,12 +90,27 @@ struct RoundInput {
                 guard let entry = item as? [String: Any], let id = entry["id"] as? String else {
                     throw Decline(.failed, "input: a response has no id")
                 }
-                let status = (entry["status"] as? NSNumber)?.intValue ?? 0
-                var headers: [String: String] = [:]
-                for (key, value) in (entry["headers"] as? [String: String]) ?? [:] {
-                    headers[key.lowercased()] = value
+                // Absent values default (no reply: status 0); a value of the
+                // wrong type is a tweak bug.
+                let status: Int
+                switch entry["status"] {
+                case let number as NSNumber: status = number.intValue
+                case nil: status = 0
+                default: throw Decline(.failed, "input: response \(id) has a status that isn't a number")
                 }
-                let body = (entry["body"] as? Data) ?? Data()
+                var headers: [String: String] = [:]
+                if let raw = entry["headers"] {
+                    guard let dictionary = raw as? [String: String] else {
+                        throw Decline(.failed, "input: response \(id) has headers that aren't strings")
+                    }
+                    for (key, value) in dictionary { headers[key.lowercased()] = value }
+                }
+                let body: Data
+                switch entry["body"] {
+                case let data as Data: body = data
+                case nil: body = Data()
+                default: throw Decline(.failed, "input: response \(id) has a body that isn't data")
+                }
                 byID[id] = Response(status: status, headers: headers, body: body)
             }
             responses = byID

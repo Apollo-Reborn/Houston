@@ -92,12 +92,14 @@ enum Transport {
         return .success(root)
     }
 
-    /// A `PersistedQueryNotFound` error, or one whose message says the
-    /// persisted query is unknown.
+    /// `PersistedQueryNotFound` or `PERSISTED_QUERY_NOT_FOUND` as the message or
+    /// `extensions.code`, or a message saying the persisted query is unknown
+    /// (`spec/transport.md` "Failures").
     private static func isPersistedQueryNotFound(_ error: Any) -> Bool {
         let code = JSON.string(JSON.path(error, "extensions", "code")) ?? ""
         let message = JSON.string(JSON.path(error, "message")) ?? ""
-        if code == "PERSISTED_QUERY_NOT_FOUND" || message == "PersistedQueryNotFound" { return true }
+        let names: Set<String> = ["PersistedQueryNotFound", "PERSISTED_QUERY_NOT_FOUND"]
+        if names.contains(code) || names.contains(message) { return true }
         let lowered = message.lowercased()
         return lowered.contains("persisted query")
             && (lowered.contains("not found") || lowered.contains("unknown"))

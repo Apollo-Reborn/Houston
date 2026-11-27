@@ -58,8 +58,9 @@ struct PostRenderer {
 
         // Author.
         if let author = JSON.object(node["authorInfo"]) {
-            post["author"] = JSON.string(author["displayName"]) ?? JSON.string(author["name"]) ?? "[deleted]"
-            if let authorID = JSON.string(author["id"]) { post["author_fullname"] = authorID }
+            let name = JSON.string(author["displayName"]) ?? JSON.string(author["name"])
+            post["author"] = name ?? "[deleted]"
+            if name != nil, let authorID = JSON.string(author["id"]) { post["author_fullname"] = authorID }
             post["author_cakeday"] = JSON.bool(author["isCakeDayNow"]) ?? false
         } else {
             post["author"] = "[deleted]"
@@ -136,15 +137,15 @@ struct PostRenderer {
         let crosspostParent = JSON.string(JSON.path(node, "crosspostRoot", "type")) == "POST"
             ? JSON.object(JSON.path(node, "crosspostRoot", "post")) : nil
         if PostRenderer.isEmptyMedia(ownMedia), let parent = crosspostParent {
-            // A crosspost with no media of its own shows its parent's preview
-            // as a link: legacy gives `post_hint: "link"` and `media: null`
-            // even when the parent is a Reddit-hosted video
-            // (`api-info-batch-size/replay-desktop-web`, `t3_000002w`).
-            let parentMedia = JSON.object(parent["media"])
-            if let still = parentMedia?["still"], !JSON.isNull(still) {
-                post["post_hint"] = isSelf ? "self" : "link"
+            // A crosspost with no media of its own shows its parent's still as
+            // a link: legacy gives `post_hint: "link"` and `media: null` even
+            // when the parent is a Reddit-hosted video
+            // (`api-info-batch-size/replay-desktop-web`, `t3_000002w`). With no
+            // parent still (a text post), `preview` and `post_hint` are left out.
+            if let preview = PostRenderer.preview(JSON.object(parent["media"])) {
+                post["preview"] = preview
+                post["post_hint"] = "link"
             }
-            if let preview = PostRenderer.preview(parentMedia) { post["preview"] = preview }
             post["media"] = NSNull()
         } else {
             if let hint = PostRenderer.postHint(ownMedia, isSelf: isSelf) { post["post_hint"] = hint }
@@ -169,6 +170,7 @@ struct PostRenderer {
         if let parent = crosspostParent, crosspostDepth == 0 {
             post["crosspost_parent_list"] = [try data(parent, crosspostDepth: 1)]
         }
+        PostRenderer.addModeratorFlags(&post)
         return post
     }
 
@@ -221,6 +223,7 @@ struct PostRenderer {
         post["upvote_ratio"] = 1.0
         post["thumbnail"] = "default"
         post["media"] = NSNull()
+        PostRenderer.addModeratorFlags(&post)
         return post
     }
 
@@ -248,14 +251,20 @@ struct PostRenderer {
         "mod_note": NSNull(),
         "mod_reason_by": NSNull(),
         "mod_reason_title": NSNull(),
-        "approved": false,
-        "removed": false,
-        "spam": false,
-        "ignore_reports": false,
         "user_reports": [Any](),
         "mod_reports": [Any](),
         "parent_whitelist_status": NSNull(),
     ]
+
+    /// Legacy leaves `approved`, `removed`, `spam` and `ignore_reports` out of
+    /// posts the viewer can't moderate, and sends them `false` (with
+    /// `num_reports: 0`) on posts it can (`spec/things.md` "Post"). Call it
+    /// once `can_mod_post` is set.
+    static func addModeratorFlags(_ post: inout JSONObject) {
+        guard JSON.bool(post["can_mod_post"]) == true else { return }
+        post["num_reports"] = 0
+        for flag in ["approved", "removed", "spam", "ignore_reports"] { post[flag] = false }
+    }
 
     private func id(_ node: JSONObject) throws -> String {
         guard let id = JSON.string(node["id"]), id.hasPrefix("t3_") else {
@@ -397,7 +406,10 @@ struct PostRenderer {
         return ["source": source, "resolutions": resolutions]
     }
 
-    /// `preview` from `media.still` (and `media.animated` for `variants`).
+    /// `preview` from `media.still`, with `variants.gif` and `variants.mp4`
+    /// from `media.animated`; `variants` is `{}` for a still image.
+    /// `media.obfuscated` (`variants.nsfw`/`obfuscated`) isn't read. `enabled`
+    /// is always `true`: legacy sends both values with no pattern to follow.
     static func preview(_ media: JSONObject?) -> JSONObject? {
         guard let media = media, let still = JSON.object(media["still"]),
               var image = renditions(still, prefix: "")

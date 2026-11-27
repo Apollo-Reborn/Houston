@@ -64,6 +64,137 @@ final class PostRendererTests: XCTestCase {
         for mismatch in comparison.mismatches { XCTFail(mismatch) }
     }
 
+    /// Animated images: `preview.images[0].variants.gif` and `.mp4` come from
+    /// `media.animated` (`spec/things.md` "Media"). The only animated posts
+    /// with a legacy reply are `t3_000007b` and `t3_000009a` in
+    /// `search-android/replay-android-web`, and only as `SearchPosts` nodes,
+    /// Android's post fragment (`spec/endpoints/search.md` "The post node"), so
+    /// only `preview` is compared, and its `id`, which that fragment lacks, is
+    /// left out.
+    func testAnimatedImageVariants() throws {
+        let fixture = try Fixture("search-android/replay-android-web")
+        var nodes: [String: [String: Any]] = [:]
+        func collect(_ value: Any) {
+            if let object = value as? [String: Any] {
+                if let id = object["id"] as? String, id.hasPrefix("t3_"), object["media"] != nil, nodes[id] == nil {
+                    nodes[id] = object
+                }
+                object.values.forEach(collect)
+            } else if let list = value as? [Any] {
+                list.forEach(collect)
+            }
+        }
+        for call in fixture.calls where call.operation == "SearchPosts" { collect(call.body) }
+        let legacyPosts = fixture.legacy
+            .compactMap { (($0.expected as? [String: Any])?["data"] as? [String: Any])?["children"] as? [[String: Any]] }
+            .joined().compactMap { $0["data"] as? [String: Any] }
+
+        for id in ["t3_000007b", "t3_000009a"] {
+            let node = try XCTUnwrap(nodes[id], id)
+            let expected = try XCTUnwrap(legacyPosts.first { "t3_" + ($0["id"] as? String ?? "") == id }, id)
+            let data = try XCTUnwrap(try renderer().thing(node)["data"] as? [String: Any])
+
+            let image = try XCTUnwrap(((data["preview"] as? [String: Any])?["images"] as? [[String: Any]])?.first)
+            XCTAssertEqual(Set((image["variants"] as? [String: Any] ?? [:]).keys), ["gif", "mp4"], id)
+            var expectedPreview = try XCTUnwrap(expected["preview"] as? [String: Any])
+            var expectedImages = try XCTUnwrap(expectedPreview["images"] as? [[String: Any]])
+            expectedImages[0]["id"] = NSNull()
+            expectedPreview["images"] = expectedImages
+            var comparison = PostComparison(compareText: true, viewer: "houston_test_user")
+            comparison.preview(data["preview"], expectedPreview, "\(fixture.name) \(id) preview")
+            for mismatch in comparison.mismatches { XCTFail(mismatch) }
+        }
+    }
+
+    /// A post with neither animated nor obfuscated media sends `variants: {}`.
+    func testStillImageHasEmptyVariants() throws {
+        let media: [String: Any] = [
+            "still": ["source": ["url": "https://i.redd.it/a.jpg", "dimensions": ["width": 10, "height": 20]]],
+            "animated": NSNull(),
+        ]
+        let image = try XCTUnwrap((PostRenderer.preview(media)?["images"] as? [[String: Any]])?.first)
+        XCTAssertEqual((image["variants"] as? [String: Any])?.count, 0)
+    }
+
+    private func livePost(_ fields: [String: Any]) -> [String: Any] {
+        var node: [String: Any] = [
+            "__typename": "SubredditPost", "id": "t3_abc", "createdAt": "2026-11-24T04:47:09.150000+0000",
+            "title": "t", "isSelfPost": false, "subreddit": ["id": "t5_x", "name": "x", "type": "PUBLIC"],
+        ]
+        node.merge(fields) { $1 }
+        return node
+    }
+
+    private func still(_ name: String) -> [String: Any] {
+        ["still": ["source": ["url": "https://i.redd.it/\(name).jpg", "dimensions": ["width": 10, "height": 20]]]]
+    }
+
+    /// A crosspost with no media of its own: the parent's still as `preview`,
+    /// `post_hint: "link"` (self post or not) and `media: null`; with a text
+    /// parent, no `preview` or `post_hint`.
+    func testCrosspostWithoutOwnMedia() throws {
+        let imageParent = livePost(["id": "t3_parent", "media": still("p").merging(["typeHint": "IMAGE"]) { $1 }])
+        for isSelf in [false, true] {
+            let node = livePost(["isSelfPost": isSelf, "media": NSNull(),
+                                 "crosspostRoot": ["type": "POST", "post": imageParent]])
+            let data = try XCTUnwrap(try renderer().thing(node)["data"] as? [String: Any])
+            XCTAssertEqual(data["post_hint"] as? String, "link")
+            XCTAssertNotNil(data["preview"])
+            XCTAssertTrue(data["media"] is NSNull)
+            XCTAssertEqual((data["crosspost_parent_list"] as? [Any])?.count, 1)
+        }
+
+        let textParent = livePost(["id": "t3_parent", "isSelfPost": true, "media": NSNull()])
+        let node = livePost(["media": NSNull(), "crosspostRoot": ["type": "POST", "post": textParent]])
+        let data = try XCTUnwrap(try renderer().thing(node)["data"] as? [String: Any])
+        XCTAssertNil(data["post_hint"])
+        XCTAssertNil(data["preview"])
+        XCTAssertTrue(data["media"] is NSNull)
+    }
+
+    /// `approved`, `removed`, `spam` and `ignore_reports` are left out unless
+    /// the viewer can moderate the post; then they're `false` and
+    /// `num_reports` is `0`. The same for deleted posts.
+    func testModeratorFields() throws {
+        let flags = ["approved", "removed", "spam", "ignore_reports"]
+        let deleted: [String: Any] = ["__typename": "DeletedSubredditPost", "id": "t3_abc",
+                                      "createdAt": "2026-11-24T04:47:09Z", "title": "t"]
+        for node in [livePost([:]), deleted] {
+            let data = try XCTUnwrap(try renderer().thing(node)["data"] as? [String: Any])
+            for flag in flags { XCTAssertNil(data[flag], flag) }
+            XCTAssertTrue(data["num_reports"] is NSNull)
+        }
+
+        let moderated = [
+            livePost(["subreddit": ["id": "t5_x", "name": "x", "modPermissions": ["isAllAllowed": true]]]),
+            deleted.merging(["subreddit": ["id": "t5_x", "name": "x", "modPermissions": [String: Any]()]]) { $1 },
+        ]
+        for node in moderated {
+            let data = try XCTUnwrap(try renderer().thing(node)["data"] as? [String: Any])
+            XCTAssertEqual(data["can_mod_post"] as? Bool, true)
+            for flag in flags { XCTAssertEqual(data[flag] as? Bool, false, flag) }
+            XCTAssertEqual(data["num_reports"] as? Int, 0)
+        }
+    }
+
+    /// `author` falls back from `displayName` to `name`; with neither it's
+    /// `[deleted]` and `author_fullname` is left out.
+    func testAuthorFallback() throws {
+        let cases: [([String: Any], String, String?)] = [
+            (["id": "t2_a", "displayName": "shown", "name": "other"], "shown", "t2_a"),
+            (["id": "t2_a", "name": "android"], "android", "t2_a"),
+            (["id": "t2_a"], "[deleted]", nil),
+        ]
+        for (author, name, fullname) in cases {
+            let data = try XCTUnwrap(try renderer().thing(livePost(["authorInfo": author]))["data"] as? [String: Any])
+            XCTAssertEqual(data["author"] as? String, name)
+            XCTAssertEqual(data["author_fullname"] as? String, fullname)
+        }
+        let data = try XCTUnwrap(try renderer().thing(livePost(["authorInfo": NSNull()]))["data"] as? [String: Any])
+        XCTAssertEqual(data["author"] as? String, "[deleted]")
+        XCTAssertNil(data["author_fullname"])
+    }
+
     func testUnknownTypeFails() {
         XCTAssertThrowsError(try renderer().thing(["__typename": "AdPost", "id": "t3_abc"]))
     }
