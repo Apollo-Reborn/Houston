@@ -69,8 +69,9 @@ final class PostRendererTests: XCTestCase {
     /// with a legacy reply are `t3_000007b` and `t3_000009a` in
     /// `search-android/replay-android-web`, and only as `SearchPosts` nodes,
     /// Android's post fragment (`spec/endpoints/search.md` "The post node"), so
-    /// only `preview` is compared, and its `id`, which that fragment lacks, is
-    /// left out.
+    /// only `post_hint` (`"image"` for `typeHint: "GIFVIDEO"`), `media` and
+    /// `preview` are compared, and the preview's `id`, which that fragment
+    /// lacks, is left out.
     func testAnimatedImageVariants() throws {
         let fixture = try Fixture("search-android/replay-android-web")
         var nodes: [String: [String: Any]] = [:]
@@ -96,6 +97,10 @@ final class PostRendererTests: XCTestCase {
 
             let image = try XCTUnwrap(((data["preview"] as? [String: Any])?["images"] as? [[String: Any]])?.first)
             XCTAssertEqual(Set((image["variants"] as? [String: Any] ?? [:]).keys), ["gif", "mp4"], id)
+            XCTAssertEqual(data["post_hint"] as? String, expected["post_hint"] as? String, id)
+            XCTAssertEqual(data["post_hint"] as? String, "image", id)
+            XCTAssertTrue(data["media"] is NSNull, id)
+            XCTAssertTrue(expected["media"] is NSNull, id)
             var expectedPreview = try XCTUnwrap(expected["preview"] as? [String: Any])
             var expectedImages = try XCTUnwrap(expectedPreview["images"] as? [[String: Any]])
             expectedImages[0]["id"] = NSNull()
@@ -106,14 +111,15 @@ final class PostRendererTests: XCTestCase {
         }
     }
 
-    /// A post with neither animated nor obfuscated media sends `variants: {}`.
+    /// Without `media.animated`, `variants` is `{}`, even when `media.obfuscated`
+    /// is present (it isn't read).
     func testStillImageHasEmptyVariants() throws {
-        let media: [String: Any] = [
-            "still": ["source": ["url": "https://i.redd.it/a.jpg", "dimensions": ["width": 10, "height": 20]]],
-            "animated": NSNull(),
-        ]
-        let image = try XCTUnwrap((PostRenderer.preview(media)?["images"] as? [[String: Any]])?.first)
-        XCTAssertEqual((image["variants"] as? [String: Any])?.count, 0)
+        let source: [String: Any] = ["url": "https://i.redd.it/a.jpg", "dimensions": ["width": 10, "height": 20]]
+        for obfuscated in [NSNull(), ["source": source] as Any] {
+            let media: [String: Any] = ["still": ["source": source], "animated": NSNull(), "obfuscated": obfuscated]
+            let image = try XCTUnwrap((PostRenderer.preview(media)?["images"] as? [[String: Any]])?.first)
+            XCTAssertEqual((image["variants"] as? [String: Any])?.count, 0)
+        }
     }
 
     private func livePost(_ fields: [String: Any]) -> [String: Any] {

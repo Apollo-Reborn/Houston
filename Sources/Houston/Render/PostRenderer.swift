@@ -373,7 +373,7 @@ struct PostRenderer {
     static func postHint(_ media: JSONObject?, isSelf: Bool) -> String? {
         guard let media = media else { return nil }
         switch JSON.string(media["typeHint"]) {
-        case "IMAGE": return "image"
+        case "IMAGE", "GIFVIDEO": return "image"
         case "VIDEO": return "hosted:video"
         default: break
         }

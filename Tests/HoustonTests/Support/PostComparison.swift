@@ -191,7 +191,10 @@ struct PostComparison {
             }
         }
         // `enabled` isn't compared: legacy sends both values with no pattern.
-        let av = aa["variants"] as? [String: Any] ?? [:], ev = ea["variants"] as? [String: Any] ?? [:]
+        // Nor are `obfuscated` and `nsfw` variants, which Houston doesn't build
+        // and Apollo doesn't read.
+        let av = aa["variants"] as? [String: Any] ?? [:]
+        let ev = (ea["variants"] as? [String: Any] ?? [:]).filter { $0.key != "obfuscated" && $0.key != "nsfw" }
         if Set(av.keys) != Set(ev.keys) {
             return mismatches.append("\(what) variants: \(av.keys.sorted()) vs legacy \(ev.keys.sorted())")
         }
