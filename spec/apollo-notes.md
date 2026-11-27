@@ -19,7 +19,7 @@ Claims that weren't checked are listed at the end; the spec marks those places a
 | `RDKComment` | `t1` | the full list is below; includes `data.body_html`, `data.link_author`, `data.link_title`, `data.replies`, and `data.contentText`, `data.contentHTML`, `data.link`, `data.parent` (write replies). No `data.depth`, no `data.num_comments` |
 | `RDKMoreComments` | `more` | `data.children`, `data.count`, `data.name`, `data.parent_id` |
 | `RDKSubreddit` | `t5` | the full list is below |
-| `RDKUser`, `RDKMe` | `t2` | the full list is below; `data.subreddit.user_is_subscriber` for following; `RDKMe` reads the same keys without `data.` (for `/api/v1/me`) |
+| `RDKUser`, `RDKMe` | `t2` | the full list is below; `data.subreddit.user_is_subscriber` for following; `RDKMe` reads the same keys without `data.` (for `/api/v1/me`: `-[RDKClient currentUserWithCompletion:]` parses the whole reply with `+[MTLJSONAdapter modelOfClass:fromJSONDictionary:error:]` as an `RDKMe`, not through `+[RDKObjectBuilder objectFromJSON:]`, which would give an `RDKUser` for `t2`) |
 | `RDKMessage`, `RDKCommentReplyMessage` | inbox | see "Inbox" |
 | `RDKTrophy` | trophies | `data.name`, `data.description`, `data.icon_70`, `data.icon_40`, `data.award_id`, `data.url` |
 | `RDKPoll`, `RDKPollOption` | `poll_data` | `options`, `total_vote_count`, `user_selection`, `voting_end_timestamp`; options `id`, `text`, `vote_count` |
@@ -47,7 +47,7 @@ Each model's own `+JSONKeyPathsByPropertyKey` dictionary, decoded from the binar
 
 `controversiality` on `RDKComment` has no `data.` prefix, so it never matches a legacy comment. `RDKMessage`'s `type` property is mapped from `data.author` (see "Inbox").
 
-Parsed but never used: `over_18` and `pref_no_profanity` on `RDKUser`/`RDKMe`. `over_18` fills the `over18` property, whose getter `isOver18` is called only by `-[RDKClient updateCurrentUserWithNewUser:]`. That method copies a freshly fetched user's karma, mail flags, gold, mod and `over18` onto `currentUser`, and nothing reads `currentUser`'s `over18` afterwards: the `isOver18` selector has no other call site in the app, for any class. `pref_no_profanity` fills `noProfanity`, whose getter is never called. Apollo's NSFW behaviour comes from its own settings. (Checked for direct calls only; a run-time key lookup wouldn't show, and the only references to the key names are the models' key-path tables.)
+Parsed but never used: `over_18` and `pref_no_profanity` on `RDKUser`/`RDKMe`. `over_18` fills the `over18` property, whose getter `isOver18` is called only by `-[RDKClient updateCurrentUserWithNewUser:]`. That method copies a freshly fetched user's `linkKarma`, `commentKarma`, `inboxCount`, `totalCoins`, `hasVerifiedEmailAddress`, `hasMail`, `hasModeratorMail`, `isGold`, `isFriend`, `isMod` and `over18` onto `currentUser` (`-[RDKClient updateCurrentUserWithCompletion:]` calls it with whatever `currentUserWithCompletion:` parsed, with no check), and nothing reads `currentUser`'s `over18` afterwards: the `isOver18` selector has no other call site in the app, for any class. `pref_no_profanity` fills `noProfanity`, whose getter is never called. Apollo's NSFW behaviour comes from its own settings. (Checked for direct calls only; a run-time key lookup wouldn't show, and the only references to the key names are the models' key-path tables.)
 
 `+[RDKObjectBuilder classForObjectKind:]` maps `t1`–`t6`, `LabeledMulti`, `LabeledMultiDescription`, `modaction` and `more` to classes; other kinds give nil and the object is dropped (`+[RDKObjectBuilder objectFromJSON:]`).
 

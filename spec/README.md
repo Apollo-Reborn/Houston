@@ -46,7 +46,7 @@ These operations are in the fixtures but back no legacy endpoint here:
 |---|---|
 | `PollVote` | Apollo has no legacy poll-vote route; Apollo-Reborn's poll voting is its own tweak feature, which may move to Houston later as a direct operation. Only the iOS capture shows a successful reply; the replay got "Can't vote twice on a poll" |
 | `GetCommunityHighlights` (`direct-highlights`, `subreddit-feed*`) | A direct feature (Community Highlights), not a legacy endpoint |
-| `BadgeCountsV2` (`launch`, `inbox`) | The app's unread badges; Apollo's come from the inbox requests and `/api/v1/me`'s `has_mail` |
+| `BadgeCountsV2` (`launch`, `inbox`) | The app's unread badges; Apollo's Inbox badge comes from the inbox requests |
 | `FetchStructuredStyleAndWidgets`, `GetModerators`, `SubredditTaxonomyTopics` | Sidebar widgets, moderators and topics: other legacy endpoints (`/r/<sub>/about/moderators`, widgets) that aren't specified yet |
 | `UserPublicTrophies` | The newer achievements case; `/api/v1/user/<name>/trophies` uses `UserTrophies` |
 | `UpdateInboxActivitySeenStateV2` | The inbox's "seen" state (the badge); legacy has none |
