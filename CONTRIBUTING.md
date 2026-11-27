@@ -11,6 +11,15 @@ Houston is written from captures of Reddit's own clients and from the mapping sp
 - Replay steps are derived only from fixture request files, or from request templates in `catalog/<client>-<version>/`. A template is written by hand from an operation's name, persisted ID and variable signature, never from its query text, and records its provenance. When an operation that has a template is later captured, the captured request file replaces the template.
 - Never commit a query document, from an APK or anywhere else. A persisted hash is all a request needs.
 
+## Reddit's own apps
+
+Reddit's own apps are a source of API facts, like captures of them. When an operation can't be captured (Reddit's Android app pins its certificates, so its traffic doesn't show in a proxy), its name, persisted hash and variable signature may be found by decompiling the app.
+
+- Only facts leave the decompiled app, as a hand-written request template in `catalog/<client>-<version>/` whose `provenance` says how each fact was found. Never commit the app, decompiled code, query documents, or excerpts of them.
+- Field names and reply shapes in the spec come from replayed replies (fixtures), not from the app's query or fragment definitions. If a field matters, replay it.
+- If you've read the decompiled app, write specs, templates or tooling rather than library code, as for other clients' code.
+- A capture replaces a template as soon as one exists, for example from a test device with certificate pinning disabled.
+
 ## Fixtures
 
 - Capture with the steps in [`fixtures/SCENARIOS.md`](fixtures/SCENARIOS.md).
