@@ -13,11 +13,11 @@ Apollo's legacy searches only worked on oauth.reddit.com in the captures (www ga
 **Decision: Android `SearchPosts`** (template `catalog/android-2026.46.0/SearchPosts.request.json`) replaces iOS `SearchDynamic`'s 7-post pages and the multi-call walk. Observed in `search-android/replay-android-web`: every call returned exactly `pageSize` posts (25), and its order matched legacy's closely ("How it compares").
 
 1. **`SearchPosts`** with:
-   - `query`: Apollo's `q`; for `restrict_sr=1`, `q` followed by ` subreddit:<sub>` (below);
+   - `query`: Apollo's `q`, unchanged;
    - `productSurface: "search"`. Observed: accepted (every call in `search-android`); the value the app sends isn't known, decision;
    - `pageSize`: Apollo's `limit`, capped at 100 (decision: legacy's own cap; 10, 25, 50 and 100 were each returned exactly, per the template's provenance note); no `limit` → 25;
    - `afterCursor`: on later pages, the stored GraphQL cursor (below);
-   - `filters`: the sort and time range as key/value pairs (table below). These are the keys and values the reply's own `search.dynamic.modifiers.localModifiers` lists as the sort and time menus (`search-android/replay-android-web/01`). Decision: the separate `sort` variable isn't sent.
+   - `filters`: the sort and time range as key/value pairs (table below), plus `subreddit_names` for `restrict_sr=1` (below). These are the keys and values the reply's own `search.dynamic.modifiers.localModifiers` lists as the sort and time menus (`search-android/replay-android-web/01`). Decision: the separate `sort` variable isn't sent.
 2. **`FeedPostDetailsByIds`** for the page's post IDs that aren't in the store, as in [`api-info.md`](api-info.md) "Calls" (one batch of up to 100). Decision, because `SearchPosts`' post node is close to the details node but lacks fields Apollo renders ("The post node" below). Render the details nodes per [`things.md`](../things.md) "Post", in `SearchPosts`' order.
 
 Two calls in two rounds per legacy page of 25 (the iOS walk took 4 calls for 21).
@@ -40,7 +40,14 @@ Reply root: `search.general.posts`: `edges[].node` (a `SubredditPost` in every r
 
 Decision: `t` is sent only with `top` and `comments` (with `relevance`, `new` and `hot` it's ignored, as the reply's own sort menu clears `time_range` for `hot` and `new`). `top` and `comments` without `t` send no `time_range` (observed for `top`: the server applied `all`, as legacy does).
 
-**Restricting to a subreddit.** Observed: `q` + ` subreddit:<sub>` (Reddit's search syntax) on `SearchPosts`, sorted new, gave the same 25 posts in the same order as legacy `/r/<sub>/search.json?restrict_sr=1&sort=new`, all from that subreddit (`search-android/replay-android-web`, the busy subreddit). Decision: `/r/<sub>/search.json?restrict_sr=1` is translated this way. Without `restrict_sr`, decline (decision: what it searches isn't known). A query that already holds a `subreddit:` term isn't covered: decline.
+**Restricting to a subreddit.** `/r/<sub>/search.json?restrict_sr=1` adds the filter `{key: "subreddit_names", value: "<sub>"}` and leaves `q` as it is. It's the filter the Reddit iOS app sends when searching inside a subreddit (a capture of the app; its `SearchDynamic` request kept the query untouched). Observed in `search-android-subreddit/replay-android-web`, on the busy subreddit:
+- sorted new: the same 25 posts in the same order as legacy `restrict_sr=1&sort=new`, all from that subreddit;
+- by relevance: 23 of 25 shared with legacy, the shared ones in order, the first 9 identical, all from that subreddit;
+- the reply echoes the filter in `appliedState.filters` and `feedMetadata.appliedFilters`.
+
+Decision: a query holding its own `subreddit:` term goes through unchanged, with or without the filter (not captured). Without `restrict_sr`, decline (decision: what it searches isn't known).
+
+Note: putting ` subreddit:<sub>` in the query gave the same 25 posts as the filter, sorted new (`search-android-subreddit`, and `search-android` against legacy). It isn't used: the filter is what the app sends and keeps the query as the user typed it.
 
 **NSFW.** Decision: send no `safe_search` or `nsfw` filter. Observed: with none, the server applied `safe_search: off` (`appliedState`), and the result sets equalled legacy's (which Apollo sends without `include_over_18`). `safe_search: on` and `off` gave the same 25 posts as each other and as legacy with `include_over_18=on`, but this query's relevance results held no NSFW post, so whether the default hides any isn't shown. Unverified: a query with NSFW results.
 
@@ -84,6 +91,7 @@ Observed in `search-android/replay-android-web` (one query, one moment):
 
 | Fixture | Covers |
 |---|---|
+| `search-android-subreddit/replay-android-web` | `SearchPosts` with the `subreddit_names` filter, sorted new and by relevance, and the `subreddit:` query form, against legacy `restrict_sr=1` new and relevance |
 | `search-android/replay-android-web` | `SearchPosts`: relevance and new two pages each, hot, top, comments, top with `time_range` week and all, a `subreddit:` query, `safe_search` on and off; `FeedPostDetailsByIds` for relevance page 1; legacy `/search.json` for each, plus `restrict_sr=1` and `include_over_18=on` |
 | `search/ios-2026.46.0-2026-11-24`, `search/replay-desktop-web` | iOS `SearchDynamic` (7-post pages), kept for `subreddits-search` and `users-search` and as the iOS reference; `expected/search.json`, `search-2.json`, `search-3.json` |
 

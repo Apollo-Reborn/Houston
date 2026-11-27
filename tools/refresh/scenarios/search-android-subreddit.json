@@ -1,0 +1,100 @@
+{
+  "name": "search-android-subreddit",
+  "source": "replay-android-web",
+  "description": "Android SearchPosts restricted to a subreddit with the subreddit_names filter (the filter the iOS app sends when searching inside a subreddit), against the subreddit: query form and legacy /r/<sub>/search.json?restrict_sr=1, sorted new and by relevance.",
+  "derived_from": [
+    "catalog/android-2026.46.0/SearchPosts.request.json"
+  ],
+  "targets": {
+    "term": "search_term.term",
+    "busy": "busy_subreddit.name"
+  },
+  "steps": [
+    {
+      "name": "filter-new",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SearchPosts.request.json",
+      "variables": {
+        "query": "{term}",
+        "productSurface": "search",
+        "pageSize": 25,
+        "filters": [
+          {
+            "key": "sort",
+            "value": "NEW"
+          },
+          {
+            "key": "subreddit_names",
+            "value": "{busy}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "query-term-new",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SearchPosts.request.json",
+      "variables": {
+        "query": "{term} subreddit:{busy}",
+        "productSurface": "search",
+        "pageSize": 25,
+        "filters": [
+          {
+            "key": "sort",
+            "value": "NEW"
+          }
+        ]
+      }
+    },
+    {
+      "name": "filter-relevance",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SearchPosts.request.json",
+      "variables": {
+        "query": "{term}",
+        "productSurface": "search",
+        "pageSize": 25,
+        "filters": [
+          {
+            "key": "sort",
+            "value": "RELEVANCE"
+          },
+          {
+            "key": "subreddit_names",
+            "value": "{busy}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "legacy-restrict-new",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/r/{busy}/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "new",
+        "restrict_sr": "1"
+      }
+    },
+    {
+      "name": "legacy-restrict-relevance",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/r/{busy}/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "relevance",
+        "restrict_sr": "1"
+      }
+    }
+  ]
+}

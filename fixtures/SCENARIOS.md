@@ -142,6 +142,14 @@ Captured: `focused-count-ios/replay-desktop-web` and `focused-count-android/repl
 - **iOS:** 5 entries (16 KB): **2** ancestors, the focused comment, a stub for its reply and one stub for a sibling branch. No rest of the thread. Depths are **relative to the focused comment**: the ancestors are at −2 and −1, the focused comment at 0 and its reply stub at 1. `numParents: 3` gave 2 ancestors, where legacy's `context=3` shows 3.
 - **Android:** 17 entries (38 KB): all 9 ancestors at absolute depths 0–8 (`numParents` is ignored), the focused comment at 9, its reply stub, the chain's side-branch stubs, then one more top-level comment and a stub (`hasNextPage: true`). With `count: 200` the same read was about 199 entries.
 
+### search-android-subreddit
+
+Replay only: `SearchPosts` restricted to the busy subreddit with the `subreddit_names` filter (what the Reddit iOS app sends when searching inside a subreddit, with the query untouched), sorted new and by relevance; the same search sorted new with `subreddit:<sub>` in the query instead; legacy `/r/<sub>/search.json?restrict_sr=1` sorted new and by relevance.
+
+Captured: `search-android-subreddit/replay-android-web` (2026-11-26, 3 GraphQL and 2 legacy calls). What it showed:
+- **The filter works.** Sorted new: the same 25 posts in the same order as legacy, and as the `subreddit:` form. By relevance: 23 of 25 shared with legacy, in order, the first 9 identical. Every post was from that subreddit.
+- The reply echoes `subreddit_names` in `appliedState.filters` and `feedMetadata.appliedFilters`; the `subreddit:` form doesn't show there.
+
 ### search-android
 
 Replay only: Android's `SearchPosts` (template `catalog/android-2026.46.0/SearchPosts.request.json`, `productSurface: "search"`, `pageSize: 25`) against legacy `/search.json` on the `search` scenario's query. Sort, time range and safe search are sent as `filters`, using the keys and values the reply's own `search.dynamic.modifiers` lists. Steps: relevance and new, two pages each; hot, top, comments; top with `time_range` week and all; a `subreddit:<busy subreddit>` query sorted new; `safe_search` on and off; `FeedPostDetailsByIds` for relevance page 1. Legacy: the same sorts and pages, `/r/<busy subreddit>/search.json?restrict_sr=1&sort=new`, and relevance with `include_over_18=on`.

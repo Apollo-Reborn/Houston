@@ -1,0 +1,64 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "android-web"
+  },
+  "date": "2026-11-26",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com",
+    "oauth.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-SearchPosts.request.json",
+      "response": "01-SearchPosts.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-SearchPosts.request.json",
+      "response": "02-SearchPosts.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-SearchPosts.request.json",
+      "response": "03-SearchPosts.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/r-oddlysatisfying-search.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/r/oddlysatisfying/search.json",
+        "query": "q=apple&raw_json=1&limit=25&type=link&sort=new&restrict_sr=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "2",
+        "x-ratelimit-remaining": "98.0",
+        "x-ratelimit-reset": "312"
+      }
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/r-oddlysatisfying-search-2.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/r/oddlysatisfying/search.json",
+        "query": "q=apple&raw_json=1&limit=25&type=link&sort=relevance&restrict_sr=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "4",
+        "x-ratelimit-remaining": "96.0",
+        "x-ratelimit-reset": "309"
+      }
+    }
+  ]
+}
