@@ -197,6 +197,20 @@ Captured: `count-check-android/replay-android-web` (2026-11-26, 6 GraphQL and 2 
 - **Deleted focus:** a `DeletedComment` first at depth 0, without `id` and with no replies, then the post's 5 live comments; the same with and without `includeCommentTombstone`. A plain thread read of the post leaves it out (`edge-android/replay-android-web/14`). The removed comment on the same post isn't in either reply.
 - **`includeCommentTombstone` on a live focus** only added `tombstone: null` to every `Comment`; the entries were the same.
 
+### comment-lookup-android
+
+Replay only: is there an operation that answers `/api/info.json` for comment (`t1_`) IDs, as Apollo's Inbox sends for the parents of reply messages? Android operations that take comment IDs (templates in `catalog/android-2026.46.0/`), against legacy `/api/info.json` for the same four comments: the long thread's top-level comment and depth-2 reply, the edited comment and the deleted one. `CommentMediaDetails` and `TranslationsComments` get all four; `LinkedCommentInfoById` and `GetModActionComment` get the depth-2 reply.
+
+Captured: `comment-lookup-android/replay-android-web` (2026-11-27, 4 GraphQL and 1 legacy call). What it showed:
+- **Two batch lookups exist,** both under `commentsByIds`, one entry per ID in the order sent. The deleted comment comes back as `DeletedComment` (with its `id` from `CommentMediaDetails`, without one from `TranslationsComments`).
+  - `CommentMediaDetails`: `id`, `authorInfo.displayName`, `isRemoved`, `content.richtextMedia`.
+  - `TranslationsComments`: `id`, `content.markdown`, `content.richtext`, `content.html` (null), `translationInfo`, `isTranslatable`, `postInfo.id`.
+- **Two single lookups,** both under `commentById`, taking only the comment ID (no post ID):
+  - `LinkedCommentInfoById`: `id`, `score`, `isRemoved`, `authorInfo` (`id`, `displayName`, `icon`), `content` (`preview`, `richtext`, `richtextMedia`), `postInfo` (`id`, `title`, `createdAt`, `subreddit.prefixedName`, `subreddit.type`).
+  - `GetModActionComment`: `id`, `permalink`, `distinguishedAs`, `isLocked`, `isSaved`, `isStickied`, `authorInfo` (`id`, `displayName`, `isBlocked`), `moderationInfo` (null for a non-moderator).
+- **None carries a whole legacy comment.** Legacy's reply has 69 keys per comment. No operation here returns the comment's `createdAt`, `parentId`, edit state or author flair, and the batch ones have no `score`. Together the two batch lookups give body, author name, post ID and removed or deleted state for a whole batch; the comment's parent and creation time still need a per-comment read (`PostComments` with `focusedCommentContext`, now possible because `TranslationsComments` gives the post ID).
+- Open: which comment fields Apollo actually reads from the Inbox's parent lookup, and so whether the two batch lookups are enough for it.
+
 ### post-detail-android, deep-thread-android, edge-android, big-thread-android
 
 Replay only: checks of Android's `PostComments` against legacy on a post page, a thread with chains past depth 10, the edge posts and a thread big enough to page. Each runs Android's `PostComments` (`count` unset unless noted), next to Apollo's legacy reads:

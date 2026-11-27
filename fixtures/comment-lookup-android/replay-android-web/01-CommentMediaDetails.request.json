@@ -1,0 +1,25 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "CommentMediaDetails",
+  "variables": {
+    "ids": [
+      "t1_0000000000004",
+      "t1_0000000000005",
+      "t1_0000000000006",
+      "t1_0000000000007"
+    ]
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "5533f277079a8f13bd87fbd2f5b987abc5137450a693fdf48d8c12663dc0e7c2"
+    }
+  }
+}

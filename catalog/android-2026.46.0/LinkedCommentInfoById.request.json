@@ -1,0 +1,24 @@
+{
+  "operationName": "LinkedCommentInfoById",
+  "variables": {
+    "commentId": "t1_<comment id>"
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "8936e37451aaadc361d468a251c9005580e9f47020bb60776157e7760b098fc7"
+    }
+  },
+  "provenance": {
+    "client": "android",
+    "app": "com.reddit.frontpage",
+    "version": "2026.46.0",
+    "extracted": "2026-11-27",
+    "method": "static: APK decompiled; operation name, persisted ID and variable signature only (no query text)",
+    "confirmed": "2026-11-27: accepted with a desktop-web token; a reply's id returned it under commentById (comment-lookup-android)",
+    "notes": [
+      "Takes one comment ID and no post ID; candidate for a per-comment lookup.",
+      "Every other variable keeps its default."
+    ]
+  }
+}

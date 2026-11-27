@@ -1,0 +1,56 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "1",
+    "x-ratelimit-remaining": "749.0",
+    "x-ratelimit-reset": "549"
+  },
+  "body": {
+    "data": {
+      "commentsByIds": [
+        {
+          "__typename": "Comment",
+          "authorInfo": {
+            "displayName": "user_1"
+          },
+          "content": {
+            "richtextMedia": []
+          },
+          "id": "t1_0000000000004",
+          "isRemoved": false
+        },
+        {
+          "__typename": "Comment",
+          "authorInfo": {
+            "displayName": "user_2"
+          },
+          "content": {
+            "richtextMedia": []
+          },
+          "id": "t1_0000000000005",
+          "isRemoved": false
+        },
+        {
+          "__typename": "Comment",
+          "authorInfo": {
+            "displayName": "houston_test_user"
+          },
+          "content": {
+            "richtextMedia": []
+          },
+          "id": "t1_0000000000006",
+          "isRemoved": false
+        },
+        {
+          "__typename": "DeletedComment",
+          "id": "t1_0000000000007",
+          "isRemoved": false
+        }
+      ]
+    },
+    "extensions": {
+      "traceID": "183c8555cfe573600713b85e88159884"
+    }
+  }
+}

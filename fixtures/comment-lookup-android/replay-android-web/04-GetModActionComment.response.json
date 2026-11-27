@@ -1,0 +1,40 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "4",
+    "x-ratelimit-remaining": "746.0",
+    "x-ratelimit-reset": "544"
+  },
+  "body": {
+    "data": {
+      "commentById": {
+        "__typename": "Comment",
+        "authorInfo": {
+          "__typename": "Redditor",
+          "displayName": "user_2",
+          "id": "t2_00000000b",
+          "isBlocked": false
+        },
+        "distinguishedAs": null,
+        "id": "t1_0000000000005",
+        "isLocked": false,
+        "isSaved": false,
+        "isStickied": false,
+        "moderationInfo": null,
+        "permalink": "/r/ApolloReborn/comments/0000008/placeholder_title/0000000000005/",
+        "postInfo": {
+          "__typename": "SubredditPost",
+          "subreddit": {
+            "moderation": {
+              "isShowCommentRemovalReasonPrompt": true
+            }
+          }
+        }
+      }
+    },
+    "extensions": {
+      "traceID": "0fbae7bdc790753a72384e2dc41641d4"
+    }
+  }
+}

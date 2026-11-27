@@ -1,0 +1,26 @@
+{
+  "operationName": "TranslationsComments",
+  "variables": {
+    "commentIds": [
+      "t1_<comment id>"
+    ]
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "d73e4cd30883f72d857e15eb38ee36dfe01d24cc2133a3a0173630508ff55ff5"
+    }
+  },
+  "provenance": {
+    "client": "android",
+    "app": "com.reddit.frontpage",
+    "version": "2026.46.0",
+    "extracted": "2026-11-27",
+    "method": "static: APK decompiled; operation name, persisted ID and variable signature only (no query text)",
+    "confirmed": "2026-11-27: accepted with a desktop-web token; 4 comment ids (one deleted) returned 4 entries under commentsByIds, the deleted one as DeletedComment with no id (comment-lookup-android)",
+    "notes": [
+      "Takes a list of comment IDs; candidate for a batch comment lookup (/api/info.json with t1_ IDs).",
+      "Every other variable keeps its default."
+    ]
+  }
+}

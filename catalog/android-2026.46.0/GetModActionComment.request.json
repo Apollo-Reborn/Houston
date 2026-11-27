@@ -1,0 +1,24 @@
+{
+  "operationName": "GetModActionComment",
+  "variables": {
+    "id": "t1_<comment id>"
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "c1a3a59dea59b1b4f84d013075e888dc7f7f3d4b251567d1b75559d48554278a"
+    }
+  },
+  "provenance": {
+    "client": "android",
+    "app": "com.reddit.frontpage",
+    "version": "2026.46.0",
+    "extracted": "2026-11-27",
+    "method": "static: APK decompiled; operation name, persisted ID and variable signature only (no query text)",
+    "confirmed": "2026-11-27: accepted with a desktop-web token for a non-moderator; a reply's id returned it under commentById, moderationInfo null (comment-lookup-android)",
+    "notes": [
+      "Takes one ID; named for moderator tools, so it may refuse a non-moderator.",
+      "Every other variable keeps its default."
+    ]
+  }
+}

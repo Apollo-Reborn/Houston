@@ -1,0 +1,65 @@
+{
+  "name": "comment-lookup-android",
+  "source": "replay-android-web",
+  "description": "Is there a GraphQL operation that answers /api/info.json for comment IDs? Each Android candidate that takes comment IDs, against legacy /api/info.json for the same comments: a top-level comment, a depth-2 reply, an edited comment and a deleted one.",
+  "derived_from": [
+    "catalog/android-2026.46.0/CommentMediaDetails.request.json",
+    "catalog/android-2026.46.0/TranslationsComments.request.json",
+    "catalog/android-2026.46.0/LinkedCommentInfoById.request.json",
+    "catalog/android-2026.46.0/GetModActionComment.request.json"
+  ],
+  "targets": {
+    "comment_ids": [
+      "focused.top_level_comment",
+      "focused.depth2_comment",
+      "edge_content.edited_comment",
+      "edge_content.deleted_comment"
+    ],
+    "one": "focused.depth2_comment"
+  },
+  "steps": [
+    {
+      "name": "comment-media-details",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/CommentMediaDetails.request.json",
+      "variables": {
+        "ids": "{comment_ids}"
+      }
+    },
+    {
+      "name": "translations-comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/TranslationsComments.request.json",
+      "variables": {
+        "commentIds": "{comment_ids}"
+      }
+    },
+    {
+      "name": "linked-comment-info",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/LinkedCommentInfoById.request.json",
+      "variables": {
+        "commentId": "{one}"
+      }
+    },
+    {
+      "name": "mod-action-comment",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/GetModActionComment.request.json",
+      "variables": {
+        "id": "{one}"
+      }
+    },
+    {
+      "name": "legacy-info-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/api/info.json",
+      "query": {
+        "id": "{comment_ids|join}",
+        "raw_json": "1"
+      }
+    }
+  ]
+}

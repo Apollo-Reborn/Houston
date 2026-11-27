@@ -1,0 +1,52 @@
+{
+  "source": {
+    "client": "replay",
+    "version": "android-web"
+  },
+  "date": "2026-11-27",
+  "account_type": "api-key-free-ratelimited",
+  "hosts": [
+    "gql-fed.reddit.com",
+    "oauth.reddit.com"
+  ],
+  "scrubber_version": "1",
+  "calls": [
+    {
+      "kind": "graphql",
+      "request": "01-CommentMediaDetails.request.json",
+      "response": "01-CommentMediaDetails.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "02-TranslationsComments.request.json",
+      "response": "02-TranslationsComments.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "03-LinkedCommentInfoById.request.json",
+      "response": "03-LinkedCommentInfoById.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "04-GetModActionComment.request.json",
+      "response": "04-GetModActionComment.response.json"
+    },
+    {
+      "kind": "legacy",
+      "expected": "expected/api-info.json",
+      "request": {
+        "method": "GET",
+        "host": "oauth.reddit.com",
+        "path": "/api/info.json",
+        "query": "id=t1_0000000000004,t1_0000000000005,t1_0000000000006,t1_0000000000007&raw_json=1"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=UTF-8",
+        "x-ratelimit-used": "2",
+        "x-ratelimit-remaining": "98.0",
+        "x-ratelimit-reset": "541"
+      }
+    }
+  ]
+}
