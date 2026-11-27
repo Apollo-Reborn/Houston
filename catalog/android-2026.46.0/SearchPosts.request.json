@@ -2,7 +2,7 @@
   "operationName": "SearchPosts",
   "variables": {
     "query": "<query>",
-    "productSurface": null,
+    "productSurface": "search",
     "pageSize": 25
   },
   "extensions": {
@@ -17,9 +17,9 @@
     "version": "2026.46.0",
     "extracted": "2026-11-25",
     "method": "static: APK decompiled; operation name, persisted ID and variable signature only (no query text)",
-    "confirmed": "2026-11-25: accepted with a desktop-web token; pageSize 10, 25, 50 and 100 each returned exactly that many posts; afterCursor paging gave a second page with no overlap",
+    "confirmed": "2026-11-25: accepted with a desktop-web token; pageSize 10, 25, 50 and 100 each returned exactly that many posts; afterCursor paging gave a second page with no overlap; 2026-11-26: productSurface \"search\" with sort, time_range and safe_search filters (search-android)",
     "notes": [
-      "productSurface is required (String!). The value used in the 2026-11-25 replays wasn't recorded here; settle it in the search-android run before using this template.",
+      "productSurface is required (String!). \"search\" was accepted in every call of the search-android replay (2026-11-26); the value the app sends isn't known.",
       "Other variables in the signature: afterCursor, sort (SearchPostSort), filters ([FilterInput!]), searchInput (SearchContext), queryModifiers (SearchQueryModifierInput), and optional include flags."
     ]
   }

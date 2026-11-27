@@ -6,4 +6,4 @@ Each `<Operation>.request.json` holds what a fixture request file holds, minus a
 
 **Facts only.** The templates were written by hand from each operation's name, persisted ID and variable signature, found by decompiling the APK. No query text is in this repository and none may be added: the persisted hash is all a request needs (sending the query text was refused). Replay scenarios built from these files cite them in `derived_from`.
 
-Placeholders (`t3_<post id>`, `<query>`) are filled by the replay scenario. A `null` variable (for example `SearchPosts`' `productSurface`) is one whose value is still to be settled; don't use that template until it is.
+Placeholders (`t3_<post id>`, `<query>`) are filled by the replay scenario. A `null` variable is one whose value is still to be settled; don't use that template until it is. (`SearchPosts`' `productSurface` was one; the `search-android` replay settled it as `"search"`.)

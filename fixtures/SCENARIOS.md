@@ -142,6 +142,18 @@ Captured: `focused-count-ios/replay-desktop-web` and `focused-count-android/repl
 - **iOS:** 5 entries (16 KB): **2** ancestors, the focused comment, a stub for its reply and one stub for a sibling branch. No rest of the thread. Depths are **relative to the focused comment**: the ancestors are at −2 and −1, the focused comment at 0 and its reply stub at 1. `numParents: 3` gave 2 ancestors, where legacy's `context=3` shows 3.
 - **Android:** 17 entries (38 KB): all 9 ancestors at absolute depths 0–8 (`numParents` is ignored), the focused comment at 9, its reply stub, the chain's side-branch stubs, then one more top-level comment and a stub (`hasNextPage: true`). With `count: 200` the same read was about 199 entries.
 
+### search-android
+
+Replay only: Android's `SearchPosts` (template `catalog/android-2026.46.0/SearchPosts.request.json`, `productSurface: "search"`, `pageSize: 25`) against legacy `/search.json` on the `search` scenario's query. Sort, time range and safe search are sent as `filters`, using the keys and values the reply's own `search.dynamic.modifiers` lists. Steps: relevance and new, two pages each; hot, top, comments; top with `time_range` week and all; a `subreddit:<busy subreddit>` query sorted new; `safe_search` on and off; `FeedPostDetailsByIds` for relevance page 1. Legacy: the same sorts and pages, `/r/<busy subreddit>/search.json?restrict_sr=1&sort=new`, and relevance with `include_over_18=on`.
+
+Captured: `search-android/replay-android-web` (2026-11-26, 13 GraphQL and 11 legacy calls). What it showed:
+- **Every call returned 25 posts**, `hasNextPage: true`. The cursor is the base64 of the last result's index (`MjQ=`, `NDk=`); page 2 shared nothing with page 1.
+- **Order against legacy:** relevance page 1, new pages 1 and 2, hot and top-week were identical (25 of 25, in order). Top and comments shared 23 of 25, the shared ones in order. Top with `time_range: all` equalled top without it, as on legacy. Relevance page 2 was offset: Android's first 8 are in neither legacy page, its items 9–25 are legacy's items 1–17.
+- **Applied state:** `feedMetadata.appliedSort` is `null` (relevance), `timestamp` (new), `hot`, `upvotes` (top) or `comments`; `appliedFilters` gives `time_range` and `nsfw`.
+- **Restrict:** `subreddit:<name>` in the query gave the same 25 posts as legacy `restrict_sr=1`, all from that subreddit.
+- **NSFW:** `safe_search` on, off and unset gave identical relevance results, the same as legacy with `include_over_18=on`; none of them held an NSFW post, so the filter's effect isn't shown.
+- **Post node:** Android's post fragment, close to `FeedPostDetailsByIds`' node for the same 25 posts, but with `postTitle` for `title`, `authorInfo.name` for `displayName`, and no `isOriginalContent`, `authorOnlyInfo`, `media.previewMediaId`, sized `richtextMedia` renditions or `playbackMp4s`.
+
 ### api-info-batch-size
 
 Replay only: how big a `FeedPostDetailsByIds` batch the web token accepts. Legacy `/r/<busy subreddit>/new.json?limit=100` supplies 100 public post IDs; then one batch of the first 25 and one of all 100, with the variables of `api-info/ios-2026.46.0-2026-11-24/01` and only `ids` changed.

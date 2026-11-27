@@ -21,7 +21,8 @@ Sources: the Reddit iOS app 2026.46.0, captured 2026-11-23 and 2026-11-24, and r
 | `/user/<name>/submitted.json`, `comments.json` | `ProfileFeedSdui`, `UserComments` | Direct |
 | `/user/<name>/overview.json` | none: merge the two above by `createdAt` | The merge reproduced the legacy first page exactly; needs both cursors behind one `after` |
 | `/api/v1/user/<name>/trophies` | `UserTrophies` | The legacy read returns 403 to cookie requests on www and oauth.reddit.com |
-| `/search.json`, `/subreddits/search.json`, `/users/search.json` | `SearchDynamic` | Works, with smaller pages and a different relevance order (see "Search") |
+| `/search.json` | Android `SearchPosts` → `FeedPostDetailsByIds` | Direct: exact page sizes, order close to legacy's (see "Search") |
+| `/subreddits/search.json`, `/users/search.json` | iOS `SearchDynamic` | Works, with smaller pages (see "Search") |
 | `/message/inbox.json`, `unread.json` | `GetInboxNotificationFeedV2`, a focused `PostInfoByIdComments` per item, `MarkNotificationAsRead` | Partial: each item needs a second lookup (see "Inbox") |
 | `/message/messages.json`, `sent.json` | none | Chat runs on Matrix, not GraphQL (see "Inbox") |
 | `/api/vote`, `save`, `unsave`, `comment`, `editusertext`, `del`, `submit` | one mutation each (see "Writes") | Direct; bodies need converting to rich text |
@@ -77,7 +78,7 @@ Sources: the Reddit iOS app 2026.46.0, captured 2026-11-23 and 2026-11-24, and r
 ## Clients
 
 - **Android operations work with the desktop-web token.** Reddit's Android app pins its certificates, so its calls can't be captured. Its operation names, persisted hashes and variable signatures were found statically in the 2026.46.0 app and written up as request templates (`catalog/android-2026.46.0/`). Sending the persisted hash works; sending query text was refused.
-- **In use:** `PostComments` (comment threads, `morechildren`, single-thread reads). `PostsByIds` and `SearchPosts` have templates but aren't used by the spec.
+- **In use:** `PostComments` (comment threads, `morechildren`, single-thread reads). `SearchPosts` (post search). `PostsByIds` has a template but isn't used by the spec.
 - **An explicit `count` on `PostComments` is capped at 200** (`300` returned 200, `count-check-android/02`). Unset returns more on a first page.
 - **Hash lifetime:** older Android hashes kept working after the app stopped using them, for an unknown time; the `stale-hash` decline ([`transport.md`](transport.md)) covers one going away.
 
@@ -90,6 +91,7 @@ Sources: the Reddit iOS app 2026.46.0, captured 2026-11-23 and 2026-11-24, and r
 - The cursor (`pageInfo.endCursor`, sent back as the `after` entry in `searchComponentOptions`) is opaque base64 JSON, not a fullname, so a legacy `after=t3_…` can't be converted into one.
 - Sorted New, results matched legacy search. Sorted by relevance, they barely overlapped (2 of 25). Community and people results came back in the legacy order.
 - Results are `SearchPost` (sometimes `SearchPostWithContentPreview`), `SearchCommunity`, `SearchAuthor` and so on, with fewer fields than a legacy listing.
+- **Android `SearchPosts`** (posts only) takes `query`, a required `productSurface` (`"search"` worked), `pageSize` (returned exactly), `afterCursor` and the same key/value `filters` (`sort`, `time_range`, `safe_search`, `nsfw`; the reply's `search.dynamic.modifiers` lists the values). Its reply is `search.general.posts` with `edges[].node` posts. The cursor is the base64 of the last result's index (`MjQ=` = `24`). Against legacy, every sort's first page matched closely and relevance page 1 was identical; `subreddit:<name>` in the query matched `restrict_sr=1` (`search-android`).
 
 ## Inbox
 

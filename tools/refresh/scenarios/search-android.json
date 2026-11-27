@@ -1,0 +1,444 @@
+{
+  "name": "search-android",
+  "source": "replay-android-web",
+  "description": "Android SearchPosts (productSurface \"search\", pageSize 25, sort, time_range and safe_search as filters, the keys and values the reply's own modifiers list) against legacy /search.json: relevance and new two pages each, hot, top, comments, top with t=week and t=all, a subreddit-restricted search (subreddit: in the query, against legacy restrict_sr=1), safe_search on and off; plus FeedPostDetailsByIds for relevance page 1 to compare the post fragment.",
+  "derived_from": [
+    "catalog/android-2026.46.0/SearchPosts.request.json",
+    "fixtures/api-info/ios-2026.46.0-2026-11-24"
+  ],
+  "targets": {
+    "term": "search_term.term",
+    "busy": "busy_subreddit.name"
+  },
+  "steps": [
+    {
+      "name": "relevance-1",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SearchPosts.request.json",
+      "variables": {
+        "query": "{term}",
+        "productSurface": "search",
+        "pageSize": 25,
+        "filters": [
+          {
+            "key": "sort",
+            "value": "RELEVANCE"
+          }
+        ]
+      },
+      "extract": {
+        "rel_cursor": {
+          "path": "data.search.general.posts.pageInfo.endCursor"
+        },
+        "rel_ids": {
+          "path": "data.search.general.posts.edges.*.node.id",
+          "filter_prefix": "t3_"
+        }
+      }
+    },
+    {
+      "name": "relevance-1-details",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "FeedPostDetailsByIds",
+      "sha256Hash": "9a850d8edd30f4753731249f1feb895afdc9c45963f84e4a953a297778e2b63c",
+      "variables": {
+        "featureVariantNames": [
+          "mod_guide_subreddit_rollout"
+        ],
+        "ids": "{rel_ids}",
+        "includeAuthorProfileExemptedExperiments": true,
+        "includeCommentPostUnits": false,
+        "includeCommunityPermissions": true,
+        "includeCurrentUserAwards": true,
+        "includeDeletedPostInfo": true,
+        "includeDeletedPostSharePermalink": true,
+        "includeDownloadCount": true,
+        "includeFeatureVariants": true,
+        "includeFeedTrend": false,
+        "includeIsTextEditable": true,
+        "includeLinkedCommentInfo": true,
+        "includeLinkTitle": false,
+        "includeMediaAuth": false,
+        "includePlaybackMp4s": true,
+        "includePostAIDisclosure": false,
+        "includePostAIInfoSheetContent": false,
+        "includeProfileFlair": false,
+        "includePublisherAttribution": false,
+        "includeRepostCount": true,
+        "includeSocialProofViewCount": false,
+        "includeSubredditBackgroundColor": false,
+        "includeSubredditChannelsState": true
+      }
+    },
+    {
+      "name": "relevance-2",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SearchPosts.request.json",
+      "variables": {
+        "query": "{term}",
+        "productSurface": "search",
+        "pageSize": 25,
+        "filters": [
+          {
+            "key": "sort",
+            "value": "RELEVANCE"
+          }
+        ],
+        "afterCursor": "{rel_cursor}"
+      }
+    },
+    {
+      "name": "new-1",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SearchPosts.request.json",
+      "variables": {
+        "query": "{term}",
+        "productSurface": "search",
+        "pageSize": 25,
+        "filters": [
+          {
+            "key": "sort",
+            "value": "NEW"
+          }
+        ]
+      },
+      "extract": {
+        "new_cursor": {
+          "path": "data.search.general.posts.pageInfo.endCursor"
+        }
+      }
+    },
+    {
+      "name": "new-2",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SearchPosts.request.json",
+      "variables": {
+        "query": "{term}",
+        "productSurface": "search",
+        "pageSize": 25,
+        "filters": [
+          {
+            "key": "sort",
+            "value": "NEW"
+          }
+        ],
+        "afterCursor": "{new_cursor}"
+      }
+    },
+    {
+      "name": "hot",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SearchPosts.request.json",
+      "variables": {
+        "query": "{term}",
+        "productSurface": "search",
+        "pageSize": 25,
+        "filters": [
+          {
+            "key": "sort",
+            "value": "HOT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "top",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SearchPosts.request.json",
+      "variables": {
+        "query": "{term}",
+        "productSurface": "search",
+        "pageSize": 25,
+        "filters": [
+          {
+            "key": "sort",
+            "value": "TOP"
+          }
+        ]
+      }
+    },
+    {
+      "name": "comments",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SearchPosts.request.json",
+      "variables": {
+        "query": "{term}",
+        "productSurface": "search",
+        "pageSize": 25,
+        "filters": [
+          {
+            "key": "sort",
+            "value": "COMMENTS"
+          }
+        ]
+      }
+    },
+    {
+      "name": "top-week",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SearchPosts.request.json",
+      "variables": {
+        "query": "{term}",
+        "productSurface": "search",
+        "pageSize": 25,
+        "filters": [
+          {
+            "key": "sort",
+            "value": "TOP"
+          },
+          {
+            "key": "time_range",
+            "value": "week"
+          }
+        ]
+      }
+    },
+    {
+      "name": "top-all",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SearchPosts.request.json",
+      "variables": {
+        "query": "{term}",
+        "productSurface": "search",
+        "pageSize": 25,
+        "filters": [
+          {
+            "key": "sort",
+            "value": "TOP"
+          },
+          {
+            "key": "time_range",
+            "value": "all"
+          }
+        ]
+      }
+    },
+    {
+      "name": "restrict-busy-subreddit",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SearchPosts.request.json",
+      "variables": {
+        "query": "{term} subreddit:{busy}",
+        "productSurface": "search",
+        "pageSize": 25,
+        "filters": [
+          {
+            "key": "sort",
+            "value": "NEW"
+          }
+        ]
+      }
+    },
+    {
+      "name": "safe-search-on",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SearchPosts.request.json",
+      "variables": {
+        "query": "{term}",
+        "productSurface": "search",
+        "pageSize": 25,
+        "filters": [
+          {
+            "key": "nsfw",
+            "value": "0"
+          },
+          {
+            "key": "safe_search",
+            "value": "on"
+          }
+        ]
+      }
+    },
+    {
+      "name": "safe-search-off",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SearchPosts.request.json",
+      "variables": {
+        "query": "{term}",
+        "productSurface": "search",
+        "pageSize": 25,
+        "filters": [
+          {
+            "key": "nsfw",
+            "value": "1"
+          },
+          {
+            "key": "safe_search",
+            "value": "off"
+          }
+        ]
+      }
+    },
+    {
+      "name": "legacy-relevance-1",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "relevance"
+      },
+      "extract": {
+        "leg_rel_after": {
+          "path": "data.after"
+        }
+      }
+    },
+    {
+      "name": "legacy-relevance-2",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "relevance",
+        "after": "{leg_rel_after}"
+      }
+    },
+    {
+      "name": "legacy-new-1",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "new"
+      },
+      "extract": {
+        "leg_new_after": {
+          "path": "data.after"
+        }
+      }
+    },
+    {
+      "name": "legacy-new-2",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "new",
+        "after": "{leg_new_after}"
+      }
+    },
+    {
+      "name": "legacy-hot",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "hot"
+      }
+    },
+    {
+      "name": "legacy-top",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "top"
+      }
+    },
+    {
+      "name": "legacy-comments",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "comments"
+      }
+    },
+    {
+      "name": "legacy-top-week",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "top",
+        "t": "week"
+      }
+    },
+    {
+      "name": "legacy-top-all",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "top",
+        "t": "all"
+      }
+    },
+    {
+      "name": "legacy-restrict-busy-subreddit",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/r/{busy}/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "new",
+        "restrict_sr": "1"
+      }
+    },
+    {
+      "name": "legacy-include-over-18",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/search.json",
+      "query": {
+        "q": "{term}",
+        "raw_json": "1",
+        "limit": "25",
+        "type": "link",
+        "sort": "relevance",
+        "include_over_18": "on"
+      }
+    }
+  ]
+}

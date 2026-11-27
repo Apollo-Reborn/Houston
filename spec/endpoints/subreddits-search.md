@@ -4,7 +4,7 @@ Subreddit search.
 
 ## Calls
 
-`SearchDynamic` with `query` and `searchComponentOptions` `pane: communities` (copy from `search/replay-desktop-web/09-SearchDynamic.request.json`), `after` on later pages. Results are `SearchCommunity` children with the subreddit under `community`; **10 per page**.
+iOS `SearchDynamic` (decision: this endpoint stays on the iOS operation on purpose; no Android community search was extracted, and this one already works without a details call) with `query` and `searchComponentOptions` `pane: communities` (copy from `search/replay-desktop-web/09-SearchDynamic.request.json`), `after` on later pages. Results are `SearchCommunity` children with the subreddit under `community`; **10 per page**.
 
 Decision: this endpoint uses the **fill to `limit`** mode of [`search.md`](search.md) (not the adaptive mode posts use, because there's no details call and 3 calls give a full page): search calls until `limit` (3 calls for 25), then the leftovers and the cursor behind a stored token.
 

@@ -1,0 +1,32 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "SearchPosts",
+  "variables": {
+    "query": "apple",
+    "productSurface": "search",
+    "pageSize": 25,
+    "filters": [
+      {
+        "key": "nsfw",
+        "value": "0"
+      },
+      {
+        "key": "safe_search",
+        "value": "on"
+      }
+    ]
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "a3039b1a9b2a8c50ad52c157d5eb654db7b3fe6f3a2a8f50f14e1ae996a69b5f"
+    }
+  }
+}

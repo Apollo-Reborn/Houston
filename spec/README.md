@@ -25,7 +25,7 @@ In build order: `/api/info.json` first (one call, a plain listing, and its legac
 | `/user/<name>/comments.json` | [`user-comments.md`](endpoints/user-comments.md) | `UserComments` |
 | `/user/<name>/overview.json` | [`user-overview.md`](endpoints/user-overview.md) | both of the above, merged |
 | `/api/v1/user/<name>/trophies` | [`user-trophies.md`](endpoints/user-trophies.md) | `UserTrophies` |
-| `/search.json` | [`search.md`](endpoints/search.md) | `SearchDynamic` (+ `FeedPostDetailsByIds`) |
+| `/search.json` | [`search.md`](endpoints/search.md) | Android `SearchPosts` + `FeedPostDetailsByIds` |
 | `/subreddits/search.json` | [`subreddits-search.md`](endpoints/subreddits-search.md) | `SearchDynamic` |
 | `/users/search.json` | [`users-search.md`](endpoints/users-search.md) | `SearchDynamic` |
 | `/message/messages.json`, `sent.json` | [`message-messages.md`](endpoints/message-messages.md) | none (chat is Matrix) |
@@ -147,7 +147,8 @@ Legacy cursors are fullnames (`after=t3_…`); GraphQL cursors differ by operati
 | Feeds (subreddit, front page, popular, profile posts) | `pageInfo.endCursor`, the base64 of a fullname (`dDNf…` = `t3_…`), usually but not always the reply's last post | A fullname (`t3_…`), as legacy: the last returned post when leftovers are stored under it, else the decoded `endCursor`. Re-encode it on the next request ([`subreddit-listing.md`](endpoints/subreddit-listing.md) step 5) |
 | User comments | `pageInfo.endCursor`, base64 of a `t1_` fullname | The decoded fullname, as above. |
 | Overview | two cursors (posts and comments) | A token for a stored pair (see [`user-overview.md`](endpoints/user-overview.md)). |
-| Search | opaque base64 JSON | A token for the stored cursor plus any results fetched but not yet returned (see [`search.md`](endpoints/search.md)). |
+| Post search | `SearchPosts` `pageInfo.endCursor`: the base64 of the last result's index | A token for the stored cursor, query, sort and `t` (see [`search.md`](endpoints/search.md)) |
+| Subreddit and user search | `SearchDynamic`: opaque base64 JSON | A token for the stored cursor plus any results fetched but not yet returned (see [`subreddits-search.md`](endpoints/subreddits-search.md)) |
 | Inbox | `pageInfo.endCursor`: the base64 of the last notification's `id` (a UUID) | A token for the stored cursor and the items carried past the lookup budget (see [`message-inbox.md`](endpoints/message-inbox.md) "Reply"). Decision: a token, since the carried items need one and the cursor format isn't documented. |
 | Comment threads | `MoreComments.cursor`, per stub | The stub itself stands for the cursor (see [`morechildren.md`](endpoints/morechildren.md)). |
 
@@ -188,7 +189,8 @@ Decision: the lifetimes below are starting values, to be tuned once the endpoint
 | `GetRedditorByNameApollo` | `user-about` | 2 min | |
 | `ProfileFeedSdui` + `UserComments` | `user-submitted`, `user-comments`, `user-overview` of the same user | 2 min | Overview is the merge of the other two |
 | Feed walks' returned post IDs ([`subreddit-listing.md`](endpoints/subreddit-listing.md) "The walk's returned IDs") | the duplicate check of later pages of the same walk only | Decision: 10 min from the last page; at most 1,000 IDs per walk, oldest dropped | A user scrolls a feed for minutes; a lost list only means a rare repeated post |
-| `SearchDynamic` pages | the next page of the same query, tab and sort | 2 min | Pages of 7: one legacy page spans several calls |
+| `SearchPosts` cursors (post search `after` tokens) | the next page of the same query, sort and `t` | 2 min | One call per page, so no leftovers; the token holds the cursor and guards the query |
+| `SearchDynamic` pages (subreddit and user search) | the next page of the same query and tab | 2 min | Pages of 7: one legacy page spans several calls |
 | `GetInboxNotificationFeedV2` | `message/inbox.json` and `unread.json` | 30 s. Decision: an `ok: true` `MarkNotificationAsRead` sets `readAt` on the stored item | Apollo fetches inbox and unread close together |
 | Inbox `after` tokens (cursor plus carried items, [`message-inbox.md`](endpoints/message-inbox.md) "Reply") | the next page of the same endpoint | Decision: 10 min | A user may read a page for minutes before scrolling |
 | Inbox comment lookups (`PostInfoByIdComments`, focused) | the same comment in later inbox pages | Decision: about 2 min. A fresh `/comments` read holding the comment updates it | Each lookup is a call, but a replier's edit shouldn't lag in the inbox list |
