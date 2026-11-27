@@ -23,13 +23,18 @@
     },
     {
       "kind": "graphql",
-      "request": "03-LinkedCommentInfoById.request.json",
-      "response": "03-LinkedCommentInfoById.response.json"
+      "request": "03-TranslationsComments.request.json",
+      "response": "03-TranslationsComments.response.json"
     },
     {
       "kind": "graphql",
-      "request": "04-GetModActionComment.request.json",
-      "response": "04-GetModActionComment.response.json"
+      "request": "04-LinkedCommentInfoById.request.json",
+      "response": "04-LinkedCommentInfoById.response.json"
+    },
+    {
+      "kind": "graphql",
+      "request": "05-GetModActionComment.request.json",
+      "response": "05-GetModActionComment.response.json"
     },
     {
       "kind": "legacy",
@@ -45,7 +50,7 @@
         "content-type": "application/json; charset=UTF-8",
         "x-ratelimit-used": "2",
         "x-ratelimit-remaining": "98.0",
-        "x-ratelimit-reset": "541"
+        "x-ratelimit-reset": "439"
       }
     }
   ]

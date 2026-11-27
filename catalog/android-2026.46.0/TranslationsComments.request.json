@@ -20,6 +20,7 @@
     "confirmed": "2026-11-27: accepted with a desktop-web token; 4 comment ids (one deleted) returned 4 entries under commentsByIds, the deleted one as DeletedComment with no id (comment-lookup-android)",
     "notes": [
       "Takes a list of comment IDs; candidate for a batch comment lookup (/api/info.json with t1_ IDs).",
+      "content.html was null for every comment, with includeCommentsHtmlField unset and with it true (comment-lookup-android steps 2 and 3).",
       "Every other variable keeps its default."
     ]
   }

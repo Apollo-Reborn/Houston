@@ -1,7 +1,7 @@
 {
   "name": "comment-lookup-android",
   "source": "replay-android-web",
-  "description": "Is there a GraphQL operation that answers /api/info.json for comment IDs? Each Android candidate that takes comment IDs, against legacy /api/info.json for the same comments: a top-level comment, a depth-2 reply, an edited comment and a deleted one.",
+  "description": "Is there a GraphQL operation that answers /api/info.json for comment IDs? Each Android candidate that takes comment IDs, against legacy /api/info.json for the same comments: a top-level comment, a depth-2 reply, an edited comment and a deleted one. TranslationsComments runs twice, the second time with includeCommentsHtmlField: true.",
   "derived_from": [
     "catalog/android-2026.46.0/CommentMediaDetails.request.json",
     "catalog/android-2026.46.0/TranslationsComments.request.json",
@@ -32,6 +32,15 @@
       "template": "catalog/android-2026.46.0/TranslationsComments.request.json",
       "variables": {
         "commentIds": "{comment_ids}"
+      }
+    },
+    {
+      "name": "translations-comments-html",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/TranslationsComments.request.json",
+      "variables": {
+        "commentIds": "{comment_ids}",
+        "includeCommentsHtmlField": true
       }
     },
     {
