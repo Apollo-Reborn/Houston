@@ -1,0 +1,338 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import Foundation
+@testable import Houston
+import XCTest
+
+/// The `/api/info.json` planner and the engine's round handling, with
+/// hand-made replies built from fixture post nodes.
+final class APIInfoPlannerTests: XCTestCase {
+    /// Live post nodes from `api-info/replay-desktop-web`, by fullname.
+    private var nodes: [String: [String: Any]] = [:]
+    private var ids: [String] = []
+
+    override func setUpWithError() throws {
+        let fixture = try Fixture("api-info/replay-desktop-web")
+        nodes = fixture.postNodes("FeedPostDetailsByIds")
+        ids = (fixture.calls.first { $0.operation == "FeedPostDetailsByIds" }?.variables["ids"] as? [String]) ?? []
+        XCTAssertEqual(ids.count, 10)
+    }
+
+    private func batchReply(_ ids: [String]) -> StepReply {
+        .json(["data": ["postsInfoByIds": ids.map { nodes[$0] as Any? ?? NSNull() }]])
+    }
+
+    private func reply(for step: EmittedStep) -> StepReply {
+        if step.operation == "FeedPostDetailsByIds" { return batchReply(step.variables["ids"] as! [String]) }
+        let id = step.variables["id"] as! String
+        return .json(["data": ["postInfoById": nodes[id] as Any? ?? NSNull()]])
+    }
+
+    private func childIDs(_ output: NSDictionary) -> [String] {
+        let data = (output.replyBody as? [String: Any])?["data"] as? [String: Any]
+        return ((data?["children"] as? [[String: Any]]) ?? []).map { "t3_" + (($0["data"] as! [String: Any])["id"] as! String) }
+    }
+
+    // MARK: - Request validation
+
+    func testEmptyOrMissingIDRepliesWithEmptyListing() {
+        for query in [[:], ["id": ""]] as [[String: String]] {
+            var driver = Driver()
+            let output = driver.run(query: query) { _ in XCTFail("no call expected"); return .json([:]) }
+            XCTAssertEqual(output.kind, "reply")
+            XCTAssertEqual(childIDs(output), [])
+            let data = (output.replyBody as? [String: Any])?["data"] as? [String: Any]
+            XCTAssertEqual(data?["dist"] as? Int, 0)
+            XCTAssertTrue(data?["after"] is NSNull)
+        }
+    }
+
+    func testRejectsIDsThatArentPlainPosts() {
+        for bad in ["t1_abc", "t5_abc", "t3_ABC", "t3_", "abc", "t3_abc-0f1e", "t3_a,,t3_b", "t3_a,", " t3_a"] {
+            var driver = Driver()
+            let output = driver.run(query: ["id": bad]) { _ in XCTFail("no call expected"); return .json([:]) }
+            XCTAssertEqual(output.kind, "decline", bad)
+            XCTAssertEqual(output.code, "unsupported", bad)
+        }
+    }
+
+    func testOver100IDsDeclines() {
+        let many = (0..<101).map { "t3_\(String($0, radix: 36))a" }
+        var driver = Driver()
+        let output = driver.run(query: ["id": many.joined(separator: ",")]) { _ in .json([:]) }
+        XCTAssertEqual(output.code, "unsupported")
+
+        // Exactly 100 is one batch.
+        var exact = Driver()
+        let ok = exact.run(query: ["id": many.prefix(100).joined(separator: ",")]) { step in
+            step.operation == "FeedPostDetailsByIds"
+                ? .json(["data": ["postsInfoByIds": []]]) : .json(["data": ["postInfoById": NSNull()]])
+        }
+        XCTAssertEqual(exact.rounds.first?.first?.variables["ids"] as? [String], Array(many.prefix(100)))
+        // None came back, so 5 lookups, then the rest are left out.
+        XCTAssertEqual(exact.rounds.count, 2)
+        XCTAssertEqual(exact.rounds[1].count, APIInfo.maxLookups)
+        XCTAssertEqual(ok.kind, "reply")
+        XCTAssertEqual(childIDs(ok), [])
+    }
+
+    func testDuplicatesFetchedOnceAndRenderedAtFirstPosition() {
+        let query = [ids[2], ids[0], ids[2], ids[1], ids[0]].joined(separator: ",")
+        var driver = Driver()
+        let output = driver.run(query: ["id": query], respond: reply)
+        XCTAssertEqual(driver.rounds.first?.first?.variables["ids"] as? [String], [ids[2], ids[0], ids[1]])
+        XCTAssertEqual(childIDs(output), [ids[2], ids[0], ids[1]])
+    }
+
+    func testOtherPathsAndMethodsAreUnsupported() {
+        var driver = Driver()
+        XCTAssertEqual(driver.run(path: "/api/info.json", query: ["id": ids[0]], method: "POST") { _ in .json([:]) }.code,
+                       "unsupported")
+        XCTAssertEqual(driver.run(path: "/r/pics/hot.json", query: [:]) { _ in .json([:]) }.code, "unsupported")
+        XCTAssertEqual(driver.run(path: "/API/info.json", query: [:]) { _ in .json([:]) }.code, "unsupported")
+    }
+
+    // MARK: - Steps
+
+    func testStepShape() throws {
+        let engine = Engine(store: Store())
+        let output = engine.run(Driver().input(path: "/api/info.json", query: ["id": ids[0]]) as NSDictionary).dictionary
+        XCTAssertEqual(output.kind, "steps")
+        let step = try XCTUnwrap((output["steps"] as? [NSDictionary])?.first)
+        XCTAssertEqual(step["id"] as? String, "1-1")
+        XCTAssertEqual(step["host"] as? String, "gql-fed.reddit.com")
+        XCTAssertEqual(step["path"] as? String, "/")
+        XCTAssertEqual(step["method"] as? String, "POST")
+        XCTAssertEqual(step["headers"] as? [String: String],
+                       ["content-type": "application/json", "accept": "application/json"])
+        XCTAssertNil(step["retry"])
+        XCTAssertNotNil(output["state"] as? Data)
+    }
+
+    // MARK: - Order, store, fallback
+
+    func testReplyFollowsRequestOrderWhateverTheBatchOrder() {
+        let wanted = [ids[3], ids[0], ids[7]]
+        var driver = Driver()
+        let output = driver.run(query: ["id": wanted.joined(separator: ",")]) { _ in
+            self.batchReply(wanted.reversed())
+        }
+        XCTAssertEqual(childIDs(output), wanted)
+    }
+
+    func testStoreHitsSkipTheCallAndExpireAfter30Seconds() {
+        let store = Store()
+        var driver = Driver(store: store)
+        _ = driver.run(query: ["id": [ids[0], ids[1]].joined(separator: ",")], respond: reply)
+
+        // Both fresh: reply on round 1, no steps.
+        driver.now += 29
+        let cached = driver.run(query: ["id": [ids[1], ids[0]].joined(separator: ",")]) { _ in
+            XCTFail("no call expected"); return .json([:])
+        }
+        XCTAssertEqual(cached.kind, "reply")
+        XCTAssertEqual(childIDs(cached), [ids[1], ids[0]])
+
+        // One fresh, one not: only the missing one is fetched, order kept.
+        let mixed = driver.run(query: ["id": [ids[2], ids[0]].joined(separator: ",")], respond: reply)
+        XCTAssertEqual(driver.rounds.first?.first?.variables["ids"] as? [String], [ids[2]])
+        XCTAssertEqual(childIDs(mixed), [ids[2], ids[0]])
+
+        // Past 30 s from the fetch, the entry is stale.
+        driver.now += 2
+        _ = driver.run(query: ["id": ids[1]], respond: reply)
+        XCTAssertEqual(driver.rounds.first?.first?.variables["ids"] as? [String], [ids[1]])
+
+        // Another account never sees this one's entries.
+        var other = Driver(store: store)
+        other.account = "t2_other"
+        other.now = driver.now
+        _ = other.run(query: ["id": ids[2]], respond: reply)
+        XCTAssertEqual(other.rounds.count, 1)
+    }
+
+    func testClearStoreForAccount() {
+        let store = Store()
+        var driver = Driver(store: store)
+        _ = driver.run(query: ["id": ids[0]], respond: reply)
+        store.clear(account: driver.account)
+        _ = driver.run(query: ["id": ids[0]], respond: reply)
+        XCTAssertEqual(driver.rounds.count, 1, "cleared entries are fetched again")
+    }
+
+    func testMissingFromBatchFallsBackToPostInfoById() {
+        // The batch leaves out ids[1] and answers ids[2] with null; ids[2]
+        // then comes back null from PostInfoById too, so it's left out.
+        let wanted = [ids[0], ids[1], ids[2]]
+        var driver = Driver()
+        let output = driver.run(query: ["id": wanted.joined(separator: ",")]) { step in
+            if step.operation == "FeedPostDetailsByIds" {
+                return .json(["data": ["postsInfoByIds": [self.nodes[self.ids[0]]!, NSNull()]]])
+            }
+            let id = step.variables["id"] as! String
+            return .json(["data": ["postInfoById": id == self.ids[1] ? self.nodes[id]! as Any : NSNull()]])
+        }
+        XCTAssertEqual(driver.rounds.count, 2)
+        XCTAssertEqual(driver.rounds[1].map { $0.variables["id"] as? String }, [ids[1], ids[2]])
+        XCTAssertEqual(driver.rounds[1].map(\.id), ["2-1", "2-2"])
+        XCTAssertEqual(childIDs(output), [ids[0], ids[1]])
+    }
+
+    func testAtMostFiveLookups() {
+        var driver = Driver()
+        let output = driver.run(query: ["id": ids.joined(separator: ",")]) { step in
+            step.operation == "FeedPostDetailsByIds" ? .json(["data": ["postsInfoByIds": []]]) : self.reply(for: step)
+        }
+        XCTAssertEqual(driver.rounds[1].map { $0.variables["id"] as? String }, Array(ids.prefix(5)))
+        XCTAssertEqual(childIDs(output), Array(ids.prefix(5)))
+    }
+
+    func testUnknownTypeDeclines() {
+        var driver = Driver()
+        let output = driver.run(query: ["id": ids[0]]) { _ in
+            .json(["data": ["postsInfoByIds": [["__typename": "AdPost", "id": self.ids[0]]]]])
+        }
+        XCTAssertEqual(output.code, "failed")
+    }
+
+    // MARK: - Failures
+
+    func testRetriesOnceAfter401() {
+        var driver = Driver()
+        var calls = 0
+        let output = driver.run(query: ["id": ids[0]]) { step in
+            calls += 1
+            return calls == 1 ? StepReply(status: 401, body: Data()) : self.reply(for: step)
+        }
+        XCTAssertEqual(output.kind, "reply")
+        XCTAssertEqual(driver.rounds.count, 2)
+        XCTAssertEqual(driver.rounds[1].map(\.id), ["1-1"], "a retried step keeps its id")
+        XCTAssertEqual(driver.rounds[1].map(\.retry), [true])
+        XCTAssertEqual(driver.rounds[0].first?.retry, false)
+        XCTAssertEqual(try? JSONSerialization.jsonObject(with: driver.rounds[1][0].raw["body"] as! Data) as? NSDictionary,
+                       try? JSONSerialization.jsonObject(with: driver.rounds[0][0].raw["body"] as! Data) as? NSDictionary)
+        XCTAssertEqual(childIDs(output), [ids[0]])
+    }
+
+    func testSecond401Declines() {
+        var driver = Driver()
+        let output = driver.run(query: ["id": ids[0]]) { _ in StepReply(status: 401, body: Data()) }
+        XCTAssertEqual(output.code, "failed")
+        XCTAssertEqual(driver.rounds.count, 2)
+    }
+
+    func testOnly401StepsAreRetriedAndOthersKept() {
+        // Lookups for two IDs; the first gets a 401, the second succeeds.
+        var driver = Driver()
+        var retried = false
+        let output = driver.run(query: ["id": [ids[0], ids[1]].joined(separator: ",")]) { step in
+            if step.operation == "FeedPostDetailsByIds" { return .json(["data": ["postsInfoByIds": []]]) }
+            if step.variables["id"] as? String == self.ids[0] && !step.retry {
+                return StepReply(status: 401, body: Data())
+            }
+            if step.retry { retried = true }
+            return self.reply(for: step)
+        }
+        XCTAssertTrue(retried)
+        XCTAssertEqual(driver.rounds.count, 3)
+        XCTAssertEqual(driver.rounds[2].map(\.id), ["2-1"])
+        XCTAssertEqual(childIDs(output), [ids[0], ids[1]])
+    }
+
+    func testStaleHash() {
+        for errors in [[["message": "PersistedQueryNotFound"]],
+                       [["message": "x", "extensions": ["code": "PERSISTED_QUERY_NOT_FOUND"]]],
+                       [["message": "Persisted query not found"]]] {
+            var driver = Driver()
+            let output = driver.run(query: ["id": ids[0]]) { _ in .json(["errors": errors]) }
+            XCTAssertEqual(output.code, "stale-hash")
+            XCTAssertTrue((output["reason"] as? String)?.contains("FeedPostDetailsByIds") ?? false)
+        }
+    }
+
+    func testFailureReplies() {
+        let cases: [(StepReply, String)] = [
+            (StepReply(status: 429, body: Data()), "rate-limited"),
+            (StepReply(status: 403, body: Data()), "failed"),
+            (StepReply(status: 503, body: Data()), "failed"),
+            (StepReply(status: 0, body: Data()), "failed"),
+            (.json(["errors": [["message": "boom"]], "data": ["postsInfoByIds": []]]), "failed"),
+            (.json(["errors": [["message": "boom"]]]), "failed"),
+            (.json(["data": NSNull()]), "failed"),
+            (.json(["data": [:]]), "failed"),
+            (.json(["data": ["postsInfoByIds": NSNull()]]), "failed"),
+            (StepReply(status: 200, body: Data("not json".utf8)), "failed"),
+            (StepReply(status: 200, headers: ["content-type": "multipart/mixed; boundary=x"],
+                       body: Data("{}".utf8)), "failed"),
+        ]
+        for (reply, code) in cases {
+            var driver = Driver()
+            let output = driver.run(query: ["id": ids[0]]) { _ in reply }
+            XCTAssertEqual(output.code, code, "\(reply.status) \(String(decoding: reply.body, as: UTF8.self))")
+        }
+    }
+
+    func testRateLimitWinsOverOtherFailuresInOneRound() {
+        var driver = Driver()
+        let output = driver.run(query: ["id": [ids[0], ids[1]].joined(separator: ",")]) { step in
+            if step.operation == "FeedPostDetailsByIds" { return .json(["data": ["postsInfoByIds": []]]) }
+            return step.variables["id"] as? String == self.ids[0]
+                ? StepReply(status: 500, body: Data()) : StepReply(status: 429, body: Data())
+        }
+        XCTAssertEqual(output.code, "rate-limited")
+    }
+
+    // MARK: - Rounds and state
+
+    func testRoundCap() throws {
+        // A request whose state says 8 rounds have gone out can't send a 9th,
+        // even for a 401 retry.
+        let engine = Engine(store: Store())
+        var input = Driver().input(path: "/api/info.json", query: ["id": ids[0]])
+        let first = engine.run(input as NSDictionary).dictionary
+        var state = try XCTUnwrap(JSONSerialization.jsonObject(with: first["state"] as! Data) as? [String: Any])
+        state["round"] = Engine.maxRounds
+        input["state"] = try JSONSerialization.data(withJSONObject: state)
+        input["responses"] = [["id": "1-1", "status": 401, "headers": [:], "body": Data()] as NSDictionary]
+        let capped = engine.run(input as NSDictionary).dictionary
+        XCTAssertEqual(capped.code, "failed")
+        XCTAssertTrue((capped["reason"] as? String)?.contains("rounds") ?? false)
+
+        // At 7, the retry still goes out, as round 8.
+        state["round"] = Engine.maxRounds - 1
+        input["state"] = try JSONSerialization.data(withJSONObject: state)
+        let retry = engine.run(input as NSDictionary).dictionary
+        XCTAssertEqual(retry.kind, "steps")
+    }
+
+    func testBadStateOrMissingResponsesFail() throws {
+        let engine = Engine(store: Store())
+        var input = Driver().input(path: "/api/info.json", query: ["id": ids[0]])
+        input["state"] = Data("nonsense".utf8)
+        input["responses"] = [NSDictionary]()
+        XCTAssertEqual(engine.run(input as NSDictionary).dictionary.code, "failed")
+
+        let first = engine.run(Driver().input(path: "/api/info.json", query: ["id": ids[0]]) as NSDictionary).dictionary
+        input["state"] = first["state"]
+        input["responses"] = [["id": "9-9", "status": 200, "headers": [:], "body": Data()] as NSDictionary]
+        XCTAssertEqual(engine.run(input as NSDictionary).dictionary.code, "failed")
+        input.removeValue(forKey: "responses")
+        XCTAssertEqual(engine.run(input as NSDictionary).dictionary.code, "failed")
+    }
+
+    func testMissingAccountFails() {
+        let engine = Engine(store: Store())
+        var input = Driver().input(path: "/api/info.json", query: ["id": ids[0]])
+        input.removeValue(forKey: "account")
+        XCTAssertEqual(engine.run(input as NSDictionary).dictionary.code, "failed")
+    }
+
+    func testPublicEntryPoints() {
+        Store.shared.clearAll()
+        let output = HoustonEntry.handleRound(Driver().input(path: "/api/info.json", query: ["id": ""]) as NSDictionary)
+        XCTAssertEqual(output["kind"] as? String, "reply")
+        HoustonEntry.clearStore(forAccount: "t2_account")
+    }
+}

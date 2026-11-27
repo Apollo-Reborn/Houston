@@ -1,0 +1,167 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import Foundation
+
+/// Houston's in-memory store of GraphQL data that later legacy requests may
+/// reuse (`spec/README.md` "Store and cache").
+///
+/// - Every entry belongs to one account (the request's `account` string) and
+///   never answers another account's request.
+/// - Each table has a lifetime; an entry is fresh until `fetchedAt + lifetime`.
+/// - Tables share size caps by group (posts, comments, keys), counted across
+///   all accounts; past a cap the least recently used entries go first.
+/// - Nothing is written to disk.
+///
+/// Thread-safe: the tweak may call Houston from any thread.
+final class Store {
+    /// A kind of stored entry. Later endpoints add cases here.
+    enum Table: String, CaseIterable {
+        /// Post nodes from `FeedPostDetailsByIds` and `PostInfoById`, keyed by fullname.
+        case posts
+        /// Subreddit nodes from `SubredditsForNames`, keyed by lowercased name.
+        /// Nothing fills it yet; the post renderer reads it for a deleted
+        /// post's `subreddit_type`.
+        case subreddits
+
+        var lifetime: TimeInterval {
+            switch self {
+            case .posts: return 30
+            case .subreddits: return 10 * 60
+            }
+        }
+
+        var capGroup: CapGroup {
+            switch self {
+            case .posts: return .posts
+            case .subreddits: return .other
+            }
+        }
+    }
+
+    /// Tables that share a size cap.
+    enum CapGroup: CaseIterable {
+        case posts
+        case comments
+        /// Stub keys, walks' returned IDs and listing tokens.
+        case keys
+        /// Small tables (subreddits, users, accounts) that the spec gives no cap.
+        case other
+
+        var defaultCap: Int {
+            switch self {
+            case .posts: return 2_000
+            case .comments: return 5_000
+            case .keys: return 5_000
+            case .other: return 2_000
+            }
+        }
+    }
+
+    struct Entry {
+        var value: Any
+        var fetchedAt: TimeInterval
+        var lastUse: UInt64
+    }
+
+    private struct Key: Hashable {
+        var table: Table
+        var account: String
+        var key: String
+    }
+
+    /// The store the public entry points use.
+    static let shared = Store()
+
+    private let lock = NSLock()
+    private var entries: [Key: Entry] = [:]
+    private var counts: [CapGroup: Int] = [:]
+    private var useCounter: UInt64 = 0
+    private let caps: [CapGroup: Int]
+
+    init(caps: [CapGroup: Int] = [:]) {
+        var all: [CapGroup: Int] = [:]
+        for group in CapGroup.allCases { all[group] = caps[group] ?? group.defaultCap }
+        self.caps = all
+    }
+
+    /// The value stored under `key`, if it's still fresh at `now`. A hit
+    /// counts as a use for the size cap. A stale entry is removed.
+    func fresh(_ table: Table, account: String, key: String, now: TimeInterval) -> Any? {
+        lock.lock()
+        defer { lock.unlock() }
+        let storeKey = Key(table: table, account: account, key: key)
+        guard var entry = entries[storeKey] else { return nil }
+        guard now < entry.fetchedAt + table.lifetime else {
+            remove(storeKey)
+            return nil
+        }
+        useCounter += 1
+        entry.lastUse = useCounter
+        entries[storeKey] = entry
+        return entry.value
+    }
+
+    /// Stores `value`, replacing any earlier entry, fetched at `now`.
+    func put(_ table: Table, account: String, key: String, value: Any, now: TimeInterval) {
+        lock.lock()
+        defer { lock.unlock() }
+        let storeKey = Key(table: table, account: account, key: key)
+        useCounter += 1
+        if entries[storeKey] == nil { counts[table.capGroup, default: 0] += 1 }
+        entries[storeKey] = Entry(value: value, fetchedAt: now, lastUse: useCounter)
+        evictIfNeeded(table.capGroup)
+    }
+
+    /// Removes one entry.
+    func remove(_ table: Table, account: String, key: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        remove(Key(table: table, account: account, key: key))
+    }
+
+    /// Removes everything stored for `account`.
+    func clear(account: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        for key in entries.keys where key.account == account { remove(key) }
+    }
+
+    /// Removes everything.
+    func clearAll() {
+        lock.lock()
+        defer { lock.unlock() }
+        entries.removeAll()
+        counts.removeAll()
+    }
+
+    /// The number of entries in a cap group, for tests.
+    func count(_ group: CapGroup) -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return counts[group] ?? 0
+    }
+
+    // MARK: - Private (called with the lock held)
+
+    private func remove(_ key: Key) {
+        if entries.removeValue(forKey: key) != nil {
+            counts[key.table.capGroup, default: 1] -= 1
+        }
+    }
+
+    private func evictIfNeeded(_ group: CapGroup) {
+        let cap = caps[group] ?? group.defaultCap
+        let count = counts[group] ?? 0
+        guard count > cap else { return }
+        // Evict down to 90% of the cap at once, so a run of inserts past the
+        // cap doesn't sort the table every time.
+        let target = max(cap - cap / 10, 0)
+        let victims = entries
+            .filter { $0.key.table.capGroup == group }
+            .sorted { $0.value.lastUse < $1.value.lastUse }
+            .prefix(count - target)
+        for victim in victims { remove(victim.key) }
+    }
+}

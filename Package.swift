@@ -12,7 +12,7 @@ let package = Package(
         .library(name: "Houston", targets: ["Houston"]),
     ],
     targets: [
-        .target(name: "Houston"),
+        .target(name: "Houston", exclude: ["README.md"]),
         .testTarget(name: "HoustonTests", dependencies: ["Houston"]),
     ]
 )

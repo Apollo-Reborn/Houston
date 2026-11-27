@@ -10,14 +10,14 @@ Houston translates the legacy Reddit API requests Apollo makes into calls to Red
 
 `catalog/android-2026.46.0/` holds request templates for Android operations that can't be captured (the app pins its certificates); see its README.
 
-Current state: **phase 2 (the mapping spec) is complete, has been through independent clean-room reviews, and awaits a maintainer's review; phase 3 (the library, starting with `/api/info.json`) is next.** `Sources/Houston/` is a placeholder, and `catalog/` holds only the Android request templates so far. The work so far is the fixtures, the scrubber (`tools/scrub/`), the replay tool (`tools/refresh/`) and the spec: `spec/README.md` (shared rules: Houston's interface, what Apollo reads, conventions, cursors, deleted content, the store), `spec/things.md` (field tables for posts, comments, `more` stubs, subreddits and users), `spec/transport.md` (persisted queries, host, token, failures), `spec/apollo-notes.md` (the source of every claim about Apollo's behaviour), `spec/endpoints/` (one file per legacy endpoint), `spec/api-notes.md` (how the API behaved: endpoints to operations, tokens, rate limits, paging, writes) and `spec/richtext.md` (the rich-text body format).
+Current state: **phase 2 (the mapping spec) is complete, has been through independent clean-room reviews, and awaits a maintainer's review; phase 3 (the library) has started: `Sources/Houston/` answers `/api/info.json` (layout in `Sources/Houston/README.md`), and the other endpoints come next.** `catalog/` holds only the Android request templates so far. The work so far is the fixtures, the scrubber (`tools/scrub/`), the replay tool (`tools/refresh/`) and the spec: `spec/README.md` (shared rules: Houston's interface, what Apollo reads, conventions, cursors, deleted content, the store), `spec/things.md` (field tables for posts, comments, `more` stubs, subreddits and users), `spec/transport.md` (persisted queries, host, token, failures), `spec/apollo-notes.md` (the source of every claim about Apollo's behaviour), `spec/endpoints/` (one file per legacy endpoint), `spec/api-notes.md` (how the API behaved: endpoints to operations, tokens, rate limits, paging, writes) and `spec/richtext.md` (the rich-text body format).
 
 ## Commands
 
 ```bash
 swift build
-swift test                                    # FixtureLayoutTests: every meta.json's files exist and parse
-swift test --filter FixtureLayoutTests
+swift test                                    # fixture layout, api-info replays, renderer, planner, transport, store
+swift test --filter FixtureLayoutTests       # one test class (APIInfoFixtureTests, PostRendererTests, …)
 python3 -m unittest discover tools/scrub/tests
 python3 -m unittest discover tools/scrub/tests -k MetadataCell      # one test class or method
 python3 -m unittest discover tools/refresh/tests
