@@ -138,6 +138,7 @@ Open question: the account's NSFW preference may have changed between the captur
 | GraphQL | Legacy `post_hint` |
 |---|---|
 | `media.typeHint == "IMAGE"` | `"image"` |
+| `media.typeHint == "GIFVIDEO"` (an animated image: `media.still` and `media.animated`, no `streaming`) | `"image"`. Observed on the 2 such posts that have a legacy reply (`search-android/replay-android-web` `t3_000007b`, `t3_000009a`, in `expected/search-4.json` and `search-5.json`: `post_hint: "image"`, `media: null`, `variants` with `gif` and `mp4`). The 2 in `user/*` have no legacy reply |
 | `media.typeHint == "VIDEO"` (Reddit-hosted) | `"hosted:video"` |
 | `media.video` set (an embed such as YouTube) | `"rich:video"` |
 | not a self post, has `media.still` | `"link"` |
@@ -151,7 +152,7 @@ Open question: the account's NSFW preference may have changed between the captur
 - `source` = `{url, width, height}` from `still.source` (`url` and `dimensions`);
 - `resolutions` = the other sizes present (`small`, `medium`, `large`, `xlarge`, `xxlarge`, `xxxlarge`; widths 108, 216, 320, 640, 960, 1080) in ascending width, with GraphQL's `url`, `width` and `height` as they are. **Tall images differ:** legacy crops a rendition taller than 2 × its width to exactly 2 × width (its URL has `crop=smart`), while GraphQL keeps the image's ratio. Observed: of 973 renditions paired across the `replay-desktop-web` fixtures, 964 have the same height and 9 (on 2 tall posts: `api-info-batch-size` `t3_000002i`, 233 against legacy's 216 at width 108; `search` `t3_0000023`) are legacy's 2 × width. Decision: Houston doesn't crop (GraphQL's URLs aren't cropped either, so a cropped size would mismatch its image). Test rule: a rendition height above legacy's is accepted where legacy's is exactly 2 × width;
 - `variants.gif` / `variants.mp4` for an animated image, from `media.animated` (`mp4_source` and its sizes). Unverified: no pairing of a GIF post's `media.animated` with legacy `variants` has been checked; `variants.nsfw` / `variants.obfuscated` from `media.obfuscated` aren't read;
-- `id` = `media.previewMediaId`. `enabled` isn't read: decision, send `true` (legacy sends `false` on 413 of the 643 `expected/` posts with a preview and `true` on 230, with no pattern Houston can reproduce). With no animated or obfuscated media, `variants` is `{}` (legacy's on 638 of 643).
+- `id` = `media.previewMediaId`. `enabled` isn't read: decision, send `true` (legacy sends `false` on 413 of the 643 `expected/` posts with a preview and `true` on 230, with no pattern Houston can reproduce). `variants` is `{}` unless the post has `media.animated` (then `gif` and `mp4`, above), which is legacy's on 638 of 643. Decision: `media.obfuscated` alone also gives `{}`: legacy sends `obfuscated` (and `nsfw`) variants on 3 posts, but Apollo doesn't read them, so tests skip `variants.obfuscated` and `variants.nsfw`.
 
 `media.reddit_video` for a Reddit-hosted video (`media.typeHint == "VIDEO"` with `media.streaming` present; decision: otherwise `media` is `null`, which includes embeds (`media.video`), whose legacy `oembed` form isn't specified), from `media.streaming` (`edge-video`, `api-info-deleted-removed-video`):
 
