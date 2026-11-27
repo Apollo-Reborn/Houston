@@ -17,7 +17,8 @@ GraphQL node: a `SubredditPost` (also `ProfilePost` and `DeletedSubredditPost`, 
 | `url` | `url`, except for a gallery whose first item has an `outboundUrl`: then that `outboundUrl` | Legacy does this for every such gallery: 9 of 9 in the replays and 3 of 3 in the iOS captures (so it isn't a scrubber artefact), e.g. `api-info/replay-desktop-web/expected/api-info.json` `children[6]`, `edge-gallery/*/expected/comments-0000004.json`; legacy's `url_overridden_by_dest` then holds GraphQL's `url` (not read by Apollo). Galleries without an outbound link keep GraphQL's `url` (6 of 6). It decides what Apollo opens on tap. Tests compare host and path, since some link posts carry tracking parameters |
 | `permalink` | `permalink` | |
 | `domain` | `domain` | |
-| `author` | `authorInfo.displayName` | `"[deleted]"` when `authorInfo` is null |
+| `author` | `authorInfo.displayName`, else `authorInfo.name` (Android nodes) | `"[deleted]"` when `authorInfo` is null or has neither. Decision: the fallback order |
+| `author_fullname` | `authorInfo.id` | Not in Apollo's `RDKLink` read list ([`apollo-notes.md`](apollo-notes.md)); legacy sends it and rendering it is harmless. Absent when `author` is `"[deleted]"` |
 | `author_flair_text` | `authorFlair.text` | null when `authorFlair` is null |
 | `author_flair_richtext` | `authorFlair.richtext` | Legacy wants the flat list `[{"e":"text","t":…}, {"e":"emoji","a":…,"u":…}]`; emoji elements survive on the GraphQL side and every paired flair matches after flattening (e.g. `popular-feed/*/04-FeedPostDetailsByIds.response.json`). GraphQL's post `authorFlair.richtext` is a string holding either that list or a `{"document":[…]}` rich-text document; parse it, and for a document take the `par` element's children. `[]` when `authorFlair` is null or its `richtext` is null (a plain-text flair has `type: "text"` and no richtext; legacy sends `[]` then). Legacy leaves the key out on some objects with no flair; tests treat absent and `[]` as equal |
 | `author_cakeday` | `authorInfo.isCakeDayNow` | Legacy sends it only when true; sending `false` is fine |
@@ -50,7 +51,7 @@ GraphQL node: a `SubredditPost` (also `ProfilePost` and `DeletedSubredditPost`, 
 | `can_mod_post` | `subreddit.modPermissions != null` (`profile.modPermissions` for a `ProfilePost`) | |
 | `link_flair_text` | `flair.text` | null without flair |
 | `link_flair_richtext` | `flair.richtext` (a JSON string of the flat list) | Parse it; `[]` without flair |
-| `link_flair_css_class` | default `null` | Apollo reads it, but GraphQL has no source; legacy sends `""` or an old-style CSS class. What Apollo does with it hasn't been checked |
+| `link_flair_css_class` | default `null` | Apollo reads it, but GraphQL has no source (no CSS-class field in any captured post node). Legacy sends `null` (574 of the 885 `expected/` posts), `""` (196) or an old-style class name (the rest). What Apollo does with it hasn't been checked. Tests skip it |
 | `thumbnail` | see "Thumbnail" | |
 | `post_hint` | see "Media" | |
 | `preview` | see "Media" | Apollo reads `preview.images` and `preview.reddit_video_preview` |
@@ -59,8 +60,9 @@ GraphQL node: a `SubredditPost` (also `ProfilePost` and `DeletedSubredditPost`, 
 | `crosspost_parent_list` | `[ <crosspostRoot.post as a t3 data object> ]` when `crosspostRoot.type == "POST"`, else absent | `edge-crosspost`. The parent needs the same fields, rendered with this table |
 | `poll_data` | see "Poll" | |
 | `all_awardings` | `[]` | Decision (see "Awards") |
-| `view_count`, `num_reports`, `approved_by`, `banned_by`, `banned_at_utc`, `mod_note`, `mod_reason_by`, `mod_reason_title` | default `null` | Moderators: `moderationInfo` (null for everyone else in the fixtures) is where they would come from; not captured as a moderator |
-| `approved`, `removed`, `spam`, `ignore_reports` | default `false` | Same |
+| `view_count`, `approved_by`, `banned_by`, `banned_at_utc`, `mod_note`, `mod_reason_by`, `mod_reason_title` | default `null` | Moderators: `moderationInfo` (null for everyone else in the fixtures) is where they would come from; not captured as a moderator of a subreddit |
+| `num_reports` | `null`; `0` when `can_mod_post` is true | Observed in every `expected/` post: `null` on all 883 the viewer can't moderate, `0` on the 2 it can (the viewer's own profile posts, `user-self/*`) |
+| `approved`, `removed`, `spam`, `ignore_reports` | **absent**; `false` when `can_mod_post` is true | Observed: legacy leaves all four out on the 883 posts the viewer can't moderate, and sends `false` on the 2 it can (`user-self/*`). Real values for a subreddit moderator would come from `moderationInfo`; not captured |
 | `user_reports`, `mod_reports` | default `[]` | Same |
 | `parent_whitelist_status` | default `null` | Ads only |
 | `rpan_video` | absent | RPAN is gone |
@@ -80,11 +82,11 @@ A null `content` means "deleted or removed" **only** for a `DeletedSubredditPost
 
 ### `ProfilePost`
 
-A post on a user's profile rather than in a subreddit (`user-self/replay-desktop-web/03-FeedPostDetailsByIds.response.json`, `postsInfoByIds[9]`, against `expected/user-houston_test_user-submitted.json`). Its `subreddit` is null; the profile is under `profile` (`id`, `name`, `modPermissions`, …).
+A post on a user's profile rather than in a subreddit (`user-self/replay-desktop-web/03-FeedPostDetailsByIds.response.json`, `postsInfoByIds[11]`, `t3_00000g`, against `expected/user-houston_test_user-submitted.json`). Its `subreddit` is null; the profile is under `profile` (`id`, `name`, `modPermissions`, …).
 
 | Legacy | Source |
 |---|---|
-| `subreddit` | `profile.name`, which already holds `u_<name>` (`user-self/replay-desktop-web/03-FeedPostDetailsByIds.response.json` `postsInfoByIds[9].profile.name`) |
+| `subreddit` | `profile.name`, which already holds `u_<name>` (`user-self/replay-desktop-web/03-FeedPostDetailsByIds.response.json` `postsInfoByIds[11].profile.name`) |
 | `subreddit_id` | `profile.id` |
 | `subreddit_type` | `"user"` |
 | `can_mod_post` | `profile.modPermissions != null` |
@@ -106,7 +108,7 @@ Carries only `id`, `title`, `permalink`, `url`, `createdAt`, `editedAt`, `commen
 | `removed_by_category`, `distinguished`, `link_flair_*`, `author_flair_*` | `null` (flair lists `[]`) |
 | `over_18`, `spoiler`, `locked`, `stickied`, `archived`, `saved`, `hidden` and every other flag | `false` |
 | `score` | `0`, `ups` `0` (legacy kept the real score and the viewer's vote, which GraphQL doesn't return) |
-| `likes` | `null` |
+| `likes` | `null`. Legacy kept the viewer's vote (`true` on the one deleted post, `api-info-deleted-removed-video/*` and `edge-android`), but a `DeletedSubredditPost` has no `voteState`, so there's no source; decision. Tests skip `likes` on deleted posts |
 | `upvote_ratio` | `1.0` |
 | `thumbnail` | `"default"` |
 | `num_comments`, `created_utc`, `edited`, `suggested_sort`, `title`, `is_self` | from the node as usual |
@@ -142,21 +144,21 @@ Open question: the account's NSFW preference may have changed between the captur
 | self post with a preview | `"self"` |
 | otherwise | absent |
 
-**Crossposts:** when a post's own `media` is empty and `crosspostRoot.post` is set, take `post_hint`, `preview` and `media` from the parent (`subreddit-feed-sorts/replay-desktop-web/06-FeedPostDetailsByIds.response.json` `postsInfoByIds[11]`: empty `media`, while legacy has `post_hint: "link"` and a `preview`, `expected/r-oddlysatisfying-hot.json` `children[17]`). Unverified beyond that one post.
+**Crossposts:** when a post's own `media` is empty and `crosspostRoot.post` is set, take `preview` from the parent's `media.still` (as below), send `post_hint: "link"` and `media: null`, whatever the parent is. Observed on one such post, a crosspost of a Reddit-hosted video (`api-info-batch-size/replay-desktop-web/02-FeedPostDetailsByIds.response.json`, `t3_000002w`, against `expected/r-oddlysatisfying-new.json`): legacy has the parent's still image as `preview` (same image, the parent itself has `post_hint: "hosted:video"`), `post_hint: "link"`, `media: null`, `secure_media: null` and `url` = the parent's `v.redd.it` URL. Decision: when the parent has no `media.still` either (a text post), leave `preview` and `post_hint` out; not captured against legacy (the two such crossposts in `following-feed/replay-desktop-web/04` aren't in its `expected/` files).
 
 `preview.images[0]` (one entry), from `media.still`:
 
 - `source` = `{url, width, height}` from `still.source` (`url` and `dimensions`);
-- `resolutions` = the other sizes present (`small`, `medium`, `large`, `xlarge`, `xxlarge`, `xxxlarge`; widths 108, 216, 320, 640, 960, 1080) in ascending width;
+- `resolutions` = the other sizes present (`small`, `medium`, `large`, `xlarge`, `xxlarge`, `xxxlarge`; widths 108, 216, 320, 640, 960, 1080) in ascending width, with GraphQL's `url`, `width` and `height` as they are. **Tall images differ:** legacy crops a rendition taller than 2 × its width to exactly 2 × width (its URL has `crop=smart`), while GraphQL keeps the image's ratio. Observed: of 973 renditions paired across the `replay-desktop-web` fixtures, 964 have the same height and 9 (on 2 tall posts: `api-info-batch-size` `t3_000002i`, 233 against legacy's 216 at width 108; `search` `t3_0000023`) are legacy's 2 × width. Decision: Houston doesn't crop (GraphQL's URLs aren't cropped either, so a cropped size would mismatch its image). Test rule: a rendition height above legacy's is accepted where legacy's is exactly 2 × width;
 - `variants.gif` / `variants.mp4` for an animated image, from `media.animated` (`mp4_source` and its sizes). Unverified: no pairing of a GIF post's `media.animated` with legacy `variants` has been checked; `variants.nsfw` / `variants.obfuscated` from `media.obfuscated` aren't read;
-- `id` = `media.previewMediaId`. `enabled` isn't read.
+- `id` = `media.previewMediaId`. `enabled` isn't read: decision, send `true` (legacy sends `false` on 413 of the 643 `expected/` posts with a preview and `true` on 230, with no pattern Houston can reproduce). With no animated or obfuscated media, `variants` is `{}` (legacy's on 638 of 643).
 
-`media.reddit_video` for a Reddit-hosted video (`media.typeHint == "VIDEO"`), from `media.streaming` (`edge-video`, `api-info-deleted-removed-video`):
+`media.reddit_video` for a Reddit-hosted video (`media.typeHint == "VIDEO"` with `media.streaming` present; decision: otherwise `media` is `null`, which includes embeds (`media.video`), whose legacy `oembed` form isn't specified), from `media.streaming` (`edge-video`, `api-info-deleted-removed-video`):
 
 | Legacy | Source |
 |---|---|
 | `hls_url` | Decision: the directory of `streaming.scrubberMediaUrl` + `/HLSPlaylist.m3u8` (`https://v.redd.it/<id>/HLSPlaylist.m3u8`). That's legacy's URL in all 43 paired videos, and it isn't signed. `streaming.hlsUrl` is a signed `cf.v.redd.it/…/HLSPlaylist.m3u8?f=…&a=<expiry>,<sig>` URL that expires; use it only when `scrubberMediaUrl` is missing |
-| `fallback_url` | `packagedMedia.muxedMp4s.recommended.url`, else the largest `playbackMp4s.permutations[].source.url`. Legacy's is a `v.redd.it/<id>/CMAF_<n>.mp4` (39 of 43 pairings) or `DASH_<n>.mp4` (4) URL, with `<n>` usually the smaller of width and height but not always (3 videos fit no rule), so it can't be built from the scrubber URL's base reliably; decision: keep the packaged-media URL. GraphQL's is a `packaged-media.redd.it` URL, and with the web token `muxedMp4s.recommended` can be null. Whether Apollo derives anything (an audio URL, say) from the `CMAF_<n>`/`DASH_<n>` form hasn't been checked ([`apollo-notes.md`](apollo-notes.md) "Not checked"); test video playback in the simulator |
+| `fallback_url` | `packagedMedia.muxedMp4s.recommended.url`, else the largest (by width × height) `playbackMp4s.permutations[].source.url`; else `null`. **Open question:** 5 videos in `api-info-batch-size/replay-desktop-web` have neither `muxedMp4s` nor `playbackMp4s`, so Houston sends `null` where legacy sends `v.redd.it/<id>/CMAF_<n>.mp4`. Not decided: whether to build a URL from the scrubber URL (which can't be done reliably, below), or fetch the media some other way, or accept `null`. Legacy's is a `v.redd.it/<id>/CMAF_<n>.mp4` (39 of 43 pairings) or `DASH_<n>.mp4` (4) URL, with `<n>` usually the smaller of width and height but not always (3 videos fit no rule), so it can't be built from the scrubber URL's base reliably; decision: keep the packaged-media URL. GraphQL's is a `packaged-media.redd.it` URL, and with the web token `muxedMp4s.recommended` can be null. Whether Apollo derives anything (an audio URL, say) from the `CMAF_<n>`/`DASH_<n>` form hasn't been checked ([`apollo-notes.md`](apollo-notes.md) "Not checked"); test video playback in the simulator |
 | `scrubber_media_url` | `streaming.scrubberMediaUrl` |
 | `width`, `height` | `streaming.dimensions` |
 | `duration` | `streaming.duration` |

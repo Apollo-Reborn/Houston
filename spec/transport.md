@@ -21,7 +21,7 @@ accept: application/json
 - **Hash:** each operation's hash is the one in its fixture request files. Until `catalog/operations.json` exists (it will hold name, hash and capture date per operation), take it from the newest fixture of that operation. The same operation has had the same hash in every capture so far.
 - **Variables:** each endpoint spec says which to set; the rest are copied from the fixture request it names.
 - **Host.** `gql-fed.reddit.com`, the host every replay used with the desktop-web token. `cf.gql-fed.reddit.com` (what the iOS app used) answered the same requests the same way and shares the same rate-limit counter (`api-notes.md` "Rate limits"), so it's a fallback host, not a second budget. Decision: Houston always emits `gql-fed.reddit.com`; switching hosts is the tweak's business.
-- **`accept`.** Send `application/json`, as every replay did; the replies were single JSON documents. The iOS app sends `multipart/mixed;deferSpec=20220824,application/json`, which allows `@defer` replies split into multipart chunks; Houston doesn't parse multipart. A reply whose `content-type` isn't JSON is a failure (table below).
+- **`accept`.** Send `application/json`, as every replay did; the replies were single JSON documents. The iOS app sends `multipart/mixed;deferSpec=20220824,application/json`, which allows `@defer` replies split into multipart chunks; Houston doesn't parse multipart. A reply whose `content-type` isn't JSON is a failure (table below). Decision: a reply with no `content-type` is accepted if its body parses as JSON.
 - **Other headers:** Houston emits only `content-type` and `accept`. The tweak adds the token and its own `user-agent` (the replays sent one; whether the server needs it hasn't been tested). Nothing else is needed: no cookies, device IDs or session headers (`api-notes.md` "Tokens and hosts").
 
 ## The token
@@ -41,7 +41,7 @@ The tweak passes every reply to Houston, status and headers included. Houston de
 | What comes back | Seen | Meaning | Houston does |
 |---|---|---|---|
 | HTTP 200, `data` with the root, no `errors` | Every fixture | Success | Continue |
-| HTTP 200, top-level `errors` with `PersistedQueryNotFound` (or a message saying the persisted query is unknown) | Not captured | The hash is stale: Reddit dropped this query | Decline, `code: "stale-hash"`, `reason` naming the operation |
+| HTTP 200, top-level `errors` with `PersistedQueryNotFound` or `PERSISTED_QUERY_NOT_FOUND` (as a message or an `extensions.code`), or a message containing "persisted query" together with "not found" or "unknown" (decision: the detection rule) | Not captured | The hash is stale: Reddit dropped this query | Decline, `code: "stale-hash"`, `reason` naming the operation |
 | HTTP 200, **any other** top-level `errors`, whatever `data` holds (a partial success included) | `FeedPostDetailsByIds` with an ad unit's ID in the batch (api-notes "Feeds"; no fixture) | The request was rejected, or only partly answered | Decline, `code: "failed"`. Decision: a partial `data` is never used |
 | HTTP 200, no `errors`, the root is `null` | `PostInfoById` for a gone post: not captured | The object doesn't exist | Per endpoint (`api-info` leaves the ID out; `comments` declines with `code: "not-found"`) |
 | HTTP 200, `data` missing, or a body that isn't JSON (including multipart) | Not captured | Unusable reply | Decline, `code: "failed"` |
@@ -60,3 +60,5 @@ Decision: a failed call declines the whole legacy request, rather than giving a 
 - `api-info.md`: an ID whose `PostInfoById` comes back with a null root (and no `errors`) is left out of the reply, as legacy leaves out IDs that don't resolve.
 
 Any other partial reply needs to be named in its endpoint spec.
+
+Decision: when several steps of one round fail in different ways, the decline's `code` is the first that applies in this order: `rate-limited`, `stale-hash`, `not-found`, `failed`. (`rate-limited` first, because the tweak must pause; `stale-hash` next, because it falls back for that operation at once.) Nodes in a batch reply for IDs the request didn't ask for are ignored.

@@ -62,13 +62,15 @@ Houston is a pure library: the tweak does all networking and calls Houston throu
 | Key | Foundation type | Value |
 |---|---|---|
 | `account` | `NSString` | An opaque string the tweak chooses per signed-in account (its `t2_` ID, say). Houston keys its store by it and never interprets it |
-| `username` | `NSString` | The signed-in account's username, without `u/`. Needed for the inbox's `dest` and to tell sent from received messages |
+| `username` | `NSString`, optional | The signed-in account's username, without `u/`. Needed for the inbox's `dest` and to tell sent from received messages; endpoints that don't use it work without it |
 | `method` | `NSString` | `GET` or `POST` |
 | `path` | `NSString` | The legacy path, e.g. `/r/pics/hot.json`, without host or query, **percent-decoded** by the tweak (Apollo sends `/user/%5Bdeleted%5D/about.json`, `edge-deleted/ios-2026.46.0-2026-11-24/meta.json`; Houston sees `/user/[deleted]/about.json`). Decision: the fixed segments (`r`, `user`, `comments`, `about.json`, …) match case-sensitively, as Apollo sends them; subreddit and user names match case-insensitively, as Reddit treats them |
 | `query`, `form` | `NSDictionary<NSString, NSString>` | The URL query parameters and, for `POST`, the form fields, decoded. `form` is absent for `GET` |
-| `now` | `NSNumber` (double) | The current time in epoch seconds, so store lifetimes are testable |
+| `now` | `NSNumber` (double), optional | The current time in epoch seconds, so store lifetimes are testable. Decision: absent → the device clock |
 | `state` | `NSData` | Absent on the first round. On later rounds, exactly the `state` Houston returned with the last `steps`, unchanged |
 | `responses` | `NSArray<NSDictionary>` | Absent on the first round. On later rounds, one entry per step of the last `steps` output: `id` (`NSString`), `status` (`NSNumber`, 0 when there was no HTTP reply), `headers` (`NSDictionary<NSString, NSString>`, **keys lowercased** by the tweak) and `body` (`NSData`, the raw reply body) |
+
+Decision: a missing `account`, `method` or `path`, or any input of the wrong Foundation type, declines with `code: "failed"` (it's a tweak bug, not a Reddit failure).
 
 **Output**, an `NSDictionary` with `kind` and exactly one of these shapes:
 
@@ -82,10 +84,10 @@ Houston is a pure library: the tweak does all networking and calls Houston throu
 
 **Steps.**
 - `id`s are unique within a request's rounds (decision: `"<round>-<n>"`, from 1). A step sent again after a 401 keeps its `id`.
-- `retry: "new-token"` is per step: Houston sets it on a step whose last reply was HTTP 401 and that hasn't been retried yet (`state` records which). The tweak mints a new token before sending such a step. A step that gets a second 401 → `decline` with `code: "failed"`. Exception: the inbox's `MarkNotificationAsRead` steps are never retried, and a 401 on one doesn't change the reply ([`message-inbox.md`](endpoints/message-inbox.md) "Marking read").
+- `retry: "new-token"` is per step: Houston sets it on a step whose last reply was HTTP 401 and that hasn't been retried yet (`state` records which). The tweak mints a new token before sending such a step. A step that gets a second 401 → `decline` with `code: "failed"`. Exception: the inbox's `MarkNotificationAsRead` steps are never retried, and a 401 on one doesn't change the reply ([`message-inbox.md`](endpoints/message-inbox.md) "Marking read"). Decision: when a step is retried after a 401, the other steps' replies from that round are kept in `state` and not sent again. A step with no entry in `responses` counts as failed (`code: "failed"`).
 - The tweak may change a step's `host` to `cf.gql-fed.reddit.com` ([`transport.md`](transport.md) "Host") and may add its token and `user-agent` headers. It changes nothing else.
 
-**Rounds.** A legacy request takes one or more rounds of `steps` before its `reply`; each endpoint spec's "Calls" section is that sequence. Decision: a request that would need more than 8 rounds is declined (the longest planned walks: a feed page of 4 feed calls + details is 5 rounds; a search page of 3 calls + details is 4; an `unread.json` page of 3 notification calls, then lookups and posts, then marks, is 5, or 7 when dropped lookups empty a page; a user overview page is 6; a 401 retry adds one).
+**Rounds.** A legacy request takes one or more rounds of `steps` before its `reply`; each endpoint spec's "Calls" section is that sequence. Decision: a request that would need more than 8 rounds is declined with `code: "failed"` (so a 9th round is never emitted) (the longest planned walks: a feed page of 4 feed calls + details is 5 rounds; a search page of 3 calls + details is 4; an `unread.json` page of 3 notification calls, then lookups and posts, then marks, is 5, or 7 when dropped lookups empty a page; a user overview page is 6; a 401 retry adds one).
 
 **Decline codes:**
 
@@ -129,7 +131,7 @@ Rules that follow from how Apollo reads them (sources in [`apollo-notes.md`](apo
 ## Conventions
 
 - **IDs.** GraphQL IDs are fullnames (`t3_…`, `t1_…`, `t5_…`, `t2_…`). Legacy `id` drops the prefix; `*_id` and `*_fullname` fields keep it.
-- **Timestamps.** GraphQL sends ISO 8601 (`2026-11-24T04:47:09.150000+0000`); legacy sends epoch seconds as a float. `created_utc = seconds(createdAt)`. `created` (local time) isn't read.
+- **Timestamps.** GraphQL sends ISO 8601 (`2026-11-24T04:47:09.150000+0000`); legacy sends epoch seconds as a float. `created_utc = seconds(createdAt)`, as whole seconds: decision, the fraction is dropped (every legacy `created_utc` in the fixtures is whole, e.g. `1792949631.0`). The same for `edited`. `created` (local time) isn't read.
 - **`edited`** is `false` when `editedAt` is null, else the epoch seconds of `editedAt`. Apollo turns any true-ish number into a date.
 - **Enums** become lowercase strings: `distinguishedAs: MODERATOR` → `distinguished: "moderator"`, `removedByCategory: MODERATOR` → `"moderator"`, `subreddit.type: PRIVATE` → `subreddit_type: "private"`, `suggestedCommentSort: NEW` → `suggested_sort: "new"`. `suggestedCommentSort: BLANK` → `null` (`edge-*` fixtures), and `null` stays `null`.
 - **Votes.** `voteState` `UP` → `likes: true`, `DOWN` → `false`, `NONE` → `null`.
@@ -173,7 +175,7 @@ Houston keeps GraphQL replies split into entities (posts, comments, subreddits, 
 
 - **Where:** in memory, inside Houston. Nothing is written to disk, so the store is empty after every app launch; the rules for missing stored tokens and stub keys assume exactly that.
 - **Per account:** every entry is keyed by the `account` string of the request that fetched it (see "Interface"). One account's data never answers another's request.
-- **Size:** capped (decision: about 2,000 posts and 5,000 comments in all), oldest-used entries dropped first. A 200-comment thread adds up quickly. Decision: stub keys, feed walks' returned-ID lists, and listing, search, overview and inbox tokens have their own cap, about 5,000 entries in all, also oldest-used first, so a big thread's comments never evict the token or key a user is about to send back.
+- **Size:** capped (decision: about 2,000 posts, 5,000 comments and 2,000 subreddits in all, counted across every account), oldest-used entries dropped first; going over a cap evicts down to 90% of it. Decision: reading an entry doesn't extend its lifetime (a post read at 25 s still expires at 30 s), except where a row says it does (stub keys). A 200-comment thread adds up quickly. Decision: stub keys, feed walks' returned-ID lists, and listing, search, overview and inbox tokens have their own cap, about 5,000 entries in all, also oldest-used first, so a big thread's comments never evict the token or key a user is about to send back.
 
 Decision: the lifetimes below are starting values, to be tuned once the endpoints run in the app. Which operation's data may answer which endpoint:
 
