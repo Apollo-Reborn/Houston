@@ -339,7 +339,7 @@ GraphQL node: `GetRedditorByNameApollo.redditorInfoByName`. Fixtures: `user/*`, 
 | `is_mod` | `moderatedSubreddits.edges` not empty | |
 | `is_friend` | default `false` | Friends no longer exist |
 | `subreddit.over_18` | `profileInfo.isNsfw` | The profile is NSFW; legacy nests it in `subreddit` (`user/replay-desktop-web/expected/user-user_1-about.json`) |
-| `over_18` | default absent | Legacy sends a top-level `over_18` only on the signed-in user's own profile (`user-self`: `true`, the account's NSFW preference, while `profileInfo.isNsfw` is `false`). No captured GraphQL field holds it; `GetAccount` may. Leave it out |
+| `over_18` | default absent | Legacy sends a top-level `over_18` only on the signed-in user's own profile (`user-self`: `true`, the account's NSFW preference, while `profileInfo.isNsfw` is `false`). No captured GraphQL field holds it, and Apollo never uses it ([`apollo-notes.md`](apollo-notes.md) "Key paths per model"). Leave it out |
 | `has_verified_email` | `isVerified` | |
 | `subreddit.user_is_subscriber` | `profileInfo.isSubscribed` | "Following"; legacy nests it in `subreddit` |
 | `has_mail`, `has_mod_mail`, `coins`, `gold_creddits`, `pref_no_profanity` | only on `/api/v1/me`; defaults `false`/`0` | |

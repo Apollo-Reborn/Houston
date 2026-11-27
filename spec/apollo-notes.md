@@ -47,6 +47,8 @@ Each model's own `+JSONKeyPathsByPropertyKey` dictionary, decoded from the binar
 
 `controversiality` on `RDKComment` has no `data.` prefix, so it never matches a legacy comment. `RDKMessage`'s `type` property is mapped from `data.author` (see "Inbox").
 
+Parsed but never used: `over_18` and `pref_no_profanity` on `RDKUser`/`RDKMe`. `over_18` fills the `over18` property, whose getter `isOver18` is called only by `-[RDKClient updateCurrentUserWithNewUser:]`. That method copies a freshly fetched user's karma, mail flags, gold, mod and `over18` onto `currentUser`, and nothing reads `currentUser`'s `over18` afterwards: the `isOver18` selector has no other call site in the app, for any class. `pref_no_profanity` fills `noProfanity`, whose getter is never called. Apollo's NSFW behaviour comes from its own settings. (Checked for direct calls only; a run-time key lookup wouldn't show, and the only references to the key names are the models' key-path tables.)
+
 `+[RDKObjectBuilder classForObjectKind:]` maps `t1`–`t6`, `LabeledMulti`, `LabeledMultiDescription`, `modaction` and `more` to classes; other kinds give nil and the object is dropped (`+[RDKObjectBuilder objectFromJSON:]`).
 
 ## Listings and paging
