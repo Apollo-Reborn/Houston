@@ -30,13 +30,13 @@ In build order: `/api/info.json` first (one call, a plain listing, and its legac
 | `/users/search.json` | [`users-search.md`](endpoints/users-search.md) | `SearchDynamic` |
 | `/message/messages.json`, `sent.json` | [`message-messages.md`](endpoints/message-messages.md) | none (chat is Matrix) |
 | `/message/inbox.json`, `unread.json` | [`message-inbox.md`](endpoints/message-inbox.md) | `GetInboxNotificationFeedV2`, a focused iOS `PostInfoByIdComments` lookup per item, `FeedPostDetailsByIds` for the posts, `MarkNotificationAsRead` for `mark=true` |
+| `/api/v1/me` | [`api-me.md`](endpoints/api-me.md) | `GetAccount` (`/api/me.json`, the tweak's session probe, isn't covered) |
 | `/api/vote` | [`vote.md`](endpoints/vote.md) | `UpdatePostVoteState` |
 | `/api/save`, `/api/unsave` | [`save.md`](endpoints/save.md) | `UpdatePostSaveState`, `UpdateCommentSaveState` |
 | `/api/comment` | [`comment.md`](endpoints/comment.md) | `CreateComment` |
 | `/api/editusertext` | [`editusertext.md`](endpoints/editusertext.md) | `UpdateComment` |
 | `/api/del` | [`del.md`](endpoints/del.md) | `DeleteComment`, `DeletePost` |
 | `/api/submit` | [`submit.md`](endpoints/submit.md) | `CreateSubredditPost` |
-| `/api/v1/me` (and `/api/me.json`) | [`api-me.md`](endpoints/api-me.md) | not translated yet (`GetAccount`) |
 
 ### Captured but not used
 
@@ -46,8 +46,7 @@ These operations are in the fixtures but back no legacy endpoint here:
 |---|---|
 | `PollVote` | Apollo has no legacy poll-vote route; Apollo-Reborn's poll voting is its own tweak feature, which may move to Houston later as a direct operation. Only the iOS capture shows a successful reply; the replay got "Can't vote twice on a poll" |
 | `GetCommunityHighlights` (`direct-highlights`, `subreddit-feed*`) | A direct feature (Community Highlights), not a legacy endpoint |
-| `BadgeCountsV2` (`launch`, `inbox`) | The app's unread badges; Apollo gets counts from `/api/v1/me` and the inbox |
-| `GetAccount` (`launch`) | Would back `/api/v1/me`; not specified yet ([`api-me.md`](endpoints/api-me.md)) |
+| `BadgeCountsV2` (`launch`, `inbox`) | The app's unread badges; Apollo's come from the inbox requests and `/api/v1/me`'s `has_mail` |
 | `FetchStructuredStyleAndWidgets`, `GetModerators`, `SubredditTaxonomyTopics` | Sidebar widgets, moderators and topics: other legacy endpoints (`/r/<sub>/about/moderators`, widgets) that aren't specified yet |
 | `UserPublicTrophies` | The newer achievements case; `/api/v1/user/<name>/trophies` uses `UserTrophies` |
 | `UpdateInboxActivitySeenStateV2` | The inbox's "seen" state (the badge); legacy has none |
@@ -187,6 +186,7 @@ Decision: the lifetimes below are starting values, to be tuned once the endpoint
 | `CommunityDrawerItemsV2` | `subreddits/mine/subscriber.json` and `moderator.json`, every page of one walk | 60 s | Apollo walks pages of 100 one after another and fires the walk for every account on a timer; one drawer call answers the whole walk |
 | `SubredditsForNames` | `subreddit-about`, subscription details | 10 min | Rarely changes |
 | `GetRedditorByNameApollo` | `user-about` | 2 min | |
+| `GetAccount` | `api-me` | Decision: 30 s; an `ok: true` `MarkNotificationAsRead` evicts it | Keeps `has_mail` close to the inbox |
 | `ProfileFeedSdui` + `UserComments` | `user-submitted`, `user-comments`, `user-overview` of the same user | 2 min | Overview is the merge of the other two |
 | Feed walks' returned post IDs ([`subreddit-listing.md`](endpoints/subreddit-listing.md) "The walk's returned IDs") | the duplicate check of later pages of the same walk only | Decision: 10 min from the last page; at most 1,000 IDs per walk, oldest dropped | A user scrolls a feed for minutes; a lost list only means a rare repeated post |
 | `SearchPosts` cursors (post search `after` tokens) | the next page of the same query, sort and `t` | 2 min | One call per page, so no leftovers; the token holds the cursor and guards the query |
