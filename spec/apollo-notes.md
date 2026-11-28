@@ -103,7 +103,7 @@ Parsed but never used: `over_18` and `pref_no_profanity` on `RDKUser`/`RDKMe`. `
 |---|---|
 | Apollo fetches subreddit icons by `t5_` fullname through `/api/info.json` | `PostsViewController` (feed pages, only when the defaults bool `ShowSubredditIconsForPosts` is on), `PostsSearchResultsViewController`, `SavedPostsCommentsViewController`, `ProfileViewController` and `RedditListViewController` (the subreddit list, in batches of 100, up to 5) all call `-[RDKClient thingsByFullNames:completion:]` with `t5_` IDs only, and run identical completions. RedditKit adds `raw_json=1` and `api_type=json` to every request |
 | From each `RDKSubreddit` they read only the name, icon and colour | `name` (`data.display_name`); `iconURL`, which is `communityIconURL` (`data.community_icon`) when non-empty, else `iconImageURL` (`data.icon_img`); `redesignColorHexcode` (`data.primary_color`; the getter strips `#`, and empty gives nil), else `oldSiteColorHexcode` (`data.key_color`). They're written into `SubredditIconTracker`, keyed by the lowercased name |
-| Results are matched by name only | Not by ID or position, so the reply's order and any extra entries don't matter |
+| Results are matched by name only | Not by ID or position, so the reply's order and any extra entries don't matter. An entry whose name is nil is skipped |
 | A missing subreddit, an empty icon or a failed request leaves the letter placeholder | An empty icon stores Apollo's "no icon" marker and drops the colour |
 | Apollo never sends `sr_name` | `subredditsByNames:` and `subredditsByFullNames:` have no callers. The `sr_name` lookups seen in the simulator come from the tweak's weekly icon refresh, which reads `community_icon` and `icon_img` |
 

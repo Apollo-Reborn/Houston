@@ -66,6 +66,10 @@ Not captured: an ID that doesn't exist, a banned or private subreddit. Decision:
 | `subscribers` | `subscribersCount`, as an integer | Equal (GraphQL sent a float for the busy one) |
 | `user_is_subscriber` | `isSubscribed` | Equal (all three `true`; `false` not seen) |
 
+Fields missing from a node (not observed: all three subreddits in `subreddit-lookup` had every source above; decisions):
+- **No `name`:** leave out `display_name`, `display_name_prefixed` and `url`, and render the rest of the object; don't decline. Apollo matches icon results by lowercased name and skips an entry without one ([`apollo-notes.md`](../apollo-notes.md) "Subreddit icons"), so the entry is ignored, whereas declining would send the whole batch to the `.json` fallback over one entry.
+- **`subscribersCount` or `isSubscribed` null or missing:** leave out `subscribers` or `user_is_subscriber`. Unlike the icon and colour fields, they have no `""` fallback: with no value there's no field, and Apollo's icon fetches read neither.
+
 Colour case: decision, lowercase to match legacy (as [`things.md`](../things.md) does). A hex colour's case carries no meaning, so this misrepresents nothing; Apollo strips the `#` and parses the hex either way.
 
 Left out though `SubredditsInfoByIds` has a source:
