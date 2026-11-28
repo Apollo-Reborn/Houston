@@ -10,6 +10,12 @@ Posts by fullname. The first endpoint to build: one GraphQL call, a plain listin
 
 Decisions for odd input: duplicate IDs are fetched once and rendered once, at their first position; an empty or missing `id` → reply with an empty listing, but only when the query holds nothing besides `id`, `raw_json` and `api_type` (any other parameter → decline `unsupported`, since it may be a lookup this spec doesn't cover); more than 100 IDs → decline (`unsupported`); an ID is plain only in lowercase base 36 (`t3_[0-9a-z]+`); an empty entry (`t3_a,,t3_b`, or a trailing comma) or any whitespace in `id` → decline (`unsupported`); the 100-ID limit counts IDs after duplicates are removed. The `ios-…` legacy replies in `api-info/` and `api-info-deleted-removed-video/` were fetched without `raw_json=1`, so their text is HTML-escaped (their `meta.json` marks this with `"raw_json": false`). Compare text fields against the `replay-desktop-web` replies. Every captured request asked for posts only. A request containing other kinds (`t1_`, `t5_`) isn't covered by this spec: Houston declines it and the tweak falls back to `.json`.
 
+**Comment IDs.** Decision: a request with any `t1_` ID declines (`unsupported`), mixed with `t3_` or not, until Houston has a rich-text → HTML renderer ("Not covered" below). The reason: Apollo's only `t1_` lookup is the Inbox's, for the parents of comment replies, and it reads just `name` and `body_html` ([`apollo-notes.md`](../apollo-notes.md) "Inbox"). No GraphQL operation found returns `body_html`: `TranslationsComments`' `content.html` was null for every comment, even with `includeCommentsHtmlField: true` (observed, `comment-lookup-android/replay-android-web`). The alternatives are rejected (decisions):
+- `body_html: null` would silently drop the quote Apollo shows in each reply's title.
+- HTML made from the plain text misrepresents Reddit's data to suit what Apollo reads. Houston doesn't do that; a faithful rendering of the formatting is acceptable even if not byte-identical to legacy's.
+
+Houston can't tell Apollo's Inbox lookup from other callers' (the tweak also sends `t1_` lookups that read more fields), which is a further reason not to answer with a partial comment.
+
 ## Calls
 
 1. Drop IDs already in the store (fresh for 30 s, see README "Store and cache").
@@ -35,6 +41,14 @@ Request variables: copy the captured request (`api-info/ios-2026.46.0-2026-11-24
 - Each child is a post rendered per [`things.md`](../things.md) "Post" (`SubredditPost`, `ProfilePost`, `DeletedSubredditPost`). A node of any other `__typename`: decline the whole request (decision: an unknown type means the API changed). Deleted and removed posts render per README "Deleted and removed content".
 - `after` and `before` are always `null`.
 
+## Not covered
+
+**Comment (`t1_`) lookups, once a rich-text → HTML renderer exists.** The renderer would turn `content.richtext` (or `markdown`) into HTML faithful to the formatting. It shares the document model and the open questions in [`richtext.md`](../richtext.md) "Phase-3 prerequisites for the converter", and can be tested against the fixtures' legacy `body_html` and `selftext_html` values (about 2,300).
+
+Observed, not decided: `TranslationsComments` (template `catalog/android-2026.46.0/TranslationsComments.request.json`) is a batch lookup under `commentsByIds`, one entry per ID in the order sent, giving `id` (→ `name`) and `content.markdown`/`content.richtext` (→ `body`, and `body_html` through the renderer): everything the Inbox reads. A deleted comment comes back as `DeletedComment` without an `id`. None of the four comment operations captured returns a whole legacy comment (no comment `createdAt`, `parentId`, edit state or flair; no `score` from the batch ones). Details in `fixtures/SCENARIOS.md` "comment-lookup-android".
+
+Open question, not a decision: with a faithful renderer, README "HTML fields are left out" could be revisited for every endpoint, since faithful HTML also serves as Apollo's hint to skip its markdown parser ([`apollo-notes.md`](../apollo-notes.md) "Bodies and HTML").
+
 ## Fixtures
 
 | Fixture | What it covers |
@@ -43,6 +57,7 @@ Request variables: copy the captured request (`api-info/ios-2026.46.0-2026-11-24
 | `api-info/replay-desktop-web` | The same with the desktop-web token: one batch of 10 plus `PostInfoById` for each; `expected/api-info.json` for all 10 |
 | `api-info-deleted-removed-video/*` | A deleted post (`DeletedSubredditPost`), a removed post and a video post, one `PostInfoById` each, with `expected/api-info.json` |
 | `api-info-batch-size/replay-desktop-web` | Batches of 25 and 100 public posts (IDs from legacy `/r/<sub>/new.json?limit=100`, `expected/r-oddlysatisfying-new.json`): both succeed, in request order |
+| `comment-lookup-android/replay-android-web` | `t1_` lookups (declined): `CommentMediaDetails`, `TranslationsComments` (twice, the second with `includeCommentsHtmlField: true`), `LinkedCommentInfoById`, `GetModActionComment`, with legacy `/api/info.json` for the same four comments in `expected/api-info.json` |
 
 The 10 posts in `api-info` cover self, image, link, gallery, NSFW and flaired posts from the test subreddit; the `edge-*` scenarios add the rest of the post kinds (their post is the first listing of `expected/comments-*.json`).
 
