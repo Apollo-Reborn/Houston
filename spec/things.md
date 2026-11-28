@@ -323,6 +323,8 @@ GraphQL node: `SubredditsForNames.subredditsInfoByNames[]`, or a post's `subredd
 | `is_enrolled_in_new_modmail` | default `null` | As legacy in all three |
 | `whitelist_status`, `community_rules`, `spam_comments`, `spam_links`, `spam_selfposts` | absent | Legacy leaves them out in all three; rules come from `/r/<sub>/about/rules`, which Apollo calls separately |
 
+**`/api/info.json` by `t5_` ID** renders a partial subreddit from `SubredditsInfoByIds` instead, with the fields its node carries and no defaults ([`api-info.md`](endpoints/api-info.md) "Subreddit IDs").
+
 **Defaults when the node is partial.** Decision: the drawer (`subreddits-mine`) and search (`subreddits-search`) nodes carry only some of these sources. Every field the table maps from a source the node lacks takes: `""` for `title`, `public_description`, `description`, `submit_text`, `icon_img`, `community_icon`, `header_img`, `key_color` and `primary_color`, `0` for `subscribers` and `created_utc`, `"public"` for `subreddit_type`, `"any"` for `submission_type`, `true` for `allow_images`, `allow_videos` and `allow_videogifs`, `false` for every `user_is_*`, `user_sr_flair_enabled`, `can_assign_user_flair` and `over18`, and `null` for `user_flair_template_id`, `accounts_active` and `is_crosspostable_subreddit`. The rows above whose source is a default apply as written. These are placeholders, not legacy's values for a given subreddit; whether Apollo shows any of them on those screens is to check in the simulator ([`subreddits-mine.md`](endpoints/subreddits-mine.md)).
 
 ## User (`t2`)

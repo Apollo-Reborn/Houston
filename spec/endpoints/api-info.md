@@ -6,9 +6,9 @@ Posts by fullname. The first endpoint to build: one GraphQL call, a plain listin
 
 `GET /api/info.json?id=t3_a,t3_b,…`. Apollo also sends `raw_json=1`, and `api_type=json` with its ID lookups (seen running Houston in the simulator; the fixtures' legacy requests come from the replay tool and don't carry `api_type`).
 
-**Other lookups.** Apollo also sends `GET /api/info.json?sr_name=<subreddit>&raw_json=1`, with no `id`, to look up a subreddit (seen in the simulator, on the www host; not in a fixture). Legacy's endpoint also takes `url=` (posts linking a URL). Neither is covered by this spec. Decision: a request with `sr_name` or `url`, with or without `id`, declines (`unsupported`), so the tweak falls back to `.json`.
+**Other lookups.** `GET /api/info.json?sr_name=<subreddit>&raw_json=1`, with no `id`, looks up subreddits by name (seen in the simulator, on the www host; replayed in `subreddit-lookup/replay-android-web`, `expected/api-info.json`). It comes from the tweak's icon refresh, not Apollo ([`apollo-notes.md`](../apollo-notes.md) "Subreddit icons"). Legacy's endpoint also takes `url=` (posts linking a URL). Neither is covered by this spec. Decision: a request with `sr_name` or `url`, with or without `id`, declines (`unsupported`), so the tweak falls back to `.json`.
 
-Decisions for odd input: duplicate IDs are fetched once and rendered once, at their first position; an empty or missing `id` → reply with an empty listing, but only when the query holds nothing besides `id`, `raw_json` and `api_type` (any other parameter → decline `unsupported`, since it may be a lookup this spec doesn't cover); more than 100 IDs → decline (`unsupported`); an ID is plain only in lowercase base 36 (`t3_[0-9a-z]+`); an empty entry (`t3_a,,t3_b`, or a trailing comma) or any whitespace in `id` → decline (`unsupported`); the 100-ID limit counts IDs after duplicates are removed. The `ios-…` legacy replies in `api-info/` and `api-info-deleted-removed-video/` were fetched without `raw_json=1`, so their text is HTML-escaped (their `meta.json` marks this with `"raw_json": false`). Compare text fields against the `replay-desktop-web` replies. Every captured request asked for posts only. A request containing other kinds (`t1_`, `t5_`) isn't covered by this spec: Houston declines it and the tweak falls back to `.json`.
+Decisions for odd input: duplicate IDs are fetched once and rendered once, at their first position; an empty or missing `id` → reply with an empty listing, but only when the query holds nothing besides `id`, `raw_json` and `api_type` (any other parameter → decline `unsupported`, since it may be a lookup this spec doesn't cover); more than 100 IDs → decline (`unsupported`); an ID is plain only in lowercase base 36 (`t3_[0-9a-z]+`, `t5_[0-9a-z]+`); an empty entry (`t3_a,,t3_b`, or a trailing comma) or any whitespace in `id` → decline (`unsupported`); the 100-ID limit counts IDs after duplicates are removed. The `ios-…` legacy replies in `api-info/` and `api-info-deleted-removed-video/` were fetched without `raw_json=1`, so their text is HTML-escaped (their `meta.json` marks this with `"raw_json": false`). Compare text fields against the `replay-desktop-web` replies. Every hand-captured request asked for posts only. `t5_` (subreddit) IDs are answered as their own case ("Subreddit IDs" below); `t1_` IDs decline ("Comment IDs"); any other kind declines. Decision: a request that mixes kinds (`t5_` with `t3_` or `t1_`) declines (`unsupported`). Apollo never mixes them: its subreddit lookups and its Inbox lookup are separate callers ([`apollo-notes.md`](../apollo-notes.md) "Subreddit icons", "Inbox").
 
 **Comment IDs.** Decision: a request with any `t1_` ID declines (`unsupported`), mixed with `t3_` or not, until Houston has a rich-text → HTML renderer ("Not covered" below). The reason: Apollo's only `t1_` lookup is the Inbox's, for the parents of comment replies, and it reads just `name` and `body_html` ([`apollo-notes.md`](../apollo-notes.md) "Inbox"). No GraphQL operation found returns `body_html`: `TranslationsComments`' `content.html` was null for every comment, even with `includeCommentsHtmlField: true` (observed, `comment-lookup-android/replay-android-web`). The alternatives are rejected (decisions):
 - `body_html: null` would silently drop the quote Apollo shows in each reply's title.
@@ -41,6 +41,40 @@ Request variables: copy the captured request (`api-info/ios-2026.46.0-2026-11-24
 - Each child is a post rendered per [`things.md`](../things.md) "Post" (`SubredditPost`, `ProfilePost`, `DeletedSubredditPost`). A node of any other `__typename`: decline the whole request (decision: an unknown type means the API changed). Deleted and removed posts render per README "Deleted and removed content".
 - `after` and `before` are always `null`.
 
+## Subreddit IDs
+
+`GET /api/info.json?id=t5_a,t5_b,…&api_type=json&raw_json=1`: Apollo's subreddit-icon fetches, in batches of up to 100 ([`apollo-notes.md`](../apollo-notes.md) "Subreddit icons"). The input rules in "Request" apply unchanged (duplicates fetched once and rendered at their first position, the 100-ID limit after dedupe, lowercase base 36, empty entries and whitespace decline).
+
+**Call.** One `SubredditsInfoByIds` (template `catalog/android-2026.46.0/SubredditsInfoByIds.request.json`) with `ids` = the fullnames, in request order. Observed (`subreddit-lookup/replay-android-web`, call 01): 3 of 3 answered under `subredditsInfoByIds`, one `Subreddit` per ID in the order sent, the same order as legacy's. Decision: no store lookup; every request makes the call (the store holds posts and comments). `GetSubredditListByIds` answers the same way (call 02) but has no `legacyPrimaryColor`, so it isn't used (decision).
+
+Not captured: an ID that doesn't exist, a banned or private subreddit. Decision: a `null` element, or an entry missing from the reply, is left out; a node whose `__typename` isn't `Subreddit` declines the whole request, as for posts. Apollo matches results by name, so a missing subreddit only leaves its placeholder icon.
+
+**Reply.** A `Listing` as in "Reply", with one `t5` child per subreddit found. Each child is partial (decision): only the fields below, which `SubredditsInfoByIds` carries with Reddit's real values; every other legacy key (legacy has 98) is left out, not defaulted, since Houston has no value for it. This is unlike the [`things.md`](../things.md) "Subreddit" defaults for partial nodes, which exist for screens that read the whole object; Apollo's icon fetches read only `display_name`, `community_icon`, `icon_img`, `primary_color` and `key_color`.
+
+| Legacy | Source | Observed against legacy `?id=t5_…` (`expected/api-info-2.json`) |
+|---|---|---|
+| `kind` | `"t5"` | |
+| `name` | `id` (the fullname) | Equal, 3 of 3 |
+| `id` | `id` without `t5_` | Equal |
+| `display_name` | `name` | Equal |
+| `display_name_prefixed` | `"r/"` + `name` | Equal (decision: derived) |
+| `url` | `"/r/"` + `name` + `"/"` | Equal (decision: derived) |
+| `icon_img` | `styles.legacyIcon.url`; `""` when null | Equal, including `""` for the two without one |
+| `community_icon` | `styles.icon`, its query replaced with `?width=256`, as in [`things.md`](../things.md) "Subreddit"; `""` when null | The same image (host and path equal); GraphQL's query is `?width=64&frame=1&auto=webp`, legacy's `?width=256`. Decision: this counts as a faithful value, the same image Reddit serves at the size legacy asks for |
+| `primary_color` | `styles.primaryColor`, lowercased; `""` when null | Equal apart from letter case (GraphQL `#00A6A5`, legacy `#00a6a5`) |
+| `key_color` | `styles.legacyPrimaryColor`, lowercased; `""` when null | The same |
+| `subscribers` | `subscribersCount`, as an integer | Equal (GraphQL sent a float for the busy one) |
+| `user_is_subscriber` | `isSubscribed` | Equal (all three `true`; `false` not seen) |
+
+Colour case: decision, lowercase to match legacy (as [`things.md`](../things.md) does). A hex colour's case carries no meaning, so this misrepresents nothing; Apollo strips the `#` and parses the hex either way.
+
+Left out though `SubredditsInfoByIds` has a source:
+- `title`: the fixture's values are scrubbed placeholders, so it wasn't compared. Add it once a replay compares it.
+- `public_description`: `description.preview` isn't it. It matched for one subreddit, but for another legacy's was `""` where `preview` had text.
+- `communityStats.weeklyActiveUsersCount` has no legacy counterpart (legacy's `active_user_count` and `accounts_active` were `null`).
+
+Considered: `SubredditsForNames` fills far more of the 98 keys (it's the [`things.md`](../things.md) "Subreddit" node), but it takes names, and a `t5_` request carries only IDs; getting names first would mean two calls in two rounds to fill fields no caller reads. Decision: not used here.
+
 ## Not covered
 
 **Comment (`t1_`) lookups, once a rich-text → HTML renderer exists.** The renderer would turn `content.richtext` (or `markdown`) into HTML faithful to the formatting. It shares the document model and the open questions in [`richtext.md`](../richtext.md) "Phase-3 prerequisites for the converter", and can be tested against the fixtures' legacy `body_html` and `selftext_html` values (about 2,300).
@@ -57,6 +91,7 @@ Open question, not a decision: with a faithful renderer, README "HTML fields are
 | `api-info/replay-desktop-web` | The same with the desktop-web token: one batch of 10 plus `PostInfoById` for each; `expected/api-info.json` for all 10 |
 | `api-info-deleted-removed-video/*` | A deleted post (`DeletedSubredditPost`), a removed post and a video post, one `PostInfoById` each, with `expected/api-info.json` |
 | `api-info-batch-size/replay-desktop-web` | Batches of 25 and 100 public posts (IDs from legacy `/r/<sub>/new.json?limit=100`, `expected/r-oddlysatisfying-new.json`): both succeed, in request order |
+| `subreddit-lookup/replay-android-web` | `t5_` lookups: `SubredditsInfoByIds`, `GetSubredditListByIds` and `SubredditsForNames` for the busy, small and highlights subreddits; legacy `?id=t5_…` (`expected/api-info-2.json`) and `?sr_name=…` (`expected/api-info.json`, declined) |
 | `comment-lookup-android/replay-android-web` | `t1_` lookups (declined): `CommentMediaDetails`, `TranslationsComments` (twice, the second with `includeCommentsHtmlField: true`), `LinkedCommentInfoById`, `GetModActionComment`, with legacy `/api/info.json` for the same four comments in `expected/api-info.json` |
 
 The 10 posts in `api-info` cover self, image, link, gallery, NSFW and flaired posts from the test subreddit; the `edge-*` scenarios add the rest of the post kinds (their post is the first listing of `expected/comments-*.json`).
