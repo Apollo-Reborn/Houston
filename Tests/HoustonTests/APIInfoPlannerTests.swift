@@ -85,8 +85,136 @@ final class APIInfoPlannerTests: XCTestCase {
         XCTAssertEqual(childIDs(output), [ids[0]])
     }
 
+    // MARK: - Subreddit IDs
+
+    private func subredditNode(_ id: String, name: String? = nil) -> [String: Any] {
+        ["__typename": "Subreddit", "id": id, "name": name ?? "sub_" + id.dropFirst(3), "isSubscribed": false,
+         "subscribersCount": 5, "styles": NSNull()]
+    }
+
+    private func subredditReply(_ step: EmittedStep) -> StepReply {
+        let ids = step.variables["ids"] as! [String]
+        return .json(["data": ["subredditsInfoByIds": ids.map { subredditNode($0) }]])
+    }
+
+    func testMixedKindsDecline() {
+        for query in ["t3_abc,t5_abc", "t5_abc,t3_abc", "t5_abc,t1_abc"] {
+            var driver = Driver()
+            let output = driver.run(query: ["id": query]) { _ in XCTFail("no call expected"); return .json([:]) }
+            XCTAssertEqual(output.code, "unsupported", query)
+        }
+    }
+
+    /// Comment IDs decline, alone or with posts, until there's an HTML renderer.
+    func testCommentIDsDecline() {
+        for query in ["t1_abc", "t1_abc,t1_def", "t3_abc,t1_abc"] {
+            var driver = Driver()
+            let output = driver.run(query: ["id": query, "raw_json": "1", "api_type": "json"]) { _ in
+                XCTFail("no call expected"); return .json([:])
+            }
+            XCTAssertEqual(output.code, "unsupported", query)
+        }
+    }
+
+    func testSubredditIDsMustBePlain() {
+        for bad in ["t5_ABC", "t5_", "t5_a,,t5_b", "t5_a,", " t5_a"] {
+            var driver = Driver()
+            let output = driver.run(query: ["id": bad]) { _ in XCTFail("no call expected"); return .json([:]) }
+            XCTAssertEqual(output.code, "unsupported", bad)
+        }
+    }
+
+    /// One `SubredditsInfoByIds` with the IDs once each, in request order; the
+    /// reply follows the request, with duplicates at their first position.
+    func testSubredditDuplicatesFetchedOnce() throws {
+        var driver = Driver()
+        let output = driver.run(query: ["id": "t5_b,t5_a,t5_b,t5_c,t5_a", "api_type": "json", "raw_json": "1"]) {
+            self.subredditReply($0)
+        }
+        XCTAssertEqual(driver.rounds.map { $0.map(\.operation) }, [["SubredditsInfoByIds"]])
+        XCTAssertEqual(driver.rounds[0].first?.variables["ids"] as? [String], ["t5_b", "t5_a", "t5_c"])
+        let children = try XCTUnwrap((output.replyBody as? [String: Any]).flatMap { ($0["data"] as? [String: Any])?["children"] }
+            as? [[String: Any]])
+        XCTAssertEqual(children.map { $0["kind"] as? String }, ["t5", "t5", "t5"])
+        XCTAssertEqual(children.map { ($0["data"] as? [String: Any])?["name"] as? String }, ["t5_b", "t5_a", "t5_c"])
+    }
+
+    func testOver100SubredditIDsDecline() {
+        let many = (0..<101).map { "t5_s\($0)" }
+        var driver = Driver()
+        var output = driver.run(query: ["id": many.joined(separator: ",")]) { _ in XCTFail("no call expected"); return .json([:]) }
+        XCTAssertEqual(output.code, "unsupported")
+
+        // 100 after duplicates are removed is fine.
+        let hundred = Array(many.prefix(100))
+        output = driver.run(query: ["id": (hundred + hundred.prefix(5)).joined(separator: ",")]) { self.subredditReply($0) }
+        XCTAssertEqual(output.kind, "reply")
+        XCTAssertEqual((driver.rounds[0].first?.variables["ids"] as? [String])?.count, 100)
+    }
+
+    /// Null elements and subreddits missing from the reply are left out;
+    /// nodes nobody asked for are ignored.
+    func testSubredditsNotFoundAreLeftOut() throws {
+        var driver = Driver()
+        let output = driver.run(query: ["id": "t5_a,t5_b,t5_c"]) { _ in
+            .json(["data": ["subredditsInfoByIds": [NSNull(), self.subredditNode("t5_c"), self.subredditNode("t5_z")]]])
+        }
+        let children = try XCTUnwrap((output.replyBody as? [String: Any]).flatMap { ($0["data"] as? [String: Any])?["children"] }
+            as? [[String: Any]])
+        XCTAssertEqual(children.map { ($0["data"] as? [String: Any])?["name"] as? String }, ["t5_c"])
+    }
+
+    func testUnknownSubredditTypeDeclines() {
+        var driver = Driver()
+        let output = driver.run(query: ["id": "t5_a"]) { _ in
+            .json(["data": ["subredditsInfoByIds": [["__typename": "Redditor", "id": "t5_a"]]]])
+        }
+        XCTAssertEqual(output.code, "failed")
+    }
+
+    /// Subreddits aren't stored: every request makes the call.
+    func testSubredditLookupsAlwaysCall() {
+        var driver = Driver()
+        for _ in 0..<2 {
+            let output = driver.run(query: ["id": "t5_a"]) { self.subredditReply($0) }
+            XCTAssertEqual(output.kind, "reply")
+            XCTAssertEqual(driver.rounds.count, 1)
+        }
+    }
+
+    /// The partial `t5`: GraphQL's values only, `""` for missing icons and
+    /// colours, colours lowercased, the icon at legacy's size, and no
+    /// `subscribers` or `user_is_subscriber` without a source.
+    func testSubredditRendering() throws {
+        let full = try SubredditInfoRenderer.thing([
+            "__typename": "Subreddit", "id": "t5_abc", "name": "Pics", "isSubscribed": true, "subscribersCount": 12.0,
+            "styles": ["icon": "https://styles.redditmedia.com/i.png?width=64&frame=1&auto=webp",
+                       "legacyIcon": ["url": "https://b.thumbs.redditmedia.com/l.png"],
+                       "primaryColor": "#00A6A5", "legacyPrimaryColor": "#FF66AC"],
+        ])
+        let data = try XCTUnwrap(full["data"] as? [String: Any])
+        XCTAssertEqual(full["kind"] as? String, "t5")
+        XCTAssertEqual(data["name"] as? String, "t5_abc")
+        XCTAssertEqual(data["id"] as? String, "abc")
+        XCTAssertEqual(data["display_name"] as? String, "Pics")
+        XCTAssertEqual(data["display_name_prefixed"] as? String, "r/Pics")
+        XCTAssertEqual(data["url"] as? String, "/r/Pics/")
+        XCTAssertEqual(data["community_icon"] as? String, "https://styles.redditmedia.com/i.png?width=256")
+        XCTAssertEqual(data["icon_img"] as? String, "https://b.thumbs.redditmedia.com/l.png")
+        XCTAssertEqual(data["primary_color"] as? String, "#00a6a5")
+        XCTAssertEqual(data["key_color"] as? String, "#ff66ac")
+        XCTAssertEqual(data["subscribers"] as? Int, 12)
+        XCTAssertEqual(data["user_is_subscriber"] as? Bool, true)
+
+        let bare = try XCTUnwrap(try SubredditInfoRenderer.thing(["__typename": "Subreddit", "id": "t5_abc", "name": "x",
+                                                                  "styles": NSNull()])["data"] as? [String: Any])
+        for key in ["community_icon", "icon_img", "primary_color", "key_color"] { XCTAssertEqual(bare[key] as? String, "", key) }
+        XCTAssertNil(bare["subscribers"])
+        XCTAssertNil(bare["user_is_subscriber"])
+    }
+
     func testRejectsIDsThatArentPlainPosts() {
-        for bad in ["t1_abc", "t5_abc", "t3_ABC", "t3_", "abc", "t3_abc-0f1e", "t3_a,,t3_b", "t3_a,", " t3_a"] {
+        for bad in ["t1_abc", "t2_abc", "t3_ABC", "t3_", "abc", "t3_abc-0f1e", "t3_a,,t3_b", "t3_a,", " t3_a"] {
             var driver = Driver()
             let output = driver.run(query: ["id": bad]) { _ in XCTFail("no call expected"); return .json([:]) }
             XCTAssertEqual(output.kind, "decline", bad)

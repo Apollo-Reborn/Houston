@@ -25,7 +25,7 @@ struct Engine {
     static let endpoints: [Endpoint.Type] = [APIInfo.self]
 
     static let operations: [String: GraphQLOperation] = Dictionary(
-        uniqueKeysWithValues: [Operations.feedPostDetailsByIds, Operations.postInfoById].map { ($0.name, $0) })
+        uniqueKeysWithValues: [Operations.feedPostDetailsByIds, Operations.postInfoById, Operations.subredditsInfoByIds].map { ($0.name, $0) })
 
     let store: Store
 

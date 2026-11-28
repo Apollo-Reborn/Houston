@@ -13,7 +13,8 @@ Houston answers Apollo's legacy Reddit requests from Reddit's GraphQL API withou
 | `Core/Operations.swift` | Each GraphQL operation's name, hash and base variables, copied from the fixture request the endpoint spec names |
 | `Core/Store.swift` | The in-memory, per-account store, with a lifetime per table and size caps shared by table group |
 | `Core/JSON.swift`, `Core/Time.swift` | Typed reads of `JSONSerialization` output, and GraphQL's ISO 8601 timestamps |
-| `Endpoints/APIInfo.swift` | `/api/info.json`: request validation, store lookup, one `FeedPostDetailsByIds` batch, `PostInfoById` for what the batch leaves out, and the reply in request order |
+| `Endpoints/APIInfo.swift` | `/api/info.json`: request validation; for posts, store lookup, one `FeedPostDetailsByIds` batch and `PostInfoById` for what the batch leaves out; for subreddits, one `SubredditsInfoByIds` call; the reply in request order |
+| `Render/SubredditInfoRenderer.swift` | A `SubredditsInfoByIds` node as a partial legacy `t5`, only the fields it has values for (`spec/endpoints/api-info.md` "Subreddit IDs") |
 | `Render/PostRenderer.swift` | A post node (`SubredditPost`, `ProfilePost`, `DeletedSubredditPost`) as a legacy `t3` (`spec/things.md` "Post") |
 
 ## How a request runs

@@ -102,6 +102,66 @@ final class APIInfoFixtureTests: XCTestCase {
         _ = try check("api-info-deleted-removed-video/ios-2026.46.0-2026-11-24")
     }
 
+    /// `subreddit-lookup/replay-android-web`: legacy `?id=t5_…`
+    /// (`expected/api-info-2.json`) from `SubredditsInfoByIds` (call 01),
+    /// field by field as `spec/endpoints/api-info.md` "Subreddit IDs" lists.
+    func testSubredditLookup() throws {
+        let fixture = try Fixture("subreddit-lookup/replay-android-web")
+        let legacy = try XCTUnwrap(fixture.legacy.first { $0.expectedFile == "expected/api-info-2.json" })
+        let call = try XCTUnwrap(fixture.calls.first { $0.operation == "SubredditsInfoByIds" })
+        var driver = Driver()
+        let output = driver.run(query: legacy.query) { step in
+            XCTAssertEqual(step.operation, "SubredditsInfoByIds")
+            XCTAssertTrue(PostComparison.same(step.variables, call.variables), "\(step.variables)")
+            return StepReply(status: call.status, headers: call.headers, body: call.bodyData)
+        }
+        XCTAssertEqual(output.kind, "reply", "\(output)")
+        XCTAssertEqual(driver.rounds.count, 1)
+
+        let actualData = try XCTUnwrap((output.replyBody as? [String: Any])?["data"] as? [String: Any])
+        XCTAssertTrue(actualData["after"] is NSNull)
+        let actual = try XCTUnwrap(actualData["children"] as? [[String: Any]])
+        let expected = try XCTUnwrap(((legacy.expected as? [String: Any])?["data"] as? [String: Any])?["children"]
+            as? [[String: Any]])
+        XCTAssertEqual(actualData["dist"] as? Int, actual.count)
+        XCTAssertEqual(actual.count, expected.count)
+
+        // Equal to legacy's, colours included once legacy's lowercase is matched.
+        let equalFields = ["name", "id", "display_name", "display_name_prefixed", "url", "icon_img",
+                           "primary_color", "key_color", "subscribers", "user_is_subscriber"]
+        for (actualChild, expectedChild) in zip(actual, expected) {
+            XCTAssertEqual(actualChild["kind"] as? String, "t5")
+            let a = try XCTUnwrap(actualChild["data"] as? [String: Any])
+            let e = try XCTUnwrap(expectedChild["data"] as? [String: Any])
+            let at = "\(fixture.name) \(e["name"] ?? "?")"
+            // Partial: only the table's fields, nothing defaulted.
+            XCTAssertEqual(Set(a.keys), Set(equalFields + ["community_icon"]), at)
+            for field in equalFields {
+                XCTAssertTrue(PostComparison.same(a[field], e[field]), "\(at) \(field): \(a[field] ?? "nil") vs \(e[field] ?? "nil")")
+            }
+            // The same image at legacy's size: host and path equal, query `width=256`.
+            let ai = try XCTUnwrap(a["community_icon"] as? String), ei = try XCTUnwrap(e["community_icon"] as? String)
+            if ei.isEmpty {
+                XCTAssertEqual(ai, "", at)
+            } else {
+                let au = try XCTUnwrap(URLComponents(string: ai)), eu = try XCTUnwrap(URLComponents(string: ei))
+                XCTAssertEqual(au.host, eu.host, at)
+                XCTAssertEqual(au.path, eu.path, at)
+                XCTAssertEqual(au.query, "width=256", at)
+            }
+        }
+    }
+
+    /// The `sr_name` form in the same fixture (`expected/api-info.json`) declines.
+    func testSubredditLookupByNameDeclines() throws {
+        let fixture = try Fixture("subreddit-lookup/replay-android-web")
+        let legacy = try XCTUnwrap(fixture.legacy.first { $0.expectedFile == "expected/api-info.json" })
+        XCTAssertNotNil(legacy.query["sr_name"])
+        var driver = Driver()
+        let output = driver.run(query: legacy.query) { _ in XCTFail("no call expected"); return .json([:]) }
+        XCTAssertEqual(output.code, "unsupported")
+    }
+
     func testBatchOf100() throws {
         let fixture = try Fixture("api-info-batch-size/replay-desktop-web")
         let batch = try XCTUnwrap(fixture.calls.first { ($0.variables["ids"] as? [String])?.count == 100 })

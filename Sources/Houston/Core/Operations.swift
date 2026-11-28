@@ -74,4 +74,15 @@ enum Operations {
         ],
         root: "postInfoById"
     )
+
+    /// `SubredditsInfoByIds`. From the request template
+    /// `catalog/android-2026.46.0/SubredditsInfoByIds.request.json`, replayed
+    /// in `fixtures/subreddit-lookup/replay-android-web/01-SubredditsInfoByIds.request.json`;
+    /// it has no variables besides `ids`, which Houston sets.
+    static let subredditsInfoByIds = GraphQLOperation(
+        name: "SubredditsInfoByIds",
+        hash: "e81f4c05ea12d31089d794d8c7f8030669b8a3971349c037edf11934852b6b8f",
+        baseVariables: [:],
+        root: "subredditsInfoByIds"
+    )
 }

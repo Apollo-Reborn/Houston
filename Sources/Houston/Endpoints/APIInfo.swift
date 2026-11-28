@@ -4,16 +4,21 @@
 
 import Foundation
 
-/// `GET /api/info.json?id=t3_a,t3_b,…`: posts by fullname
+/// `GET /api/info.json?id=…`: posts or subreddits by fullname
 /// (`spec/endpoints/api-info.md`).
 ///
+/// Posts (`t3_`):
 /// 1. Posts fresh in the store are rendered at once.
 /// 2. The rest go in one `FeedPostDetailsByIds` batch (at most 100 IDs).
 /// 3. IDs the batch leaves out (or answers with `null`) are fetched with
 ///    `PostInfoById`, at most 5; the rest are left out, as are IDs whose
 ///    `postInfoById` is null.
 ///
-/// The reply lists the posts in request order.
+/// Subreddits (`t5_`): one `SubredditsInfoByIds` call for every ID, no store,
+/// each found subreddit rendered as a partial `t5`.
+///
+/// The reply lists the things in request order. Comment IDs, other kinds and
+/// requests mixing kinds decline.
 enum APIInfo: Endpoint {
     static let name = "api-info"
 
@@ -31,10 +36,16 @@ enum APIInfo: Endpoint {
     private static let renderedKey = "rendered"
     private static let phaseKey = "phase"
     private static let batchKey = "batch"
+    private static let subredditsKey = "subreddits"
 
     static func start(_ request: LegacyRequest, store: Store) throws -> EndpointResult {
         try checkQuery(request.query)
         let ids = try requestedIDs(request.query["id"])
+        if ids.first?.hasPrefix("t5_") == true {
+            let state: JSONObject = [idsKey: ids, renderedKey: JSONObject(), phaseKey: subredditsKey]
+            return .calls([PlannedCall(key: subredditsKey, operation: Operations.subredditsInfoByIds,
+                                       variables: ["ids": ids])], state: state)
+        }
         var rendered: JSONObject = [:]
         var missing: [String] = []
         for id in ids {
@@ -56,6 +67,26 @@ enum APIInfo: Endpoint {
         guard let ids = state[idsKey] as? [String], var rendered = JSON.object(state[renderedKey]),
               let phase = JSON.string(state[phaseKey])
         else { throw Decline(.failed, "api-info: malformed state") }
+
+        if phase == subredditsKey {
+            guard let nodes = JSON.array(results[subredditsKey]) else {
+                throw Decline(.failed, "SubredditsInfoByIds: subredditsInfoByIds isn't a list")
+            }
+            let wanted = Set(ids)
+            for node in nodes {
+                // A null element leaves its subreddit out.
+                guard let node = JSON.object(node) else { continue }
+                let child: JSONObject
+                do {
+                    child = try SubredditInfoRenderer.thing(node)
+                } catch let error as SubredditInfoRenderer.Failure {
+                    throw Decline(.failed, "api-info: \(error.reason)")
+                }
+                // Nodes for IDs nobody asked for are ignored.
+                if let id = JSON.string(node["id"]), wanted.contains(id), rendered[id] == nil { rendered[id] = child }
+            }
+            return reply(ids: ids, rendered: rendered)
+        }
 
         if phase == batchKey {
             guard let nodes = JSON.array(results[batchKey]) else {
@@ -139,19 +170,28 @@ enum APIInfo: Endpoint {
         }
     }
 
+    /// The kinds of fullname answered here.
+    static let answeredKinds = ["t3_", "t5_"]
+
     /// The `id` parameter as a list of fullnames, duplicates removed (first
-    /// position kept). Declines `unsupported` for more than 100 IDs and for
-    /// anything that isn't `t3_` followed by lowercase base 36, including an
-    /// empty entry such as a trailing comma.
+    /// position kept), all posts or all subreddits. Declines `unsupported` for
+    /// more than 100 IDs, for a request mixing kinds, and for anything that
+    /// isn't `t3_` or `t5_` followed by lowercase base 36, including comment
+    /// (`t1_`) IDs and an empty entry such as a trailing comma.
     static func requestedIDs(_ parameter: String?) throws -> [String] {
         guard let parameter = parameter, !parameter.isEmpty else { return [] }
         var seen = Set<String>()
         var ids: [String] = []
+        var kind: String?
         for part in parameter.split(separator: ",", omittingEmptySubsequences: false) {
             let id = String(part)
-            guard isPlainPostID(id) else {
-                throw Decline(.unsupported, "api-info: \(id.isEmpty ? "an empty ID" : "\(id)") isn't a plain t3_ ID")
+            guard let idKind = answeredKinds.first(where: { isPlainID(id, kind: $0) }) else {
+                throw Decline(.unsupported, "api-info: \(id.isEmpty ? "an empty ID" : "\(id)") isn't a plain t3_ or t5_ ID")
             }
+            if let kind = kind, kind != idKind {
+                throw Decline(.unsupported, "api-info: \(kind) and \(idKind) IDs in one request")
+            }
+            kind = idKind
             if seen.insert(id).inserted { ids.append(id) }
         }
         guard ids.count <= maxIDs else {
@@ -160,8 +200,9 @@ enum APIInfo: Endpoint {
         return ids
     }
 
-    static func isPlainPostID(_ id: String) -> Bool {
-        guard id.hasPrefix("t3_") else { return false }
+    /// `kind` (`t3_`, `t5_`) followed by lowercase base 36.
+    static func isPlainID(_ id: String, kind: String) -> Bool {
+        guard id.hasPrefix(kind) else { return false }
         let rest = id.utf8.dropFirst(3)
         return !rest.isEmpty && rest.allSatisfy { ($0 >= 48 && $0 <= 57) || ($0 >= 97 && $0 <= 122) }
     }

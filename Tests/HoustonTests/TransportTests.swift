@@ -15,6 +15,7 @@ final class TransportTests: XCTestCase {
             (Operations.feedPostDetailsByIds, "api-info/replay-desktop-web", "ids"),
             (Operations.postInfoById, "api-info/replay-desktop-web", "id"),
             (Operations.postInfoById, "api-info/ios-2026.46.0-2026-11-24", "id"),
+            (Operations.subredditsInfoByIds, "subreddit-lookup/replay-android-web", "ids"),
         ]
         for (operation, folder, variable) in cases {
             let fixture = try Fixture(folder)
@@ -25,6 +26,19 @@ final class TransportTests: XCTestCase {
             let hash = (body["extensions"] as? [String: Any]).flatMap { $0["persistedQuery"] as? [String: Any] }
             XCTAssertEqual(hash?["sha256Hash"] as? String, operation.hash)
             XCTAssertEqual(hash?["version"] as? Int, 1)
+        }
+    }
+
+    /// An operation taken from a request template has the template's hash.
+    func testOperationsMatchTheirTemplates() throws {
+        let catalog = Fixture.root.deletingLastPathComponent().appendingPathComponent("catalog/android-2026.46.0")
+        for operation in [Operations.subredditsInfoByIds] {
+            let url = catalog.appendingPathComponent("\(operation.name).request.json")
+            let template = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+            XCTAssertEqual(template["operationName"] as? String, operation.name)
+            let hash = ((template["extensions"] as? [String: Any])?["persistedQuery"] as? [String: Any])?["sha256Hash"]
+            XCTAssertEqual(hash as? String, operation.hash)
+            XCTAssertEqual(Set((template["variables"] as? [String: Any] ?? [:]).keys), ["ids"])
         }
     }
 
