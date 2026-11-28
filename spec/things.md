@@ -314,7 +314,7 @@ GraphQL node: `SubredditsForNames.subredditsInfoByNames[]`, or a post's `subredd
 | `submission_type` | from `allowedPostTypes`: `"any"` if it holds both `LINK` and `TEXT`, `"link"` or `"self"` if only one | |
 | `allow_images`, `allow_videos`, `allow_videogifs` | `allowedPostTypes` contains `IMAGE`, `VIDEO`, `IMAGE` | `subreddit-feed`: the test subreddit (no `VIDEO`) has `allow_videogifs: true`, so GIFs follow images |
 | `icon_img` | `styles.legacyIcon.url` | `""` when null, as legacy |
-| `community_icon` | `styles.icon` | GraphQL's URL is `…?width=64&frame=1&auto=webp`, legacy's `…?width=256`. Decision: replace the whole query with `?width=256`; tests compare host and path. `""` when null |
+| `community_icon` | `styles.icon`, unchanged | GraphQL's URL is `…?width=64&frame=1&auto=webp&s=…` (64 px), legacy's `…?width=256&s=…` (256 px). Decision: pass it through as GraphQL sends it; never rewrite or strip the query, which carries Reddit's signature (README "Signed media URLs"; an unsigned `?width=256` gets 403, [`api-info.md`](endpoints/api-info.md) "Subreddit IDs"). Tests compare host and path. `""` when null |
 | `header_img` | `styles.legacyBannerBackgroundImage` | |
 | `key_color` | `styles.legacyPrimaryColor`, lowercased | `""` when null |
 | `primary_color` | `styles.primaryColor`, lowercased | `""` when null |

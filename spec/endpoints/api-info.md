@@ -60,7 +60,7 @@ Not captured: an ID that doesn't exist, a banned or private subreddit. Decision:
 | `display_name_prefixed` | `"r/"` + `name` | Equal (decision: derived) |
 | `url` | `"/r/"` + `name` + `"/"` | Equal (decision: derived) |
 | `icon_img` | `styles.legacyIcon.url`; `""` when null | Equal, including `""` for the two without one |
-| `community_icon` | `styles.icon`, its query replaced with `?width=256`, as in [`things.md`](../things.md) "Subreddit"; `""` when null | The same image (host and path equal); GraphQL's query is `?width=64&frame=1&auto=webp`, legacy's `?width=256`. Decision: this counts as a faithful value, the same image Reddit serves at the size legacy asks for |
+| `community_icon` | `styles.icon` exactly as GraphQL sends it; `""` when null | The same image (host and path equal), at Reddit's other size: GraphQL's is 64 px (`?width=64&frame=1&auto=webp&s=…`), legacy's 256 px (`?width=256&s=…`). Decision: never rewrite or strip the query, which carries Reddit's signature (README "Signed media URLs"); the size difference is accepted, since it's Reddit's own value. With `auto=webp` the CDN serves WebP only to a client that says it accepts it; Apollo's default `Accept: */*` gets PNG (observed 2026-11-27, below) |
 | `primary_color` | `styles.primaryColor`, lowercased; `""` when null | Equal apart from letter case (GraphQL `#00A6A5`, legacy `#00a6a5`) |
 | `key_color` | `styles.legacyPrimaryColor`, lowercased; `""` when null | The same |
 | `subscribers` | `subscribersCount`, as an integer | Equal (GraphQL sent a float for the busy one) |
@@ -69,6 +69,8 @@ Not captured: an ID that doesn't exist, a banned or private subreddit. Decision:
 Fields missing from a node (not observed: all three subreddits in `subreddit-lookup` had every source above; decisions):
 - **No `name`:** leave out `display_name`, `display_name_prefixed` and `url`, and render the rest of the object; don't decline. Apollo matches icon results by lowercased name and skips an entry without one ([`apollo-notes.md`](../apollo-notes.md) "Subreddit icons"), so the entry is ignored, whereas declining would send the whole batch to the `.json` fallback over one entry.
 - **`subscribersCount` or `isSubscribed` null or missing:** leave out `subscribers` or `user_is_subscriber`. Unlike the icon and colour fields, they have no `""` fallback: with no value there's no field, and Apollo's icon fetches read neither.
+
+Observed 2026-11-27, with the alt account, on one public subreddit's icon fetched directly (not in a fixture, since the scrubber drops `s=`): GraphQL's URL as sent → 200, a 64 px PNG; legacy's as sent → 200; the same path with `?width=256` and no signature → 403; the bare path with no query → 200, the original image. An earlier rule that rewrote the query to `?width=256` loaded no icons in the tweak.
 
 Colour case: decision, lowercase to match legacy (as [`things.md`](../things.md) does). A hex colour's case carries no meaning, so this misrepresents nothing; Apollo strips the `#` and parses the hex either way.
 
