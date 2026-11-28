@@ -170,6 +170,26 @@ final class APIInfoFixtureTests: XCTestCase {
         XCTAssertEqual(output.code, "unsupported")
     }
 
+    /// `subreddit-lookup-profile/replay-android-web`: two profile subreddits
+    /// (`u_…`), which legacy answers (`expected/api-info-2.json`) but
+    /// `SubredditsInfoByIds` returns as null, so the request declines.
+    func testProfileSubredditsDecline() throws {
+        let fixture = try Fixture("subreddit-lookup-profile/replay-android-web")
+        let legacy = try XCTUnwrap(fixture.legacy.first { $0.expectedFile == "expected/api-info-2.json" })
+        let call = try XCTUnwrap(fixture.calls.first { $0.operation == "SubredditsInfoByIds" })
+        let expected = try XCTUnwrap(((legacy.expected as? [String: Any])?["data"] as? [String: Any])?["children"]
+            as? [[String: Any]])
+        XCTAssertFalse(expected.isEmpty, "legacy answers the profiles")
+        var driver = Driver()
+        let output = driver.run(query: legacy.query) { step in
+            XCTAssertEqual(step.operation, "SubredditsInfoByIds")
+            XCTAssertTrue(PostComparison.same(step.variables, call.variables), "\(step.variables)")
+            return StepReply(status: call.status, headers: call.headers, body: call.bodyData)
+        }
+        XCTAssertEqual(output.code, "unsupported", "\(output)")
+        XCTAssertEqual(driver.rounds.count, 1)
+    }
+
     func testBatchOf100() throws {
         let fixture = try Fixture("api-info-batch-size/replay-desktop-web")
         let batch = try XCTUnwrap(fixture.calls.first { ($0.variables["ids"] as? [String])?.count == 100 })

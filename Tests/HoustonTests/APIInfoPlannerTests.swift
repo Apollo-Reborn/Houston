@@ -152,16 +152,34 @@ final class APIInfoPlannerTests: XCTestCase {
         XCTAssertEqual((driver.rounds[0].first?.variables["ids"] as? [String])?.count, 100)
     }
 
-    /// Null elements and subreddits missing from the reply are left out;
-    /// nodes nobody asked for are ignored.
-    func testSubredditsNotFoundAreLeftOut() throws {
-        var driver = Driver()
-        let output = driver.run(query: ["id": "t5_a,t5_b,t5_c"]) { _ in
-            .json(["data": ["subredditsInfoByIds": [NSNull(), self.subredditNode("t5_c"), self.subredditNode("t5_z")]]])
+    /// A null node, or fewer nodes than IDs sent, declines the whole request:
+    /// legacy may answer what GraphQL didn't (profile subreddits come back null).
+    func testNullOrMissingSubredditsDecline() {
+        let replies: [[Any]] = [
+            [NSNull(), subredditNode("t5_b")],
+            [subredditNode("t5_a"), NSNull()],
+            [subredditNode("t5_a")],
+            [],
+            // As many nodes as IDs, but one is for an ID nobody asked for.
+            [subredditNode("t5_a"), subredditNode("t5_z")],
+        ]
+        for nodes in replies {
+            var driver = Driver()
+            let output = driver.run(query: ["id": "t5_a,t5_b"]) { _ in .json(["data": ["subredditsInfoByIds": nodes]]) }
+            XCTAssertEqual(output.code, "unsupported", "\(nodes)")
         }
-        let children = try XCTUnwrap((output.replyBody as? [String: Any]).flatMap { ($0["data"] as? [String: Any])?["children"] }
-            as? [[String: Any]])
-        XCTAssertEqual(children.map { ($0["data"] as? [String: Any])?["name"] as? String }, ["t5_c"])
+    }
+
+    /// Extra nodes for IDs nobody asked for are ignored once every ID has one.
+    func testUnrequestedSubredditsAreIgnored() {
+        var driver = Driver()
+        let output = driver.run(query: ["id": "t5_b,t5_a"]) { _ in
+            .json(["data": ["subredditsInfoByIds": [self.subredditNode("t5_a"), self.subredditNode("t5_z"),
+                                                   self.subredditNode("t5_b")]]])
+        }
+        XCTAssertEqual(output.kind, "reply")
+        let children = (((output.replyBody as? [String: Any])?["data"] as? [String: Any])?["children"] as? [[String: Any]]) ?? []
+        XCTAssertEqual(children.map { ($0["data"] as? [String: Any])?["name"] as? String }, ["t5_b", "t5_a"])
     }
 
     func testUnknownSubredditTypeDeclines() {

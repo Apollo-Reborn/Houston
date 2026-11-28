@@ -15,7 +15,8 @@ import Foundation
 ///    `postInfoById` is null.
 ///
 /// Subreddits (`t5_`): one `SubredditsInfoByIds` call for every ID, no store,
-/// each found subreddit rendered as a partial `t5`.
+/// each subreddit rendered as a partial `t5`. A null node, or a requested ID
+/// the reply leaves out, declines the whole request (`unsupported`).
 ///
 /// The reply lists the things in request order. Comment IDs, other kinds and
 /// requests mixing kinds decline.
@@ -72,10 +73,17 @@ enum APIInfo: Endpoint {
             guard let nodes = JSON.array(results[subredditsKey]) else {
                 throw Decline(.failed, "SubredditsInfoByIds: subredditsInfoByIds isn't a list")
             }
+            // A null node may be a profile (`u_…`), which legacy answers, or a
+            // subreddit that doesn't exist, which legacy leaves out. Houston
+            // can't tell them apart, so the whole batch goes to legacy.
+            if nodes.contains(where: { $0 is NSNull }) {
+                throw Decline(.unsupported, "SubredditsInfoByIds answered a subreddit with null")
+            }
             let wanted = Set(ids)
             for node in nodes {
-                // A null element leaves its subreddit out.
-                guard let node = JSON.object(node) else { continue }
+                guard let node = JSON.object(node) else {
+                    throw Decline(.failed, "SubredditsInfoByIds: a node isn't an object")
+                }
                 let child: JSONObject
                 do {
                     child = try SubredditInfoRenderer.thing(node)
@@ -84,6 +92,10 @@ enum APIInfo: Endpoint {
                 }
                 // Nodes for IDs nobody asked for are ignored.
                 if let id = JSON.string(node["id"]), wanted.contains(id), rendered[id] == nil { rendered[id] = child }
+            }
+            // Fewer subreddits than IDs sent: as for a null, legacy may answer the rest.
+            if let missing = ids.first(where: { rendered[$0] == nil }) {
+                throw Decline(.unsupported, "SubredditsInfoByIds left out \(missing)")
             }
             return reply(ids: ids, rendered: rendered)
         }
