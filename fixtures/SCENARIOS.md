@@ -223,6 +223,16 @@ Captured: `subreddit-lookup/replay-android-web` (2026-11-27, 3 GraphQL and 2 leg
 - **Against legacy (98 keys per subreddit):** `name` = `display_name`; `subscribersCount` = `subscribers`; `styles.legacyIcon.url` = `icon_img`; `styles.icon` is `community_icon`'s image with different resize parameters (`width`, `auto`, `frame` against legacy's `width`); `styles.primaryColor` = `primary_color` and `styles.legacyPrimaryColor` = `key_color`, except for letter case. A subreddit with no icon or colours has them empty on both sides.
 - **What Apollo reads** (from Apollo's binary): from `t5_` results, only `display_name` (results are matched by lowercased name, not by ID or position), `community_icon` with `icon_img` as fallback, and `primary_color` with `key_color` as fallback. The tweak's `sr_name` icon refresh reads `community_icon` and `icon_img`. So `SubredditsInfoByIds` carries every field both read.
 
+### subreddit-lookup-profile
+
+Replay only: profile subreddits (`u_<name>`). A tweak build showed `SubredditsInfoByIds` returning `null` for them. Legacy `sr_name` and `t5_` id lookups for the alt account's own profile and an active user's, against the same three operations as `subreddit-lookup`.
+
+Captured: `subreddit-lookup-profile/replay-android-web` (2026-11-27, 3 GraphQL and 2 legacy calls). What it showed:
+- **No GraphQL lookup resolves a profile subreddit.** `SubredditsInfoByIds` and `GetSubredditListByIds` (by ID) and `SubredditsForNames` (by `u_<name>`) all returned `null` for both, with no errors.
+- **Legacy returns both** as `t5` with `subreddit_type: "user"`, an empty `community_icon` and the user's avatar in `icon_img`, which Apollo uses as the icon.
+- The APK has no operation that looks up a profile by its `t5_` ID; its profile lookups (`ProfileDetailsByName`, `ProfileDetailsByNames`, `GetUserInfoByUserName`) take usernames, which a `t5_` request doesn't carry.
+- So a `null` node can't be told apart: it's either a profile subreddit (legacy has it) or a subreddit that doesn't exist (legacy leaves it out).
+
 ### post-detail-android, deep-thread-android, edge-android, big-thread-android
 
 Replay only: checks of Android's `PostComments` against legacy on a post page, a thread with chains past depth 10, the edge posts and a thread big enough to page. Each runs Android's `PostComments` (`count` unset unless noted), next to Apollo's legacy reads:

@@ -1,0 +1,87 @@
+{
+  "name": "subreddit-lookup-profile",
+  "source": "replay-android-web",
+  "description": "Profile subreddits (u_<name>): legacy sr_name and t5_ id lookups for the alt account's own profile and an active user's, against SubredditsInfoByIds and GetSubredditListByIds (by ID) and SubredditsForNames (by name). SubredditsInfoByIds was seen returning null for profile subreddits.",
+  "derived_from": [
+    "catalog/android-2026.46.0/SubredditsInfoByIds.request.json",
+    "catalog/android-2026.46.0/GetSubredditListByIds.request.json",
+    "fixtures/subreddit-feed-sorts/ios-2026.46.0-2026-11-24/01-SubredditsForNames.request.json"
+  ],
+  "targets": {
+    "own": "own_account.username",
+    "other": "active_user.username"
+  },
+  "steps": [
+    {
+      "name": "legacy-info-sr-name",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/api/info.json",
+      "query": {
+        "raw_json": "1",
+        "sr_name": "u_{own},u_{other}"
+      },
+      "extract": {
+        "sub_ids": {
+          "path": "data.children.*.data.name",
+          "filter_prefix": "t5_"
+        }
+      }
+    },
+    {
+      "name": "legacy-info-t5",
+      "kind": "legacy",
+      "method": "GET",
+      "host": "www.reddit.com",
+      "path": "/api/info.json",
+      "query": {
+        "id": "{sub_ids|join}",
+        "api_type": "json",
+        "raw_json": "1"
+      }
+    },
+    {
+      "name": "subreddits-info-by-ids",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/SubredditsInfoByIds.request.json",
+      "variables": {
+        "ids": "{sub_ids}"
+      }
+    },
+    {
+      "name": "subreddit-list-by-ids",
+      "kind": "graphql",
+      "template": "catalog/android-2026.46.0/GetSubredditListByIds.request.json",
+      "variables": {
+        "subredditIds": "{sub_ids}"
+      }
+    },
+    {
+      "name": "subreddits-for-names",
+      "kind": "graphql",
+      "host": "gql-fed.reddit.com",
+      "operationName": "SubredditsForNames",
+      "sha256Hash": "5350dc6a2c35da419f49a981620f2e01a5f285d6be58967dbbd396394091ee17",
+      "variables": {
+        "featureVariantNames": [
+          "mod_guide_subreddit_rollout"
+        ],
+        "includeCommunityPermissions": true,
+        "includeCommunityStats": true,
+        "includeContentRecommendations": false,
+        "includeFeatureVariants": true,
+        "includeManuallyExposedFeatureVariants": true,
+        "manuallyExposedFeatureVariantNames": [
+          "cbf_nov26_apr27_subreddit_experiment_holdout",
+          "new_community_guidance_checklists_m1",
+          "member_invite_flow_recommendations"
+        ],
+        "names": [
+          "u_{own}",
+          "u_{other}"
+        ]
+      }
+    }
+  ]
+}
