@@ -28,18 +28,13 @@ enum SubredditInfoRenderer {
         }
         let styles = JSON.object(node["styles"])
         data["icon_img"] = JSON.string(JSON.path(styles, "legacyIcon", "url")) ?? ""
-        data["community_icon"] = JSON.string(styles?["icon"]).map(legacyIconSize) ?? ""
+        // As GraphQL sends it: the image host checks the query's signature
+        // (`s=`), so a changed query (legacy's `?width=256`, say) gets a 403.
+        data["community_icon"] = JSON.string(styles?["icon"]) ?? ""
         data["primary_color"] = JSON.string(styles?["primaryColor"])?.lowercased() ?? ""
         data["key_color"] = JSON.string(styles?["legacyPrimaryColor"])?.lowercased() ?? ""
         if let subscribers = JSON.double(node["subscribersCount"]) { data["subscribers"] = Int(subscribers.rounded()) }
         if let subscribed = JSON.bool(node["isSubscribed"]) { data["user_is_subscriber"] = subscribed }
         return ["kind": "t5", "data": data]
-    }
-
-    /// GraphQL's icon URL with its query replaced by `?width=256`, the size
-    /// legacy asks for (`spec/things.md` "Subreddit", `community_icon`).
-    static func legacyIconSize(_ url: String) -> String {
-        let base = url.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? url
-        return base + "?width=256"
     }
 }

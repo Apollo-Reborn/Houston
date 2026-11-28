@@ -129,6 +129,12 @@ final class APIInfoFixtureTests: XCTestCase {
         // Equal to legacy's, colours included once legacy's lowercase is matched.
         let equalFields = ["name", "id", "display_name", "display_name_prefixed", "url", "icon_img",
                            "primary_color", "key_color", "subscribers", "user_is_subscriber"]
+        // GraphQL's `styles.icon` by subreddit ID, which `community_icon` must equal exactly.
+        var graphQLIcons: [String: Any] = [:]
+        for node in (((call.body as? [String: Any])?["data"] as? [String: Any])?["subredditsInfoByIds"] as? [[String: Any]]) ?? [] {
+            graphQLIcons[node["id"] as! String] = (node["styles"] as? [String: Any])?["icon"] ?? NSNull()
+        }
+        XCTAssertEqual(graphQLIcons.count, expected.count)
         for (actualChild, expectedChild) in zip(actual, expected) {
             XCTAssertEqual(actualChild["kind"] as? String, "t5")
             let a = try XCTUnwrap(actualChild["data"] as? [String: Any])
@@ -139,15 +145,17 @@ final class APIInfoFixtureTests: XCTestCase {
             for field in equalFields {
                 XCTAssertTrue(PostComparison.same(a[field], e[field]), "\(at) \(field): \(a[field] ?? "nil") vs \(e[field] ?? "nil")")
             }
-            // The same image at legacy's size: host and path equal, query `width=256`.
+            // GraphQL's URL unchanged (its query carries the image host's
+            // signature), and the same image as legacy's: host and path equal.
             let ai = try XCTUnwrap(a["community_icon"] as? String), ei = try XCTUnwrap(e["community_icon"] as? String)
+            let source = try XCTUnwrap(graphQLIcons[e["name"] as? String ?? ""], at)
+            XCTAssertEqual(ai, source as? String ?? "", at)
             if ei.isEmpty {
                 XCTAssertEqual(ai, "", at)
             } else {
                 let au = try XCTUnwrap(URLComponents(string: ai)), eu = try XCTUnwrap(URLComponents(string: ei))
                 XCTAssertEqual(au.host, eu.host, at)
                 XCTAssertEqual(au.path, eu.path, at)
-                XCTAssertEqual(au.query, "width=256", at)
             }
         }
     }

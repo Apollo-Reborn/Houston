@@ -183,7 +183,7 @@ final class APIInfoPlannerTests: XCTestCase {
     }
 
     /// The partial `t5`: GraphQL's values only, `""` for missing icons and
-    /// colours, colours lowercased, the icon at legacy's size, and no
+    /// colours, colours lowercased, the icon URL unchanged, and no
     /// `subscribers` or `user_is_subscriber` without a source.
     func testSubredditRendering() throws {
         let full = try SubredditInfoRenderer.thing([
@@ -199,7 +199,7 @@ final class APIInfoPlannerTests: XCTestCase {
         XCTAssertEqual(data["display_name"] as? String, "Pics")
         XCTAssertEqual(data["display_name_prefixed"] as? String, "r/Pics")
         XCTAssertEqual(data["url"] as? String, "/r/Pics/")
-        XCTAssertEqual(data["community_icon"] as? String, "https://styles.redditmedia.com/i.png?width=256")
+        XCTAssertEqual(data["community_icon"] as? String, "https://styles.redditmedia.com/i.png?width=64&frame=1&auto=webp")
         XCTAssertEqual(data["icon_img"] as? String, "https://b.thumbs.redditmedia.com/l.png")
         XCTAssertEqual(data["primary_color"] as? String, "#00a6a5")
         XCTAssertEqual(data["key_color"] as? String, "#ff66ac")
