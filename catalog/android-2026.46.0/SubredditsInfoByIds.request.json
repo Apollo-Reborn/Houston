@@ -1,0 +1,26 @@
+{
+  "operationName": "SubredditsInfoByIds",
+  "variables": {
+    "ids": [
+      "t5_<subreddit id>"
+    ]
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "e81f4c05ea12d31089d794d8c7f8030669b8a3971349c037edf11934852b6b8f"
+    }
+  },
+  "provenance": {
+    "client": "android",
+    "app": "com.reddit.frontpage",
+    "version": "2026.46.0",
+    "extracted": "2026-11-27",
+    "method": "static: APK decompiled; operation name, persisted ID and variable signature only (no query text)",
+    "confirmed": "2026-11-27: accepted with a desktop-web token; 3 subreddit ids returned 3 entries under subredditsInfoByIds, in the order sent (subreddit-lookup)",
+    "notes": [
+      "Takes a list of subreddit IDs; candidate for /api/info.json with t5_ IDs.",
+      "No include flags in its signature."
+    ]
+  }
+}

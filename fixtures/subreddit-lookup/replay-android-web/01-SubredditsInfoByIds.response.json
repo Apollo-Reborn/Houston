@@ -1,0 +1,80 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "1",
+    "x-ratelimit-remaining": "749.0",
+    "x-ratelimit-reset": "241"
+  },
+  "body": {
+    "data": {
+      "subredditsInfoByIds": [
+        {
+          "__typename": "Subreddit",
+          "communityStats": {
+            "weeklyActiveUsersCount": 1764100
+          },
+          "description": {
+            "preview": "Placeholder text."
+          },
+          "id": "t5_000004",
+          "isSubscribed": true,
+          "name": "oddlysatisfying",
+          "styles": {
+            "icon": "https://styles.redditmedia.com/houstonmedia0003.png?width=64&frame=1&auto=webp",
+            "legacyIcon": {
+              "url": "https://b.thumbs.redditmedia.com/houstonmedia0002.png"
+            },
+            "legacyPrimaryColor": "#FF66AC",
+            "primaryColor": "#00A6A5"
+          },
+          "subscribersCount": 12789742.0,
+          "title": "Placeholder title"
+        },
+        {
+          "__typename": "Subreddit",
+          "communityStats": {
+            "weeklyActiveUsersCount": 2
+          },
+          "description": {
+            "preview": "My own Subreddit"
+          },
+          "id": "t5_00000a",
+          "isSubscribed": true,
+          "name": "TestSubreddit",
+          "styles": {
+            "icon": null,
+            "legacyIcon": null,
+            "legacyPrimaryColor": null,
+            "primaryColor": null
+          },
+          "subscribersCount": 2,
+          "title": "TestSubreddit"
+        },
+        {
+          "__typename": "Subreddit",
+          "communityStats": {
+            "weeklyActiveUsersCount": 4209
+          },
+          "description": {
+            "preview": "Placeholder text."
+          },
+          "id": "t5_00000b",
+          "isSubscribed": true,
+          "name": "ApolloReborn",
+          "styles": {
+            "icon": "https://styles.redditmedia.com/houstonmedia0005.png?width=64&frame=1&auto=webp",
+            "legacyIcon": null,
+            "legacyPrimaryColor": null,
+            "primaryColor": "#8400FF"
+          },
+          "subscribersCount": 8479,
+          "title": "Placeholder title"
+        }
+      ]
+    },
+    "extensions": {
+      "traceID": "0e6094b52c8c3e4879ae148a4f5c7d5a"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "method": "POST",
+  "host": "gql-fed.reddit.com",
+  "path": "/",
+  "query": "",
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json"
+  },
+  "operationName": "GetSubredditListByIds",
+  "variables": {
+    "subredditIds": [
+      "t5_000004",
+      "t5_00000a",
+      "t5_00000b"
+    ]
+  },
+  "extensions": {
+    "persistedQuery": {
+      "version": 1,
+      "sha256Hash": "87a35a37b589730fc6c34e462b60996ec928e6d6b75e0498bb4e2107f73efdd1"
+    }
+  }
+}

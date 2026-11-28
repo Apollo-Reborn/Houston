@@ -1,0 +1,71 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-ratelimit-used": "2",
+    "x-ratelimit-remaining": "748.0",
+    "x-ratelimit-reset": "239"
+  },
+  "body": {
+    "data": {
+      "subredditsInfoByIds": [
+        {
+          "__typename": "Subreddit",
+          "id": "t5_000004",
+          "name": "oddlysatisfying",
+          "prefixedName": "r/oddlysatisfying",
+          "publicDescriptionText": "Placeholder text.",
+          "styles": {
+            "icon": "https://styles.redditmedia.com/houstonmedia0003.png?width=64&frame=1&auto=webp",
+            "legacyIcon": {
+              "url": "https://b.thumbs.redditmedia.com/houstonmedia0002.png"
+            },
+            "primaryColor": "#00A6A5"
+          },
+          "subscribersCount": 12789742.0,
+          "taxonomy": {
+            "generatedDescription": "Share and enjoy videos and images that are pleasing to the eye and soul."
+          },
+          "title": "Placeholder title"
+        },
+        {
+          "__typename": "Subreddit",
+          "id": "t5_00000a",
+          "name": "TestSubreddit",
+          "prefixedName": "r/TestSubreddit",
+          "publicDescriptionText": "My own Subreddit",
+          "styles": {
+            "icon": null,
+            "legacyIcon": null,
+            "primaryColor": null
+          },
+          "subscribersCount": 2,
+          "taxonomy": {
+            "generatedDescription": ""
+          },
+          "title": "TestSubreddit"
+        },
+        {
+          "__typename": "Subreddit",
+          "id": "t5_00000b",
+          "name": "ApolloReborn",
+          "prefixedName": "r/ApolloReborn",
+          "publicDescriptionText": null,
+          "styles": {
+            "icon": "https://styles.redditmedia.com/houstonmedia0005.png?width=64&frame=1&auto=webp",
+            "legacyIcon": null,
+            "primaryColor": "#8400FF"
+          },
+          "subscribersCount": 8479,
+          "taxonomy": {
+            "generatedDescription": ""
+          },
+          "title": "Placeholder title"
+        }
+      ]
+    },
+    "extensions": {
+      "traceID": "53453959c6c447e5db77905803c596a8"
+    }
+  }
+}

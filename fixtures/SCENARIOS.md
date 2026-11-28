@@ -211,6 +211,18 @@ Captured: `comment-lookup-android/replay-android-web` (2026-11-27, 5 GraphQL and
 - **None carries a whole legacy comment.** Legacy's reply has 69 keys per comment. No operation here returns the comment's `createdAt`, `parentId`, edit state or author flair, and the batch ones have no `score`. Together the two batch lookups give body, author name, post ID and removed or deleted state for a whole batch; the comment's parent and creation time still need a per-comment read (`PostComments` with `focusedCommentContext`, now possible because `TranslationsComments` gives the post ID).
 - **Enough for Apollo's Inbox lookup.** Apollo reads only `name` (to match the parent to its message) and `body_html` (a one-line quoted snippet in the reply's title) from the parents, and drops `t3_` parents. `TranslationsComments` alone has both, except that `content.html` is always null: with every flag at its default, and also with its one flag, `includeCommentsHtmlField: true` (step 3), for all four comments. So `body_html` has to come from `markdown` or `richtext`. Other `/api/info.json` callers of `t1_` IDs, such as the tweak's, read more.
 
+### subreddit-lookup
+
+Replay only: can GraphQL answer `/api/info.json` for subreddits? Legacy `/api/info.json?sr_name=…` and `?id=t5_…` (the forms the tweak's icon refresh and Apollo's icon fetches send) for the busy, small and highlights subreddits, against Android `SubredditsInfoByIds` and `GetSubredditListByIds` (templates in `catalog/android-2026.46.0/`, by ID) and the iOS app's `SubredditsForNames` (by name, variables from `subreddit-feed-sorts`).
+
+Captured: `subreddit-lookup/replay-android-web` (2026-11-27, 3 GraphQL and 2 legacy calls). What it showed:
+- **All three answer, in the order sent.** Both by-ID operations reply under `subredditsInfoByIds`, `SubredditsForNames` under `subredditsInfoByNames`, one entry per subreddit, the same order as legacy's.
+  - `SubredditsInfoByIds`: `id`, `name`, `title`, `description.preview`, `subscribersCount`, `communityStats.weeklyActiveUsersCount`, `isSubscribed`, `styles` (`icon`, `legacyIcon.url`, `primaryColor`, `legacyPrimaryColor`).
+  - `GetSubredditListByIds`: `id`, `name`, `prefixedName`, `title`, `publicDescriptionText`, `subscribersCount`, `taxonomy.generatedDescription`, `styles` (`icon`, `legacyIcon.url`, `primaryColor`).
+  - `SubredditsForNames`: about 55 fields, including `styles` with the same four plus banner fields.
+- **Against legacy (98 keys per subreddit):** `name` = `display_name`; `subscribersCount` = `subscribers`; `styles.legacyIcon.url` = `icon_img`; `styles.icon` is `community_icon`'s image with different resize parameters (`width`, `auto`, `frame` against legacy's `width`); `styles.primaryColor` = `primary_color` and `styles.legacyPrimaryColor` = `key_color`, except for letter case. A subreddit with no icon or colours has them empty on both sides.
+- **What Apollo reads** (from Apollo's binary): from `t5_` results, only `display_name` (results are matched by lowercased name, not by ID or position), `community_icon` with `icon_img` as fallback, and `primary_color` with `key_color` as fallback. The tweak's `sr_name` icon refresh reads `community_icon` and `icon_img`. So `SubredditsInfoByIds` carries every field both read.
+
 ### post-detail-android, deep-thread-android, edge-android, big-thread-android
 
 Replay only: checks of Android's `PostComments` against legacy on a post page, a thread with chains past depth 10, the edge posts and a thread big enough to page. Each runs Android's `PostComments` (`count` unset unless noted), next to Apollo's legacy reads:
