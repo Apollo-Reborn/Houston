@@ -84,11 +84,15 @@ QUERY_DROP_RE = re.compile(r"(?i)^(s|sig|signature|token|access_token|auth|key|a
 MEDIA_QUERY_KEEP = {"width", "height", "format", "auto", "crop", "frame", "blur", "fit"}
 
 MEDIA_HOSTS = {
-    "i.redd.it", "preview.redd.it", "external-preview.redd.it", "v.redd.it", "packaged-media.redd.it",
+    "i.redd.it", "preview.redd.it", "external-preview.redd.it", "v.redd.it", "cf.v.redd.it", "packaged-media.redd.it",
     "styles.redditmedia.com", "a.thumbs.redditmedia.com", "b.thumbs.redditmedia.com",
     "emoji.redditmedia.com", "i.reddituploads.com", "reddit-uploaded-media.s3-accelerate.amazonaws.com",
     "reddit-uploaded-video.s3-accelerate.amazonaws.com", "thumbs.redditmedia.com",
 }
+# Video hosts: the first path segment is the video ID; what follows names a rendition
+# (DASH_720.mp4, HLSPlaylist.m3u8, cf.v.redd.it's exp-sfps/hlsplaylist.m3u8).
+VIDEO_HOSTS = {"v.redd.it", "cf.v.redd.it"}
+VIDEO_RENDITION_SEGMENT = re.compile(r"^[A-Za-z][A-Za-z_-]*(?:_\d+)*[A-Za-z_-]*(?:\.[A-Za-z0-9]{2,5})?$")
 GENERIC_MEDIA_SEGMENT = re.compile(r"^(DASH|HLS|CMAF|audio|DASHPlaylist|HLSPlaylist)[\w.-]*$")
 
 # Text authored by people: replaced unless the subreddit is allowlisted.
@@ -457,9 +461,38 @@ class Scrubber:
         return self.media[real]
 
     # ---- pass 1: collect
+    @staticmethod
+    def preview_image_id(node, parent_key):
+        """`id` of a legacy preview image (`preview.images[]`): it's the image's media ID."""
+        if parent_key == "images" and isinstance(node.get("source"), dict) and isinstance(node.get("id"), str):
+            return node["id"]
+        return None
+
+    def collect_media_ids(self, node, parent_key=""):
+        """Register media IDs named outside URLs (`previewMediaId`, legacy `preview.images[].id`). An
+        external-preview ID is the whole file name, dashes and underscores included, so it has to be
+        known before any URL that holds it is keyed (import runs this over every reply first)."""
+        if isinstance(node, dict):
+            preview_id = self.preview_image_id(node, parent_key)
+            if preview_id:
+                self.media_fake(preview_id)
+            if isinstance(node.get("previewMediaId"), str) and node["previewMediaId"]:
+                self.media_fake(node["previewMediaId"])
+            for k, v in node.items():
+                self.collect_media_ids(v, k)
+        elif isinstance(node, list):
+            for v in node:
+                self.collect_media_ids(v, parent_key)
+
     def collect(self, node, parent_key=""):
         pk = norm_key(parent_key).replace("_", "")
         if isinstance(node, dict):
+            if not parent_key:
+                self.collect_media_ids(node)  # (a top-level call; import has already run it over every reply)
+            kind = node.get("kind")
+            if isinstance(kind, str) and re.fullmatch(r"t[1-6]", kind) and isinstance(node.get("data"), dict):
+                # A thing's own ID, often bare (legacy user search lists t2 IDs nowhere else).
+                self.register_bare_or_full(kind, node["data"].get("id"))
             is_redditor = self.is_redditor(node, parent_key)
             if node.get("kind") == "t2" and isinstance(node.get("data"), dict):
                 self.register_user(node["data"].get("name"))
@@ -988,6 +1021,8 @@ class Scrubber:
         s = GLUED_ID_RE.sub(lambda m: m.group(1) + self.ids.get(m.group(2), m.group(2)), s)
         # 7. media IDs referenced outside URLs (previewMediaId, media_metadata keys)
         if self.media:
+            # (preview image IDs can hold - and _; known IDs only, so other words are untouched)
+            s = re.sub(r"[A-Za-z0-9_-]{10,}", lambda m: self.media.get(m.group(0), m.group(0)), s)
             s = re.sub(r"[A-Za-z0-9]{10,}", lambda m: self.media.get(m.group(0), m.group(0)), s)
         # 8. renamed subreddits
         for real, fake in self.sub_renames.items():
@@ -1047,6 +1082,13 @@ class Scrubber:
         segs = [s for s in path.split("/") if s]
         if not segs:
             return path
+        if host in VIDEO_HOSTS and re.match(r"^[A-Za-z0-9]{10,}$", segs[0]):
+            rest = segs[1:]
+            fake = "/" + self.media_fake(segs[0])
+            if rest and all(VIDEO_RENDITION_SEGMENT.match(r) for r in rest):
+                fake += "/" + "/".join(rest)
+            self.media_paths[key] = fake
+            return fake
         last = segs[-1]
         stem, dot, ext = last.rpartition(".")
         if not dot:
@@ -1056,10 +1098,11 @@ class Scrubber:
             core = segs[-2]
             fake = "/" + self.media_fake(core) + "/" + last
         else:
-            core = stem.rsplit("-", 1)[-1] if "-" in stem else stem
+            # A preview image's ID can be its whole file name, dashes included (external-preview).
+            core = stem if stem in self.media else (stem.rsplit("-", 1)[-1] if "-" in stem else stem)
             # An all-lowercase word is an emoji or subreddit name (emoji URLs end in it), not a media ID;
             # keying on it would turn that subreddit's name into a media placeholder everywhere.
-            if not re.match(r"^[A-Za-z0-9]{10,}$", core) or re.match(r"^[a-z]+$", core):
+            if stem not in self.media and (not re.match(r"^[A-Za-z0-9]{10,}$", core) or re.match(r"^[a-z]+$", core)):
                 core = host + path  # no recognisable media ID: one placeholder per distinct path
             fake = "/" + self.media_fake(core) + ext
         self.media_paths[key] = fake
@@ -1175,6 +1218,8 @@ def import_har(har_path, scenario, source, date, account_type, out_root, config_
         raise SystemExit("import: nothing to import (no Reddit GraphQL or legacy .json calls in the HAR)")
 
     sc = Scrubber(cfg)
+    for _, req, resp in picked:
+        sc.collect_media_ids(resp["body"])
     # pass 1: learn every ID, username and post->subreddit relation in the scenario
     for _, req, resp in picked:
         sc.collect(req)

@@ -1286,5 +1286,103 @@ class NotificationIdTest(unittest.TestCase):
             self.assertEqual(found, [])
 
 
+class VideoHlsUrlTest(unittest.TestCase):
+    """cf.v.redd.it serves v.redd.it's HLS playlists; its first path segment is the video ID."""
+    VIDEO = "q8z3k2m1x7abc"
+
+    def test_video_id_in_hls_paths(self):
+        sc = scrub.Scrubber({"accounts": []})
+        data = {"video": {"__typename": "VideoAsset", "url": f"https://v.redd.it/{self.VIDEO}/DASH_720.mp4"},
+                "streams": [{"path": f"https://cf.v.redd.it/{self.VIDEO}/hlsplaylist.m3u8?f=hd,subsall&v=1&a=1767000000%2CZmFrZQ"},
+                            {"path": f"https://cf.v.redd.it/{self.VIDEO}/exp-sfps/hlsplaylist.m3u8?f=sd"}],
+                "only_here": {"path": "https://cf.v.redd.it/onlyhere12345/hlsplaylist.m3u8"}}
+        sc.collect(data)
+        out = sc.scrub(data)
+        text = json.dumps(out)
+        for real in (self.VIDEO, "onlyhere12345", "1767000000"):
+            self.assertNotIn(real, text)
+        fake = re.search(r"v\.redd\.it/(houstonmedia\d+)/DASH_720\.mp4", out["video"]["url"]).group(1)
+        self.assertEqual(out["streams"][0]["path"], f"https://cf.v.redd.it/{fake}/hlsplaylist.m3u8")
+        self.assertEqual(out["streams"][1]["path"], f"https://cf.v.redd.it/{fake}/exp-sfps/hlsplaylist.m3u8")
+        self.assertRegex(out["only_here"]["path"], r"^https://cf\.v\.redd\.it/houstonmedia\d+/hlsplaylist\.m3u8$")
+        found = []
+        check._walk(data, "f", "$", found, None)
+        self.assertEqual([x.label for x in found], ["unscrubbed video ID in a v.redd.it URL"] * 4)
+        found = []
+        check._walk(out, "f", "$", found, None)
+        self.assertEqual(found, [])
+
+
+class BareThingIdTest(unittest.TestCase):
+    """Legacy user search lists each user's ID bare in `data.id`, and nowhere else."""
+
+    def test_bare_t2_ids_scrubbed(self):
+        sc = scrub.Scrubber({"accounts": []})
+        data = {"kind": "Listing", "data": {"children": [
+            {"kind": "t2", "data": {"id": "1eyh658wq", "name": "SomeSearchHit", "is_employee": False}},
+            {"kind": "t2", "data": {"id": "17gd4z", "name": "OtherSearchHit"}}]}}
+        sc.collect(data)
+        out = sc.scrub(data)
+        text = json.dumps(out)
+        for real in ("1eyh658wq", "17gd4z", "SomeSearchHit", "OtherSearchHit"):
+            self.assertNotIn(real, text)
+        for child in out["data"]["children"]:
+            self.assertTrue(child["data"]["id"].startswith("0"))
+        found = []
+        check._walk(data, "f", "$", found, None)
+        self.assertEqual([x.label for x in found], ["unscrubbed t2 ID"] * 2)
+        found = []
+        check._walk(out, "f", "$", found, None)
+        self.assertEqual(found, [])
+
+
+class PreviewImageIdTest(unittest.TestCase):
+    """A legacy preview image's `id` is its media ID; for external-preview it's the whole file name."""
+    EXT = "aB3-dE_fGh9KlMnOpQrStUvWxYz012_xy"
+
+    def test_preview_image_ids(self):
+        sc = scrub.Scrubber({"accounts": []})
+        data = {"kind": "t3", "data": {"id": "1postid", "preview": {"images": [
+            {"source": {"url": f"https://external-preview.redd.it/{self.EXT}.jpeg?width=1080&amp;s=abc"},
+             "resolutions": [{"url": f"https://external-preview.redd.it/{self.EXT}.jpeg?width=108&amp;s=def"}],
+             "id": self.EXT},
+            {"source": {"url": "https://i.redd.it/houstonless77.jpeg"}, "resolutions": [],
+             "id": "Zx9Yw8Vu7Ts6Rq5Po4Nm3Lk2Ji1"}]}}}
+        sc.collect(data)
+        out = sc.scrub(data)
+        text = json.dumps(out)
+        for real in (self.EXT, "Zx9Yw8Vu7Ts6Rq5Po4Nm3Lk2Ji1"):
+            self.assertNotIn(real, text)
+        img = out["data"]["preview"]["images"][0]
+        self.assertRegex(img["id"], r"^houstonmedia\d+$")
+        self.assertIn(f"/{img['id']}.jpeg", img["source"]["url"])  # same placeholder as its URL
+        self.assertRegex(out["data"]["preview"]["images"][1]["id"], r"^houstonmedia\d+$")
+        found = []
+        check._walk(data, "f", "$", found, None)
+        self.assertEqual(sorted({x.label for x in found}), ["unscrubbed preview image ID", "unscrubbed t3 ID"])
+        found = []
+        check._walk(out, "f", "$", found, None)
+        self.assertEqual(found, [])
+
+
+    def test_graphql_preview_media_id(self):
+        sc = scrub.Scrubber({"accounts": []})
+        data = {"media": {"__typename": "Media", "previewMediaId": self.EXT, "still": {"source": {
+            "url": f"https://external-preview.redd.it/{self.EXT}.jpeg?width=640&s=abc"}}}}
+        sc.collect(data)
+        out = sc.scrub(data)
+        self.assertNotIn(self.EXT, json.dumps(out))
+        self.assertNotIn("dE_fGh9KlMnOpQrStUvWxYz012", json.dumps(out))  # no part of it either
+        fake = out["media"]["previewMediaId"]
+        self.assertRegex(fake, r"^houstonmedia\d+$")
+        self.assertEqual(out["media"]["still"]["source"]["url"], f"https://external-preview.redd.it/{fake}.jpeg?width=640")
+        found = []
+        check._walk(data, "f", "$", found, None)
+        self.assertEqual([x.label for x in found], ["unscrubbed preview media ID"])
+        found = []
+        check._walk(out, "f", "$", found, None)
+        self.assertEqual(found, [])
+
+
 if __name__ == "__main__":
     unittest.main()

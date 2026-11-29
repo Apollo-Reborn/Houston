@@ -83,6 +83,11 @@ RT_TEXT = re.compile(r'\\?"t\\?":\s*\\?"([^"\\]*)')
 DATA_SUB = re.compile(r'data-subreddit=(?:\\?"|&quot;|\')([^"&\'\\]*)')
 DATA_SUB_PREFIXED = re.compile(r'data-subreddit-prefixed=(?:\\?"|&quot;|\')r/([^"&\'\\]*)')
 
+# A v.redd.it video URL (any subdomain, e.g. cf.v.redd.it's HLS playlists): the first path segment is
+# the video ID, which the importer turns into houstonmediaNNNN.
+VIDEO_URL_ID = re.compile(r"(?i)(?<![A-Za-z0-9-])(?:[a-z0-9-]+\.)*v\.redd\.it/([A-Za-z0-9_-]+)")
+_PLACEHOLDER_MEDIA = re.compile(r"^houstonmedia\d+$")
+
 B64_RE = re.compile(r"^[A-Za-z0-9+/_-]{12,}={0,2}$")
 
 
@@ -185,6 +190,9 @@ def _scan_string(s, file, path, findings, identities, is_key=False):
     for m in SHORTLINK_ID.finditer(s):
         if not m.group(1).startswith("0"):
             findings.append(Finding(file, path, "unscrubbed ID in a redd.it link", _mask(m.group(1))))
+    for m in VIDEO_URL_ID.finditer(s):
+        if not _PLACEHOLDER_MEDIA.match(m.group(1)):
+            findings.append(Finding(file, path, "unscrubbed video ID in a v.redd.it URL", _mask(m.group(1))))
     for m in GLUED_FULLNAME.finditer(s):
         if not m.group(1).startswith("0"):
             findings.append(Finding(file, path, "unscrubbed ID glued to a word", _mask(m.group(0))))
@@ -325,6 +333,20 @@ def _walk(node, file, path, findings, identities):
         if isinstance(node.get("cells"), list):
             _check_cell_group(node, file, path, findings)
         data = node.get("data")
+        # A legacy thing's own ID (`data.id`, bare or as a fullname) is a zero-padded placeholder.
+        if isinstance(node.get("kind"), str) and re.fullmatch(r"t[1-6]", node["kind"]) and isinstance(data, dict) \
+                and isinstance(data.get("id"), str):
+            bare = _FULLNAME_PREFIX.sub("", data["id"].strip())
+            if bare and not bare.startswith("0"):
+                findings.append(Finding(file, f"{path}.data.id", f"unscrubbed {node['kind']} ID", _mask(bare)))
+        # A legacy preview image's `id` names the image (it's the media ID in its URL).
+        if re.search(r"\.images\[\d+\]$", path) and isinstance(node.get("source"), dict) \
+                and isinstance(node.get("id"), str) and not _PLACEHOLDER_MEDIA.match(node["id"]):
+            findings.append(Finding(file, f"{path}.id", "unscrubbed preview image ID", _mask(node["id"])))
+        # GraphQL `previewMediaId` (the same ID as legacy preview.images[].id).
+        pm = node.get("previewMediaId")
+        if isinstance(pm, str) and pm and not _PLACEHOLDER_MEDIA.match(pm):
+            findings.append(Finding(file, f"{path}.previewMediaId", "unscrubbed preview media ID", _mask(pm)))
         if node.get("kind") == "more" and isinstance(data, dict) and isinstance(data.get("children"), list):
             _check_child_ids(data["children"], file, f"{path}.data.children", findings)
         ds, dl = node.get("detailsString"), node.get("detailsLink")
