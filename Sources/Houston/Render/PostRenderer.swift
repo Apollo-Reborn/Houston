@@ -45,7 +45,9 @@ struct PostRenderer {
         let shortID = String(fullname.dropFirst(3))
         var post = PostRenderer.moderationDefaults
         post["id"] = shortID
+        post["name"] = fullname
         post["created_utc"] = try timestamp(node["createdAt"], field: "createdAt")
+        post["created"] = post["created_utc"]
         post["title"] = JSON.string(node["title"]) ?? ""
         post["domain"] = JSON.orNull(JSON.string(node["domain"]))
 
@@ -69,6 +71,17 @@ struct PostRenderer {
         let authorFlair = JSON.object(node["authorFlair"])
         post["author_flair_text"] = JSON.orNull(JSON.string(authorFlair?["text"]))
         post["author_flair_richtext"] = PostRenderer.flairRichtext(authorFlair?["richtext"])
+        if let flair = authorFlair {
+            post["author_flair_background_color"] = PostRenderer.flairBackground(flair)
+            post["author_flair_text_color"] = JSON.orNull(PostRenderer.flairTextColor(flair))
+            post["author_flair_type"] = JSON.string(flair["type"]) ?? "text"
+            post["author_flair_template_id"] = JSON.orNull(JSON.string(JSON.path(flair, "template", "id")))
+        } else {
+            post["author_flair_background_color"] = NSNull()
+            post["author_flair_text_color"] = NSNull()
+            post["author_flair_type"] = "text"
+            post["author_flair_template_id"] = NSNull()
+        }
 
         // Where it was posted.
         var permalink = JSON.string(node["permalink"])
@@ -93,6 +106,7 @@ struct PostRenderer {
             post["can_mod_post"] = subreddit.map { !JSON.isNull($0["modPermissions"]) } ?? false
         }
         post["permalink"] = JSON.orNull(permalink)
+        post["subreddit_name_prefixed"] = JSON.orNull(PostRenderer.prefixed(post["subreddit"]))
 
         // A gallery whose first item links out opens that link.
         let galleryItems = JSON.array(JSON.path(node, "gallery", "items"))?.compactMap(JSON.object) ?? []
@@ -127,13 +141,32 @@ struct PostRenderer {
         let flair = JSON.object(node["flair"])
         post["link_flair_text"] = JSON.orNull(JSON.string(flair?["text"]))
         post["link_flair_richtext"] = PostRenderer.flairRichtext(flair?["richtext"])
+        if let flair = flair {
+            post["link_flair_background_color"] = PostRenderer.flairBackground(flair)
+            post["link_flair_text_color"] = JSON.orNull(PostRenderer.flairTextColor(flair))
+            post["link_flair_type"] = JSON.string(flair["type"]) ?? "text"
+            // Left out without a template ID, as legacy does.
+            if let templateID = JSON.string(JSON.path(flair, "template", "id")) {
+                post["link_flair_template_id"] = templateID
+            }
+        } else {
+            post["link_flair_background_color"] = ""
+            post["link_flair_text_color"] = "dark"
+            post["link_flair_type"] = "text"
+        }
 
         // Text.
         post["selftext"] = PostRenderer.selftext(node, shortID: shortID)
 
         // Media.
         post["thumbnail"] = PostRenderer.thumbnail(node, deleted: false)
+        let dimensions = JSON.object(JSON.path(node, "thumbnail", "dimensions"))
+        post["thumbnail_width"] = JSON.orNull(JSON.number(dimensions?["width"]))
+        post["thumbnail_height"] = JSON.orNull(JSON.number(dimensions?["height"]))
         let ownMedia = JSON.object(node["media"])
+        post["is_video"] = JSON.object(ownMedia?["streaming"]) != nil
+        // Legacy sends `is_gallery` only on galleries.
+        if !JSON.isNull(node["gallery"]) { post["is_gallery"] = true }
         let crosspostParent = JSON.string(JSON.path(node, "crosspostRoot", "type")) == "POST"
             ? JSON.object(JSON.path(node, "crosspostRoot", "post")) : nil
         if PostRenderer.isEmptyMedia(ownMedia), let parent = crosspostParent {
@@ -168,7 +201,9 @@ struct PostRenderer {
 
         // A crosspost carries its parent, rendered the same way (one level).
         if let parent = crosspostParent, crosspostDepth == 0 {
-            post["crosspost_parent_list"] = [try data(parent, crosspostDepth: 1)]
+            let rendered = try data(parent, crosspostDepth: 1)
+            post["crosspost_parent_list"] = [rendered]
+            post["crosspost_parent"] = JSON.orNull(JSON.string(rendered["name"]))
         }
         PostRenderer.addModeratorFlags(&post)
         return post
@@ -182,7 +217,9 @@ struct PostRenderer {
         let fullname = try id(node)
         var post = PostRenderer.moderationDefaults
         post["id"] = String(fullname.dropFirst(3))
+        post["name"] = fullname
         post["created_utc"] = try timestamp(node["createdAt"], field: "createdAt")
+        post["created"] = post["created_utc"]
         post["edited"] = try edited(node["editedAt"])
         post["title"] = JSON.string(node["title"]) ?? ""
         post["num_comments"] = JSON.number(node["commentCount"]) ?? 0
@@ -204,6 +241,7 @@ struct PostRenderer {
         post["subreddit_id"] = JSON.orNull(JSON.string(subreddit?["id"]))
         post["subreddit_type"] = subredditName.flatMap(storedSubredditType) ?? "public"
         post["can_mod_post"] = subreddit.map { !JSON.isNull($0["modPermissions"]) } ?? false
+        post["subreddit_name_prefixed"] = JSON.orNull(PostRenderer.prefixed(post["subreddit"]))
 
         post["removed_by_category"] = NSNull()
         post["distinguished"] = NSNull()
@@ -211,6 +249,15 @@ struct PostRenderer {
         post["link_flair_richtext"] = [Any]()
         post["author_flair_text"] = NSNull()
         post["author_flair_richtext"] = [Any]()
+        // Legacy's values on a deleted post (`spec/things.md`
+        // "`DeletedSubredditPost`"): no `link_flair_template_id` or
+        // `author_flair_type`.
+        post["link_flair_background_color"] = ""
+        post["link_flair_text_color"] = "dark"
+        post["link_flair_type"] = "text"
+        post["author_flair_background_color"] = ""
+        post["author_flair_text_color"] = "dark"
+        post["author_flair_template_id"] = NSNull()
         for flag in ["over_18", "spoiler", "locked", "stickied", "archived", "saved", "hidden",
                      "is_original_content", "is_crosspostable", "contest_mode"] {
             post[flag] = false
@@ -222,6 +269,9 @@ struct PostRenderer {
         post["likes"] = NSNull()
         post["upvote_ratio"] = 1.0
         post["thumbnail"] = "default"
+        post["thumbnail_width"] = NSNull()
+        post["thumbnail_height"] = NSNull()
+        post["is_video"] = false
         post["media"] = NSNull()
         PostRenderer.addModeratorFlags(&post)
         return post
@@ -327,6 +377,21 @@ struct PostRenderer {
         return "/r/u_" + rest[..<slash] + rest[slash...]
     }
 
+    /// `*_flair_background_color` from `template.backgroundRGBA`
+    /// (`spec/things.md` "Flair colours"): `#RRGGBB00` → `"transparent"`, any
+    /// other alpha → `#rrggbb`; no colour or no template → `""`.
+    static func flairBackground(_ flair: JSONObject) -> String {
+        guard let rgba = JSON.string(JSON.path(flair, "template", "backgroundRGBA")), rgba.count >= 7 else { return "" }
+        if rgba.count == 9, rgba.hasSuffix("00") { return "transparent" }
+        return String(rgba.prefix(7)).lowercased()
+    }
+
+    /// `*_flair_text_color`: the template's `textColor`, else the flair's,
+    /// lowercased (`dark` or `light`).
+    static func flairTextColor(_ flair: JSONObject) -> String? {
+        (JSON.string(JSON.path(flair, "template", "textColor")) ?? JSON.string(flair["textColor"]))?.lowercased()
+    }
+
     /// Flair rich text as legacy's flat list: GraphQL sends a JSON string
     /// holding either that list or a `{"document": […]}` whose `par` elements
     /// hold the list. `[]` when there's none.
@@ -361,6 +426,13 @@ struct PostRenderer {
         if deleted { return "default" }
         if JSON.bool(node["isSelfPost"]) == true { return "self" }
         return "default"
+    }
+
+    /// `subreddit_name_prefixed`: `r/<name>`, or `u/<name>` for a profile's
+    /// `u_<name>`.
+    static func prefixed(_ subreddit: Any?) -> String? {
+        guard let name = JSON.string(subreddit) else { return nil }
+        return name.hasPrefix("u_") ? "u/" + name.dropFirst(2) : "r/" + name
     }
 
     /// No still, video, animation or stream.

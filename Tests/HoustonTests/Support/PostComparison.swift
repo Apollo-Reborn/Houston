@@ -29,13 +29,24 @@ struct PostComparison {
 
     /// Fields compared exactly.
     static let exactFields = [
-        "id", "domain", "author", "subreddit", "subreddit_id", "subreddit_type", "likes", "is_self",
+        "id", "name", "domain", "author", "subreddit", "subreddit_id", "subreddit_type", "likes", "is_self",
         "over_18", "spoiler", "locked", "stickied", "archived", "hidden", "saved", "visited",
         "is_original_content", "is_crosspostable", "contest_mode", "distinguished", "edited",
         "removed_by_category", "suggested_sort", "send_replies", "can_mod_post", "created_utc",
         "all_awardings", "view_count", "num_reports", "approved_by", "banned_by", "banned_at_utc",
         "mod_note", "mod_reason_by", "mod_reason_title", "approved", "removed", "spam", "ignore_reports",
         "user_reports", "mod_reports", "selftext_html", "author_cakeday",
+        // For the tweak's parsers (`spec/things.md` "Fields for the tweak's
+        // parsers"). `is_gallery` and `crosspost_parent` are sent only on
+        // galleries and crossposts: absent on both sides is equal, on one side
+        // a mismatch.
+        "created", "subreddit_name_prefixed", "thumbnail_width", "thumbnail_height", "is_video",
+        "is_gallery", "crosspost_parent",
+        // Flair colours (`spec/things.md` "Flair colours"); the template IDs
+        // are absent or present on both sides alike.
+        "link_flair_background_color", "link_flair_text_color", "link_flair_type", "link_flair_template_id",
+        "author_flair_background_color", "author_flair_text_color", "author_flair_type",
+        "author_flair_template_id",
     ]
 
     /// Defaults for moderator data, which legacy sometimes leaves out.
@@ -66,6 +77,17 @@ struct PostComparison {
         if expected["author_cakeday"] == nil { skip.insert("author_cakeday") }
         // HTML fields are null by design; legacy sends HTML.
         skip.insert("selftext_html")
+        // Legacy sometimes sends null colours for a flair whose template has
+        // no background, where Houston sends "" (`spec/things.md` "Flair
+        // colours"); and once a null link text colour with a background set.
+        for side in ["link", "author"] where expected["\(side)_flair_background_color"] is NSNull
+            && actual["\(side)_flair_background_color"] as? String == "" {
+            skip.formUnion(["\(side)_flair_background_color", "\(side)_flair_text_color"])
+        }
+        if expected["link_flair_text_color"] is NSNull,
+           let background = expected["link_flair_background_color"] as? String, !background.isEmpty {
+            skip.insert("link_flair_text_color")
+        }
 
         for field in PostComparison.exactFields where !skip.contains(field) {
             if PostComparison.moderatorFlags.contains(field) {

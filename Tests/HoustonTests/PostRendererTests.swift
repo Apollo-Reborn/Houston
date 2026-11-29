@@ -57,6 +57,7 @@ final class PostRendererTests: XCTestCase {
         let data = try XCTUnwrap(try renderer().thing(node)["data"] as? [String: Any])
         XCTAssertEqual(data["subreddit"] as? String, "u_houston_test_user")
         XCTAssertEqual(data["subreddit_type"] as? String, "user")
+        XCTAssertEqual(data["subreddit_name_prefixed"] as? String, "u/houston_test_user")
         XCTAssertEqual(data["permalink"] as? String, "/r/u_houston_test_user/comments/\(id)/_/")
         XCTAssertEqual(data["url"] as? String, "https://www.reddit.com/r/u_houston_test_user/comments/\(id)/_/")
         var comparison = PostComparison(compareText: legacy.rawJSON, viewer: "houston_test_user")
@@ -135,6 +136,106 @@ final class PostRendererTests: XCTestCase {
         ["still": ["source": ["url": "https://i.redd.it/\(name).jpg", "dimensions": ["width": 10, "height": 20]]]]
     }
 
+    /// `created`, `subreddit_name_prefixed`, the thumbnail's size, `is_video`,
+    /// `is_gallery` and `crosspost_parent` (`spec/things.md` "Fields for the
+    /// tweak's parsers").
+    func testParserFields() throws {
+        func render(_ fields: [String: Any]) throws -> [String: Any] {
+            try XCTUnwrap(try renderer().thing(livePost(fields))["data"] as? [String: Any])
+        }
+
+        // A plain post: no thumbnail, no video, no gallery, no parent.
+        let plain = try render(["media": NSNull()])
+        XCTAssertEqual(plain["created"] as? Double, 1_795_495_629)
+        XCTAssertEqual(plain["created"] as? Double, plain["created_utc"] as? Double)
+        XCTAssertEqual(plain["subreddit_name_prefixed"] as? String, "r/x")
+        XCTAssertTrue(plain["thumbnail_width"] is NSNull)
+        XCTAssertTrue(plain["thumbnail_height"] is NSNull)
+        XCTAssertEqual(plain["is_video"] as? Bool, false)
+        XCTAssertNil(plain["is_gallery"])
+        XCTAssertNil(plain["crosspost_parent"])
+
+        // A thumbnail's size.
+        let thumbnailed = try render(["thumbnail": ["url": "https://b.thumbs.redditmedia.com/t.jpg",
+                                                    "dimensions": ["width": 140, "height": 78]]])
+        XCTAssertEqual(thumbnailed["thumbnail_width"] as? Int, 140)
+        XCTAssertEqual(thumbnailed["thumbnail_height"] as? Int, 78)
+
+        // A stream makes a video; a still alone doesn't.
+        XCTAssertEqual(try render(["media": ["streaming": ["hlsUrl": "https://v.redd.it/v/HLSPlaylist.m3u8"]]])["is_video"]
+            as? Bool, true)
+        XCTAssertEqual(try render(["media": still("s")])["is_video"] as? Bool, false)
+
+        // A gallery, even an empty one.
+        XCTAssertEqual(try render(["gallery": ["items": [Any]()]])["is_gallery"] as? Bool, true)
+        XCTAssertNil(try render(["gallery": NSNull()])["is_gallery"])
+
+        // A crosspost names its parent; the parent entry has no parent of its own.
+        let parent = livePost(["id": "t3_parent", "media": NSNull()])
+        let crosspost = try render(["media": NSNull(), "crosspostRoot": ["type": "POST", "post": parent]])
+        XCTAssertEqual(crosspost["crosspost_parent"] as? String, "t3_parent")
+        let entry = try XCTUnwrap((crosspost["crosspost_parent_list"] as? [[String: Any]])?.first)
+        XCTAssertNil(entry["crosspost_parent"])
+        XCTAssertEqual(entry["subreddit_name_prefixed"] as? String, "r/x")
+    }
+
+    /// Flair colours, type and template ID (`spec/things.md` "Flair colours"),
+    /// for link and author flair alike, and their defaults without flair.
+    func testFlairColours() throws {
+        func flair(_ template: Any, textColor: String = "DARK", type: String = "richtext") -> [String: Any] {
+            ["text": "f", "type": type, "textColor": textColor, "template": template]
+        }
+        func render(_ flair: Any) throws -> [String: Any] {
+            try XCTUnwrap(try renderer().thing(livePost(["flair": flair, "authorFlair": flair]))["data"]
+                as? [String: Any])
+        }
+        func field(_ data: [String: Any], _ side: String, _ name: String) -> Any? { data["\(side)_flair_\(name)"] }
+
+        // Opaque: the first 7 characters, lowercased; the template's text colour wins.
+        let opaque = try render(flair(["id": "tmpl", "backgroundRGBA": "#742DD2FF", "textColor": "LIGHT"]))
+        for side in ["link", "author"] {
+            XCTAssertEqual(field(opaque, side, "background_color") as? String, "#742dd2", side)
+            XCTAssertEqual(field(opaque, side, "text_color") as? String, "light", side)
+            XCTAssertEqual(field(opaque, side, "type") as? String, "richtext", side)
+            XCTAssertEqual(field(opaque, side, "template_id") as? String, "tmpl", side)
+        }
+
+        // Fully transparent.
+        let clear = try render(flair(["id": "tmpl", "backgroundRGBA": "#00000000"]))
+        for side in ["link", "author"] {
+            XCTAssertEqual(field(clear, side, "background_color") as? String, "transparent", side)
+        }
+
+        // Another alpha: the first 7 characters, as for FF.
+        let halfway = try render(flair(["id": "tmpl", "backgroundRGBA": "#AABBCC80"]))
+        XCTAssertEqual(halfway["link_flair_background_color"] as? String, "#aabbcc")
+
+        // No colour, and no template at all: "", the flair's own text colour;
+        // without a template ID, link leaves the key out and author sends null.
+        for template in [["id": NSNull(), "backgroundRGBA": NSNull()] as Any, NSNull()] {
+            let plain = try render(flair(template, type: "text"))
+            for side in ["link", "author"] {
+                XCTAssertEqual(field(plain, side, "background_color") as? String, "", side)
+                XCTAssertEqual(field(plain, side, "text_color") as? String, "dark", side)
+                XCTAssertEqual(field(plain, side, "type") as? String, "text", side)
+            }
+            XCTAssertNil(plain["link_flair_template_id"])
+            XCTAssertTrue(plain["author_flair_template_id"] is NSNull)
+        }
+
+        // No flair: link `""`, `"dark"`; author null, null; both `"text"`.
+        let none = try render(NSNull())
+        XCTAssertEqual(none["link_flair_background_color"] as? String, "")
+        XCTAssertEqual(none["link_flair_text_color"] as? String, "dark")
+        XCTAssertEqual(none["link_flair_type"] as? String, "text")
+        XCTAssertNil(none["link_flair_template_id"])
+        XCTAssertTrue(none["author_flair_background_color"] is NSNull)
+        XCTAssertTrue(none["author_flair_text_color"] is NSNull)
+        XCTAssertEqual(none["author_flair_type"] as? String, "text")
+        XCTAssertTrue(none["author_flair_template_id"] is NSNull)
+        XCTAssertTrue(none.keys.contains("author_flair_template_id"))
+    }
+
     /// A crosspost with no media of its own: the parent's still as `preview`,
     /// `post_hint: "link"` (self post or not) and `media: null`; with a text
     /// parent, no `preview` or `post_hint`.
@@ -147,7 +248,10 @@ final class PostRendererTests: XCTestCase {
             XCTAssertEqual(data["post_hint"] as? String, "link")
             XCTAssertNotNil(data["preview"])
             XCTAssertTrue(data["media"] is NSNull)
-            XCTAssertEqual((data["crosspost_parent_list"] as? [Any])?.count, 1)
+            let parents = try XCTUnwrap(data["crosspost_parent_list"] as? [[String: Any]])
+            XCTAssertEqual(parents.count, 1)
+            XCTAssertEqual(parents.first?["name"] as? String, "t3_parent")
+            XCTAssertEqual(parents.first?["id"] as? String, "parent")
         }
 
         let textParent = livePost(["id": "t3_parent", "isSelfPost": true, "media": NSNull()])
@@ -218,6 +322,23 @@ final class PostRendererTests: XCTestCase {
         let data = try XCTUnwrap(
             try PostRenderer(store: store, account: "t2_account", now: 1_800_000_010).thing(node)["data"] as? [String: Any])
         XCTAssertEqual(data["subreddit_type"] as? String, "private")
+        XCTAssertEqual(data["id"] as? String, "abc")
+        XCTAssertEqual(data["name"] as? String, "t3_abc")
+        XCTAssertEqual(data["created"] as? Double, data["created_utc"] as? Double)
+        XCTAssertEqual(data["subreddit_name_prefixed"] as? String, "r/TestSubreddit")
+        XCTAssertEqual(data["is_video"] as? Bool, false)
+        XCTAssertTrue(data["thumbnail_width"] is NSNull)
+        XCTAssertTrue(data["thumbnail_height"] is NSNull)
+        XCTAssertNil(data["is_gallery"])
+        XCTAssertNil(data["crosspost_parent"])
+        XCTAssertEqual(data["link_flair_background_color"] as? String, "")
+        XCTAssertEqual(data["link_flair_text_color"] as? String, "dark")
+        XCTAssertEqual(data["link_flair_type"] as? String, "text")
+        XCTAssertNil(data["link_flair_template_id"])
+        XCTAssertEqual(data["author_flair_background_color"] as? String, "")
+        XCTAssertEqual(data["author_flair_text_color"] as? String, "dark")
+        XCTAssertTrue(data["author_flair_template_id"] is NSNull)
+        XCTAssertNil(data["author_flair_type"])
         // A null permalink falls back to the path of the URL.
         XCTAssertEqual(data["permalink"] as? String, "/r/TestSubreddit/comments/abc/t/")
         XCTAssertTrue(data["suggested_sort"] is NSNull)
