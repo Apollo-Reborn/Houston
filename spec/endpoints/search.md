@@ -64,7 +64,8 @@ Observed: `SearchPosts`' node is Android's post fragment. Against `FeedPostDetai
 - `media` without `previewMediaId` (`preview.images[0].id`) and with `obfuscated_still` in place of `obfuscated`;
 - `content.richtextMedia` entries without sized renditions or `mp4Url` (`media_metadata` `p` and `s.mp4`, "Inline media in self text");
 - `media.packagedMedia` with `muxedMp4s` only and no `playbackMp4s`, and 2 of 36 videos with empty `muxedMp4s`, so `reddit_video.fallback_url` has no source there;
-- smaller `subreddit`, `authorInfo` and `flair.template` objects, missing nothing the Post table reads besides the above.
+- smaller `subreddit`, `authorInfo` and `flair.template` objects. Its template has no `backgroundRGBA` (only `backgroundColor`, for example `"transparent"`), so flair backgrounds come from the details call ([`things.md`](../things.md) "Flair colours"). If the details call is ever dropped, some posts use a template whose background shows up in other operations (33 of the 249 distinct `SearchPosts` posts paired with legacy, counting link or author flair, against templates with a `backgroundRGBA` in any other fixture reply), so the store could remember backgrounds by template ID (not decided);
+- missing nothing else the Post table reads.
 
 Everything else the table reads is there under the same name. So the node could be rendered directly with those fields defaulted, saving the details call; decision: not for the first build, so that every post goes through the one tested `FeedPostDetailsByIds` mapping. Revisit if the second round proves slow. The SearchPosts template's `include…` flags (for example `includePlaybackMp4s`) weren't varied.
 

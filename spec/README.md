@@ -126,7 +126,7 @@ Rules that follow from how Apollo reads them (sources in [`apollo-notes.md`](apo
 - **Page sizes are free.** Apollo never compares a page's size with `limit`, so a page may hold fewer or more items than asked for. **But an empty page ends a feed**, even with an `after`. A renderer must keep fetching until it has at least one item, or return `after: null`.
 - **`after` is opaque.** Apollo stores the string and sends it back unchanged; it never builds one or sends `count`. A renderer may put any token in it (see "Cursors").
 - **HTML fields are left out.** Apollo renders bodies from the markdown (`selftext`, `body`, `description`). The HTML (`selftext_html`, `body_html`, `description_html`, `submit_text_html`) is only a hint: when it's present and holds no formatting tags, Apollo skips its markdown parser and shows the markdown as plain text. Without it, Apollo always parses the markdown, which is always correct. So renderers send `null` for these fields rather than guessing HTML.
-- **Fullnames** for posts and comments are built from `kind` and `id`; Apollo doesn't read their `name`. A `more` stub's `name` is read, though (see [`morechildren.md`](endpoints/morechildren.md)).
+- **Fullnames.** Apollo's models build a post's or comment's fullname from `kind` and `id` and don't read its `name`. A `more` stub's `name` is read, though (see [`morechildren.md`](endpoints/morechildren.md)). Renderers still send `name` on posts and comments, as legacy does, because the tweak's own parsers key things by it ([`apollo-notes.md`](apollo-notes.md) "Models"; [`things.md`](things.md)).
 
 ## Conventions
 

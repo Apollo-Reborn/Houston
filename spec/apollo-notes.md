@@ -12,7 +12,7 @@ Claims that weren't checked are listed at the end; the spec marks those places a
 
 | Model | Used for | Key paths of note |
 |---|---|---|
-| `RDKThing` | everything | `data.id`, `kind` (no `name`: the fullname is built from `kind` and `id`) |
+| `RDKThing` | everything | `data.id`, `kind` (no `name`: the fullname is built from `kind` and `id`). The tweak's own parsers do read `name`; see below the table |
 | `RDKCreated` | everything dated | `data.created_utc` |
 | `RDKVotable` | posts, comments | `data.ups`, `data.downs`, `data.score`, `data.likes` |
 | `RDKLink` | `t3` | the full list is under "Key paths per model" below; includes `data.selftext_html`, `data.send_replies`, `data.media.reddit_video`, `data.preview.images`, `data.preview.reddit_video_preview`, `data.crosspost_parent_list`, `data.gallery_data.items`, `data.media_metadata`, `data.poll_data` |
@@ -26,6 +26,14 @@ Claims that weren't checked are listed at the end; the spec marks those places a
 | `RDKVideo` | `reddit_video` | `hls_url`, `fallback_url`, `scrubber_media_url`, `width`, `height`, `duration`, `is_gif` |
 | `RDKLinkPreviewMedia`, `RDKLinkPreviewItem` | `preview.images[]` | `source`, `resolutions`, `variants.gif.*`, `variants.mp4.*`; items `url`, `width`, `height` |
 | `RDKGalleryItemImage` | `media_metadata` items | `x`, `y`, `u`, `mp4` |
+
+**The tweak reads `data.name`.** Besides Apollo's models, the Apollo-Reborn tweak parses some of Houston's replies itself and keys posts by `data.name`:
+- Community Highlights enriches its cards with `/api/info.json?id=t3_…&raw_json=1` (`ApolloHLParseInfoListing` in `src/ApolloSubredditHighlights.xm` maps `data.name` to an item). Seen in the simulator on a busy subreddit, with Houston's reply lacking `name`: `info enrich status=200 ids=5 resolved=0`, and every card after the second lost its comment count and flair; `resolved=5` once the tweak fell back to `kind` + `id`.
+- Request coalescing (`ApolloHoustonCutListing` in `src/ApolloHouston.xm`) cuts a joining lookup's children out of a larger listing by `data.name`.
+
+The tweak now falls back to `kind` + `id` in both places, but Houston sends `name` anyway ([`things.md`](things.md) "Post", "Comment").
+
+**The tweak reads flair colours.** `ApolloFlairColors.xm` hooks `MTLJSONAdapter` and reads `link_flair_background_color`, `link_flair_text_color`, `author_flair_background_color` and `author_flair_text_color` from the raw JSON of every model, though Apollo's flair model drops the colours. Without them, posts from Houston's replies showed flair without colours ([`things.md`](things.md) "Flair colours").
 
 ### Key paths per model
 

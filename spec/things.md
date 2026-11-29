@@ -12,7 +12,9 @@ GraphQL node: a `SubredditPost` (also `ProfilePost` and `DeletedSubredditPost`, 
 |---|---|---|
 | `kind` | `"t3"` | |
 | `id` | `id` without `t3_` | |
+| `name` | `id` (the fullname, `t3_<id>`) | Legacy sends it on every post (every `t3` in the fixtures' `expected/` files equals `t3_` + `id`). Apollo's models don't read it, but the tweak's own parsers key posts by it ([`apollo-notes.md`](apollo-notes.md) "Models"). Live posts, `ProfilePost`, `DeletedSubredditPost` and `crosspost_parent_list` entries alike; compared in tests |
 | `created_utc` | `createdAt` | |
+| `created` | the same value as `created_utc` | Legacy's equals `created_utc` on all 936 pairs (below the table) |
 | `title` | `title` | |
 | `url` | `url`, except for a gallery whose first item has an `outboundUrl`: then that `outboundUrl` | Legacy does this for every such gallery: 9 of 9 in the replays and 3 of 3 in the iOS captures (so it isn't a scrubber artefact), e.g. `api-info/replay-desktop-web/expected/api-info.json` `children[6]`, `edge-gallery/*/expected/comments-0000004.json`; legacy's `url_overridden_by_dest` then holds GraphQL's `url` (not read by Apollo). Galleries without an outbound link keep GraphQL's `url` (6 of 6). It decides what Apollo opens on tap. Tests compare host and path, since some link posts carry tracking parameters |
 | `permalink` | `permalink` | |
@@ -21,8 +23,13 @@ GraphQL node: a `SubredditPost` (also `ProfilePost` and `DeletedSubredditPost`, 
 | `author_fullname` | `authorInfo.id` | Not in Apollo's `RDKLink` read list ([`apollo-notes.md`](apollo-notes.md)); legacy sends it and rendering it is harmless. Absent when `author` is `"[deleted]"` |
 | `author_flair_text` | `authorFlair.text` | null when `authorFlair` is null |
 | `author_flair_richtext` | `authorFlair.richtext` | Legacy wants the flat list `[{"e":"text","t":…}, {"e":"emoji","a":…,"u":…}]`; emoji elements survive on the GraphQL side and every paired flair matches after flattening (e.g. `popular-feed/*/04-FeedPostDetailsByIds.response.json`). GraphQL's post `authorFlair.richtext` is a string holding either that list or a `{"document":[…]}` rich-text document; parse it, and for a document take the `par` element's children. `[]` when `authorFlair` is null or its `richtext` is null (a plain-text flair has `type: "text"` and no richtext; legacy sends `[]` then). Legacy leaves the key out on some objects with no flair; tests treat absent and `[]` as equal |
+| `author_flair_background_color` | `authorFlair.template.backgroundRGBA` per "Flair colours" below; `null` without `authorFlair` | See below |
+| `author_flair_text_color` | `authorFlair.template.textColor`, else `authorFlair.textColor`, lowercased; `null` without `authorFlair` | The template's, not the flair's: on 6 pairs (3 posts) `authorFlair.textColor` was `DARK` and the template's `LIGHT`, and legacy said `light`. With that order, 108 of 108 |
+| `author_flair_type` | `authorFlair.type`; `"text"` without `authorFlair` | All pairs; legacy sent `"text"` on all 281 without flair |
+| `author_flair_template_id` | `authorFlair.template.id`; `null` when it or `authorFlair` is null (the key is sent) | All pairs |
 | `author_cakeday` | `authorInfo.isCakeDayNow` | Legacy sends it only when true; sending `false` is fine |
 | `subreddit` | `subreddit.name` | `ProfilePost`: see below |
+| `subreddit_name_prefixed` | `"r/"` + `subreddit`; when `subreddit` is `u_<name>` (a `ProfilePost`), `"u/"` + `<name>` | All 936 pairs |
 | `subreddit_id` | `subreddit.id` | |
 | `subreddit_type` | `subreddit.type`, lowercased | |
 | `score`, `ups` | `score` | `downs: 0` |
@@ -51,13 +58,21 @@ GraphQL node: a `SubredditPost` (also `ProfilePost` and `DeletedSubredditPost`, 
 | `can_mod_post` | `subreddit.modPermissions != null` (`profile.modPermissions` for a `ProfilePost`) | |
 | `link_flair_text` | `flair.text` | null without flair |
 | `link_flair_richtext` | `flair.richtext` (a JSON string of the flat list) | Parse it; `[]` without flair |
+| `link_flair_background_color` | `flair.template.backgroundRGBA` per "Flair colours" below; `""` without `flair` | See below |
+| `link_flair_text_color` | `flair.template.textColor`, else `flair.textColor`, lowercased; `"dark"` without `flair` | The same order as for author flair (the two never differed on link flair). Exception, a test skip: 1 post (2 pairs, `search`) where legacy sent `null` with a background set |
+| `link_flair_type` | `flair.type`; `"text"` without `flair` | All pairs; legacy sent `"text"` on all 301 without flair |
+| `link_flair_template_id` | `flair.template.id`; **left out** when it or `flair` is null, as legacy does | All pairs (301 without flair, and the one flair with no template ID) |
 | `link_flair_css_class` | default `null` | Apollo reads it, but GraphQL has no source (no CSS-class field in any captured post node). Legacy sends `null` (574 of the 885 `expected/` posts), `""` (196) or an old-style class name (the rest). What Apollo does with it hasn't been checked. Tests skip it |
 | `thumbnail` | see "Thumbnail" | |
+| `thumbnail_width`, `thumbnail_height` | `thumbnail.dimensions.width` / `.height`; `null` for both when there's no thumbnail (the keys are always sent) | 588 of 588 with a thumbnail; legacy sent `null` for both on the 194 without |
+| `is_video` | `true` when `media.streaming` is an object, else `false` (always sent) | 246 `true` (all `media.typeHint: VIDEO`), 536 `false` |
+| `is_gallery` | `true` when `gallery` is non-null; otherwise **left out**, as legacy does | 53 `true`; legacy had no key on the other 729 |
 | `post_hint` | see "Media" | |
 | `preview` | see "Media" | Apollo reads `preview.images` and `preview.reddit_video_preview` |
 | `media` | see "Media" | Apollo reads `media.reddit_video` |
 | `media_metadata`, `gallery_data` | see "Gallery" | |
 | `crosspost_parent_list` | `[ <crosspostRoot.post as a t3 data object> ]` when `crosspostRoot.type == "POST"`, else absent | `edge-crosspost`. The parent needs the same fields, rendered with this table |
+| `crosspost_parent` | `"t3_"` + the `id` of the first `crosspost_parent_list` entry; absent when there's no parent list | All 936 pairs |
 | `poll_data` | see "Poll" | |
 | `all_awardings` | `[]` | Decision (see "Awards") |
 | `view_count`, `approved_by`, `banned_by`, `banned_at_utc`, `mod_note`, `mod_reason_by`, `mod_reason_title` | default `null` | Moderators: `moderationInfo` (null for everyone else in the fixtures) is where they would come from; not captured as a moderator of a subreddit |
@@ -66,6 +81,23 @@ GraphQL node: a `SubredditPost` (also `ProfilePost` and `DeletedSubredditPost`, 
 | `user_reports`, `mod_reports` | default `[]` | Same |
 | `parent_whitelist_status` | default `null` | Ads only |
 | `rpan_video` | absent | RPAN is gone |
+
+**Fields for the tweak's parsers.** `name`, `created`, `subreddit_name_prefixed`, `crosspost_parent`, `is_video`, `is_gallery`, `thumbnail_width` and `thumbnail_height` aren't read by Apollo's models; Houston sends them because legacy does and they're exact to derive, so the tweak's own parsers can rely on them (decision; [`apollo-notes.md`](apollo-notes.md) "Models"). All are compared in tests, and apply to live posts, `ProfilePost` and `crosspost_parent_list` entries alike. Evidence: checked on every GraphQL post node in the fixtures' `*.response.json` files paired by ID with legacy's `t3` in the same folder's `expected/` (936 nodes; 782 of them carry `media`, `gallery` and `thumbnail`, the rest are the thinner post nodes inside comment and inbox replies, which were checked only for the first four fields). No exception was found. Not part of this: flair colours, which differ between GraphQL and legacy and aren't decided.
+
+### Flair colours
+
+`ApolloFlairColors.xm` in the tweak reads `link_flair_background_color`, `link_flair_text_color` and the `author_flair_` pair from the raw JSON ([`apollo-notes.md`](apollo-notes.md) "Models"); Apollo's own flair model doesn't. Checked over the same pairs as "Fields for the tweak's parsers" (post nodes that carry `flair` and `authorFlair`, leaving out `SearchPosts`, whose node has no `backgroundRGBA`); all compared in tests, with the skips below.
+
+| `template.backgroundRGBA` | Legacy `*_background_color` |
+|---|---|
+| `#RRGGBBFF` | its first 7 characters, lowercased (`#742DD2FF` → `#742dd2`): 174 of 174 |
+| `#RRGGBB00` | `"transparent"`. Observed: all 8 fully transparent values in the fixtures are `#00000000`; legacy sent `"transparent"` for the one such template it has (`popular-feed/replay-desktop-web/expected/r-popular-hot.json`, against the iOS capture's node in the same scenario), and `SearchPosts`' own template field is `backgroundColor: "transparent"` |
+| another alpha | Not observed. Decision: the first 7 characters, as for `FF` |
+| `null` (or no template) | `""` (52 of 58: 36 link, 16 author) |
+
+Exceptions, as test skips (decision; neither has a source in the node): 5 link flairs on one template in `user` where legacy sent `null` background and `null` text colour, although the same template gave `""` and `"dark"` on 9 other posts in that folder; and 1 flair with no template ID (`popular-feed`) where legacy sent `null` and `null`. Houston sends `""` and the text colour rule there. Tests skip both colour fields when legacy's background is `null` and the node's `backgroundRGBA` is null.
+
+**Crosspost parents** (`crosspost_parent_list` entries) use the same rules. **`DeletedSubredditPost`:** see its table.
 
 ### Self text
 
@@ -105,13 +137,18 @@ Carries only `id`, `title`, `permalink`, `url`, `createdAt`, `editedAt`, `commen
 | `url` | `""` (legacy's; GraphQL's URL is dropped) |
 | `permalink` | `permalink`; when it's null (as in `edge-deleted/ios-2026.46.0-2026-11-24/01-PostInfoByIdComments.response.json`), the path of `url` |
 | `subreddit_type` | the `type` of a stored `SubredditsForNames` entry for that subreddit name (never a call just for this); else `"public"`. Decision; legacy said `"private"` for the test subreddit, so tests skip `subreddit_type` on deleted posts |
-| `removed_by_category`, `distinguished`, `link_flair_*`, `author_flair_*` | `null` (flair lists `[]`) |
+| `removed_by_category`, `distinguished`, `link_flair_text`, `link_flair_css_class`, `author_flair_text`, `author_flair_css_class` | `null` (flair lists `[]`) |
+| `link_flair_background_color`, `link_flair_text_color`, `link_flair_type` | `""`, `"dark"`, `"text"`; no `link_flair_template_id` |
+| `author_flair_background_color`, `author_flair_text_color`, `author_flair_template_id` | `""`, `"dark"`, `null`; no `author_flair_type`. Legacy's on the one deleted post with a legacy reply (`api-info-deleted-removed-video`); a live post without author flair gets `null`, `null`, `"text"` instead |
 | `over_18`, `spoiler`, `locked`, `stickied`, `archived`, `saved`, `hidden` and every other flag | `false` |
 | `score` | `0`, `ups` `0` (legacy kept the real score and the viewer's vote, which GraphQL doesn't return) |
 | `likes` | `null`. Legacy kept the viewer's vote (`true` on the one deleted post, `api-info-deleted-removed-video/*` and `edge-android`), but a `DeletedSubredditPost` has no `voteState`, so there's no source; decision. Tests skip `likes` on deleted posts |
 | `upvote_ratio` | `1.0` |
 | `thumbnail` | `"default"` |
-| `num_comments`, `created_utc`, `edited`, `suggested_sort`, `title`, `is_self` | from the node as usual |
+| `id`, `name`, `num_comments`, `created_utc`, `created`, `edited`, `suggested_sort`, `title`, `is_self`, `subreddit_name_prefixed` | from the node as usual |
+| `is_video` | `false` |
+| `thumbnail_width`, `thumbnail_height` | `null` |
+| `is_gallery`, `crosspost_parent` | absent (legacy's, on the one deleted post with a legacy reply) |
 
 ### Thumbnail
 
@@ -204,6 +241,7 @@ GraphQL node: a `Comment` (or `DeletedComment`) from `PostComments.postInfoById.
 |---|---|---|
 | `kind` | `"t1"` | |
 | `id` | `id` without `t1_` | |
+| `name` | `t1_` + the comment's ID | Decision, for the same reason as posts: legacy sends it on every comment in a listing (every `t1` in the fixtures' `expected/` listings equals `t1_` + `id`), and the tweak's parsers may read it, though Apollo's models don't. Kept tombstones too ("`DeletedComment`"); compared in tests. Not in the `/api/comment` and `/api/editusertext` replies, whose shape is different ([`comment.md`](endpoints/comment.md)) |
 | `created_utc` | `createdAt` | |
 | `author` | Android: `authorInfo.name`; iOS: `authorInfo.displayName` | Observed: Android's `authorInfo` has `name` and no `displayName` (`android-comments-shape`); its `DeletedRedditor` has `name: "[deleted]"`, `id: "t2_0"`, and `UnavailableRedditor` (suspended) has the real name. Null `authorInfo` (removed) → `"[deleted]"` |
 | `author_fullname` | `authorInfo.id` | Absent when `authorInfo` is null or its `id` is `t2_0` (`DeletedRedditor`) |
@@ -250,6 +288,7 @@ When one is kept (it has replies), render it with these values. Legacy's are in 
 | Legacy | Value |
 |---|---|
 | `id` | Android: the recovered ID; iOS: `id` |
+| `name` | `t1_` + that ID |
 | `author`, `body` | `"[deleted]"`, no `author_fullname` |
 | `created_utc` | Android: `createdAt`, which matched legacy in every pairing (`edge-android`, 6). iOS: decision: the post's `createdAt`, since iOS has none; tests skip it there |
 | `score`, `ups` | Decision: `0` (legacy kept the real score; tests skip it). `downs: 0` |
