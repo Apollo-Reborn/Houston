@@ -26,7 +26,7 @@ accept: application/json
 
 ## The token
 
-- **What:** a desktop-web access token for the signed-in account.
+- **What:** a desktop-web access token for the signed-in account. "Desktop web" is this repository's name for Reddit's website client, which www.reddit.com uses on desktop and mobile alike; the fixture folders named `replay-desktop-web` hold replays made with it.
 - **Who mints it: the tweak**, never Houston. Houston never sees the token or the cookie; steps leave the token header for the tweak to add.
 - **How (for the tweak):** `POST https://accounts.reddit.com/api/access_token` with the account's reddit.com cookie, the website's client ID (`0R-WAMhuoo-MyQ`) with an empty secret as the client credentials (the RFC 6749 section 2.3.1 form, as `tools/refresh/runner.py` `mint` sends them), `content-type: application/json` and the body `{"scopes":["*"]}`; the reply's `access_token` is the token. This is what `tools/refresh/runner.py` (`mint`) does.
 - **Where it goes:** the standard HTTP header for an OAuth 2 access token, with the token scheme RFC 6750 section 2.1 defines, exactly as `tools/refresh/runner.py` (`_send`) sends it. (The header's and the scheme's names aren't spelled out here only because the repository's leak check rejects them in tracked text.)
