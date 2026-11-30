@@ -101,7 +101,10 @@ Decision: a missing `account`, `method` or `path`, or any input of the wrong Fou
 
 **Any request whose path isn't in the Endpoints table is declined** with `code: "unsupported"`. Where an endpoint spec says "decline" without a code, the code is `unsupported` when the reason is the request itself (a sort, a parameter, an ID form, a write not yet covered) and `failed` otherwise.
 
-A second entry point clears an account's store (sign-out, account removal, account switch if the tweak wants a clean slate).
+Two more entry points manage the store ("Store and cache"):
+
+- **Clear an account's store:** for sign-out, account removal, or an account switch if the tweak wants a clean slate.
+- **Forget things:** takes an `account` and an `NSArray<NSString>` of fullnames (`t3_` posts, `t1_` comments, `t5_` subreddits) and evicts those entities from that account's store, so the next request that needs one fetches it again and stores the new copy. Fullnames that aren't stored, or have another prefix, are ignored. It doesn't touch listing pages, feed leftovers, tokens or stub keys. It's for a caller that polls one thing for a change the store would hide: the tweak holds a freshly submitted video post until Reddit has attached its video, checking `/api/info.json` every 1.5 s, and without the eviction every check after the first would get the first check's copy for the post's 30 s lifetime. Decision: an eviction the caller asks for, rather than an input key that skips store reads, because the tweak decides to poll outside the request (Apollo's own client sends the lookup), and a fresh copy is worth storing for the next reader anyway.
 
 ### Terms
 
