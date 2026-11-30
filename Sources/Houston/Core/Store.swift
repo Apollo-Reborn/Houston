@@ -32,6 +32,24 @@ final class Store {
             }
         }
 
+        /// The fullname prefix of the entities this table holds, for
+        /// `forget(_:account:)`; nil for a table of keys, pages or tokens.
+        var entityPrefix: String? {
+            switch self {
+            case .posts: return "t3_"
+            case .subreddits: return "t5_"
+            }
+        }
+
+        /// Whether entries are keyed by fullname. Otherwise `forget` finds an
+        /// entity by its stored node's `id` (subreddits are keyed by name).
+        var keyedByFullname: Bool {
+            switch self {
+            case .posts: return true
+            case .subreddits: return false
+            }
+        }
+
         var capGroup: CapGroup {
             switch self {
             case .posts: return .posts
@@ -126,6 +144,31 @@ final class Store {
         lock.lock()
         defer { lock.unlock() }
         for key in entries.keys where key.account == account { remove(key) }
+    }
+
+    /// Removes the entities `fullnames` name from `account`'s store: posts
+    /// (`t3_`), comments (`t1_`, once a table holds them) and subreddits
+    /// (`t5_`). Fullnames that aren't stored or have another prefix are
+    /// ignored, and tables of keys, pages and tokens are never touched.
+    func forget(_ fullnames: [String], account: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        var byID: [Table: Set<String>] = [:]
+        for name in fullnames {
+            guard let table = Table.allCases.first(where: { $0.entityPrefix.map(name.hasPrefix) ?? false })
+            else { continue }
+            if table.keyedByFullname {
+                remove(Key(table: table, account: account, key: name))
+            } else {
+                byID[table, default: []].insert(name)
+            }
+        }
+        guard !byID.isEmpty else { return }
+        for (key, entry) in entries where key.account == account {
+            guard let wanted = byID[key.table], let id = JSON.string(JSON.path(entry.value, "id")),
+                  wanted.contains(id) else { continue }
+            remove(key)
+        }
     }
 
     /// Removes everything.

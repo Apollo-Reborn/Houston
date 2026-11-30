@@ -344,6 +344,61 @@ final class APIInfoPlannerTests: XCTestCase {
         XCTAssertEqual(driver.rounds.count, 1, "cleared entries are fetched again")
     }
 
+    /// The tweak's video-post hold: after a lookup fills the store,
+    /// forgetting the post makes the next identical lookup fetch it again,
+    /// and that fetch is stored for the next reader.
+    func testForgetPostRefetchesIt() {
+        let store = Store()
+        var driver = Driver(store: store)
+        _ = driver.run(query: ["id": ids[0]], respond: reply)
+        XCTAssertEqual(driver.rounds.count, 1)
+
+        driver.now += 1.5
+        store.forget([ids[0]], account: driver.account)
+        let again = driver.run(query: ["id": ids[0]], respond: reply)
+        XCTAssertEqual(driver.rounds.first?.first?.variables["ids"] as? [String], [ids[0]])
+        XCTAssertEqual(childIDs(again), [ids[0]])
+
+        _ = driver.run(query: ["id": ids[0]]) { _ in XCTFail("no call expected"); return .json([:]) }
+    }
+
+    /// Forgetting leaves other fullnames and other accounts' copies stored,
+    /// and ignores fullnames that aren't stored or aren't entities.
+    func testForgetTouchesOnlyTheNamedEntitiesOfOneAccount() {
+        let store = Store()
+        var driver = Driver(store: store)
+        var other = Driver(store: store)
+        other.account = "t2_other"
+        let both = [ids[0], ids[1]].joined(separator: ",")
+        _ = driver.run(query: ["id": both], respond: reply)
+        _ = other.run(query: ["id": both], respond: reply)
+        store.put(.subreddits, account: driver.account, key: "pics", value: ["id": "t5_aaaa", "type": "PUBLIC"],
+                  now: driver.now)
+        store.put(.subreddits, account: driver.account, key: "funny", value: ["id": "t5_bbbb", "type": "PUBLIC"],
+                  now: driver.now)
+
+        store.forget([ids[0], ids[5], "t5_aaaa", "t1_cccc", "t1_hz-1a2b", "t2_dddd", "", "garbage"],
+                     account: driver.account)
+
+        let mine = driver.run(query: ["id": both], respond: reply)
+        XCTAssertEqual(driver.rounds.first?.first?.variables["ids"] as? [String], [ids[0]])
+        XCTAssertEqual(childIDs(mine), [ids[0], ids[1]])
+        _ = other.run(query: ["id": both]) { _ in XCTFail("other account untouched"); return .json([:]) }
+        XCTAssertNil(store.fresh(.subreddits, account: driver.account, key: "pics", now: driver.now))
+        XCTAssertNotNil(store.fresh(.subreddits, account: driver.account, key: "funny", now: driver.now))
+    }
+
+    func testForgetSubredditOfAnotherAccountIsUntouched() {
+        let store = Store()
+        let now: TimeInterval = 1_800_000_000
+        store.put(.subreddits, account: "t2_a", key: "pics", value: ["id": "t5_aaaa"], now: now)
+        store.put(.subreddits, account: "t2_b", key: "pics", value: ["id": "t5_aaaa"], now: now)
+        store.forget(["t5_aaaa"], account: "t2_a")
+        XCTAssertNil(store.fresh(.subreddits, account: "t2_a", key: "pics", now: now))
+        XCTAssertNotNil(store.fresh(.subreddits, account: "t2_b", key: "pics", now: now))
+        XCTAssertEqual(store.count(.other), 1)
+    }
+
     func testMissingFromBatchFallsBackToPostInfoById() {
         // The batch leaves out ids[1] and answers ids[2] with null; ids[2]
         // then comes back null from PostInfoById too, so it's left out.
@@ -537,6 +592,7 @@ final class APIInfoPlannerTests: XCTestCase {
         Store.shared.clearAll()
         let output = HoustonEntry.handleRound(Driver().input(path: "/api/info.json", query: ["id": ""]) as NSDictionary)
         XCTAssertEqual(output["kind"] as? String, "reply")
+        HoustonEntry.forget(fullnames: ["t3_aaaa", 7, "t5_bbbb"] as NSArray, forAccount: "t2_account")
         HoustonEntry.clearStore(forAccount: "t2_account")
     }
 }

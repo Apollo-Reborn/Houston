@@ -4,7 +4,7 @@
 
 import Foundation
 
-/// Houston's entry points for the tweak. Both take and return Foundation
+/// Houston's entry points for the tweak. All take and return Foundation
 /// types only; `spec/README.md` "Interface" defines every key.
 @objc(Houston)
 public final class HoustonEntry: NSObject {
@@ -26,5 +26,16 @@ public final class HoustonEntry: NSObject {
     @objc(clearStoreForAccount:)
     public static func clearStore(forAccount account: NSString) {
         Store.shared.clear(account: account as String)
+    }
+
+    /// Forgets the posts (`t3_`), comments (`t1_`) and subreddits (`t5_`)
+    /// `fullnames` names from `account`'s store, so the next request that
+    /// needs one fetches it again. Other fullnames are ignored; listing pages,
+    /// feed leftovers, tokens and stub keys stay. For a caller polling one
+    /// thing for a change, such as a new video post waiting on its video.
+    @objc(forgetFullnames:forAccount:)
+    public static func forget(fullnames: NSArray, forAccount account: NSString) {
+        let names = fullnames.compactMap { $0 as? String }
+        Store.shared.forget(names, account: account as String)
     }
 }

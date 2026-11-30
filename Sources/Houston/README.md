@@ -6,12 +6,12 @@ Houston answers Apollo's legacy Reddit requests from Reddit's GraphQL API withou
 
 | File | What it does |
 |---|---|
-| `Houston.swift` | The public entry points, `HoustonEntry` (Objective-C name `Houston`): `handleRound:` runs one round of a legacy request, `clearStoreForAccount:` forgets an account's stored data |
+| `Houston.swift` | The public entry points, `HoustonEntry` (Objective-C name `Houston`): `handleRound:` runs one round of a legacy request, `clearStoreForAccount:` forgets an account's stored data, `forgetFullnames:forAccount:` evicts given posts, comments and subreddits from it |
 | `Core/Interface.swift` | Reads the input dictionary, builds the output dictionary, and defines the `Endpoint` protocol every legacy endpoint implements, with decline codes |
 | `Core/Engine.swift` | Routes a request to its endpoint, numbers steps `"<round>-<n>"`, matches replies to steps, retries a step once after HTTP 401, declines past 8 rounds, and serialises its own state between rounds |
 | `Core/Transport.swift` | The persisted-query request body, host and headers, and how each kind of reply is classified (`spec/transport.md`) |
 | `Core/Operations.swift` | Each GraphQL operation's name, hash and base variables, copied from the fixture request the endpoint spec names |
-| `Core/Store.swift` | The in-memory, per-account store, with a lifetime per table and size caps shared by table group |
+| `Core/Store.swift` | The in-memory, per-account store, with a lifetime per table, size caps shared by table group, and eviction of named entities |
 | `Core/JSON.swift`, `Core/Time.swift` | Typed reads of `JSONSerialization` output, and GraphQL's ISO 8601 timestamps |
 | `Endpoints/APIInfo.swift` | `/api/info.json`: request validation; for posts, store lookup, one `FeedPostDetailsByIds` batch and `PostInfoById` for what the batch leaves out; for subreddits, one `SubredditsInfoByIds` call; the reply in request order |
 | `Render/SubredditInfoRenderer.swift` | A `SubredditsInfoByIds` node as a partial legacy `t5`, only the fields it has values for (`spec/endpoints/api-info.md` "Subreddit IDs") |
