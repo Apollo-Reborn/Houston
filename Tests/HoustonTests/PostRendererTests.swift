@@ -262,6 +262,101 @@ final class PostRendererTests: XCTestCase {
         XCTAssertTrue(data["media"] is NSNull)
     }
 
+    /// `selftext_html` (`spec/things.md` "Self text"): the fixed stand-in
+    /// whenever `selftext` isn't empty, for every row of that table, and
+    /// `null` (the key still sent) when it is.
+    func testSelftextHTML() throws {
+        func render(_ node: [String: Any]) throws -> [String: Any] {
+            try XCTUnwrap(try renderer().thing(node)["data"] as? [String: Any])
+        }
+        let standIn = PostRenderer.selftextHTMLStandIn
+        let body = "Some **text**"
+        let text: [String: Any] = ["markdown": body]
+        let image = still("i").merging(["typeHint": "IMAGE"]) { $1 }
+        let video: [String: Any] = ["streaming": ["hlsUrl": "https://v.redd.it/v/HLSPlaylist.m3u8"]]
+        let gallery: [String: Any] = ["items": [Any]()]
+        let poll: [String: Any] = ["options": [Any](), "totalVoteCount": 0]
+        let pollLink = "\n\n[View Poll](https://www.reddit.com/poll/abc)"
+        let deleted: [String: Any] = ["__typename": "DeletedSubredditPost", "id": "t3_abc",
+                                      "createdAt": "2026-11-24T04:47:09Z", "title": "t"]
+        let profile: [String: Any] = ["__typename": "ProfilePost", "subreddit": NSNull(),
+                                      "profile": ["id": "t5_p", "name": "u_someone"]]
+
+        // Posts with text, and the text each renders.
+        let withText: [(String, [String: Any], String)] = [
+            ("text post", livePost(["isSelfPost": true, "content": text]), body),
+            ("image with text", livePost(["media": image, "content": text]), body),
+            ("video with text", livePost(["media": video, "content": text]), body),
+            ("gallery with text", livePost(["gallery": gallery, "content": text]), body),
+            ("profile post", livePost(profile.merging(["isSelfPost": true, "content": text]) { $1 }), body),
+            ("poll without text", livePost(["isSelfPost": true, "poll": poll, "content": NSNull()]), pollLink),
+            ("poll with text", livePost(["isSelfPost": true, "poll": poll, "content": text]), body + pollLink),
+            ("deleted by its author", livePost(["removedByCategory": "DELETED", "content": NSNull()]), "[deleted]"),
+            ("removed", livePost(["removedByCategory": "MODERATOR", "content": NSNull()]), "[removed]"),
+            ("removed, text still shown", livePost(["removedByCategory": "MODERATOR", "content": text]), body),
+            ("DeletedSubredditPost", deleted, "[deleted]"),
+        ]
+        for (name, node, selftext) in withText {
+            let data = try render(node)
+            XCTAssertEqual(data["selftext"] as? String, selftext, name)
+            XCTAssertEqual(data["selftext_html"] as? String, standIn, name)
+        }
+
+        // Posts without text.
+        let withoutText: [(String, [String: Any])] = [
+            ("link post, no content", livePost([:])),
+            ("null content", livePost(["isSelfPost": true, "content": NSNull()])),
+            ("empty markdown", livePost(["isSelfPost": true, "content": ["markdown": ""]])),
+            ("image", livePost(["media": image, "content": NSNull()])),
+            ("video", livePost(["media": video, "content": NSNull()])),
+            ("gallery", livePost(["gallery": gallery, "content": NSNull()])),
+            ("profile post", livePost(profile.merging(["isSelfPost": true, "content": NSNull()]) { $1 })),
+        ]
+        for (name, node) in withoutText {
+            let data = try render(node)
+            XCTAssertEqual(data["selftext"] as? String, "", name)
+            XCTAssertTrue(data["selftext_html"] is NSNull, name)
+        }
+
+        // A crosspost and its parent each go by their own text.
+        func crosspost(_ fields: [String: Any], parent: [String: Any]) throws -> ([String: Any], [String: Any]) {
+            let data = try render(livePost(fields.merging(["media": NSNull(),
+                                                           "crosspostRoot": ["type": "POST", "post": parent]]) { $1 }))
+            return (data, try XCTUnwrap((data["crosspost_parent_list"] as? [[String: Any]])?.first))
+        }
+        let textParent = livePost(["id": "t3_parent", "isSelfPost": true, "media": NSNull(), "content": text])
+        let (bare, parentWithText) = try crosspost([:], parent: textParent)
+        XCTAssertTrue(bare["selftext_html"] is NSNull)
+        XCTAssertEqual(parentWithText["selftext"] as? String, body)
+        XCTAssertEqual(parentWithText["selftext_html"] as? String, standIn)
+
+        let (withOwnText, bareParent) = try crosspost(["content": text], parent: livePost(["id": "t3_parent"]))
+        XCTAssertEqual(withOwnText["selftext_html"] as? String, standIn)
+        XCTAssertEqual(bareParent["selftext"] as? String, "")
+        XCTAssertTrue(bareParent["selftext_html"] is NSNull)
+
+        let (_, deletedParent) = try crosspost([:], parent: deleted.merging(["id": "t3_parent"]) { $1 })
+        XCTAssertEqual(deletedParent["selftext"] as? String, "[deleted]")
+        XCTAssertEqual(deletedParent["selftext_html"] as? String, standIn)
+    }
+
+    /// The stand-in is the string `spec/things.md` gives under "Self text",
+    /// "`selftext_html`" (the fenced block right after that paragraph opens),
+    /// character for character.
+    func testSelftextHTMLStandInIsTheSpecs() throws {
+        XCTAssertEqual(PostRenderer.selftextHTMLStandIn,
+                       #"<!-- SC_OFF --><div class="md"><span></span></div><!-- SC_ON -->"#)
+
+        let file = Fixture.root.deletingLastPathComponent().appendingPathComponent("spec/things.md")
+        let lines = try String(contentsOf: file, encoding: .utf8).components(separatedBy: "\n")
+        let paragraph = try XCTUnwrap(lines.firstIndex { $0.hasPrefix("**`selftext_html`.**") },
+                                      "spec/things.md has no `selftext_html` paragraph")
+        let open = try XCTUnwrap(lines[(paragraph + 1)...].firstIndex { $0.hasPrefix("```") })
+        let close = try XCTUnwrap(lines[(open + 1)...].firstIndex { $0.hasPrefix("```") })
+        XCTAssertTrue(lines[(paragraph + 1)..<open].allSatisfy { $0.isEmpty }, "the block isn't that paragraph's")
+        XCTAssertEqual(Array(lines[(open + 1)..<close]), [PostRenderer.selftextHTMLStandIn])
+    }
+
     /// `approved`, `removed`, `spam` and `ignore_reports` are left out unless
     /// the viewer can moderate the post; then they're `false` and
     /// `num_reports` is `0`. The same for deleted posts.
@@ -372,9 +467,11 @@ final class PostRendererTests: XCTestCase {
         var data = try XCTUnwrap(try renderer().thing(node)["data"] as? [String: Any])
         data["title"] = "something else"
         data["locked"] = 1
+        // Legacy has HTML for the poll link; its content isn't compared, its absence is.
+        data["selftext_html"] = NSNull()
         var comparison = PostComparison(compareText: true, viewer: "houston_test_user")
         comparison.compare(data, expected, at: "")
-        XCTAssertEqual(comparison.mismatches.count, 2, "\(comparison.mismatches)")
+        XCTAssertEqual(comparison.mismatches.count, 3, "\(comparison.mismatches)")
     }
 }
 

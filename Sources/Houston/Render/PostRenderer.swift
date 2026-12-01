@@ -156,7 +156,9 @@ struct PostRenderer {
         }
 
         // Text.
-        post["selftext"] = PostRenderer.selftext(node, shortID: shortID)
+        let selftext = PostRenderer.selftext(node, shortID: shortID)
+        post["selftext"] = selftext
+        post["selftext_html"] = PostRenderer.selftextHTML(for: selftext)
 
         // Media.
         post["thumbnail"] = PostRenderer.thumbnail(node, deleted: false)
@@ -229,6 +231,7 @@ struct PostRenderer {
         post["author"] = "[deleted]"
         post["author_cakeday"] = false
         post["selftext"] = "[deleted]"
+        post["selftext_html"] = PostRenderer.selftextHTML(for: "[deleted]")
         post["domain"] = ""
         post["url"] = ""
         let permalink = JSON.string(node["permalink"])
@@ -289,7 +292,6 @@ struct PostRenderer {
     /// Fields Apollo reads that GraphQL has no source for, with a normal
     /// non-moderator reply's values (`spec/things.md` "Post", last rows).
     private static let moderationDefaults: JSONObject = [
-        "selftext_html": NSNull(),
         "visited": false,
         "link_flair_css_class": NSNull(),
         "all_awardings": [Any](),
@@ -365,6 +367,21 @@ struct PostRenderer {
             return (markdown ?? "") + "\n\n[View Poll](https://www.reddit.com/poll/\(shortID))"
         }
         return markdown ?? ""
+    }
+
+    /// What a post with text sends as `selftext_html` (`spec/things.md`
+    /// "Self text", "`selftext_html`"): the same string for every post, which
+    /// says nothing about the text. Apollo shows a post's text only when
+    /// `selftext` and `selftext_html` are both present and not empty, and
+    /// parses the markdown only when the HTML holds a tag other than `div`
+    /// and `p` (`spec/apollo-notes.md` "Bodies and HTML").
+    static let selftextHTMLStandIn = #"<!-- SC_OFF --><div class="md"><span></span></div><!-- SC_ON -->"#
+
+    /// `selftext_html` for a post whose `selftext` is `selftext`: null when
+    /// it's empty, else the stand-in. For every row of the "Self text" table,
+    /// the poll link and the `[deleted]` and `[removed]` placeholders included.
+    static func selftextHTML(for selftext: String) -> Any {
+        selftext.isEmpty ? NSNull() : selftextHTMLStandIn
     }
 
     /// A rewritten `ProfilePost` permalink: `/user/<name>/…` becomes
