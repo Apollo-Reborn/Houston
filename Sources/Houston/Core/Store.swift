@@ -21,8 +21,8 @@ final class Store {
         /// Post nodes from `FeedPostDetailsByIds` and `PostInfoById`, keyed by fullname.
         case posts
         /// Subreddit nodes from `SubredditsForNames`, keyed by lowercased name.
-        /// Nothing fills it yet; the post renderer reads it for a deleted
-        /// post's `subreddit_type`.
+        /// `/r/<sub>/about.json` fills and reads it; the post renderer reads
+        /// it for a deleted post's `subreddit_type`.
         case subreddits
         /// Comments from `PostComments` pages (thread, load-more and focused),
         /// as rendered legacy `data` objects on their own (`replies: ""`, no
@@ -34,6 +34,13 @@ final class Store {
         /// Its 30 minutes run from the key's creation or last use: a use
         /// stores the key again.
         case commentStubKeys
+        /// A feed's posts fetched past a legacy page, with the cursor that
+        /// continues after them, keyed by the feed and the page's `after`
+        /// (`spec/endpoints/subreddit-listing.md` step 5).
+        case feedLeftovers
+        /// A feed walk's returned post IDs, page by page, keyed by the feed;
+        /// its lifetime runs from the walk's last page.
+        case feedWalks
 
         var lifetime: TimeInterval {
             switch self {
@@ -41,6 +48,8 @@ final class Store {
             case .subreddits: return 10 * 60
             case .comments: return 5 * 60
             case .commentStubKeys: return 30 * 60
+            case .feedLeftovers: return 2 * 60
+            case .feedWalks: return 10 * 60
             }
         }
 
@@ -52,6 +61,7 @@ final class Store {
             case .subreddits: return "t5_"
             case .comments: return "t1_"
             case .commentStubKeys: return nil
+            case .feedLeftovers, .feedWalks: return nil
             }
         }
 
@@ -63,6 +73,7 @@ final class Store {
             case .subreddits: return false
             case .comments: return true
             case .commentStubKeys: return false
+            case .feedLeftovers, .feedWalks: return false
             }
         }
 
@@ -72,6 +83,7 @@ final class Store {
             case .subreddits: return .other
             case .comments: return .comments
             case .commentStubKeys: return .keys
+            case .feedLeftovers, .feedWalks: return .keys
             }
         }
     }

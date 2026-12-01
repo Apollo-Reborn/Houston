@@ -558,17 +558,27 @@ struct PostRenderer {
         sizes.compactMap { uxy(media[$0]) }.sorted { (JSON.int($0["x"]) ?? 0) < (JSON.int($1["x"]) ?? 0) }
     }
 
-    /// `media_metadata[<id>]` for a gallery item's `media`.
+    /// `media_metadata[<id>]` for a gallery item's `media`. An animated item
+    /// (an `AnimatedImageAsset`) takes the inline animated shape, `e:
+    /// "AnimatedImage"` with `s.gif` and `s.mp4`, which is legacy's for the
+    /// GIF gallery in `subreddit-feed/*` (`expected/r-testsubreddit-best.json`).
     static func galleryMetadata(_ media: JSONObject) -> JSONObject {
-        [
+        let animated = JSON.string(media["__typename"]) == "AnimatedImageAsset"
+        var source: JSONObject = [
+            "x": JSON.orNull(JSON.number(media["width"])),
+            "y": JSON.orNull(JSON.number(media["height"])),
+        ]
+        if animated {
+            source["gif"] = JSON.orNull(JSON.string(media["url"]))
+            source["mp4"] = JSON.orNull(JSON.string(media["mp4Url"]))
+        } else {
+            source["u"] = JSON.orNull(JSON.string(media["url"]))
+        }
+        return [
             "status": JSON.orNull(lowercased(media["status"])),
-            "e": "Image",
+            "e": animated ? "AnimatedImage" : "Image",
             "m": JSON.orNull(JSON.string(media["mimetype"])),
-            "s": [
-                "u": JSON.orNull(JSON.string(media["url"])),
-                "x": JSON.orNull(JSON.number(media["width"])),
-                "y": JSON.orNull(JSON.number(media["height"])),
-            ] as JSONObject,
+            "s": source,
             "p": sizedRenditions(media),
             "id": JSON.orNull(JSON.string(media["id"])),
         ]

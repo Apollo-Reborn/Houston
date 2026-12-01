@@ -272,7 +272,7 @@ final class APIInfoPlannerTests: XCTestCase {
         var driver = Driver()
         XCTAssertEqual(driver.run(path: "/api/info.json", query: ["id": ids[0]], method: "POST") { _ in .json([:]) }.code,
                        "unsupported")
-        XCTAssertEqual(driver.run(path: "/r/pics/hot.json", query: [:]) { _ in .json([:]) }.code, "unsupported")
+        XCTAssertEqual(driver.run(path: "/r/pics/wiki/index.json", query: [:]) { _ in .json([:]) }.code, "unsupported")
         XCTAssertEqual(driver.run(path: "/API/info.json", query: [:]) { _ in .json([:]) }.code, "unsupported")
     }
 

@@ -23,11 +23,11 @@ struct Engine {
     /// The most rounds of steps a request may take (`spec/README.md` "Rounds").
     static let maxRounds = 8
 
-    static let endpoints: [Endpoint.Type] = [APIInfo.self, Comments.self, MoreChildren.self]
+    static let endpoints: [Endpoint.Type] = [APIInfo.self, Comments.self, MoreChildren.self] + feedEndpoints
 
     static let operations: [String: GraphQLOperation] = Dictionary(
-        uniqueKeysWithValues: [Operations.feedPostDetailsByIds, Operations.postInfoById, Operations.subredditsInfoByIds,
-                               Operations.postComments].map { ($0.name, $0) })
+        uniqueKeysWithValues: ([Operations.feedPostDetailsByIds, Operations.postInfoById, Operations.subredditsInfoByIds,
+                                Operations.postComments] + feedOperations).map { ($0.name, $0) })
 
     let store: Store
 

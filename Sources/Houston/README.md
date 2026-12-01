@@ -20,6 +20,13 @@ Houston answers Apollo's legacy Reddit requests from Reddit's GraphQL API withou
 | `Render/PostRenderer.swift` | A post node (`SubredditPost`, `ProfilePost`, `DeletedSubredditPost`) as a legacy `t3` (`spec/things.md` "Post") |
 | `Render/CommentForest.swift` | The rules that turn a flat `commentForest.trees` list into the entries a reply shows: a `DeletedComment`'s ID recovered from its first child, depths derived from the parent chain, the single-thread crop and renumbering, reply-less tombstones dropped, everything at depth 10 or more folded into deep-thread stubs |
 | `Render/CommentRenderer.swift` | Those entries as legacy JSON: a comment node (`Comment`, `DeletedComment`) as a `t1` (`spec/things.md` "Comment"), `more` stubs with a new stored key each, deep-thread stubs, and the nested (thread) and flat (`morechildren`) listings; stores each comment as an entity |
+| `Core/FeedOperations.swift` | The operations behind the feed endpoints and `about.json` (`SubredditFeedSdui`, `PopularFeedSdui`, `FollowingFeed`, `SubredditsForNames`), copied from the fixture requests their specs name, and those endpoints' entries in the engine's endpoint and operation lists |
+| `Endpoints/FeedPage.swift` | The feed page algorithm the feed endpoints share (`spec/endpoints/subreddit-listing.md`): the listing parameters, leftovers first, up to 4 feed calls from the server's cursors, ads and other units dropped, one `FeedPostDetailsByIds` for the page, `after`, and the walk's returned IDs |
+| `Endpoints/SubredditListing.swift` | `/r/<sub>/<sort>.json` and `/r/<sub>.json`: the sort and range mapping onto `SubredditFeedSdui`, and the declines (`rising`, `controversial`, `/r/all`, multireddits) |
+| `Endpoints/SubredditAbout.swift` | `/r/<sub>/about.json`: store lookup, one `SubredditsForNames` call, and the cases only legacy answers |
+| `Endpoints/Popular.swift` | `/r/popular/hot.json`: `PopularFeedSdui` through the feed page algorithm; other sorts and a region filter decline |
+| `Endpoints/FrontPage.swift` | `/best.json`: `FollowingFeed` through the feed page algorithm; the other front-page sorts decline |
+| `Render/SubredditRenderer.swift` | A `SubredditsForNames` node as a whole legacy `t5` (`spec/things.md` "Subreddit"), with the defaults for sources a node lacks |
 
 ## How a request runs
 
