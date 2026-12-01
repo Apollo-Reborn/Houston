@@ -58,6 +58,7 @@ Decision: a failed call declines the whole legacy request, rather than giving a 
 - `comments.md` "Single thread" step 4: when the load-more for the focused comment's replies fails, the thread goes out with that reply stub kept, so Apollo can still load the replies through `morechildren`.
 - `message-inbox.md`: a comment lookup that shows the comment is gone (null root, the comment missing, or 403) drops that item; the post fetch for `link_title` failing (the reply goes out without it); and the `MarkNotificationAsRead` marks, whose replies never change the reply. Other lookup failures decline the request as usual.
 - `api-info.md`: an ID whose `PostInfoById` comes back with a null root (and no `errors`) is left out of the reply, as legacy leaves out IDs that don't resolve.
+- `subreddit-about.md`: when `FetchStructuredStyleAndWidgets` fails, or sends no icon, `community_icon` falls back to `SubredditsForNames`'s 64 px icon. A failure of `SubredditsForNames` still declines the request.
 
 Any other partial reply needs to be named in its endpoint spec.
 

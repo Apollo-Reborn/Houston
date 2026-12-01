@@ -123,3 +123,9 @@ Sources: the Reddit iOS app 2026.46.0, captured 2026-11-23 and 2026-11-24, and r
 - Several cookie `.json` reads get a 403 block page on www and only work on oauth.reddit.com: search, `morechildren`, `/api/info.json`.
 - `/api/v1/user/<name>/trophies` returns 403 on both.
 - Cookie writes on www work with an `X-Modhash` header.
+
+## Subreddit icon sizes
+
+- `styles.icon` is a signed `styles.redditmedia.com` URL whose size the query picks: 64 px from `SubredditsInfoByIds`, `SubredditsForNames`, the drawer and feeds (none takes a size variable), 256 px from `FetchStructuredStyleAndWidgets` with `subredditIconSize: {"width": 256}` (the iOS app's value; the website-token replay got the same) and in `SubredditFeedSdui`'s community recommendations. Other widths weren't tried.
+- An unsigned `?width=256` gets 403; the URL with no query at all loads the original upload (2026-11-30, 26 public subreddits, `Accept: */*`). The originals were 40 to 2000 px wide: 16 of the 26 at 256 px or less, the rest 447 to 2000 px. Together they were 760 KB against 64 KB at 64 px, median 14 KB, largest 253 KB (821 px). Third-party guides give a 256 KB upload limit for community icons, which fits the largest seen; Reddit doesn't document one. The original is served with `cache-control: public, max-age=604800`.
+- When a subreddit replaces its icon, the old URL stops loading in every form, signed ones included.

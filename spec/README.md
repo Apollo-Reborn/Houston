@@ -16,7 +16,7 @@ In build order: `/api/info.json` first (one call, a plain listing, and its legac
 | `/comments/<post>.json` (and `/comments/<post>/_/<comment>.json`) | [`comments.md`](endpoints/comments.md) | `PostInfoById`, Android `PostComments` |
 | `/api/morechildren.json` | [`morechildren.md`](endpoints/morechildren.md) | Android `PostComments` |
 | `/r/<sub>/<sort>.json` | [`subreddit-listing.md`](endpoints/subreddit-listing.md) | `SubredditFeedSdui`, `FeedPostDetailsByIds` |
-| `/r/<sub>/about.json` | [`subreddit-about.md`](endpoints/subreddit-about.md) | `SubredditsForNames` |
+| `/r/<sub>/about.json` | [`subreddit-about.md`](endpoints/subreddit-about.md) | `SubredditsForNames`, `FetchStructuredStyleAndWidgets` (icon only) |
 | `/best.json` (front page) | [`front-page.md`](endpoints/front-page.md) | `FollowingFeed`, `FeedPostDetailsByIds` |
 | `/r/popular/hot.json` | [`popular.md`](endpoints/popular.md) | `PopularFeedSdui`, `FeedPostDetailsByIds` |
 | `/subreddits/mine/subscriber.json`, `moderator.json` | [`subreddits-mine.md`](endpoints/subreddits-mine.md) | `CommunityDrawerItemsV2` (+ `SubredditsForNames`) |
@@ -47,7 +47,7 @@ These operations are in the fixtures but back no legacy endpoint here:
 | `PollVote` | Apollo has no legacy poll-vote route; Apollo-Reborn's poll voting is its own tweak feature, which may move to Houston later as a direct operation. Only the iOS capture shows a successful reply; the replay got "Can't vote twice on a poll" |
 | `GetCommunityHighlights` (`direct-highlights`, `subreddit-feed*`) | A direct feature (Community Highlights), not a legacy endpoint |
 | `BadgeCountsV2` (`launch`, `inbox`) | The app's unread badges; Apollo's Inbox badge comes from the inbox requests |
-| `FetchStructuredStyleAndWidgets`, `GetModerators`, `SubredditTaxonomyTopics` | Sidebar widgets, moderators and topics: other legacy endpoints (`/r/<sub>/about/moderators`, widgets) that aren't specified yet |
+| `FetchStructuredStyleAndWidgets` (except its icon), `GetModerators`, `SubredditTaxonomyTopics` | Sidebar widgets, moderators and topics: other legacy endpoints (`/r/<sub>/about/moderators`, widgets) that aren't specified yet. [`subreddit-about.md`](endpoints/subreddit-about.md) calls `FetchStructuredStyleAndWidgets` for its 256 px icon only |
 | `UserPublicTrophies` | The newer achievements case; `/api/v1/user/<name>/trophies` uses `UserTrophies` |
 | `UpdateInboxActivitySeenStateV2` | The inbox's "seen" state (the badge); legacy has none |
 | `PostDetailComponents` | Display components for the app's post page; replies differ by token and legacy rendering doesn't need them |
@@ -191,6 +191,7 @@ Decision: the lifetimes below are starting values, to be tuned once the endpoint
 | `PostComments` comments (thread, load-more and focused pages), as entities | No read. Decision: a `/comments` read (thread or single thread) **always** fetches `PostComments`; nothing builds a thread from the store. The entities serve `editusertext`'s `parent` and `link`, and refresh the inbox lookups' copies | 5 min from the fetch | Serving a thread from the store would hide new comments, scores and edits on a pull to refresh. A focused reply is also ordered chain-first and holds only part of the thread (190 of 272 comments in `focused-followup-android/01`) |
 | `CommunityDrawerItemsV2` | `subreddits/mine/subscriber.json` and `moderator.json`, every page of one walk | 60 s | Apollo walks pages of 100 one after another and fires the walk for every account on a timer; one drawer call answers the whole walk |
 | `SubredditsForNames` | `subreddit-about`, subscription details | 10 min | Rarely changes |
+| `FetchStructuredStyleAndWidgets` (the 256 px `styles.icon` only) | `subreddit-about`'s `community_icon` | 10 min | Kept with the subreddit it belongs to; stored apart because a `SubredditsForNames` node can come from subscription details without it |
 | `GetRedditorByNameApollo` | `user-about` | 2 min | |
 | `GetAccount` | `api-me` | Decision: 30 s; an `ok: true` `MarkNotificationAsRead` evicts it | Keeps `has_mail` close to the inbox |
 | `ProfileFeedSdui` + `UserComments` | `user-submitted`, `user-comments`, `user-overview` of the same user | 2 min | Overview is the merge of the other two |
