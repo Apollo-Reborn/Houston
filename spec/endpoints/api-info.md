@@ -93,7 +93,7 @@ Considered: `SubredditsForNames` fills far more of the 98 keys (it's the [`thing
 
 Observed, not decided: `TranslationsComments` (template `catalog/android-2026.46.0/TranslationsComments.request.json`) is a batch lookup under `commentsByIds`, one entry per ID in the order sent, giving `id` (→ `name`) and `content.markdown`/`content.richtext` (→ `body`, and `body_html` through the renderer): everything the Inbox reads. A deleted comment comes back as `DeletedComment` without an `id`. None of the four comment operations captured returns a whole legacy comment (no comment `createdAt`, `parentId`, edit state or flair; no `score` from the batch ones). Details in `fixtures/SCENARIOS.md` "comment-lookup-android".
 
-Open question, not a decision: with a faithful renderer, README "HTML fields are left out" could be revisited for every endpoint, since faithful HTML also serves as Apollo's hint to skip its markdown parser ([`apollo-notes.md`](../apollo-notes.md) "Bodies and HTML").
+Open question, not a decision: with a faithful renderer, README "HTML fields are left out, except a post's" could be revisited for every endpoint, since faithful HTML also serves as Apollo's hint to skip its markdown parser ([`apollo-notes.md`](../apollo-notes.md) "Bodies and HTML").
 
 ## Fixtures
 

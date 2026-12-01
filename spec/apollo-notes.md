@@ -71,9 +71,21 @@ Parsed but never used: `over_18` and `pref_no_profanity` on `RDKUser`/`RDKMe`. `
 
 ## Bodies and HTML
 
-**Claim:** Apollo renders bodies from the markdown; the HTML only switches on a plain-text fast path ([`README.md`](README.md) "HTML fields are left out").
+**Claim:** Apollo renders bodies from the markdown; the HTML only switches on a plain-text fast path ([`README.md`](README.md) "HTML fields are left out, except a post's"). A post is different in one way: without HTML its text isn't shown at all.
 
 **Source:** Swift `MarkdownNode` has `source` and `sourceHTML` properties, set together from `selfText`/`selfTextHTML` (posts) and `body`/`bodyHTML` (comments). When `sourceHTML` is non-nil and the regex `isReallyHTMLRegex` (in `CommentBodyHelper.swift`, pattern `\\|\:\w+\:|<(?!/?(?:div|p|!))`) finds no match in it, the node shows the markdown source as plain text (blank-line runs collapsed). Otherwise, and always when `sourceHTML` is nil, it parses the markdown.
+
+**A post's body needs both strings.** The two places that build a post's body node read `selfText`, then `selfTextHTML`, and leave the body out when either is nil or empty: the comments header (`CommentsHeaderCellNode`; the function at `0x100568f58`, the checks from `0x100569908`) and the feed cell (the function at `0x1003a0a24`, the checks from `0x1003a1454`). Each sends `selfText` and branches away on nil, sends `selfTextHTML` and branches away on nil, then tests each string's count for zero. Comments and the sidebar have no such check.
+
+Observed in the simulator on 2026-12-01, with Houston's replies and a post whose `selftext` was 1,347 characters:
+
+| `selftext_html` | Feed | Above the comments |
+|---|---|---|
+| `null` | no text, and an empty block where it goes | no text |
+| HTML with only `div` and `p` tags | the text | the text as plain markdown (`[label](url)` shown as typed) |
+| the stand-in of [`things.md`](things.md) "Self text" | the text | the text, formatted (links, a list, bold) |
+
+The same replies' comments (`body_html: null`) and sidebar (`description_html: null`) drew formatted: quotes, bold, headings, lists, a table. So `null` is right for those and wrong for a post ([`things.md`](things.md) "Self text" has what Houston sends).
 
 ## Comment trees
 

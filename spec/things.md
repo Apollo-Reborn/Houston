@@ -38,7 +38,7 @@ GraphQL node: a `SubredditPost` (also `ProfilePost` and `DeletedSubredditPost`, 
 | `num_comments` | `commentCount` | |
 | `is_self` | `isSelfPost` | |
 | `selftext` | see "Self text" below | |
-| `selftext_html` | `null` | See README "What Apollo reads" |
+| `selftext_html` | `null` when `selftext` is empty, else a fixed stand-in | See "Self text" below |
 | `over_18` | `isNsfw` | |
 | `spoiler` | `isSpoiler` | |
 | `locked` | `isLocked` | |
@@ -110,6 +110,14 @@ Exceptions, as test skips (decision; neither has a source in the node): 5 link f
 
 A null `content` means "deleted or removed" **only** for a `DeletedSubredditPost` or when `removedByCategory` is set; otherwise (a poll, a link post) it means no text.
 
+**`selftext_html`.** `null` when `selftext` is empty. When it isn't, the same fixed string for every post:
+
+```
+<!-- SC_OFF --><div class="md"><span></span></div><!-- SC_ON -->
+```
+
+Apollo shows a post's text only when `selftext` and `selftext_html` are both present and not empty, and it parses the markdown only when the HTML holds a tag other than `div` and `p` ([`apollo-notes.md`](apollo-notes.md) "Bodies and HTML"). The stand-in meets both and says nothing about the text, so nothing is guessed. It goes with every row of the table above, the poll link and the `[deleted]` and `[removed]` placeholders included: legacy sends HTML with those too (`edge-poll/*/expected/comments-0000004.json`, `edge-deleted/*/expected/*.json`). Decision: a stand-in rather than HTML rendered from the rich-text document, until Houston has that renderer ([`api-info.md`](endpoints/api-info.md) "Comment IDs"); whatever reads the HTML's content (the tweak's Translation and share-link prefetch) finds none and goes by the markdown.
+
 **Take post fields from `PostInfoById` or `FeedPostDetailsByIds`, not from the `postInfoById` inside a `PostComments` or `PostInfoByIdComments` reply.** That one is a partial post node (no `content`, no media): in `edge-crosspost/ios-2026.46.0-2026-11-24`, calls 06 and 07 have no `content` for the post whose `08-PostInfoById` has its text, which legacy shows (`expected/comments-0000023.json`).
 
 ### `ProfilePost`
@@ -133,6 +141,7 @@ Carries only `id`, `title`, `permalink`, `url`, `createdAt`, `editedAt`, `commen
 |---|---|
 | `author` | `"[deleted]"`, no `author_fullname` |
 | `selftext` | `"[deleted]"` |
+| `selftext_html` | the stand-in ("Self text") |
 | `domain` | `""` |
 | `url` | `""` (legacy's; GraphQL's URL is dropped) |
 | `permalink` | `permalink`; when it's null (as in `edge-deleted/ios-2026.46.0-2026-11-24/01-PostInfoByIdComments.response.json`), the path of `url` |
