@@ -14,14 +14,18 @@ Houston answers Apollo's legacy Reddit requests from Reddit's GraphQL API withou
 | `Core/Store.swift` | The in-memory, per-account store, with a lifetime per table, size caps shared by table group, and eviction of named entities |
 | `Core/JSON.swift`, `Core/Time.swift` | Typed reads of `JSONSerialization` output, and GraphQL's ISO 8601 timestamps |
 | `Endpoints/APIInfo.swift` | `/api/info.json`: request validation; for posts, store lookup, one `FeedPostDetailsByIds` batch and `PostInfoById` for what the batch leaves out; for subreddits, one `SubredditsInfoByIds` call; the reply in request order |
+| `Endpoints/Comments.swift` | `/comments/<post>.json` and the single-thread form `/comments/<post>/_/<comment>.json`: request validation and sort mapping; `PostInfoById` (unless the post is stored) with Android's `PostComments` in round 1; for a single thread, the focus crop and one more round for the focused comment's reply stub; the two-listing reply |
+| `Endpoints/MoreChildren.swift` | `/api/morechildren.json`: the stub's stored key (`CommentStubKey`: post, cursor, sort, parent, depth), one `PostComments` load-more with the stored cursor, and the flat `things` reply |
 | `Render/SubredditInfoRenderer.swift` | A `SubredditsInfoByIds` node as a partial legacy `t5`, only the fields it has values for (`spec/endpoints/api-info.md` "Subreddit IDs") |
 | `Render/PostRenderer.swift` | A post node (`SubredditPost`, `ProfilePost`, `DeletedSubredditPost`) as a legacy `t3` (`spec/things.md` "Post") |
+| `Render/CommentForest.swift` | The rules that turn a flat `commentForest.trees` list into the entries a reply shows: a `DeletedComment`'s ID recovered from its first child, depths derived from the parent chain, the single-thread crop and renumbering, reply-less tombstones dropped, everything at depth 10 or more folded into deep-thread stubs |
+| `Render/CommentRenderer.swift` | Those entries as legacy JSON: a comment node (`Comment`, `DeletedComment`) as a `t1` (`spec/things.md` "Comment"), `more` stubs with a new stored key each, deep-thread stubs, and the nested (thread) and flat (`morechildren`) listings; stores each comment as an entity |
 
 ## How a request runs
 
 1. Round 1: the engine finds the endpoint whose `handles(method:path:)` matches and calls its `start`. A path no endpoint handles declines `unsupported`.
 2. The endpoint answers `.calls` (GraphQL calls, plus its own state as JSON), `.reply` or `.decline`. For `.calls`, the engine turns each call into a step and wraps the endpoint's state in its own, which the tweak hands back unchanged.
-3. Later rounds: the engine classifies each step's reply. A 401 sends that step again with `retry: "new-token"` and keeps the other replies in state; any other failure declines the whole request. Once every step has a usable reply, the engine calls the endpoint's `resume` with the roots by call key.
+3. Later rounds: the engine classifies each step's reply. A 401 sends that step again with `retry: "new-token"` and keeps the other replies in state; any other failure declines the whole request. Once every step has a usable reply, the engine calls the endpoint's `resume` with the roots by call key. A call the endpoint planned as `optional` (one whose failure its spec names a safe partial reply for) doesn't decline the request when it fails: `resume` gets the results without that call's key.
 
 Nothing a request needs between rounds comes from the store: the store only holds what later requests may reuse.
 

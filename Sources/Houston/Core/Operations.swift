@@ -85,4 +85,21 @@ enum Operations {
         baseVariables: [:],
         root: "subredditsInfoByIds"
     )
+
+    /// `PostComments` (Android). From the request template
+    /// `catalog/android-2026.46.0/PostComments.request.json`, replayed in
+    /// `fixtures/post-detail-android/replay-android-web/01-PostComments.request.json`.
+    /// Houston sets `id` and `sortType`, and per request form `count`, `after`,
+    /// `maxDepth`, `focusedCommentContext` and `numParents`
+    /// (`spec/endpoints/comments.md` "Calls", `spec/endpoints/morechildren.md` "Calls").
+    static let postComments = GraphQLOperation(
+        name: "PostComments",
+        hash: "8c657ab0d49589c62b5878c7654547c6bdfeab0158f948b9812595288c6a3f8f",
+        baseVariables: [
+            "includeCommentsHtmlField": false,
+            "includeConsistencyToken": false,
+            "includePremiumAvatarTreatment": false,
+        ],
+        root: "postInfoById"
+    )
 }
