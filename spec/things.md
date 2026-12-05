@@ -232,7 +232,7 @@ Captured: `subreddit-feed/replay-desktop-web` (`expected/r-testsubreddit-best.js
 | `p` | the sized renditions (`small`, `medium`, …) in ascending width, as `{x, y, u}` |
 | `id` | `id` |
 
-Decision: `selftext` keeps GraphQL's `![img](<id>)`, not legacy's "Processing img" placeholder, which looks like a server-side leftover. How Apollo renders either form, and whether it uses `media_metadata` for inline images, hasn't been checked ([`apollo-notes.md`](apollo-notes.md) "Not checked"). The same rule applies to comments.
+Decision: `selftext` keeps GraphQL's `![img](<id>)`, not legacy's "Processing img" placeholder, which looks like a server-side leftover. How Apollo renders either form in self text, and whether it uses `media_metadata` for it, hasn't been checked ([`apollo-notes.md`](apollo-notes.md) "Not checked"). Comments have their own rule ("Inline media in comments"): there legacy writes a URL where the embed was.
 
 ### Poll
 
@@ -257,7 +257,7 @@ GraphQL node: a `Comment` (or `DeletedComment`) from `PostComments.postInfoById.
 | `author_flair_text` | `authorFlair.text` | |
 | `author_flair_richtext` | `authorFlair.richtext` | A `{"document":[…]}` string on comments; flatten as for posts, emoji included (verified on all 613 paired comments). `[]` when `authorFlair` or its `richtext` is null; tests treat absent and `[]` as equal |
 | `author_cakeday` | `authorInfo.isCakeDayNow` | |
-| `body` | `content.markdown` | `"[deleted]"` / `"[removed]"` for a kept tombstone |
+| `body` | `content.markdown`, with each embed of an uploaded image or GIF replaced by its URL ("Inline media in comments") | `"[deleted]"` / `"[removed]"` for a kept tombstone |
 | `depth` | derived from the parent chain ([`morechildren.md`](endpoints/morechildren.md) "Reply") | Not in Apollo's comment model ([`apollo-notes.md`](apollo-notes.md) "Models"); Apollo places comments by `parent_id`. Legacy sends it in threads and `morechildren` replies, so Houston copies it there for fidelity and leaves it out elsewhere |
 | `body_html` | `null` | |
 | `score` | `score` | `ups = score`, `downs: 0` |
@@ -279,12 +279,47 @@ GraphQL node: a `Comment` (or `DeletedComment`) from `PostComments.postInfoById.
 | `link_author` | the post's `authorInfo.displayName`, from `PostInfoById` on the Android route (its comments reply's post node has no `authorInfo`, `android-comments-shape/replay-android-web/01`) | Only where the post is at hand; else absent |
 | `subreddit`, `subreddit_id` | the post's `subreddit.name`, `.id` | |
 | `replies` | a `Listing` of child `t1`s and `more` stubs, or `""` when there are none | Built from the flat `trees` list (see [`comments.md`](endpoints/comments.md)) |
-| `media_metadata` | from `content.richtextMedia`, as for posts ("Inline media in self text") | Captured on posts only; no comment with inline media is in the fixtures. Absent when `richtextMedia` is empty |
+| `media_metadata` | from `content.richtextMedia` ("Inline media in comments") | Absent when `richtextMedia` is empty or holds nothing Houston renders |
 | (not rendered) | Android's `languageCode`, `content.typeHint` | Extra Android fields, observed in `android-comments-shape`; ignored |
 | `removed`, `spam`, `approved`, `ignore_reports` | default `false` | Moderator data, as for posts |
 | `approved_by`, `banned_by`, `banned_at_utc`, `mod_note`, `mod_reason_by`, `mod_reason_title` | default `null` | |
 | `user_reports`, `mod_reports` | default `[]` | |
 | `contentText`, `contentHTML`, `link`, `parent` | only in `/api/comment` and `editusertext` replies, which carry nothing else | See [`comment.md`](endpoints/comment.md) |
+
+### Inline media in comments
+
+A comment's uploaded images, uploaded GIFs and Giphy GIFs are in `content.richtextMedia`, and `content.markdown` embeds each one as `![img](<id>)` or `![gif](<id>)`, where `<id>` is the entry's `id`. A Giphy GIF's `id` is `giphy|<giphy id>`.
+
+Captured, with legacy's `media_metadata` for the same comment in `expected/`: 16 pairs with a still image (`comment-sorts-android`, `count-check-android`, `focused-followup-android`, `post-detail-android`, `edge-crosspost`, `post-detail`) and 6 with a Giphy GIF (3 from Android's `PostComments`: `comment-sorts-android`, `count-check-android`, `post-detail-android`; 3 from the iOS app's `PostInfoByIdComments`: `edge-crosspost` and both `post-detail` sources). In all 22, legacy's `m`, `s.x` and `s.y` equal the entry's `mimetype`, `width` and `height`. The scrubber replaces a comment's whole text, so the fixtures don't show how either side writes the embed, and none has an uploaded GIF.
+
+Observed on 2026-12-05 on one public thread (not in the fixtures): Android's `PostComments` with a desktop-web token, and legacy `/comments/<post>.json` with `raw_json=1` for the same comments a few minutes later. 4 comments with an uploaded image, 1 with an uploaded GIF, 4 with a Giphy GIF:
+
+| The comment has | `content.markdown` | Its `richtextMedia` entry | Legacy `body` | Legacy `media_metadata[<id>]` |
+|---|---|---|---|---|
+| an uploaded image | `![img](<id>)` | `ImageAsset`, `mimetype` `image/png` or `image/jpeg`, `url` `https://i.redd.it/<id>.<ext>` | a URL where the embed was: the signed `https://preview.redd.it/<id>.<ext>?width=…&format=…&auto=webp&s=…`, the same string as `s.u` | `e: "Image"`, `s: {u, x, y}` |
+| an uploaded GIF | `![gif](<id>)` | `ImageAsset`, `mimetype` `image/gif`, `url` `https://i.redd.it/<id>.gif`, no `mp4Url` | a URL where the embed was: `https://i.redd.it/<id>.gif`, the same string as `s.gif` | `e: "AnimatedImage"`, `s: {gif, mp4, x, y}`, with `mp4` a signed `https://preview.redd.it/<id>.gif?format=mp4&s=…` |
+| a Giphy GIF | `![gif](giphy\|<giphy id>)` | `ImageAsset`, `mimetype` `image/gif`, `id` `giphy\|<giphy id>`, `url` a signed `https://external-preview.redd.it/….gif?…`, no `mp4Url` | the embed, unchanged | `e: "AnimatedImage"`, `t: "giphy"`, `ext: "https://giphy.com/gifs/<giphy id>"`, `s: {gif, mp4, x, y}` with both URLs signed, on 1 of the 4; only `{status: "invalid"}` on the other 3 |
+
+The text around an embed was the same on both sides. So Android's `PostComments` reports every GIF as an `ImageAsset` with `mimetype: "image/gif"`; only the iOS app's operation sends an `AnimatedImageAsset`, which has an `mp4Url`.
+
+**`body`** is `content.markdown` with every embed of an uploaded image or GIF replaced by that entry's `url`, as legacy does. An embed is `![`, any text (or none) without `]` or a line break, `](`, the ID and `)`; it is replaced when the ID is the `id` of a `richtextMedia` entry that isn't a Giphy one (`id` starting `giphy|`), that is of a kind in the table below, and that has a `url`. Everything else stays as it is: Giphy embeds (legacy keeps them), embeds whose ID isn't in `richtextMedia`, and an embed with anything more between the parentheses, such as a title (not observed in a comment). For a still image Houston's URL is the `i.redd.it` original where legacy's is the signed preview of the same image; both load.
+
+**`media_metadata[<id>]`** has one entry per `richtextMedia` entry of these kinds, keyed by its `id`. Other asset types are left out (none observed in a comment), and so is an entry with no `id`. An entry with no `url` (not observed) still gets its entry, with `s.u` or `s.gif` null as on posts; Apollo skips a source that isn't a string.
+
+| | A still image: an `ImageAsset` whose `mimetype` isn't `image/gif` | A GIF: an `ImageAsset` with `mimetype: "image/gif"`, or an `AnimatedImageAsset` |
+|---|---|---|
+| `status` | `status`, lowercased (`"valid"` for `VALID`) | the same |
+| `e` | `"Image"` | `"AnimatedImage"` |
+| `m` | `mimetype` | the same |
+| `s` | `{x: width, y: height, u: url}` | `{x: width, y: height, gif: url}`, and `mp4: mp4Url` when the entry has one |
+| `p` | the sized renditions in ascending width, as `{x, y, u}` | the same |
+| `id` | `id` | the same |
+
+Compare `mimetype` case-insensitively. Decision: a GIF from Android's operation has no `s.mp4`. GraphQL has no source for it, and legacy's is a signed URL that can't be built from `url`. Legacy's `t` and `ext` on a Giphy entry are left out too. Apollo needs the entry itself: with none for an embed's ID it shows the text "[Unknown Image]" where the GIF goes, and with one it draws a Giphy GIF from `s.mp4`, else `s.gif` ([`apollo-notes.md`](apollo-notes.md) "Inline media in comments", which also has what was seen in the simulator for each form).
+
+Tests: for every captured pair, compare `e`, `m`, `status`, `s.x` and `s.y` with legacy, and that `s.gif` (a GIF) or `s.u` (a still image) is the entry's `url`. Skip legacy's URLs (signed, and for other renditions), `p`, `t`, `ext` and `s.mp4`. The `body` rule has no fixture; test it on nodes built in the test.
+
+Not covered: in 10 captured comments (counted per folder) legacy has a valid `Image` entry and `richtextMedia` is empty, so Houston sends no entry for them. Their text is scrubbed, so whether the markdown holds an embed for that image isn't known.
 
 ### `DeletedComment`
 

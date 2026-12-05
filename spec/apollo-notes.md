@@ -135,6 +135,30 @@ The same replies' comments (`body_html: null`) and sidebar (`description_html: n
 | The refresh timer starts the walk for every account at once | `refreshSubscriptionTimerTickedWithTimer:` loops over `AccountManager`'s accounts and calls `subscribedSubredditsInCategory:pagination:completion:` for each |
 | A message check runs alongside the subscription walk | the launch/refresh routine that starts the subscription walk also calls `messagesInCategory:pagination:markRead:completion:` (with no pagination) without waiting for the walk. That the inbox screen and this check overlap is an inference from both using the same call, not traced |
 
+## Inline media in comments
+
+What Apollo reads from a comment's `media_metadata` to draw the images and GIFs embedded in its `body` ([`things.md`](things.md) "Inline media in comments"). Checked in the binary on 2026-12-05.
+
+| Claim | Source |
+|---|---|
+| A Giphy embed's URL comes from the entry whose key starts with `giphy`: `s.mp4` if it's a string, else `s.gif` | `-[RDKComment inlineGiphyIDsToURLs]` (`0x1000118fc`) builds the ID → URL table that way; `-[RDKComment mp4OrGIFURLForInlineGiphyWithID:]` (`0x100011620`) does the same for one `giphy\|<id>` key |
+| Any other embed's URL is `s.u` of the entry keyed by the embed's ID | `-[RDKComment inlineRedditImageIDsToURLs]` (`0x100010f70`) takes `s.u` from every entry that has it as a string; an entry with only `s.gif` or `s.mp4` gives no URL |
+| A Giphy GIF's thumbnail is `p[0].u` of the Giphy entry whose `s.mp4` or `s.gif` is the URL on show | `-[RDKComment thumbnailURLForInlineGiphyWithRedditURL:]` (`0x1000111ac`) |
+| None of these reads `status`, `e`, `m`, `t` or `ext` | the same four methods |
+
+Observed in the simulator on 2026-12-05, in Apollo with the Apollo-Reborn tweak (which draws a comment's images inline), with Houston's reply for one thread edited by hand:
+
+| The comment's `body` and `media_metadata` entry | Shown |
+|---|---|
+| `![gif](giphy\|<id>)`, no entry (Houston's reply before this was specified) | the text "[Unknown Image]" |
+| `![gif](giphy\|<id>)`, `{e: "AnimatedImage", s: {x, y, gif}}` | the GIF; a tap opens it in the media viewer |
+| the same with `s.mp4` set to the GIF's URL as well, with legacy's `t` and `ext` added, or as `{e: "Image", s: {x, y, u}}` | the GIF, the same |
+| `![gif](<id>)` (an uploaded GIF), `{e: "AnimatedImage", s: {x, y, gif}}` | "[Unknown Image]" |
+| the same with `s.u` added | the GIF |
+| the GIF's `i.redd.it` URL where the embed was, `{e: "AnimatedImage", s: {x, y, gif}}` | the GIF; a tap opens it in the media viewer |
+| `![img](<id>)` (an uploaded image), `{e: "Image", s: {x, y, u}}` | the image, with a link reading "Image" under it |
+| the image's `i.redd.it` URL where the embed was, the same entry | the image alone, which is how legacy's reply for the same comment is drawn |
+
 ## Not checked
 
 Places where the spec needed an Apollo fact and none was established. Each is marked in the spec; check them in the simulator (or the binary) before relying on them:
@@ -143,7 +167,7 @@ Places where the spec needed an Apollo fact and none was established. Each is ma
 - Whether Apollo uses `send_replies` for comments at all, given that Android's `PostComments` doesn't carry it ([`things.md`](things.md) "Comment").
 - Whether Apollo uses `send_replies` for posts that aren't the viewer's ([`things.md`](things.md) "Post").
 - Whether Apollo derives anything from a `fallback_url` of the form `DASH_<n>.mp4` ([`things.md`](things.md) "Media").
-- How Apollo renders inline media in self text and comments (`![img](<id>)` or legacy's "Processing img" text, with `media_metadata`) ([`things.md`](things.md) "Inline media in self text").
+- How Apollo renders inline media in self text (`![img](<id>)` or legacy's "Processing img" text, with `media_metadata`) ([`things.md`](things.md) "Inline media in self text"). Comments are under "Inline media in comments" above.
 - Whether Apollo reads the slug in a permalink, or only the IDs ([`things.md`](things.md) "`ProfilePost`").
 - Whether any screen depends on the order of `/subreddits/mine/*` ([`subreddits-mine.md`](endpoints/subreddits-mine.md)).
 - Whether any screen shows `link_author` in a user's comment list ([`user-comments.md`](endpoints/user-comments.md)).
