@@ -146,6 +146,11 @@ struct PlannedCall {
     var key: String
     var operation: GraphQLOperation
     var variables: JSONObject
+    /// True for a call whose failure the endpoint's spec names a safe partial
+    /// reply for (`spec/transport.md` "Replies and failures", "Exceptions"):
+    /// when it fails, the request isn't declined, and `resume` gets `results`
+    /// without this call's key. A 401 is still retried once first.
+    var optional = false
 }
 
 /// What an endpoint does next.

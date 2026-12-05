@@ -14,7 +14,8 @@ import Foundation
 /// - `endpoint`: the endpoint's name;
 /// - `round`: how many rounds of steps have gone out;
 /// - `calls`: the last round's calls, each with its step `id`, the endpoint's
-///   `key`, the operation name, the body and whether it has been retried;
+///   `key`, the operation name, the body, whether it has been retried, and
+///   whether the endpoint tolerates its failure (`optional`);
 /// - `results`: roots already received for calls whose siblings are being
 ///   retried after a 401;
 /// - `endpointState`: the endpoint's own state.
@@ -22,10 +23,11 @@ struct Engine {
     /// The most rounds of steps a request may take (`spec/README.md` "Rounds").
     static let maxRounds = 8
 
-    static let endpoints: [Endpoint.Type] = [APIInfo.self]
+    static let endpoints: [Endpoint.Type] = [APIInfo.self, Comments.self, MoreChildren.self] + feedEndpoints
 
     static let operations: [String: GraphQLOperation] = Dictionary(
-        uniqueKeysWithValues: [Operations.feedPostDetailsByIds, Operations.postInfoById, Operations.subredditsInfoByIds].map { ($0.name, $0) })
+        uniqueKeysWithValues: ([Operations.feedPostDetailsByIds, Operations.postInfoById, Operations.subredditsInfoByIds,
+                                Operations.postComments] + feedOperations).map { ($0.name, $0) })
 
     let store: Store
 
@@ -64,12 +66,18 @@ struct Engine {
                 throw Decline(.failed, "state names an unknown operation \(call.operation)")
             }
             guard let response = responses[call.id] else {
+                // A step without a response counts as failed.
+                if call.optional { continue }
                 throw Decline(.failed, "no response for step \(call.id)")
             }
             switch Transport.classify(status: response.status, headers: response.headers, body: response.body,
                                       operation: operation) {
             case let .success(root):
                 results[call.key] = root
+            case .unauthorized where call.retried && call.optional, .decline where call.optional:
+                // A failure the endpoint tolerates (`PlannedCall.optional`):
+                // its key stays out of `results`.
+                break
             case .unauthorized where call.retried:
                 declines.append(Decline(.failed, "\(operation.name): HTTP 401 after a new token"))
             case .unauthorized:
@@ -112,7 +120,8 @@ struct Engine {
             guard next <= Engine.maxRounds else { return .decline(Engine.roundCapDecline) }
             let calls = planned.enumerated().map { index, call in
                 RequestState.Call(id: "\(next)-\(index + 1)", key: call.key, operation: call.operation.name,
-                                  body: call.operation.body(setting: call.variables), retried: false)
+                                  body: call.operation.body(setting: call.variables), retried: false,
+                                  optional: call.optional)
             }
             let state = RequestState(endpoint: endpoint.name, round: next, calls: calls, results: [:],
                                      endpointState: endpointState)
@@ -140,6 +149,8 @@ struct RequestState {
         var operation: String
         var body: JSONObject
         var retried: Bool
+        /// `PlannedCall.optional`: a failure of this call doesn't decline the request.
+        var optional = false
     }
 
     static let version = 1
@@ -174,7 +185,8 @@ struct RequestState {
                   let body = JSON.object(JSON.path(raw, "body")),
                   let retried = JSON.bool(JSON.path(raw, "retried"))
             else { throw Decline(.failed, "state has a malformed call") }
-            calls.append(Call(id: id, key: key, operation: operation, body: body, retried: retried))
+            calls.append(Call(id: id, key: key, operation: operation, body: body, retried: retried,
+                              optional: JSON.bool(JSON.path(raw, "optional")) ?? false))
         }
         self.init(endpoint: endpoint, round: round, calls: calls,
                   results: JSON.object(object["results"]) ?? [:], endpointState: endpointState)
@@ -186,7 +198,7 @@ struct RequestState {
             "endpoint": endpoint,
             "round": round,
             "calls": calls.map { ["id": $0.id, "key": $0.key, "operation": $0.operation, "body": $0.body,
-                                  "retried": $0.retried] as JSONObject },
+                                  "retried": $0.retried, "optional": $0.optional] as JSONObject },
             "results": results,
             "endpointState": endpointState,
         ] as JSONObject)

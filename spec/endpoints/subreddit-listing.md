@@ -20,7 +20,20 @@ A subreddit's posts. This file also defines the **feed page algorithm** that [`f
 
 ## Calls
 
-`SubredditFeedSdui` with `subredditName`, `sort`, `time`, an empty `filterPosts`, and on later pages `after`. Decision: no top-level `distance`. The app never sends one: the `distance` it sends on later pages is inside `adContextInput` (values 0 to 3, an ad setting), and only one replay request put `distance: 3` at the top level (`subreddit-feed-sorts/replay-desktop-web/05`); 11 of the 12 captured page-2 requests have none. Copy the remaining variables from `subreddit-feed-sorts/replay-desktop-web/03-SubredditFeedSdui.request.json`. Then `FeedPostDetailsByIds` for the page's post IDs not already in the store.
+`SubredditFeedSdui` with `subredditName`, `sort`, `time`, an empty `filterPosts`, and on later pages `after`. Decision: no top-level `distance`. The app never sends one: the `distance` it sends on later pages is inside `adContextInput` (values 0 to 3, an ad setting), and only one replay request put `distance: 3` at the top level (`subreddit-feed-sorts/replay-desktop-web/05`); 11 of the 12 captured page-2 requests have none. Copy the remaining variables from `subreddit-feed-sorts/replay-desktop-web/03-SubredditFeedSdui.request.json`, except `feedContextInput.navigationSessionId` ("The navigation session" below). Then `FeedPostDetailsByIds` for the page's post IDs not already in the store.
+
+**The navigation session.** `feedContextInput.navigationSessionId` in every feed fixture is `00000000-0000-4000-8000-000000000000`: the scrubber's placeholder, not a value to send. The app makes one up per visit to a feed, and the replay tool sends a new UUID with every feed call (`{uuid}` in `tools/refresh/scenarios/subreddit-feed.json`, in capitals).
+
+The server keeps a `BEST` feed per `navigationSessionId` and answers a first-page call from it, whatever `subredditName` the call names. Seen in the tweak on 2026-12-05 (web token, every call carrying the placeholder): after one subreddit's `BEST` feed, `SubredditFeedSdui` with `sort: BEST` for two other subreddits returned the first subreddit's posts, at once and still two minutes later; only the ad units differed. Ten minutes after a subreddit's `BEST` feed, with no feed call in between, another subreddit's call returned its own posts. With calls in between it lasted longer: a call 9 minutes 37 seconds after the feed began still returned it, and so did one 48 seconds after that, 10 minutes 26 seconds in. So the server lets the feed go about ten minutes after the session's last feed call, and each call renews it. The same calls with a new `navigationSessionId` returned the subreddit asked for, and so did a second page asked with the session of its first. A new `feedSlotIndexData.feedCorrelationId` alone changed nothing. `HOT`, `NEW` and `TOP` returned the subreddit asked for even with the placeholder, and `PopularFeedSdui` wasn't affected by a subreddit's feed.
+
+Decision: every walk has its own navigation session, for every feed that uses this algorithm (subreddit, popular, front page, a user's posts) and every sort:
+
+- A request with no `after` starts the walk over, so it gets a new session: a random UUID in capitals, as the replay tool sends.
+- Every feed call of that request carries it, and so do the walk's later pages: the store keeps it with the walk, for as long as the walk's returned IDs ("The walk's returned IDs" below).
+- A request with `after` whose walk has no session stored (expired, app restarted, an `after` Houston didn't hand out) gets a new one, which is stored for the pages after it.
+- The placeholder is never sent.
+
+`sessionStartTime` and `feedCorrelationId` go out as captured.
 
 Decision (not captured): a null `subredditV3` (an unknown, banned or private subreddit) declines with `code: "not-found"`; any top-level `errors` declines `failed` ([`transport.md`](../transport.md)). The same applies to the other feeds' roots (`homeV3`, `popularV3`, `profileFeed`).
 
@@ -44,7 +57,7 @@ Feed calls return pages of their own size: on a first call 6–7 posts plus abou
 6. **Budget.** Decision: at most 4 feed calls per legacy request (plus the details call); stop there and page out what there is.
 7. **Never an empty page with more to come.** Apollo ends the feed on an empty page even if `after` is set ([`apollo-notes.md`](../apollo-notes.md) "Listings and paging"). If a feed call yields no posts (only ads or units) and `hasNextPage` is true, make another call; these extra calls count toward the budget of step 6 (decision); when the budget is spent with no post yet, return an empty page with `after: null`.
 
-**The walk's returned IDs.** Decision: the store keeps, per walk, the IDs of the posts returned so far (README "Store and cache"). A walk is (`account`, path, `sort`, `t`); a request with no `after` starts it over and clears the list. Each page adds its returned IDs. When the list is missing (expired, app restarted), nothing is dropped as a duplicate.
+**The walk's returned IDs.** Decision: the store keeps, per walk, the IDs of the posts returned so far (README "Store and cache"). A walk is (`account`, path, `sort`, `t`); a request with no `after` starts it over and clears the list. The walk's navigation session ("Calls") is kept beside the list, renewed when the walk starts over. It is stored when a page goes out, with that page's IDs, so a request that declines before its page goes out leaves none. Each page adds its returned IDs. When the list is missing (expired, app restarted), nothing is dropped as a duplicate.
 
 **An `after` Houston didn't hand out** (no leftovers stored under it, e.g. after a `.json` fallback page or an app restart): build the cursor from the fullname as in step 2. Drop the reply's posts that are in the walk's returned IDs; if every post of the reply is dropped that way, decline, so the `.json` route answers.
 
