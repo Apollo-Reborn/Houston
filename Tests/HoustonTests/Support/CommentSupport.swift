@@ -214,8 +214,9 @@ struct CommentThread {
 /// - `send_replies` is skipped on the Android route, and elsewhere on other
 ///   people's comments; `body_html` is null by design;
 /// - `removed_by_category` is skipped on kept tombstones (legacy leaves it out);
-/// - `media_metadata` is compared for the entries Houston rendered (legacy
-///   has more: GIFs on the Android route, and media GraphQL returned no asset for);
+/// - `media_metadata` is compared for the entries Houston rendered, still
+///   images and GIFs (`spec/things.md` "Inline media in comments"; legacy
+///   has more: media GraphQL returned no asset for);
 /// - `gilded` must be 0, whatever legacy says.
 struct CommentComparison {
     /// Compare text fields (false for a legacy reply fetched without `raw_json=1`).
@@ -308,6 +309,12 @@ struct CommentComparison {
             for field in ["x", "y"] { equal(rs[field], ls[field], "\(at) media_metadata.\(key).s.\(field)") }
             if rendered["e"] as? String == "Image", rs["u"] as? String == nil {
                 mismatches.append("\(at) media_metadata.\(key).s.u is missing")
+            }
+            // A GIF's URL is `s.gif`, on both routes; legacy's own URLs are
+            // signed, and its `s.mp4`, `t` and `ext` have no GraphQL source
+            // on the Android route, so none of those is compared.
+            if rendered["e"] as? String == "AnimatedImage", rs["gif"] as? String == nil {
+                mismatches.append("\(at) media_metadata.\(key).s.gif is missing")
             }
             // Legacy's `p` for an animated image is one small thumbnail from
             // another host; GraphQL has the asset's own sizes.

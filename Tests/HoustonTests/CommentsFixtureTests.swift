@@ -561,6 +561,122 @@ final class CommentsFixtureTests: XCTestCase {
         XCTAssertGreaterThan(deepStubs, 50)
     }
 
+    // MARK: - Inline media
+
+    /// `spec/things.md` "Inline media in comments", "Tests": every captured
+    /// pair, which is a comment's `richtextMedia` entry in a GraphQL reply
+    /// and legacy's `media_metadata` entry for the same comment in one of the
+    /// folder's `expected/` threads. The comment is rendered on its own from
+    /// every reply that holds it (Android's `PostComments` or the iOS app's
+    /// `PostInfoByIdComments`, whichever page or focused read it is), so
+    /// this reaches pairs the thread replays above don't.
+    ///
+    /// Compared with legacy: `e`, `m`, `status`, `s.x` and `s.y`. `s.gif` (a
+    /// GIF) or `s.u` (a still image) must be the entry's `url`. Not compared:
+    /// legacy's URLs (signed, and for other renditions), `p`, `t`, `ext` and
+    /// `s.mp4`. The spec counts 16 pairs with a still image and 6 with a
+    /// Giphy GIF, 3 from each operation; no fixture has an uploaded GIF.
+    func testInlineMediaPairs() throws {
+        /// The folders (one entry per pair) by what the pair holds.
+        var stills: [String] = [], uploadedGIFs: [String] = [], giphy: [String: [String]] = [:]
+        for name in Fixture.folders(prefix: "") {
+            let fixture = try Fixture(name)
+            let threads = try fixture.legacy.filter { $0.path.hasPrefix("/comments/") }.map {
+                (file: $0.expectedFile, comments: try CommentThread(thread: $0.expected).byID)
+            }
+            guard !threads.isEmpty else { continue }
+            var seen = Set<String>()
+            for call in fixture.calls {
+                for tree in CommentFixtures.trees(call) {
+                    guard let node = tree["node"] as? [String: Any], node["__typename"] as? String == "Comment",
+                          let fullname = node["id"] as? String,
+                          let assets = (node["content"] as? [String: Any])?["richtextMedia"] as? [[String: Any]],
+                          !assets.isEmpty else { continue }
+                    let legacy = threads.filter { $0.comments[String(fullname.dropFirst(3))] != nil }
+                    guard !legacy.isEmpty else { continue }
+
+                    // The node alone, as `/api/morechildren` would send it.
+                    let renderer = CommentRenderer(store: Store(), account: "t2_account", now: 1_800_000_000,
+                                                   post: CommentRenderer.PostContext(fullname: "t3_post1"),
+                                                   sort: "CONFIDENCE")
+                    let entry = CommentForest.Entry(kind: .comment, payload: node, id: fullname, parentID: nil, replyDepth: 0)
+                    let rendered = try XCTUnwrap(try renderer.flat([entry]).first?["data"] as? [String: Any])
+                    let ours = try XCTUnwrap(rendered["media_metadata"] as? [String: [String: Any]], "\(name) \(fullname)")
+                    XCTAssertEqual(Set(ours.keys), Set(assets.compactMap { $0["id"] as? String }), "\(name) \(fullname)")
+
+                    for asset in assets {
+                        let mediaID = try XCTUnwrap(asset["id"] as? String)
+                        let at = "\(name) \(call.operation) \(fullname) media_metadata.\(mediaID)"
+                        let mine = try XCTUnwrap(ours[mediaID], at)
+                        let source = try XCTUnwrap(mine["s"] as? [String: Any], at)
+                        let isGIF = mine["e"] as? String == "AnimatedImage"
+                        let url = try XCTUnwrap(asset["url"] as? String, at)
+
+                        // The entry against its own asset: the URL, and
+                        // nothing of legacy's that GraphQL has no source for.
+                        XCTAssertEqual(mine["id"] as? String, mediaID, at)
+                        XCTAssertEqual(source[isGIF ? "gif" : "u"] as? String, url, at)
+                        var keys: Set<String> = ["x", "y", isGIF ? "gif" : "u"]
+                        if let mp4 = asset["mp4Url"] as? String {
+                            XCTAssertTrue(isGIF, "\(at): an mp4Url on a still image")
+                            XCTAssertEqual(source["mp4"] as? String, mp4, at)
+                            keys.insert("mp4")
+                        }
+                        XCTAssertEqual(Set(source.keys), keys, at)
+                        XCTAssertNil(mine["t"], at)
+                        XCTAssertNil(mine["ext"], at)
+
+                        // The entry against legacy's, in every thread that holds the comment.
+                        for thread in legacy {
+                            let theirs = (thread.comments[String(fullname.dropFirst(3))]?["media_metadata"]
+                                as? [String: [String: Any]])?[mediaID]
+                            guard let theirs = theirs else {
+                                XCTFail("\(at): rendered, \(thread.file) has none")
+                                continue
+                            }
+                            let legacySource = theirs["s"] as? [String: Any] ?? [:]
+                            for field in ["e", "m", "status"] {
+                                XCTAssertTrue(PostComparison.same(mine[field], theirs[field]),
+                                              "\(at) \(field): \(mine[field] ?? "<absent>") vs \(thread.file) \(theirs[field] ?? "<absent>")")
+                            }
+                            for field in ["x", "y"] {
+                                XCTAssertTrue(PostComparison.same(source[field], legacySource[field]),
+                                              "\(at) s.\(field): \(source[field] ?? "<absent>") vs \(thread.file) \(legacySource[field] ?? "<absent>")")
+                            }
+                        }
+
+                        // One pair per comment and entry in a folder, however
+                        // many replies and threads hold it.
+                        guard seen.insert("\(fullname) \(mediaID)").inserted else { continue }
+                        if !isGIF {
+                            stills.append(name)
+                        } else if mediaID.hasPrefix("giphy|") {
+                            giphy[call.operation, default: []].append(name)
+                            // Android reports a GIF as an `ImageAsset` without
+                            // an `mp4Url`; only the iOS operation has one.
+                            XCTAssertEqual(asset["__typename"] as? String,
+                                           call.operation == "PostComments" ? "ImageAsset" : "AnimatedImageAsset", at)
+                            XCTAssertEqual(source["mp4"] != nil, call.operation != "PostComments", at)
+                        } else {
+                            uploadedGIFs.append(name)
+                        }
+                    }
+                }
+            }
+        }
+
+        // The spec's counts, so that a walk that pairs nothing can't pass.
+        func scenario(_ folder: String) -> String { String(folder.prefix { $0 != "/" }) }
+        XCTAssertEqual(stills.count, 16, "\(stills)")
+        XCTAssertEqual(Set(stills.map(scenario)), ["comment-sorts-android", "count-check-android", "focused-followup-android",
+                                                   "post-detail-android", "edge-crosspost", "post-detail"])
+        XCTAssertEqual(Set(giphy.keys), ["PostComments", "PostInfoByIdComments"])
+        XCTAssertEqual(giphy["PostComments"]?.map(scenario).sorted(),
+                       ["comment-sorts-android", "count-check-android", "post-detail-android"])
+        XCTAssertEqual(giphy["PostInfoByIdComments"]?.map(scenario).sorted(), ["edge-crosspost", "post-detail", "post-detail"])
+        XCTAssertEqual(uploadedGIFs, [], "an uploaded GIF is captured now: the spec says none is")
+    }
+
     // MARK: - The iOS reference
 
     /// `post-detail/*` and `edge-*/*`: the earlier captures of the iOS

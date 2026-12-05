@@ -571,7 +571,9 @@ struct PostRenderer {
         ]
     }
 
-    private static func sizedRenditions(_ media: JSONObject) -> [JSONObject] {
+    /// The sized renditions an asset has, in ascending width, as `{u, x, y}`.
+    /// Comments' inline media use it too (`CommentRenderer.inlineMedia`).
+    static func sizedRenditions(_ media: JSONObject) -> [JSONObject] {
         sizes.compactMap { uxy(media[$0]) }.sorted { (JSON.int($0["x"]) ?? 0) < (JSON.int($1["x"]) ?? 0) }
     }
 

@@ -326,7 +326,8 @@ final class CommentsPlannerTests: XCTestCase {
         let tree = CommentTrees.comment("t1_a", depth: 0, author: "alice", [
             "authorInfo": ["__typename": "Redditor", "id": "t2_alice", "name": "alice", "isCakeDayNow": true],
             "authorFlair": flair,
-            "content": ["markdown": "**Hello** [there](https://example.com)", "richtextMedia": [image, gif, video]],
+            "content": ["markdown": "**Hello** [there](https://example.com) ![img](img1) ![gif](giphy|abc)",
+                        "richtextMedia": [image, gif, video]],
             "createdAt": "2026-11-24T04:47:09.150000+0000", "editedAt": "2026-11-24T05:00:00.999000+0000",
             "distinguishedAs": "MODERATOR", "initiallyCollapsedReason": "LOW_SCORE", "isInitiallyCollapsed": true,
             "isArchived": true, "isLocked": true, "isSaved": true, "isScoreHidden": true, "isStickied": true,
@@ -337,7 +338,11 @@ final class CommentsPlannerTests: XCTestCase {
             "id": "a", "name": "t1_a", "created_utc": 1_795_495_629.0, "author": "alice", "author_fullname": "t2_alice",
             "author_flair_text": "Flair :a:",
             "author_flair_richtext": [["e": "text", "t": "Flair "], ["e": "emoji", "a": ":a:", "u": "https://emoji.example/a.png"]],
-            "author_cakeday": true, "body": "**Hello** [there](https://example.com)", "depth": 0, "body_html": NSNull(),
+            // The uploaded image's embed is its URL; the Giphy embed stays
+            // (`spec/things.md` "Inline media in comments").
+            "author_cakeday": true,
+            "body": "**Hello** [there](https://example.com) https://i.redd.it/img1.png ![gif](giphy|abc)",
+            "depth": 0, "body_html": NSNull(),
             "score": -12, "ups": -12, "downs": 0, "score_hidden": true, "likes": false, "saved": true, "stickied": true,
             "locked": true, "archived": true, "distinguished": "moderator", "edited": 1_795_496_400.0,
             "send_replies": true, "collapsed_reason_code": "LOW_SCORE", "gilded": 0, "all_awardings": [Any](),
@@ -353,16 +358,25 @@ final class CommentsPlannerTests: XCTestCase {
         // `removed_by_category` on a live comment, no flair colours.
         XCTAssertEqual(Set(comment.keys), Set(expected.keys).union(["media_metadata"]))
 
-        // Inline media: the still image as for posts; the GIF `ImageAsset`
-        // (legacy's form needs an `mp4` GraphQL doesn't send) and the unknown
-        // asset type are left out.
+        // Inline media (`spec/things.md` "Inline media in comments"): the
+        // still image; Android's GIF `ImageAsset` as an `AnimatedImage` with
+        // `s.gif` and no `s.mp4` (GraphQL has no source for it); the unknown
+        // asset type is left out.
         let media = try XCTUnwrap(comment["media_metadata"] as? [String: [String: Any]])
-        XCTAssertEqual(Array(media.keys), ["img1"])
+        XCTAssertEqual(Set(media.keys), ["img1", "giphy|abc"])
         XCTAssertEqual(media["img1"]?["e"] as? String, "Image")
         XCTAssertEqual(media["img1"]?["status"] as? String, "valid")
         XCTAssertEqual(media["img1"]?["m"] as? String, "image/png")
+        XCTAssertEqual(media["img1"]?["id"] as? String, "img1")
         XCTAssertTrue(PostComparison.same(media["img1"]?["s"], ["x": 800, "y": 600, "u": "https://i.redd.it/img1.png"] as [String: Any]))
         XCTAssertEqual((media["img1"]?["p"] as? [[String: Any]])?.map { $0["x"] as? Int }, [108, 216])
+        XCTAssertEqual(media["giphy|abc"]?["e"] as? String, "AnimatedImage")
+        XCTAssertEqual(media["giphy|abc"]?["status"] as? String, "valid")
+        XCTAssertEqual(media["giphy|abc"]?["m"] as? String, "image/gif")
+        XCTAssertEqual(media["giphy|abc"]?["id"] as? String, "giphy|abc")
+        XCTAssertTrue(PostComparison.same(media["giphy|abc"]?["s"], [
+            "x": 240, "y": 200, "gif": "https://external-preview.redd.it/x.gif?auto=webp",
+        ] as [String: Any]))
     }
 
     func testAuthorsAndOtherNodeForms() throws {

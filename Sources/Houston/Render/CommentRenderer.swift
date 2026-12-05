@@ -227,8 +227,13 @@ struct CommentRenderer {
         comment["author_flair_text"] = JSON.orNull(JSON.string(flair?["text"]))
         comment["author_flair_richtext"] = PostRenderer.flairRichtext(flair?["richtext"])
 
-        comment["body"] = JSON.string(JSON.path(node, "content", "markdown")) ?? ""
-        let media = CommentRenderer.inlineMedia(JSON.path(node, "content", "richtextMedia"))
+        // `spec/things.md` "Inline media in comments": the uploaded images and
+        // GIFs embedded in the text become URLs, and every image and GIF gets
+        // a `media_metadata` entry, without which Apollo can't draw a Giphy GIF.
+        let richtextMedia = JSON.path(node, "content", "richtextMedia")
+        comment["body"] = CommentRenderer.body(JSON.string(JSON.path(node, "content", "markdown")) ?? "",
+                                               richtextMedia: richtextMedia)
+        let media = CommentRenderer.inlineMedia(richtextMedia)
         if !media.isEmpty { comment["media_metadata"] = media }
     }
 
@@ -279,22 +284,97 @@ struct CommentRenderer {
         return reason == "MOD_REMOVED" ? "DELETED" : reason
     }
 
-    /// `media_metadata` from `content.richtextMedia`, as for posts, for the
-    /// two asset kinds whose legacy form is verified: an `AnimatedImageAsset`
-    /// (on posts) and a still `ImageAsset` (on comments, 10 pairs in
-    /// `comment-sorts-android`, `count-check-android`, `post-detail-android`).
-    /// An `ImageAsset` holding a GIF (Giphy) is left out: legacy renders it as
-    /// an `AnimatedImage` with an `mp4` URL that GraphQL has no source for.
-    /// Any other asset type is left out too.
-    static func inlineMedia(_ value: Any?) -> JSONObject {
-        let verified = (JSON.array(value) ?? []).compactMap(JSON.object).filter { asset in
-            switch JSON.string(asset["__typename"]) {
-            case "AnimatedImageAsset": return true
-            case "ImageAsset": return JSON.string(asset["mimetype"])?.lowercased() != "image/gif"
-            default: return false
-            }
+    /// Whether a `richtextMedia` entry is a GIF (`true`) or a still image
+    /// (`false`), the two kinds Houston renders (`spec/things.md` "Inline
+    /// media in comments"); nil for any other asset type. Android's
+    /// `PostComments` reports every GIF as an `ImageAsset`, which only its
+    /// `mimetype` (compared case-insensitively) tells from a still image.
+    private static func isGIF(_ asset: JSONObject) -> Bool? {
+        switch JSON.string(asset["__typename"]) {
+        case "AnimatedImageAsset": return true
+        case "ImageAsset": return JSON.string(asset["mimetype"])?.lowercased() == "image/gif"
+        default: return nil
         }
-        return PostRenderer.inlineMediaMetadata(verified)
+    }
+
+    /// `body`: `markdown` with every embed of an uploaded image or GIF
+    /// replaced by that entry's `url`, as legacy does (`spec/things.md`
+    /// "Inline media in comments"). An embed is `![`, any text without `]`
+    /// or a line break, `](`, the ID and `)`. Everything else stays as it is:
+    /// Giphy embeds (legacy keeps them, and Apollo draws them from
+    /// `media_metadata`), embeds whose ID isn't a rendered entry's or whose
+    /// entry has no `url`, and embeds with anything more between the
+    /// parentheses.
+    static func body(_ markdown: String, richtextMedia: Any?) -> String {
+        // What follows `](` in an embed to replace, with the URL to write.
+        var replacements: [(rest: [Character], url: String)] = []
+        for asset in (JSON.array(richtextMedia) ?? []).compactMap(JSON.object) {
+            guard let mediaID = JSON.string(asset["id"]), !mediaID.hasPrefix("giphy|"), isGIF(asset) != nil,
+                  let url = JSON.string(asset["url"]) else { continue }
+            replacements.append((Array(mediaID + ")"), url))
+        }
+        guard !replacements.isEmpty else { return markdown }
+
+        let text = Array(markdown)
+        var result = ""
+        var index = 0
+        // The first `]` or line break at or after the last `![` looked at.
+        // It only moves forward, so text full of `![` is still read once.
+        var stop = 0
+        scan: while index < text.count {
+            if text[index] == "!", index + 1 < text.count, text[index + 1] == "[" {
+                if stop < index + 2 {
+                    stop = index + 2
+                    while stop < text.count, text[stop] != "]", !text[stop].isNewline { stop += 1 }
+                }
+                if stop + 1 < text.count, text[stop] == "]", text[stop + 1] == "(" {
+                    let rest = text[(stop + 2)...]
+                    for replacement in replacements where rest.starts(with: replacement.rest) {
+                        result += replacement.url
+                        index = stop + 2 + replacement.rest.count
+                        continue scan
+                    }
+                }
+            }
+            result.append(text[index])
+            index += 1
+        }
+        return result
+    }
+
+    /// `media_metadata` from `content.richtextMedia`: one entry per still
+    /// image and per GIF, keyed by its `id` (`spec/things.md` "Inline media
+    /// in comments"). Comments have their own table, not the posts' ("Inline
+    /// media in self text"): a GIF is an `AnimatedImage` whichever asset type
+    /// reports it, and has `s.mp4` only when the entry has an `mp4Url`, which
+    /// Android's `ImageAsset` doesn't. Any other asset type is left out.
+    static func inlineMedia(_ value: Any?) -> JSONObject {
+        var metadata: JSONObject = [:]
+        for asset in (JSON.array(value) ?? []).compactMap(JSON.object) {
+            guard let mediaID = JSON.string(asset["id"]), let gif = isGIF(asset) else { continue }
+            var source: JSONObject = [
+                "x": JSON.orNull(JSON.number(asset["width"])),
+                "y": JSON.orNull(JSON.number(asset["height"])),
+            ]
+            if gif {
+                source["gif"] = JSON.orNull(JSON.string(asset["url"]))
+                // Without an `mp4Url` there's no `s.mp4` at all, not a null
+                // one: Apollo takes a Giphy GIF's URL from `s.mp4`, else from
+                // `s.gif` (`spec/apollo-notes.md` "Inline media in comments").
+                if let mp4 = JSON.string(asset["mp4Url"]) { source["mp4"] = mp4 }
+            } else {
+                source["u"] = JSON.orNull(JSON.string(asset["url"]))
+            }
+            metadata[mediaID] = [
+                "status": JSON.orNull(PostRenderer.lowercased(asset["status"])),
+                "e": gif ? "AnimatedImage" : "Image",
+                "m": JSON.orNull(JSON.string(asset["mimetype"])),
+                "s": source,
+                "p": PostRenderer.sizedRenditions(asset),
+                "id": mediaID,
+            ] as JSONObject
+        }
+        return metadata
     }
 
     private func timestamp(_ value: Any?, field: String) throws -> Double {
