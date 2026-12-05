@@ -194,7 +194,7 @@ Decision: the lifetimes below are starting values, to be tuned once the endpoint
 | `GetRedditorByNameApollo` | `user-about` | 2 min | |
 | `GetAccount` | `api-me` | Decision: 30 s; an `ok: true` `MarkNotificationAsRead` evicts it | Keeps `has_mail` close to the inbox |
 | `ProfileFeedSdui` + `UserComments` | `user-submitted`, `user-comments`, `user-overview` of the same user | 2 min | Overview is the merge of the other two |
-| Feed walks' returned post IDs ([`subreddit-listing.md`](endpoints/subreddit-listing.md) "The walk's returned IDs") | the duplicate check of later pages of the same walk only | Decision: 10 min from the last page; at most 1,000 IDs per walk, oldest dropped | A user scrolls a feed for minutes; a lost list only means a rare repeated post |
+| Feed walks' returned post IDs and navigation session ([`subreddit-listing.md`](endpoints/subreddit-listing.md) "The walk's returned IDs", "The navigation session") | the duplicate check and the feed calls of later pages of the same walk only | Decision: 10 min from the last page; at most 1,000 IDs per walk, oldest dropped | A user scrolls a feed for minutes; a lost list only means a rare repeated post, and a lost session only means the next page is asked under a new one |
 | `SearchPosts` cursors (post search `after` tokens) | the next page of the same query, sort and `t` | 2 min | One call per page, so no leftovers; the token holds the cursor and guards the query |
 | `SearchDynamic` pages (subreddit and user search) | the next page of the same query and tab | 2 min | Pages of 7: one legacy page spans several calls |
 | `GetInboxNotificationFeedV2` | `message/inbox.json` and `unread.json` | 30 s. Decision: an `ok: true` `MarkNotificationAsRead` sets `readAt` on the stored item | Apollo fetches inbox and unread close together |
@@ -203,4 +203,4 @@ Decision: the lifetimes below are starting values, to be tuned once the endpoint
 
 Decision: writes update the store: a vote or save changes the stored entity, a new comment is stored as an entity (so a later `editusertext` of it finds its `parent` and `link`), a deleted comment is removed, and a deleted post is evicted ([`del.md`](endpoints/del.md)). Since no thread is answered from the store, none of this changes a later `/comments` read, which fetches.
 
-Decision: concurrent identical requests are coalesced by the tweak, not Houston; if two arrive anyway, the planner returns the same steps for both, and whichever finishes second finds the store filled.
+Decision: concurrent identical requests are coalesced by the tweak, not Houston; if two arrive anyway, the planner returns the same steps for both, and whichever finishes second finds the store filled. Two requests that each start a feed walk are the exception: their feed calls differ in navigation session (`endpoints/subreddit-listing.md` "The navigation session"), and the session of whichever finishes second is the one kept for the walk's later pages.

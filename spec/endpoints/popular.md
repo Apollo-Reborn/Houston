@@ -4,7 +4,7 @@ r/popular. A feed of its own in GraphQL, not a subreddit feed.
 
 ## Calls
 
-`PopularFeedSdui` with `sort: BEST` (what the app sends for its Popular tab), an empty `filterPosts`, `after` on later pages (no `distance`: [`subreddit-listing.md`](subreddit-listing.md) "Calls"); copy the rest from `popular-feed/replay-desktop-web/01-PopularFeedSdui.request.json`. Reply root `popularV3.elements`. Then `FeedPostDetailsByIds`.
+`PopularFeedSdui` with `sort: BEST` (what the app sends for its Popular tab), an empty `filterPosts`, `after` on later pages (no `distance`: [`subreddit-listing.md`](subreddit-listing.md) "Calls"); copy the rest from `popular-feed/replay-desktop-web/01-PopularFeedSdui.request.json`, except the navigation session, which is the walk's own ([`subreddit-listing.md`](subreddit-listing.md) "The navigation session"). Reply root `popularV3.elements`. Then `FeedPostDetailsByIds`.
 
 Paging and post selection: the feed page algorithm in [`subreddit-listing.md`](subreddit-listing.md).
 
