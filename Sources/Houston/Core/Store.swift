@@ -38,8 +38,9 @@ final class Store {
         /// continues after them, keyed by the feed and the page's `after`
         /// (`spec/endpoints/subreddit-listing.md` step 5).
         case feedLeftovers
-        /// A feed walk's returned post IDs, page by page, keyed by the feed;
-        /// its lifetime runs from the walk's last page.
+        /// A feed walk's returned post IDs, page by page, and its navigation
+        /// session, keyed by the feed; its lifetime runs from the walk's
+        /// last page.
         case feedWalks
 
         var lifetime: TimeInterval {

@@ -121,12 +121,16 @@ final class PopularPlannerTests: XCTestCase {
         XCTAssertNil(call.variables["time"])
         XCTAssertNil(call.variables["after"])
         XCTAssertNil(call.variables["distance"])
+        // The walk's own navigation session, never the fixture's placeholder
+        // (`spec/endpoints/subreddit-listing.md` "The navigation session").
+        let session = FeedSession.check(call)
 
         // The name matches without regard to case, and it's the same walk.
         let next = driver.run(path: "/r/Popular/hot.json", query: ["limit": "2", "after": "t3_a2"]) { feed.respond($0) }
         XCTAssertEqual(feed.cursors, [nil, FeedFake.base64("t3_a2")])
         XCTAssertEqual(next.feedIDs, ["t3_b1"])
         XCTAssertNil(next.feedAfter)
+        XCTAssertEqual(feed.feedCalls.last?.navigationSession, session, "the same walk, the same session")
     }
 
     /// The shared algorithm: leftovers, then the stored cursor.

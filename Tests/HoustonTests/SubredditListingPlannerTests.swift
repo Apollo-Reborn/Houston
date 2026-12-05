@@ -86,6 +86,7 @@ final class SubredditListingPlannerTests: XCTestCase {
 
     /// `count` and `show` are ignored, `raw_json` and `api_type` come with
     /// every request, and a `sort` that repeats the path's changes nothing.
+    /// Each request starts a walk, so only the navigation session differs.
     func testParametersThatChangeNothing() throws {
         let plain = try firstStep("/r/pics/top.json", ["t": "week"])
         let queries: [[String: String]] = [
@@ -97,7 +98,8 @@ final class SubredditListingPlannerTests: XCTestCase {
         ]
         for query in queries {
             let step = try firstStep("/r/pics/top.json", query)
-            XCTAssertTrue(PostComparison.same(step.variables, plain.variables), "\(query)")
+            let session = FeedSession.check(step)
+            XCTAssertTrue(PostComparison.same(step.variables, plain.variables(navigationSession: session)), "\(query)")
         }
     }
 
@@ -249,5 +251,38 @@ final class SubredditListingPlannerTests: XCTestCase {
         XCTAssertEqual(page("/r/pictures/top.json", after.merging(["t": "week"]) { $1 }), ["t3_z1"])
         // The same walk, whatever the case of the name.
         XCTAssertEqual(page("/r/PICS/top.json", after.merging(["t": "week"]) { $1 }), [a[3], a[4]])
+    }
+
+    /// Each walk has its own navigation session
+    /// (`spec/endpoints/subreddit-listing.md` "The navigation session"): two
+    /// subreddits never share one, for the same account and sort either, so
+    /// the server can't answer one subreddit's `BEST` with another's feed.
+    /// A walk's next page carries its own again.
+    func testWalksHaveTheirOwnSessions() throws {
+        let a = (1...5).map { "t3_a\($0)" }
+        let feed = try FakeFeed(pages: [a, ["t3_b1"]])
+        var driver = Driver()
+        // The session of a request's feed call.
+        func session(_ path: String, _ query: [String: String]) throws -> String {
+            let output = driver.run(path: path, query: query) { feed.respond($0) }
+            XCTAssertEqual(output.kind, "reply", "\(path): \(output)")
+            return FeedSession.check(try XCTUnwrap(driver.rounds.first?.first))
+        }
+
+        let walks: [(path: String, query: [String: String])] = [
+            ("/r/pics/best.json", [:]), ("/r/aww/best.json", [:]), ("/r/funny/best.json", [:]),
+            ("/r/pics/hot.json", [:]), ("/r/aww/hot.json", [:]),
+            ("/r/pics/top.json", ["t": "week"]), ("/r/pics/top.json", ["t": "month"]),
+        ]
+        let sessions = try walks.map { try session($0.path, $0.query.merging(["limit": "5"]) { $1 }) }
+        XCTAssertEqual(Set(sessions).count, walks.count, "\(sessions)")
+
+        // Each walk's second page, asked after all of them started.
+        for (walk, expected) in zip(walks, sessions) {
+            let next = try session(walk.path, walk.query.merging(["limit": "5", "after": a[4]]) { $1 })
+            XCTAssertEqual(next, expected, "\(walk)")
+        }
+        // The same walk, whatever the case of the name.
+        XCTAssertEqual(try session("/r/PICS/best.json", ["after": a[4]]), sessions[0])
     }
 }

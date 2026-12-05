@@ -11,11 +11,13 @@ struct FeedSource {
     /// The endpoint's name, for decline reasons.
     var endpoint: String
     /// Names the feed within an account: the endpoint, the subreddit, the
-    /// sort and the range. Leftovers and the walk's returned IDs are stored
-    /// under it, so it must not depend on `limit` or `after`.
+    /// sort and the range. Leftovers, the walk's returned IDs and its
+    /// navigation session are stored under it, so it must not depend on
+    /// `limit` or `after`.
     var walk: String
     var operation: GraphQLOperation
-    /// The variables this feed's calls set besides `after`.
+    /// The variables this feed's calls set besides `after` and the
+    /// navigation session.
     var variables: JSONObject
 }
 
@@ -110,8 +112,14 @@ enum FeedListing {
 /// 5. The first `limit` posts go out. What's left is stored with the cursor
 ///    that continues after it, under the page's `after`.
 ///
+/// Every feed call carries the walk's navigation session
+/// (`spec/endpoints/subreddit-listing.md` "The navigation session"): a new
+/// one when the walk starts, the stored one on its later pages, never the
+/// fixtures' placeholder.
+///
 /// Everything the request needs between rounds is in its state; the store
-/// only carries leftovers and returned IDs from one request to the next.
+/// only carries leftovers, returned IDs and the session from one request to
+/// the next.
 enum FeedPage {
     /// The most feed calls one legacy request makes (the details call comes on top).
     static let maxFeedCalls = 4
@@ -120,14 +128,21 @@ enum FeedPage {
 
     private static let feedKey = "feed"
     private static let detailsKey = "details"
+    /// The feed operations' variable that holds the navigation session.
+    private static let contextKey = "feedContextInput"
+    private static let sessionKey = "navigationSessionId"
 
     // MARK: - Rounds
 
     /// Round 1.
     static func start(_ request: LegacyRequest, feed: FeedSource, query: FeedListingQuery,
                       store: Store) throws -> EndpointResult {
-        var walk = FeedWalk(limit: query.limit, after: query.after)
+        var walk = FeedWalk(limit: query.limit, after: query.after, session: newSession())
         if let after = query.after {
+            // A later page carries the walk's session. A walk with none
+            // stored (expired, an app restart, an `after` Houston didn't
+            // hand out) keeps the new one, which `record` stores.
+            if let session = storedSession(request, feed: feed, store: store) { walk.session = session }
             walk.seen = returnedIDs(before: after, request: request, feed: feed, store: store)
             let stored = store.fresh(.feedLeftovers, account: request.account, key: leftoversKey(feed, after: after),
                                      now: request.now)
@@ -144,7 +159,8 @@ enum FeedPage {
                 walk.cursorFromAfter = true
             }
         } else {
-            // A request without `after` starts the walk over.
+            // A request without `after` starts the walk over: its list is
+            // cleared, and its session is the new one.
             store.remove(.feedWalks, account: request.account, key: feed.walk)
         }
         return try advance(walk, request: request, feed: feed, store: store)
@@ -209,6 +225,7 @@ enum FeedPage {
         if walk.picked.count < walk.limit, walk.more, walk.feedCalls < maxFeedCalls {
             var variables = feed.variables
             if let cursor = walk.cursor { variables["after"] = cursor }
+            variables[contextKey] = context(of: feed.operation, session: walk.session)
             walk.phase = FeedWalk.feedPhase
             return .calls([PlannedCall(key: feedKey, operation: feed.operation, variables: variables)],
                           state: walk.json)
@@ -356,17 +373,46 @@ enum FeedPage {
         return fullname
     }
 
+    // MARK: - The navigation session
+
+    /// A walk's new navigation session: a random UUID in capitals, as
+    /// `uuidString` writes it (`spec/endpoints/subreddit-listing.md` "The
+    /// navigation session").
+    static func newSession() -> String {
+        UUID().uuidString
+    }
+
+    /// The operation's `feedContextInput` with the walk's session in it. A
+    /// call's variables replace the operation's whole top-level values
+    /// (`GraphQLOperation.body`), so the rest of the object goes along.
+    private static func context(of operation: GraphQLOperation, session: String) -> JSONObject {
+        var context = JSON.object(operation.baseVariables[contextKey]) ?? [:]
+        context[sessionKey] = session
+        return context
+    }
+
     // MARK: - The store
 
     private static func leftoversKey(_ feed: FeedSource, after: String) -> String {
         feed.walk + " " + after
     }
 
+    /// The walk as the store holds it: its `session` and its `pages`.
+    private static func storedWalk(_ request: LegacyRequest, feed: FeedSource, store: Store) -> JSONObject? {
+        JSON.object(store.fresh(.feedWalks, account: request.account, key: feed.walk, now: request.now))
+    }
+
+    /// The navigation session stored with the walk, nil when the walk has
+    /// none: no page of it went out, or it expired.
+    private static func storedSession(_ request: LegacyRequest, feed: FeedSource, store: Store) -> String? {
+        JSON.string(storedWalk(request, feed: feed, store: store)?["session"])
+    }
+
     /// The walk's stored pages, oldest first: the `after` each was requested
     /// with (`""` for the first) and the IDs it returned.
     private static func storedPages(_ request: LegacyRequest, feed: FeedSource, store: Store) -> [JSONObject] {
-        let stored = store.fresh(.feedWalks, account: request.account, key: feed.walk, now: request.now)
-        return (JSON.array(stored) ?? []).compactMap(JSON.object)
+        let pages = storedWalk(request, feed: feed, store: store)?["pages"]
+        return (JSON.array(pages) ?? []).compactMap(JSON.object)
     }
 
     /// The IDs the walk's earlier pages returned: every stored page before
@@ -383,8 +429,10 @@ enum FeedPage {
     }
 
     /// Adds this page's returned IDs to the walk, replacing the page stored
-    /// for the same `after` and everything after it. Storing again restarts
-    /// the walk's lifetime, which runs from its last page.
+    /// for the same `after` and everything after it, and keeps the session
+    /// this request's feed calls carried beside them, for the pages after
+    /// it. Storing again restarts the walk's lifetime, which runs from its
+    /// last page.
     private static func record(_ returned: [String], walk: FeedWalk, request: LegacyRequest, feed: FeedSource,
                                store: Store) {
         var pages: [JSONObject] = []
@@ -407,7 +455,8 @@ enum FeedPage {
                 excess = 0
             }
         }
-        store.put(.feedWalks, account: request.account, key: feed.walk, value: pages, now: request.now)
+        let stored: JSONObject = ["session": walk.session, "pages": pages]
+        store.put(.feedWalks, account: request.account, key: feed.walk, value: stored, now: request.now)
     }
 }
 
@@ -421,6 +470,9 @@ private struct FeedWalk {
     var limit: Int
     /// Apollo's `after`.
     var after: String?
+    /// The walk's navigation session, which every feed call of the request
+    /// carries.
+    var session: String
     /// Posts not returned yet, in feed order: leftovers, then what the feed
     /// calls added.
     var picked: [String] = []
@@ -441,13 +493,15 @@ private struct FeedWalk {
     /// The page's posts rendered so far, by fullname.
     var rendered: JSONObject = [:]
 
-    init(limit: Int, after: String?) {
+    init(limit: Int, after: String?, session: String) {
         self.limit = limit
         self.after = after
+        self.session = session
     }
 
     init?(_ json: JSONObject) {
         guard let phase = JSON.string(json["phase"]), let limit = JSON.int(json["limit"]),
+              let session = JSON.string(json["session"]),
               let picked = json["picked"] as? [String], let more = JSON.bool(json["more"]),
               let feedCalls = JSON.int(json["feedCalls"]), let seen = json["seen"] as? [String],
               let cursorFromAfter = JSON.bool(json["cursorFromAfter"]), let page = json["page"] as? [String],
@@ -456,6 +510,7 @@ private struct FeedWalk {
         self.phase = phase
         self.limit = limit
         self.after = JSON.string(json["after"])
+        self.session = session
         self.picked = picked
         self.cursor = JSON.string(json["cursor"])
         self.more = more
@@ -472,6 +527,7 @@ private struct FeedWalk {
             "phase": phase,
             "limit": limit,
             "after": JSON.orNull(after),
+            "session": session,
             "picked": picked,
             "cursor": JSON.orNull(cursor),
             "more": more,

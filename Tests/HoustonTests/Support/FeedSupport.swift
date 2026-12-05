@@ -13,6 +13,53 @@ enum FeedRoots {
     ]
 }
 
+/// A feed call's navigation session (`spec/endpoints/subreddit-listing.md`
+/// "The navigation session").
+enum FeedSession {
+    /// What every feed fixture holds in its place: the scrubber's
+    /// placeholder, which Houston never sends.
+    static let placeholder = "00000000-0000-4000-8000-000000000000"
+
+    /// Whether `text` is a UUID written in capitals.
+    static func isCapitalUUID(_ text: String) -> Bool {
+        let groups = text.split(separator: "-", omittingEmptySubsequences: false)
+        return UUID(uuidString: text) != nil && groups.map(\.count) == [8, 4, 4, 4, 12]
+            && text.utf8.allSatisfy { ($0 >= 48 && $0 <= 57) || ($0 >= 65 && $0 <= 70) || $0 == 45 }
+    }
+
+    /// Fails unless `step` carries a session of Houston's own making: a UUID
+    /// in capitals that isn't the placeholder. Returns it, `""` without one.
+    @discardableResult
+    static func check(_ step: EmittedStep, file: StaticString = #filePath, line: UInt = #line) -> String {
+        guard let session = step.navigationSession else {
+            XCTFail("\(step.operation) carries no navigationSessionId", file: file, line: line)
+            return ""
+        }
+        XCTAssertTrue(isCapitalUUID(session), "\(session) isn't a UUID in capitals", file: file, line: line)
+        XCTAssertNotEqual(session, placeholder, "the placeholder is never sent", file: file, line: line)
+        return session
+    }
+}
+
+extension EmittedStep {
+    /// A feed call's `feedContextInput.navigationSessionId`.
+    var navigationSession: String? {
+        (variables["feedContextInput"] as? [String: Any])?["navigationSessionId"] as? String
+    }
+
+    /// The variables with `session` in place of the call's own, which no two
+    /// walks share, so whole requests can be compared with a fixture's or
+    /// with each other. A call that carries no session gets none.
+    func variables(navigationSession session: String) -> [String: Any] {
+        var variables = self.variables
+        guard var context = variables["feedContextInput"] as? [String: Any],
+              context["navigationSessionId"] != nil else { return variables }
+        context["navigationSessionId"] = session
+        variables["feedContextInput"] = context
+        return variables
+    }
+}
+
 /// Answers Houston's steps from a feed fixture's recorded replies:
 ///
 /// - a feed call gets the reply of the captured call of the same operation,

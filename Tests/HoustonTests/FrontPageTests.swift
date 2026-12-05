@@ -124,11 +124,15 @@ final class FrontPagePlannerTests: XCTestCase {
         XCTAssertNil(call.variables["after"])
         XCTAssertNil(call.variables["distance"])
         XCTAssertEqual(call.variables["filterPosts"] as? [String], [])
+        // The walk's own navigation session, never the fixture's placeholder
+        // (`spec/endpoints/subreddit-listing.md` "The navigation session").
+        let session = FeedSession.check(call)
 
         let next = driver.run(path: "/best.json", query: ["limit": "2", "after": "t3_a2"]) { feed.respond($0) }
         XCTAssertEqual(feed.cursors, [nil, FeedFake.base64("t3_a2")])
         XCTAssertEqual(next.feedIDs, ["t3_b1"])
         XCTAssertNil(next.feedAfter)
+        XCTAssertEqual(feed.feedCalls.last?.navigationSession, session, "the walk's next page, the same session")
     }
 
     /// An empty first page with nothing after it is a real answer (no active

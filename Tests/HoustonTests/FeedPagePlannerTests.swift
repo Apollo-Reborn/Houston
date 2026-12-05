@@ -619,6 +619,131 @@ final class FeedPagePlannerTests: XCTestCase {
         XCTAssertEqual(driver.rounds.map { $0[0].retry }, [false, false, true, false])
     }
 
+    // MARK: - The navigation session
+
+    /// A first page's feed call carries a session made up for the walk: a
+    /// UUID in capitals, never the fixtures' placeholder. Nothing else in
+    /// `feedContextInput` changes, and the details call has none.
+    func testFirstPageCarriesANewSession() throws {
+        let feed = try FakeFeed(pages: [ids("a", 3)])
+        var driver = Driver()
+        XCTAssertEqual(run(&driver, feed).feedIDs, ids("a", 3))
+        XCTAssertEqual(operations(driver), ["SubredditFeedSdui", "FeedPostDetailsByIds"])
+        let call = try XCTUnwrap(feed.feedCalls.first)
+        let session = FeedSession.check(call)
+
+        var context = try XCTUnwrap(call.variables["feedContextInput"] as? [String: Any])
+        XCTAssertEqual(context.removeValue(forKey: "navigationSessionId") as? String, session)
+        var fixed = try XCTUnwrap(Operations.subredditFeedSdui.baseVariables["feedContextInput"] as? [String: Any])
+        fixed.removeValue(forKey: "navigationSessionId")
+        XCTAssertFalse(fixed.isEmpty)
+        XCTAssertTrue(PostComparison.same(context, fixed), "\(context)")
+        XCTAssertNil(driver.rounds.last?.first?.navigationSession)
+
+        XCTAssertTrue(FeedSession.isCapitalUUID(FeedPage.newSession()))
+        XCTAssertNotEqual(FeedPage.newSession(), FeedPage.newSession())
+        XCTAssertFalse(FeedSession.isCapitalUUID("abcdef00-0000-4000-8000-000000000000"))
+    }
+
+    /// Every feed call of one request carries the same session. It travels
+    /// in the request's state: emptying the store between rounds changes
+    /// nothing.
+    func testEveryFeedCallOfARequestCarriesTheSameSession() throws {
+        let feed = try FakeFeed(pages: (1...6).map { ids("p\($0)x", 2) })
+        let store = Store()
+        var driver = Driver(store: store)
+        let output = driver.run(path: path, query: ["limit": "25"]) { step in
+            store.clearAll()
+            return feed.respond(step)
+        }
+        XCTAssertEqual(output.feedIDs.count, 8)
+        XCTAssertEqual(feed.feedCalls.count, FeedPage.maxFeedCalls)
+        let sessions = feed.feedCalls.map { FeedSession.check($0) }
+        XCTAssertEqual(Set(sessions).count, 1, "\(sessions)")
+    }
+
+    /// A walk's later pages carry the session of its first: a page that
+    /// starts with leftovers and goes on from the cursor stored with them,
+    /// and a page whose cursor is the `after` Houston decoded from the
+    /// server's.
+    func testLaterPagesCarryTheWalksSession() throws {
+        let a = ids("a", 6), b = ids("b", 25), c = ids("c", 25)
+        let feed = try FakeFeed(pages: [a, b, c, ids("d", 3)])
+        var driver = Driver()
+        XCTAssertEqual(run(&driver, feed, ["limit": "25"]).feedAfter, b[18])
+        XCTAssertEqual(run(&driver, feed, ["limit": "25", "after": b[18]]).feedAfter, c[18])
+        XCTAssertNil(run(&driver, feed, ["limit": "25", "after": c[18]]).feedAfter)
+        XCTAssertEqual(feed.cursors, [nil, FeedFake.base64(a[5]), FeedFake.base64(b[24]), FeedFake.base64(c[24])])
+        let withLeftovers = feed.feedCalls.map { FeedSession.check($0) }
+        XCTAssertEqual(Set(withLeftovers).count, 1, "\(withLeftovers)")
+
+        // No leftovers: each `after` is the decoded cursor of the page before.
+        let exact = try FakeFeed(pages: [ids("e", 5), ids("f", 5), ids("g", 5)])
+        var other = Driver()
+        XCTAssertEqual(run(&other, exact, ["limit": "5"]).feedAfter, "t3_e5")
+        XCTAssertEqual(run(&other, exact, ["limit": "5", "after": "t3_e5"]).feedAfter, "t3_f5")
+        XCTAssertEqual(run(&other, exact, ["limit": "5", "after": "t3_f5"]).feedIDs, ids("g", 5))
+        XCTAssertEqual(exact.cursors, [nil, FeedFake.base64("t3_e5"), FeedFake.base64("t3_f5")])
+        let decoded = exact.feedCalls.map { FeedSession.check($0) }
+        XCTAssertEqual(Set(decoded).count, 1, "\(decoded)")
+    }
+
+    /// A request without `after` starts the walk over under a new session,
+    /// and the pages after it carry that one, not the old walk's.
+    func testStartingOverRenewsTheSession() throws {
+        let feed = try FakeFeed(pages: [ids("a", 3), ids("b", 3)])
+        var driver = Driver()
+        for _ in 1...2 {
+            XCTAssertEqual(run(&driver, feed, ["limit": "3"]).feedAfter, "t3_a3")
+            XCTAssertEqual(run(&driver, feed, ["limit": "3", "after": "t3_a3"]).feedIDs, ids("b", 3))
+        }
+        let sessions = feed.feedCalls.map { FeedSession.check($0) }
+        XCTAssertEqual(sessions.count, 4)
+        XCTAssertEqual(sessions[1], sessions[0])
+        XCTAssertNotEqual(sessions[2], sessions[0], "the walk started over")
+        XCTAssertEqual(sessions[3], sessions[2], "and its next page is asked under the new session")
+    }
+
+    /// A request with `after` whose walk has no session stored (here an app
+    /// restart: an empty store) gets a new one, never the placeholder, and
+    /// the page after it carries that one.
+    func testAfterWithNoSessionStoredGetsANewOne() throws {
+        let feed = try FakeFeed(pages: [ids("a", 3), ids("b", 3), ids("c", 3)])
+        var driver = Driver()
+        XCTAssertEqual(run(&driver, feed, ["limit": "3", "after": "t3_a3"]).feedAfter, "t3_b3")
+        XCTAssertEqual(run(&driver, feed, ["limit": "3", "after": "t3_b3"]).feedIDs, ids("c", 3))
+        let sessions = feed.feedCalls.map { FeedSession.check($0) }
+        XCTAssertEqual(sessions.count, 2)
+        XCTAssertEqual(sessions[1], sessions[0])
+
+        // Another restart: the same `after` is asked under another session.
+        var restarted = Driver()
+        XCTAssertEqual(run(&restarted, feed, ["limit": "3", "after": "t3_a3"]).feedAfter, "t3_b3")
+        XCTAssertNotEqual(FeedSession.check(try XCTUnwrap(feed.feedCalls.last)), sessions[0])
+    }
+
+    /// The session is kept as long as the walk's returned IDs: 10 minutes
+    /// from the walk's last page. Past that the next page gets a new one.
+    func testSessionExpiresWithTheWalk() throws {
+        let feed = try FakeFeed(pages: (1...6).map { ids("p\($0)x", 3) })
+        var driver = Driver()
+        XCTAssertEqual(run(&driver, feed, ["limit": "3"]).feedAfter, "t3_p1x3")
+        driver.now += 9 * 60
+        XCTAssertEqual(run(&driver, feed, ["limit": "3", "after": "t3_p1x3"]).feedAfter, "t3_p2x3")
+        // 9 more minutes: 18 from the first page, 9 from the last.
+        driver.now += 9 * 60
+        XCTAssertEqual(run(&driver, feed, ["limit": "3", "after": "t3_p2x3"]).feedAfter, "t3_p3x3")
+        driver.now += 10 * 60 + 1
+        XCTAssertEqual(run(&driver, feed, ["limit": "3", "after": "t3_p3x3"]).feedAfter, "t3_p4x3")
+        XCTAssertEqual(run(&driver, feed, ["limit": "3", "after": "t3_p4x3"]).feedAfter, "t3_p5x3")
+
+        let sessions = feed.feedCalls.map { FeedSession.check($0) }
+        XCTAssertEqual(sessions.count, 5)
+        XCTAssertEqual(Set(sessions.prefix(3)).count, 1, "\(sessions)")
+        XCTAssertNotEqual(sessions[3], sessions[0], "the walk expired, and its session with it")
+        XCTAssertEqual(sessions[4], sessions[3])
+    }
+
     // MARK: - The store
 
     /// Leftovers live 2 minutes. Past that the `after` is one Houston has
@@ -682,7 +807,7 @@ final class FeedPagePlannerTests: XCTestCase {
         XCTAssertEqual(output.feedIDs, [pages[0][0], pages[1][99], "t3_new1"])
     }
 
-    /// One account's leftovers and returned IDs never serve another's request.
+    /// One account's leftovers, returned IDs and session never serve another's request.
     func testAccountsShareNothing() throws {
         let a = ids("a", 5)
         let feed = try FakeFeed(pages: [a])
@@ -698,9 +823,13 @@ final class FeedPagePlannerTests: XCTestCase {
         XCTAssertEqual(feed.cursors.last!, FeedFake.base64(a[2]), "no leftovers for this account")
         XCTAssertEqual(output.feedIDs, [a[0], "t3_o1"], "and nothing returned to it yet")
         XCTAssertEqual(feed.detailCalls.last, [a[0], "t3_o1"], "nor the other account's posts")
+        XCTAssertNotEqual(FeedSession.check(feed.feedCalls[1]), FeedSession.check(feed.feedCalls[0]),
+                          "nor the other account's session")
 
         store.clear(account: driver.account)
         XCTAssertEqual(run(&driver, feed, ["limit": "3", "after": a[2]]).feedIDs, [a[0], "t3_o1"])
+        XCTAssertNotEqual(FeedSession.check(feed.feedCalls[2]), FeedSession.check(feed.feedCalls[0]),
+                          "the cleared account's session went with its walk")
     }
 
     /// Nothing a request needs between rounds comes from the store: with the

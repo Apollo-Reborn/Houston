@@ -7,7 +7,9 @@ import Foundation
 import XCTest
 
 /// The requests the feed endpoints and `/r/<sub>/about.json` send are the
-/// fixture requests their specs name, variable for variable.
+/// fixture requests their specs name, variable for variable, except a feed
+/// call's navigation session, which is the walk's own
+/// (`spec/endpoints/subreddit-listing.md` "The navigation session").
 /// (`TransportTests.testHashesMatchEveryFixture` checks every captured hash
 /// of every operation in `Engine.operations`, these included.)
 final class FeedOperationsTests: XCTestCase {
@@ -26,6 +28,16 @@ final class FeedOperationsTests: XCTestCase {
         return driver.rounds.flatMap { $0 }
     }
 
+    /// A feed step's variables as its fixture request holds them: the
+    /// navigation session, which must be one Houston made up (checked here),
+    /// swapped for the scrubber's placeholder. Every other variable stays as
+    /// sent, `feedContextInput`'s others included, so comparing the result
+    /// with the fixture still catches any drift.
+    private func scrubbed(_ step: EmittedStep, file: StaticString = #filePath, line: UInt = #line) -> [String: Any] {
+        FeedSession.check(step, file: file, line: line)
+        return step.variables(navigationSession: FeedSession.placeholder)
+    }
+
     func testEngineKnowsTheOperations() {
         for operation in [Operations.subredditFeedSdui, Operations.popularFeedSdui, Operations.followingFeed,
                           Operations.subredditsForNames] {
@@ -37,10 +49,22 @@ final class FeedOperationsTests: XCTestCase {
         XCTAssertEqual(Operations.subredditsForNames.root, "subredditsInfoByNames")
     }
 
+    /// The fixtures' navigation session is the scrubber's placeholder, which
+    /// is never sent: no feed operation holds one, so a feed call can only
+    /// carry the session `FeedPage` sets.
+    func testNoFeedOperationHoldsANavigationSession() throws {
+        for operation in [Operations.subredditFeedSdui, Operations.popularFeedSdui, Operations.followingFeed] {
+            let context = try XCTUnwrap(operation.baseVariables["feedContextInput"] as? [String: Any], operation.name)
+            XCTAssertNil(context["navigationSessionId"], operation.name)
+            let variables = String(decoding: JSON.encode(operation.baseVariables), as: UTF8.self)
+            XCTAssertFalse(variables.contains(FeedSession.placeholder), operation.name)
+        }
+    }
+
     /// `SubredditFeedSdui`: the first call is
-    /// `subreddit-feed-sorts/replay-desktop-web/03` exactly. The second is
-    /// its `05` without the top-level `distance`, which only that replay
-    /// request ever sent.
+    /// `subreddit-feed-sorts/replay-desktop-web/03` but for the session. The
+    /// second is its `05` without the top-level `distance`, which only that
+    /// replay request ever sent.
     func testSubredditFeedRequests() throws {
         let folder = "subreddit-feed-sorts/replay-desktop-web"
         let first = try captured(folder, "SubredditFeedSdui", 0)
@@ -52,8 +76,11 @@ final class FeedOperationsTests: XCTestCase {
             try! replay.respond($0)
         }
         XCTAssertEqual(steps.map(\.operation), ["SubredditFeedSdui", "SubredditFeedSdui", "FeedPostDetailsByIds"])
-        XCTAssertTrue(PostComparison.same(steps[0].variables, first), "\(steps[0].variables)")
-        XCTAssertTrue(PostComparison.same(steps[1].variables, second), "\(steps[1].variables)")
+        XCTAssertEqual((first["feedContextInput"] as? [String: Any])?["navigationSessionId"] as? String,
+                       FeedSession.placeholder, "what the fixture holds")
+        XCTAssertTrue(PostComparison.same(scrubbed(steps[0]), first), "\(steps[0].variables)")
+        XCTAssertTrue(PostComparison.same(scrubbed(steps[1]), second), "\(steps[1].variables)")
+        XCTAssertEqual(steps[0].navigationSession, steps[1].navigationSession, "one request, one session")
 
         // `BEST` has no `time`, as in the app's own request (`subreddit-feed`).
         let best = try captured("subreddit-feed/replay-desktop-web", "SubredditFeedSdui", 0)
@@ -65,7 +92,7 @@ final class FeedOperationsTests: XCTestCase {
     }
 
     /// `PopularFeedSdui`: `popular-feed/replay-desktop-web/01`, then `03`
-    /// (the same plus `after`), exactly.
+    /// (the same plus `after`), but for the session.
     func testPopularFeedRequests() throws {
         let folder = "popular-feed/replay-desktop-web"
         let replay = try FeedReplay(folder)
@@ -73,21 +100,24 @@ final class FeedOperationsTests: XCTestCase {
             try! replay.respond($0)
         }
         XCTAssertEqual(steps.map(\.operation), ["PopularFeedSdui", "PopularFeedSdui", "FeedPostDetailsByIds"])
-        XCTAssertTrue(PostComparison.same(steps[0].variables, try captured(folder, "PopularFeedSdui", 0)))
-        XCTAssertTrue(PostComparison.same(steps[1].variables, try captured(folder, "PopularFeedSdui", 1)))
+        XCTAssertTrue(PostComparison.same(scrubbed(steps[0]), try captured(folder, "PopularFeedSdui", 0)))
+        XCTAssertTrue(PostComparison.same(scrubbed(steps[1]), try captured(folder, "PopularFeedSdui", 1)))
+        XCTAssertEqual(steps[0].navigationSession, steps[1].navigationSession)
         XCTAssertEqual(steps[0].variables["sort"] as? String, "BEST")
         XCTAssertEqual(steps[0].variables["filterPosts"] as? [String], [])
         XCTAssertNil(steps[1].variables["distance"])
     }
 
-    /// `FollowingFeed`: `following-feed/replay-desktop-web/01`, then `03`, exactly.
+    /// `FollowingFeed`: `following-feed/replay-desktop-web/01`, then `03`,
+    /// but for the session.
     func testFollowingFeedRequests() throws {
         let folder = "following-feed/replay-desktop-web"
         let replay = try FeedReplay(folder)
         let steps = steps("/best.json", ["limit": "25", "raw_json": "1"]) { try! replay.respond($0) }
         XCTAssertEqual(steps.map(\.operation), ["FollowingFeed", "FollowingFeed", "FeedPostDetailsByIds"])
-        XCTAssertTrue(PostComparison.same(steps[0].variables, try captured(folder, "FollowingFeed", 0)))
-        XCTAssertTrue(PostComparison.same(steps[1].variables, try captured(folder, "FollowingFeed", 1)))
+        XCTAssertTrue(PostComparison.same(scrubbed(steps[0]), try captured(folder, "FollowingFeed", 0)))
+        XCTAssertTrue(PostComparison.same(scrubbed(steps[1]), try captured(folder, "FollowingFeed", 1)))
+        XCTAssertEqual(steps[0].navigationSession, steps[1].navigationSession)
         XCTAssertEqual(steps[0].variables["sort"] as? String, "BEST")
         XCTAssertEqual((steps[0].variables["feedContextInput"] as? [String: Any])?["homeVariant"] as? String, "FOLLOWING")
     }

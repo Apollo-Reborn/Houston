@@ -12,13 +12,19 @@ import Foundation
 /// The feed requests carry values the Reddit app fills per session
 /// (`sessionStartTime`, `feedCorrelationId`, the seen counts). The spec says
 /// to copy the fixture's variables, so they go out exactly as captured.
+///
+/// The one exception is `feedContextInput.navigationSessionId`
+/// (`spec/endpoints/subreddit-listing.md` "The navigation session"): the
+/// fixtures hold the scrubber's placeholder, which is never sent, so no
+/// operation here has the key. `FeedPage` sets each walk's own on every feed
+/// call.
 extension Operations {
     /// `SubredditFeedSdui`: a subreddit's feed (`spec/endpoints/subreddit-listing.md`
     /// "Calls"). Variables from
     /// `fixtures/subreddit-feed-sorts/replay-desktop-web/03-SubredditFeedSdui.request.json`,
     /// without the ones Houston sets: `subredditName`, `sort`, `time` (none for
-    /// `BEST`) and, on later pages, `after`. `filterPosts` stays empty and no
-    /// top-level `distance` is sent.
+    /// `BEST`), the navigation session and, on later pages, `after`.
+    /// `filterPosts` stays empty and no top-level `distance` is sent.
     static let subredditFeedSdui = GraphQLOperation(
         name: "SubredditFeedSdui",
         hash: "0b4c990579233fff26215d822bef88e8a1db39ee670a3025fd6864e930e82477",
@@ -50,7 +56,6 @@ extension Operations {
                 ] as [Any],
                 "filterPosts": [Any](),
                 "layout": "CARD",
-                "navigationSessionId": "00000000-0000-4000-8000-000000000000",
                 "recentlyCreatedPost": "",
                 "themeMode": "DARK",
             ] as JSONObject,
@@ -97,7 +102,8 @@ extension Operations {
 
     /// `PopularFeedSdui`: r/popular (`spec/endpoints/popular.md`). Variables
     /// from `fixtures/popular-feed/replay-desktop-web/01-PopularFeedSdui.request.json`,
-    /// `sort: BEST` included; Houston sets only `after`, on later pages.
+    /// `sort: BEST` included; Houston sets only the navigation session and,
+    /// on later pages, `after`.
     static let popularFeedSdui = GraphQLOperation(
         name: "PopularFeedSdui",
         hash: "999019e1909a8baaa807ce7c7b487affccaadf9bade0dc5ad62db6acbdf087bf",
@@ -134,7 +140,6 @@ extension Operations {
                 ] as [Any],
                 "filterPosts": [Any](),
                 "layout": "CARD",
-                "navigationSessionId": "00000000-0000-4000-8000-000000000000",
                 "recentlyCreatedPost": "",
                 "themeMode": "DARK",
             ] as JSONObject,
@@ -184,7 +189,8 @@ extension Operations {
     /// `FollowingFeed`: the front page (`spec/endpoints/front-page.md`).
     /// Variables from
     /// `fixtures/following-feed/replay-desktop-web/01-FollowingFeed.request.json`,
-    /// `sort: BEST` included; Houston sets only `after`, on later pages.
+    /// `sort: BEST` included; Houston sets only the navigation session and,
+    /// on later pages, `after`.
     static let followingFeed = GraphQLOperation(
         name: "FollowingFeed",
         hash: "28296afc0d76d87009f94e741caa34ec13057b0fdde7b578cc16b5fb6ee377b2",
@@ -222,7 +228,6 @@ extension Operations {
                 "filterPosts": [Any](),
                 "homeVariant": "FOLLOWING",
                 "layout": "CARD",
-                "navigationSessionId": "00000000-0000-4000-8000-000000000000",
                 "recentlyCreatedPost": "",
                 "themeMode": "DARK",
             ] as JSONObject,
