@@ -113,7 +113,7 @@ enum SubredditListing: Endpoint {
             throw Decline(.unsupported, "\(name): the sort \(other) hasn't been captured")
         }
 
-        // The name goes out as Apollo sent it; the walk's key ignores its case.
+        // The name goes out as Apollo sent it; the feed's key ignores its case.
         var variables: JSONObject = ["subredditName": subreddit, "sort": sort]
         if let time = time { variables["time"] = time }
         let feed = FeedSource(endpoint: name, walk: "\(name) \(subreddit.lowercased()) \(sort) \(time ?? "-")",

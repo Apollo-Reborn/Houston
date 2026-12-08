@@ -242,6 +242,23 @@ final class FakeFeed {
         }
     }
 
+    /// Scripts the page asked for with the cursor of `after` (a post
+    /// fullname; nil for the first page): plain posts, ending at the cursor
+    /// of `next`, or at the feed's end without one. Replaces the page
+    /// scripted for that cursor before, as a feed that has moved does.
+    func script(after: String? = nil, _ posts: [String], next: String? = nil) {
+        pages[after.map(FeedFake.base64) ?? ""] = Page(units: posts.map(FeedFake.post),
+                                                       endCursor: next.map(FeedFake.base64) ?? "",
+                                                       hasNextPage: next != nil)
+    }
+
+    /// The navigation session of each feed call made with the cursor of
+    /// `after` (nil for first-page calls), in call order; nil for a call
+    /// that carried none.
+    func sessions(after: String?) -> [String?] {
+        feedCalls.filter { $0.variables["after"] as? String == after.map(FeedFake.base64) }.map(\.navigationSession)
+    }
+
     /// A post node for `id`.
     func node(_ id: String) -> [String: Any] {
         var node = template

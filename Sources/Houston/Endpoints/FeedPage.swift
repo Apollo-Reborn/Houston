@@ -5,15 +5,18 @@
 import Foundation
 
 /// A feed as the page algorithm sees it: the operation that returns it, the
-/// variables that select it, and a name that tells its walk from every other
-/// feed's. Each feed endpoint builds one from its request.
+/// variables that select it, and a name that tells it from every other feed.
+/// Each feed endpoint builds one from its request.
 struct FeedSource {
     /// The endpoint's name, for decline reasons.
     var endpoint: String
     /// Names the feed within an account: the endpoint, the subreddit, the
-    /// sort and the range. Leftovers, the walk's returned IDs and its
-    /// navigation session are stored under it, so it must not depend on
-    /// `limit` or `after`.
+    /// sort and the range. It names the feed and not one walk of it: the
+    /// same feed open in two views is two walks, which share nothing. What a
+    /// page stores (its leftovers, and the page itself for the walk's later
+    /// requests) is keyed by this and the `after` the page handed out; the
+    /// `after` of the page the feed stored last is keyed by this with no
+    /// `after`. So it must not depend on `limit` or `after`.
     var walk: String
     var operation: GraphQLOperation
     /// The variables this feed's calls set besides `after` and the
@@ -112,18 +115,42 @@ enum FeedListing {
 /// 5. The first `limit` posts go out. What's left is stored with the cursor
 ///    that continues after it, under the page's `after`.
 ///
-/// Every feed call carries the walk's navigation session
-/// (`spec/endpoints/subreddit-listing.md` "The navigation session"): a new
-/// one when the walk starts, the stored one on its later pages, never the
-/// fixtures' placeholder.
+/// A walk is a first page and the pages that continue it, each asked with
+/// the `after` the page before it handed out. It isn't the feed: the same
+/// feed open in two views is two walks, and a refresh starts another. So a
+/// walk's returned IDs and navigation session are stored by `after`, never
+/// by the feed alone (`spec/endpoints/subreddit-listing.md` "The walk's
+/// returned IDs"):
+///
+/// - A page that goes out with an `after` is stored under that `after`: the
+///   IDs it returned, the navigation session its feed calls carried, the
+///   `after` it was asked with, and the `after` of the stored page it
+///   continued. The feed remembers the `after` of the page it stored last.
+/// - A request with `after` continues the page stored under it. It takes
+///   that page's session, and drops the posts that page and the pages
+///   before it returned, found by following each page to the one it
+///   continued.
+/// - A request without `after` starts a walk under a new session. It reads
+///   no stored page and removes none, but the feed forgets which page it
+///   stored last, until this walk stores one.
+/// - An `after` nothing is stored under continues the page the feed stored
+///   last, if the feed remembers one that is still stored. Unless that
+///   page, or one before it, was asked with this same `after`: then the
+///   request is that page asked again, and continues what that page
+///   continued. With no page to go by, its session is new and nothing is
+///   dropped as a duplicate.
+///
+/// Every feed call of a request carries the session the request settled on
+/// in round 1 (`spec/endpoints/subreddit-listing.md` "The navigation
+/// session"), never the fixtures' placeholder.
 ///
 /// Everything the request needs between rounds is in its state; the store
-/// only carries leftovers, returned IDs and the session from one request to
-/// the next.
+/// only carries leftovers and walks' pages from one request to the next.
 enum FeedPage {
     /// The most feed calls one legacy request makes (the details call comes on top).
     static let maxFeedCalls = 4
-    /// The most returned IDs kept per walk; the oldest go first.
+    /// The most returned IDs a request reads back from its walk's stored
+    /// pages, newest pages first.
     static let maxWalkIDs = 1_000
 
     private static let feedKey = "feed"
@@ -139,12 +166,18 @@ enum FeedPage {
                       store: Store) throws -> EndpointResult {
         var walk = FeedWalk(limit: query.limit, after: query.after, session: newSession())
         if let after = query.after {
-            // A later page carries the walk's session. A walk with none
-            // stored (expired, an app restart, an `after` Houston didn't
-            // hand out) keeps the new one, which `record` stores.
-            if let session = storedSession(request, feed: feed, store: store) { walk.session = session }
-            walk.seen = returnedIDs(before: after, request: request, feed: feed, store: store)
-            let stored = store.fresh(.feedLeftovers, account: request.account, key: leftoversKey(feed, after: after),
+            // A later page goes on from the stored page it continues: under
+            // that page's session, and without the posts its walk has
+            // returned. With no such page (it expired, the app restarted, or
+            // Houston didn't hand the `after` out and the feed remembers no
+            // page) the session stays the new one, which `record` stores,
+            // and nothing counts as returned.
+            if let continued = continuation(of: after, request: request, feed: feed, store: store) {
+                walk.session = continued.session
+                walk.previous = continued.previous
+                walk.seen = continued.returned
+            }
+            let stored = store.fresh(.feedLeftovers, account: request.account, key: pageKey(feed, after: after),
                                      now: request.now)
             if let leftovers = JSON.object(stored), let ids = leftovers["ids"] as? [String] {
                 var known = Set(walk.seen)
@@ -159,9 +192,17 @@ enum FeedPage {
                 walk.cursorFromAfter = true
             }
         } else {
-            // A request without `after` starts the walk over: its list is
-            // cleared, and its session is the new one.
-            store.remove(.feedWalks, account: request.account, key: feed.walk)
+            // A request without `after` starts a walk under the new session.
+            // It reads no stored page and removes none: the feed's other
+            // walks (the same feed in a second view, the list this view
+            // showed before a refresh) keep their pages, and a request that
+            // sends one of their `after`s back still finds them. The feed
+            // only forgets which page it stored last, until this walk
+            // stores one. If this request declines and `.json` answers the
+            // first page, the `after` that comes back next is one nothing is
+            // stored under, and it must not continue the list from before:
+            // that list's posts would be dropped from the new one.
+            store.remove(.feedWalks, account: request.account, key: lastPageKey(feed))
         }
         return try advance(walk, request: request, feed: feed, store: store)
     }
@@ -254,8 +295,9 @@ enum FeedPage {
                                    variables: ["ids": missing])], state: walk.json)
     }
 
-    /// Pages out: the reply, its `after`, the leftovers and the walk's
-    /// returned IDs (`spec/endpoints/subreddit-listing.md` step 5).
+    /// Pages out: the reply, its `after`, the leftovers, and the page as the
+    /// request that sends the `after` back will find it
+    /// (`spec/endpoints/subreddit-listing.md` step 5, "What is stored").
     private static func finish(_ walk: FeedWalk, request: LegacyRequest, feed: FeedSource,
                                store: Store) throws -> EndpointResult {
         let returned = walk.page.filter { walk.rendered[$0] != nil }
@@ -273,7 +315,7 @@ enum FeedPage {
             // it with the cursor that continues after them.
             after = last
             let leftovers: JSONObject = ["ids": walk.rest, "cursor": JSON.orNull(walk.cursor), "more": walk.more]
-            store.put(.feedLeftovers, account: request.account, key: leftoversKey(feed, after: last),
+            store.put(.feedLeftovers, account: request.account, key: pageKey(feed, after: last),
                       value: leftovers, now: request.now)
         } else if let cursor = walk.cursor, walk.more, !returned.isEmpty {
             // Without leftovers: the server's cursor, decoded, so the next
@@ -284,12 +326,15 @@ enum FeedPage {
             after = fullname
             // Leftovers an earlier walk stored under the same fullname would
             // send the next page somewhere else.
-            store.remove(.feedLeftovers, account: request.account, key: leftoversKey(feed, after: fullname))
+            store.remove(.feedLeftovers, account: request.account, key: pageKey(feed, after: fullname))
         }
         // Otherwise the feed ended, or the budget ran out without a post:
         // `after: null`, since an empty page ends the feed in Apollo anyway.
 
-        record(returned, walk: walk, request: request, feed: feed, store: store)
+        // A page without an `after` stores nothing: no request continues it.
+        if let after = after {
+            record(returned, under: after, walk: walk, request: request, feed: feed, store: store)
+        }
         return .reply(status: 200, body: FeedListing.body(children: children, after: after))
     }
 
@@ -393,70 +438,179 @@ enum FeedPage {
 
     // MARK: - The store
 
-    private static func leftoversKey(_ feed: FeedSource, after: String) -> String {
+    /// The key of what a page stores, its leftovers and the page itself: the
+    /// feed and the `after` the page handed out
+    /// (`spec/endpoints/subreddit-listing.md` step 5, "What is stored").
+    private static func pageKey(_ feed: FeedSource, after: String) -> String {
         feed.walk + " " + after
     }
 
-    /// The walk as the store holds it: its `session` and its `pages`.
-    private static func storedWalk(_ request: LegacyRequest, feed: FeedSource, store: Store) -> JSONObject? {
-        JSON.object(store.fresh(.feedWalks, account: request.account, key: feed.walk, now: request.now))
+    /// The key under which the feed remembers the `after` of the page it
+    /// stored last. A page's key ends in a post fullname and this one never
+    /// does, so the two can't meet, whatever the feed is called.
+    private static func lastPageKey(_ feed: FeedSource) -> String {
+        feed.walk + " last"
     }
 
-    /// The navigation session stored with the walk, nil when the walk has
-    /// none: no page of it went out, or it expired.
-    private static func storedSession(_ request: LegacyRequest, feed: FeedSource, store: Store) -> String? {
-        JSON.string(storedWalk(request, feed: feed, store: store)?["session"])
+    /// The page stored under `after` for the request's account, nil when
+    /// there is none: no page handed that `after` out, or the one that did
+    /// went out more than 10 minutes ago. Reading a page doesn't extend its
+    /// lifetime.
+    private static func storedPage(after: String, request: LegacyRequest, feed: FeedSource,
+                                   store: Store) -> FeedStoredPage? {
+        FeedStoredPage(store.fresh(.feedWalks, account: request.account, key: pageKey(feed, after: after),
+                                   now: request.now))
     }
 
-    /// The walk's stored pages, oldest first: the `after` each was requested
-    /// with (`""` for the first) and the IDs it returned.
-    private static func storedPages(_ request: LegacyRequest, feed: FeedSource, store: Store) -> [JSONObject] {
-        let pages = storedWalk(request, feed: feed, store: store)?["pages"]
-        return (JSON.array(pages) ?? []).compactMap(JSON.object)
+    /// What a request with `after` takes from its walk's stored pages.
+    private struct Continuation {
+        /// The walk's navigation session.
+        var session: String
+        /// The `after` of the stored page the request continues; nil when it
+        /// continues none.
+        var previous: String?
+        /// The IDs the walk returned up to that page.
+        var returned: [String]
     }
 
-    /// The IDs the walk's earlier pages returned: every stored page before
-    /// the one requested with `after`. Asking for a page again (a retry, or
-    /// two identical requests at once) therefore gives the same page, not
-    /// its posts dropped as duplicates of themselves.
-    private static func returnedIDs(before after: String, request: LegacyRequest, feed: FeedSource,
-                                    store: Store) -> [String] {
-        var pages = storedPages(request, feed: feed, store: store)
-        if let index = pages.firstIndex(where: { JSON.string($0["after"]) == after }) {
-            pages.removeSubrange(index...)
+    /// What a request with `after` goes on from, nil when no stored page
+    /// says (`spec/endpoints/subreddit-listing.md` "What a request reads",
+    /// "An `after` nothing is stored under"):
+    ///
+    /// - The page that handed `after` out, when one is stored under it. The
+    ///   session is found by the `after`, never by the feed alone, so the
+    ///   same feed open in a second view doesn't take over the first view's
+    ///   next page. When two walks handed out the same `after`, the page
+    ///   stored last is the one under it, since nothing in the request says
+    ///   which walk it continues.
+    /// - With nothing stored under `after`, the page the feed stored last,
+    ///   if the feed remembers one and it is still stored.
+    /// - Unless that page, or a page before it (the same walk back, within
+    ///   the same limits), was itself asked with this `after`. Then the
+    ///   request is that page asked again: it takes that page's session and
+    ///   continues what that page continued, so that page's own posts and
+    ///   the later pages' aren't dropped and the same page comes out.
+    private static func continuation(of after: String, request: LegacyRequest, feed: FeedSource,
+                                     store: Store) -> Continuation? {
+        if let page = storedPage(after: after, request: request, feed: feed, store: store) {
+            let pages = walkBack(from: page, under: after, request: request, feed: feed, store: store)
+            return Continuation(session: page.session, previous: after, returned: returnedIDs(pages))
         }
-        return pages.flatMap { ($0["ids"] as? [String]) ?? [] }
-    }
 
-    /// Adds this page's returned IDs to the walk, replacing the page stored
-    /// for the same `after` and everything after it, and keeps the session
-    /// this request's feed calls carried beside them, for the pages after
-    /// it. Storing again restarts the walk's lifetime, which runs from its
-    /// last page.
-    private static func record(_ returned: [String], walk: FeedWalk, request: LegacyRequest, feed: FeedSource,
-                               store: Store) {
-        var pages: [JSONObject] = []
-        if let after = walk.after {
-            pages = storedPages(request, feed: feed, store: store)
-            if let index = pages.firstIndex(where: { JSON.string($0["after"]) == after }) {
-                pages.removeSubrange(index...)
+        let remembered = store.fresh(.feedWalks, account: request.account, key: lastPageKey(feed), now: request.now)
+        guard let last = JSON.string(remembered),
+              let lastPage = storedPage(after: last, request: request, feed: feed, store: store)
+        else { return nil }
+        let pages = walkBack(from: lastPage, under: last, request: request, feed: feed, store: store)
+
+        if let again = pages.first(where: { $0.asked == after }) {
+            var returned: [String] = []
+            if let previous = again.previous,
+               let page = storedPage(after: previous, request: request, feed: feed, store: store) {
+                returned = returnedIDs(walkBack(from: page, under: previous, request: request, feed: feed,
+                                                store: store))
             }
+            return Continuation(session: again.session, previous: again.previous, returned: returned)
         }
-        pages.append(["after": walk.after ?? "", "ids": returned])
+        return Continuation(session: lastPage.session, previous: last, returned: returnedIDs(pages))
+    }
 
-        var excess = pages.reduce(0) { $0 + (($1["ids"] as? [String])?.count ?? 0) } - maxWalkIDs
-        while excess > 0, let oldest = pages.first {
-            let ids = (oldest["ids"] as? [String]) ?? []
-            if ids.count <= excess {
-                pages.removeFirst()
-                excess -= ids.count
-            } else {
-                pages[0]["ids"] = Array(ids.dropFirst(excess))
-                excess = 0
-            }
+    /// A walk's stored pages back from `page`, which is stored under
+    /// `after`, newest first: that page, then each page before it, found
+    /// from the one that continued it. The walk back stops where a page is
+    /// missing (it expired, or was never stored), where an `after` comes up
+    /// a second time (two pages can name each other once the server hands a
+    /// cursor out twice), and once the pages hold `maxWalkIDs` IDs. Every
+    /// stored page holds at least one ID, so that is at most `maxWalkIDs`
+    /// pages.
+    private static func walkBack(from page: FeedStoredPage, under after: String, request: LegacyRequest,
+                                 feed: FeedSource, store: Store) -> [FeedStoredPage] {
+        var pages = [page]
+        var count = page.ids.count
+        var followed: Set<String> = [after]
+        var next = page.previous
+        while count < maxWalkIDs, let earlier = next, followed.insert(earlier).inserted,
+              let before = storedPage(after: earlier, request: request, feed: feed, store: store) {
+            pages.append(before)
+            count += before.ids.count
+            next = before.previous
         }
-        let stored: JSONObject = ["session": walk.session, "pages": pages]
-        store.put(.feedWalks, account: request.account, key: feed.walk, value: stored, now: request.now)
+        return pages
+    }
+
+    /// The IDs a walk back's pages returned, newest page first, at most
+    /// `maxWalkIDs`: of the page that crosses that, its last ones.
+    ///
+    /// The pages are only read, so asking for a page again (a retry, or two
+    /// identical requests at once) finds the same IDs and gives the same
+    /// page, not its posts dropped as duplicates of themselves.
+    private static func returnedIDs(_ pages: [FeedStoredPage]) -> [String] {
+        var ids: [String] = []
+        for page in pages where ids.count < maxWalkIDs {
+            ids += page.ids.suffix(maxWalkIDs - ids.count)
+        }
+        return ids
+    }
+
+    /// Stores the page going out under the `after` it hands out: the IDs it
+    /// returned (its own only; the walk's earlier ones are found through
+    /// `previous`), the session its feed calls carried, the `after` it was
+    /// asked with, and the `after` of the stored page it continued. Then the
+    /// feed remembers that `after` as the page it stored last, for a request
+    /// whose `after` nothing is stored under.
+    ///
+    /// Both are plain puts of what this request made, never an update of a
+    /// stored value: requests for two views of the feed can be in flight at
+    /// once, and neither may write the other's walk back. When both hand
+    /// out the same `after`, the page of whichever finishes second is the
+    /// one kept under it. The page goes in first, so the feed never names a
+    /// page that isn't stored yet.
+    private static func record(_ returned: [String], under after: String, walk: FeedWalk, request: LegacyRequest,
+                               feed: FeedSource, store: Store) {
+        let page = FeedStoredPage(ids: returned, session: walk.session, asked: walk.after, previous: walk.previous)
+        store.put(.feedWalks, account: request.account, key: pageKey(feed, after: after), value: page.json,
+                  now: request.now)
+        store.put(.feedWalks, account: request.account, key: lastPageKey(feed), value: after, now: request.now)
+    }
+}
+
+/// A page of a walk as the store holds it, under the `after` it handed out
+/// (`spec/endpoints/subreddit-listing.md` "What is stored").
+private struct FeedStoredPage {
+    /// The posts this page returned, in feed order: its own only, never a
+    /// copy of what the walk returned before it.
+    var ids: [String]
+    /// The navigation session its feed calls carried, which the request
+    /// that continues it carries on.
+    var session: String
+    /// The `after` it was asked with; nil for a first page. A request with
+    /// that `after` and no page stored under it is this page asked again.
+    var asked: String?
+    /// The `after` of the stored page it continued; nil for a page that
+    /// continued none (a first page, or one whose `after` led to no stored
+    /// page). Usually `asked`, but not when nothing was stored under
+    /// `asked` and the page continued the one the feed stored last.
+    var previous: String?
+
+    init(ids: [String], session: String, asked: String?, previous: String?) {
+        self.ids = ids
+        self.session = session
+        self.asked = asked
+        self.previous = previous
+    }
+
+    /// Nil for anything that isn't a stored page. A page that handed out an
+    /// `after` returned at least one post, so one without IDs isn't a page.
+    init?(_ stored: Any?) {
+        guard let json = JSON.object(stored), let ids = json["ids"] as? [String], !ids.isEmpty,
+              let session = JSON.string(json["session"])
+        else { return nil }
+        self.init(ids: ids, session: session, asked: JSON.string(json["asked"]),
+                  previous: JSON.string(json["previous"]))
+    }
+
+    var json: JSONObject {
+        ["ids": ids, "session": session, "asked": JSON.orNull(asked), "previous": JSON.orNull(previous)]
     }
 }
 
@@ -468,11 +622,22 @@ private struct FeedWalk {
     /// What the last round asked for.
     var phase = FeedWalk.feedPhase
     var limit: Int
-    /// Apollo's `after`.
+    /// Apollo's `after`: what the request was asked with, nil for a first
+    /// page. The page going out is stored with it, so that the same request
+    /// made again, when nothing is stored under it, is known as this page
+    /// asked again.
     var after: String?
     /// The walk's navigation session, which every feed call of the request
-    /// carries.
+    /// carries: the session of the stored page the request continues, a new
+    /// one when it continues none.
     var session: String
+    /// The `after` the stored page this request continues is stored under:
+    /// Apollo's `after` when a page is stored under it; else that of the
+    /// page the feed stored last, or, when the request is a stored page
+    /// asked again, what that page continued; nil when the request
+    /// continues no stored page. The page going out is stored with it, so
+    /// the walk's later requests find the earlier pages through this one.
+    var previous: String?
     /// Posts not returned yet, in feed order: leftovers, then what the feed
     /// calls added.
     var picked: [String] = []
@@ -482,7 +647,9 @@ private struct FeedWalk {
     /// Whether the feed has more after `picked`.
     var more = true
     var feedCalls = 0
-    /// The posts the walk's earlier pages returned.
+    /// The posts the walk's earlier pages returned, as round 1 read them
+    /// back from its stored pages: newest page first, at most
+    /// `FeedPage.maxWalkIDs`.
     var seen: [String] = []
     /// `cursor` started as the base64 of Apollo's `after`, not as a cursor
     /// stored with leftovers.
@@ -507,10 +674,18 @@ private struct FeedWalk {
               let cursorFromAfter = JSON.bool(json["cursorFromAfter"]), let page = json["page"] as? [String],
               let rest = json["rest"] as? [String], let rendered = JSON.object(json["rendered"])
         else { return nil }
+        // `after` and `previous` go into the store with the page going out:
+        // what the page was asked with, and which stored page it continued.
+        // So each has to be there as `json` writes it: a string, or null (a
+        // first page; a request that continues no stored page). Anything
+        // else is malformed, not "none".
+        let after = json["after"], previous = json["previous"]
+        guard after is String || after is NSNull, previous is String || previous is NSNull else { return nil }
         self.phase = phase
         self.limit = limit
-        self.after = JSON.string(json["after"])
+        self.after = JSON.string(after)
         self.session = session
+        self.previous = JSON.string(previous)
         self.picked = picked
         self.cursor = JSON.string(json["cursor"])
         self.more = more
@@ -528,6 +703,7 @@ private struct FeedWalk {
             "limit": limit,
             "after": JSON.orNull(after),
             "session": session,
+            "previous": JSON.orNull(previous),
             "picked": picked,
             "cursor": JSON.orNull(cursor),
             "more": more,

@@ -229,7 +229,7 @@ final class SubredditListingPlannerTests: XCTestCase {
 
     // MARK: - Walks
 
-    /// A walk is the subreddit, the sort and the range: leftovers of one
+    /// A feed is the subreddit, the sort and the range: leftovers of one
     /// never start another's page, and the subreddit's case doesn't matter.
     func testWalksAreKeptApart() throws {
         let a = (1...5).map { "t3_a\($0)" }
@@ -244,12 +244,12 @@ final class SubredditListingPlannerTests: XCTestCase {
 
         XCTAssertEqual(page("/r/pics/top.json", ["limit": "3", "t": "week"]), Array(a.prefix(3)))
         let after = ["limit": "3", "after": a[2]]
-        // Another sort, range or subreddit: not this walk's leftovers.
+        // Another sort, range or subreddit: not this feed's leftovers.
         XCTAssertEqual(page("/r/pics/hot.json", after), ["t3_z1"])
         XCTAssertEqual(page("/r/pics/top.json", after), ["t3_z1"], "t=day")
         XCTAssertEqual(page("/r/pics/top.json", after.merging(["t": "month"]) { $1 }), ["t3_z1"])
         XCTAssertEqual(page("/r/pictures/top.json", after.merging(["t": "week"]) { $1 }), ["t3_z1"])
-        // The same walk, whatever the case of the name.
+        // The same feed, whatever the case of the name.
         XCTAssertEqual(page("/r/PICS/top.json", after.merging(["t": "week"]) { $1 }), [a[3], a[4]])
     }
 

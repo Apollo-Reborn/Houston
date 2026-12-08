@@ -38,9 +38,17 @@ final class Store {
         /// continues after them, keyed by the feed and the page's `after`
         /// (`spec/endpoints/subreddit-listing.md` step 5).
         case feedLeftovers
-        /// A feed walk's returned post IDs, page by page, and its navigation
-        /// session, keyed by the feed; its lifetime runs from the walk's
-        /// last page.
+        /// Feed walks' pages, each keyed by the feed and the `after` the page
+        /// handed out, as its leftovers are: the post IDs the page returned,
+        /// its walk's navigation session, the `after` it was asked with and
+        /// the `after` of the stored page it continued. Beside them, one
+        /// entry per feed: the `after` of the page that feed stored last,
+        /// which a request with no `after` removes
+        /// (`spec/endpoints/subreddit-listing.md` "The walk's returned IDs").
+        /// A walk's IDs and session are found by `after`, never by the feed
+        /// alone, so the same feed open in two views is two walks that
+        /// share nothing. A page's lifetime runs from when it went out, and
+        /// reading it doesn't extend it.
         case feedWalks
 
         var lifetime: TimeInterval {
@@ -93,7 +101,7 @@ final class Store {
     enum CapGroup: CaseIterable {
         case posts
         case comments
-        /// Stub keys, walks' returned IDs and listing tokens.
+        /// Stub keys, feed walks' stored pages and listing tokens.
         case keys
         /// Small tables (subreddits, users, accounts) that the spec gives no cap.
         case other

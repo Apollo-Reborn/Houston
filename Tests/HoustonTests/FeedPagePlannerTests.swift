@@ -9,8 +9,9 @@ import XCTest
 /// The feed page algorithm (`spec/endpoints/subreddit-listing.md` "Feed page
 /// algorithm") on scripted feeds, for the rules no fixture shows: cursors and
 /// the `after` round trip, what a page drops, the call budget, the walk's
-/// returned IDs, lifetimes and failures. Runs through `/r/pics/hot.json`;
-/// r/popular and the front page share the code.
+/// returned IDs and navigation session, the same feed open in two views,
+/// lifetimes and failures. Runs through `/r/pics/hot.json`; r/popular and
+/// the front page share the code.
 final class FeedPagePlannerTests: XCTestCase {
     private let path = "/r/pics/hot.json"
 
@@ -26,6 +27,46 @@ final class FeedPagePlannerTests: XCTestCase {
 
     private func operations(_ driver: Driver) -> [String] {
         driver.rounds.flatMap { $0.map(\.operation) }
+    }
+
+    /// Runs a request, and returns its reply with the navigation session of
+    /// each feed call it made, each checked to be one of Houston's own.
+    private func page(_ driver: inout Driver, _ feed: FakeFeed, _ query: [String: String] = [:],
+                      path: String? = nil) -> (output: NSDictionary, sessions: [String]) {
+        let before = feed.feedCalls.count
+        let output = run(&driver, feed, query, path: path)
+        return (output, feed.feedCalls.dropFirst(before).map { FeedSession.check($0) })
+    }
+
+    /// One feed opened in two views, a first page of 3 each. Two posts
+    /// arrived on top in between, so the views show different posts and hand
+    /// out different `after`s (`t3_a3` and `t3_a1`):
+    ///
+    ///     first view:   a1 a2 a3 | b1 b2 b3 | c1 c2 c3
+    ///     second view:  n1 n2 a1 | a2 a3 b1 | b2 b3 c1 | c2 c3
+    ///
+    /// Returns the session each view's first page went out under.
+    private func openTwoViews(_ driver: inout Driver, _ feed: FakeFeed,
+                              file: StaticString = #filePath, line: UInt = #line) -> (first: String, second: String) {
+        feed.script(ids("a", 3), next: "t3_a3")
+        feed.script(after: "t3_a3", ids("b", 3), next: "t3_b3")
+        feed.script(after: "t3_b3", ids("c", 3))
+        let first = page(&driver, feed, ["limit": "3"])
+        XCTAssertEqual(first.output.feedIDs, ids("a", 3), file: file, line: line)
+        XCTAssertEqual(first.output.feedAfter, "t3_a3", file: file, line: line)
+
+        feed.script(["t3_n1", "t3_n2", "t3_a1"], next: "t3_a1")
+        feed.script(after: "t3_a1", ["t3_a2", "t3_a3", "t3_b1"], next: "t3_b1")
+        feed.script(after: "t3_b1", ["t3_b2", "t3_b3", "t3_c1"], next: "t3_c1")
+        feed.script(after: "t3_c1", ["t3_c2", "t3_c3"])
+        let second = page(&driver, feed, ["limit": "3"])
+        XCTAssertEqual(second.output.feedIDs, ["t3_n1", "t3_n2", "t3_a1"], file: file, line: line)
+        XCTAssertEqual(second.output.feedAfter, "t3_a1", file: file, line: line)
+
+        XCTAssertEqual(first.sessions.count, 1, file: file, line: line)
+        XCTAssertEqual(second.sessions.count, 1, file: file, line: line)
+        XCTAssertNotEqual(first.sessions, second.sessions, "two walks, two sessions", file: file, line: line)
+        return (first.sessions.first ?? "", second.sessions.first ?? "")
     }
 
     // MARK: - Pages, leftovers and cursors
@@ -256,8 +297,10 @@ final class FeedPagePlannerTests: XCTestCase {
         XCTAssertEqual(third.feedIDs, ["t3_c1"], "pages 1 and 2 both count")
     }
 
-    /// A request without `after` starts the walk over and clears its list.
-    func testRequestWithoutAfterStartsTheWalkOver() throws {
+    /// A request without `after` starts a walk: it reads no stored page, so
+    /// the pages after it are checked against what that walk returned, not
+    /// against the list the view showed before.
+    func testRequestWithoutAfterStartsAWalk() throws {
         let feed = try FakeFeed()
         feed.pages[""] = .init(units: ids("a", 3).map(FeedFake.post), endCursor: FeedFake.base64("t3_a3"),
                                hasNextPage: true)
@@ -276,14 +319,19 @@ final class FeedPagePlannerTests: XCTestCase {
         XCTAssertEqual(run(&driver, feed, ["limit": "2"]).feedIDs, ["t3_n1", "t3_a1"])
         XCTAssertEqual(run(&driver, feed, ["limit": "25", "after": "t3_a1"]).feedIDs, ["t3_a2", "t3_b1", "t3_b2"])
 
-        // The list is cleared when the first page is asked for, even if that
-        // request then declines and `.json` answers it: the next page, with
-        // legacy's `after`, isn't checked against the old walk.
+        // The feed forgets which page it stored last when the first page is
+        // asked for, even if that request then declines and `.json` answers
+        // it: the next page, with legacy's `after`, isn't checked against
+        // the list from before, and goes out under a session of its own.
         let failed = driver.run(path: path, query: ["limit": "2"]) { _ in StepReply(status: 503, body: Data()) }
         XCTAssertEqual(failed.code, "failed")
         feed.pages[FeedFake.base64("t3_q")] = .init(units: ["t3_n1", "t3_x1"].map(FeedFake.post), endCursor: "",
                                                     hasNextPage: false)
-        XCTAssertEqual(run(&driver, feed, ["limit": "25", "after": "t3_q"]).feedIDs, ["t3_n1", "t3_x1"])
+        let before = Set(feed.feedCalls.map { FeedSession.check($0) })
+        let next = page(&driver, feed, ["limit": "25", "after": "t3_q"])
+        XCTAssertEqual(next.output.feedIDs, ["t3_n1", "t3_x1"])
+        XCTAssertEqual(next.sessions.count, 1)
+        XCTAssertTrue(before.isDisjoint(with: next.sessions), "a session of its own")
     }
 
     /// Asking for the same page again (Apollo retrying, or two identical
@@ -307,6 +355,10 @@ final class FeedPagePlannerTests: XCTestCase {
         XCTAssertEqual(third.feedIDs, Array(b.dropFirst()))
         let thirdAgain = run(&driver, feed, ["limit": "3", "after": b[0]])
         XCTAssertEqual(thirdAgain.feedIDs, third.feedIDs)
+        // Asked again or not, every page of the walk went out under its session.
+        let sessions = feed.feedCalls.map { FeedSession.check($0) }
+        XCTAssertEqual(sessions.count, 3)
+        XCTAssertEqual(Set(sessions).count, 1, "\(sessions)")
 
         // The first page again, with the same store, is the first page.
         XCTAssertEqual(run(&driver, feed, ["limit": "3"]).feedIDs, first.feedIDs)
@@ -314,7 +366,8 @@ final class FeedPagePlannerTests: XCTestCase {
 
     /// An `after` Houston didn't hand out (a `.json` page in between, or an
     /// app restart): the cursor is built from the fullname. Posts the walk
-    /// already returned are dropped; a reply made only of those declines.
+    /// it continues already returned are dropped; a reply made only of those
+    /// declines.
     func testAfterHoustonDidNotHandOut() throws {
         let feed = try FakeFeed()
         feed.pages[""] = .init(units: ids("a", 3).map(FeedFake.post), endCursor: FeedFake.base64("t3_a3"),
@@ -329,6 +382,8 @@ final class FeedPagePlannerTests: XCTestCase {
         XCTAssertEqual(feed.cursors.last!, foreign, "the base64 of Apollo's fullname")
         XCTAssertEqual(mixed.feedIDs, ["t3_x1", "t3_x2"])
         XCTAssertEqual(mixed.feedAfter, "t3_x2")
+        XCTAssertEqual(feed.feedCalls.last?.navigationSession, feed.feedCalls.first?.navigationSession,
+                       "under the session of the walk it continues")
 
         // The server ignored the cursor and repeated the walk's posts.
         feed.pages[foreign] = .init(units: ["t3_a1", "t3_a2"].map(FeedFake.post), endCursor: FeedFake.base64("t3_a2"),
@@ -688,9 +743,11 @@ final class FeedPagePlannerTests: XCTestCase {
         XCTAssertEqual(Set(decoded).count, 1, "\(decoded)")
     }
 
-    /// A request without `after` starts the walk over under a new session,
-    /// and the pages after it carry that one, not the old walk's.
-    func testStartingOverRenewsTheSession() throws {
+    /// A refresh that returns the same first page: the request without
+    /// `after` starts a walk under a new session and hands out the `after`
+    /// the old walk did. The page stored under it is now the refreshed one,
+    /// so page two carries the refreshed page's session, not the old walk's.
+    func testRefreshRenewsTheSession() throws {
         let feed = try FakeFeed(pages: [ids("a", 3), ids("b", 3)])
         var driver = Driver()
         for _ in 1...2 {
@@ -700,13 +757,45 @@ final class FeedPagePlannerTests: XCTestCase {
         let sessions = feed.feedCalls.map { FeedSession.check($0) }
         XCTAssertEqual(sessions.count, 4)
         XCTAssertEqual(sessions[1], sessions[0])
-        XCTAssertNotEqual(sessions[2], sessions[0], "the walk started over")
+        XCTAssertNotEqual(sessions[2], sessions[0], "the refresh started a walk")
         XCTAssertEqual(sessions[3], sessions[2], "and its next page is asked under the new session")
     }
 
-    /// A request with `after` whose walk has no session stored (here an app
-    /// restart: an empty store) gets a new one, never the placeholder, and
-    /// the page after it carries that one.
+    /// A refresh that returns another first page hands out another `after`:
+    /// page two carries the refreshed page's session and drops nothing the
+    /// list before the refresh returned. That list's pages are still stored
+    /// under their own `after`s, with their session.
+    func testRefreshWithANewFirstPage() throws {
+        let feed = try FakeFeed()
+        feed.script(ids("a", 3), next: "t3_a3")
+        feed.script(after: "t3_a3", ids("b", 3), next: "t3_b3")
+        var driver = Driver()
+        let before = page(&driver, feed, ["limit": "3"])
+        XCTAssertEqual(before.output.feedAfter, "t3_a3")
+        let beforeNext = page(&driver, feed, ["limit": "3", "after": "t3_a3"])
+        XCTAssertEqual(beforeNext.output.feedAfter, "t3_b3")
+        XCTAssertEqual(beforeNext.sessions, before.sessions)
+
+        // Pull to refresh: three new posts, then posts the old list showed.
+        feed.script(ids("n", 3), next: "t3_n3")
+        feed.script(after: "t3_n3", ["t3_a1", "t3_a2", "t3_b1"])
+        let refreshed = page(&driver, feed, ["limit": "3"])
+        XCTAssertEqual(refreshed.output.feedAfter, "t3_n3")
+        XCTAssertNotEqual(refreshed.sessions, before.sessions)
+        let next = page(&driver, feed, ["limit": "3", "after": "t3_n3"])
+        XCTAssertEqual(next.sessions, refreshed.sessions, "the refreshed page's session")
+        XCTAssertEqual(next.output.feedIDs, ["t3_a1", "t3_a2", "t3_b1"], "the refreshed list hasn't shown them")
+
+        // The request without `after` removed none of the old list's pages.
+        feed.script(after: "t3_b3", ["t3_a1", "t3_b2", "t3_c1"])
+        let old = page(&driver, feed, ["limit": "3", "after": "t3_b3"])
+        XCTAssertEqual(old.sessions, before.sessions)
+        XCTAssertEqual(old.output.feedIDs, ["t3_c1"])
+    }
+
+    /// A request whose `after` leads to no stored page (here an app restart:
+    /// an empty store) gets a new session, never the placeholder, and the
+    /// page after it carries that one.
     func testAfterWithNoSessionStoredGetsANewOne() throws {
         let feed = try FakeFeed(pages: [ids("a", 3), ids("b", 3), ids("c", 3)])
         var driver = Driver()
@@ -722,9 +811,11 @@ final class FeedPagePlannerTests: XCTestCase {
         XCTAssertNotEqual(FeedSession.check(try XCTUnwrap(feed.feedCalls.last)), sessions[0])
     }
 
-    /// The session is kept as long as the walk's returned IDs: 10 minutes
-    /// from the walk's last page. Past that the next page gets a new one.
-    func testSessionExpiresWithTheWalk() throws {
+    /// The session is stored with each page, and a page lasts 10 minutes
+    /// from when it went out. Every page that goes out stores the session
+    /// again under its own `after`, so a walk scrolled at that pace keeps
+    /// it; a page asked for later than that gets a new one.
+    func testSessionExpiresWithItsPage() throws {
         let feed = try FakeFeed(pages: (1...6).map { ids("p\($0)x", 3) })
         var driver = Driver()
         XCTAssertEqual(run(&driver, feed, ["limit": "3"]).feedAfter, "t3_p1x3")
@@ -740,8 +831,468 @@ final class FeedPagePlannerTests: XCTestCase {
         let sessions = feed.feedCalls.map { FeedSession.check($0) }
         XCTAssertEqual(sessions.count, 5)
         XCTAssertEqual(Set(sessions.prefix(3)).count, 1, "\(sessions)")
-        XCTAssertNotEqual(sessions[3], sessions[0], "the walk expired, and its session with it")
+        XCTAssertNotEqual(sessions[3], sessions[0], "the page expired, and the session with it")
         XCTAssertEqual(sessions[4], sessions[3])
+    }
+
+    // MARK: - Walks
+
+    /// The same feed open in two views is two walks. The second view's first
+    /// page doesn't take the first view's walk over: page two asked with the
+    /// first view's `after` carries the first view's session on every feed
+    /// call, and page two asked with the second view's carries the second's.
+    func testTwoViewsOfAFeedCarryTheirOwnSessions() throws {
+        let feed = try FakeFeed()
+        var driver = Driver()
+        let views = openTwoViews(&driver, feed)
+
+        let first = page(&driver, feed, ["limit": "4", "after": "t3_a3"])
+        XCTAssertEqual(feed.cursors.suffix(2), [FeedFake.base64("t3_a3"), FeedFake.base64("t3_b3")])
+        XCTAssertEqual(first.sessions, [views.first, views.first], "the first view's, though the second view came after")
+
+        let second = page(&driver, feed, ["limit": "4", "after": "t3_a1"])
+        XCTAssertEqual(feed.cursors.suffix(2), [FeedFake.base64("t3_a1"), FeedFake.base64("t3_b1")])
+        XCTAssertEqual(second.sessions, [views.second, views.second])
+
+        // And so on down each list: a page with leftovers and a call from
+        // the cursor stored with them, and the first view's page again.
+        let third = page(&driver, feed, ["limit": "4", "after": try XCTUnwrap(second.output.feedAfter)])
+        XCTAssertEqual(third.sessions, [views.second])
+        let again = page(&driver, feed, ["limit": "4", "after": "t3_a3"])
+        XCTAssertEqual(again.sessions, [views.first, views.first])
+        XCTAssertEqual(again.output.feedIDs, first.output.feedIDs)
+    }
+
+    /// Two views don't share returned IDs. Each walks its own list to the
+    /// end and gets every post of it once: the second view's pages aren't
+    /// short of the posts the first view's pages returned, nor the first
+    /// view's of the second's.
+    func testTwoViewsDoNotShareReturnedIDs() throws {
+        let feed = try FakeFeed()
+        var driver = Driver()
+        _ = openTwoViews(&driver, feed)
+
+        let firstTwo = run(&driver, feed, ["limit": "4", "after": "t3_a3"])
+        XCTAssertEqual(firstTwo.feedIDs, ids("b", 3) + ["t3_c1"])
+        XCTAssertEqual(firstTwo.feedAfter, "t3_c1")
+
+        // a2 and a3 were on the first view's page one, b1 and b2 on its page two.
+        let secondTwo = run(&driver, feed, ["limit": "4", "after": "t3_a1"])
+        XCTAssertEqual(secondTwo.feedIDs, ["t3_a2", "t3_a3", "t3_b1", "t3_b2"])
+        XCTAssertEqual(secondTwo.feedAfter, "t3_b2")
+        let secondThree = run(&driver, feed, ["limit": "4", "after": "t3_b2"])
+        XCTAssertEqual(secondThree.feedIDs, ["t3_b3", "t3_c1", "t3_c2", "t3_c3"])
+        XCTAssertNil(secondThree.feedAfter)
+
+        // c2 and c3 were on the second view's page three.
+        let firstThree = run(&driver, feed, ["limit": "4", "after": "t3_c1"])
+        XCTAssertEqual(firstThree.feedIDs, ["t3_c2", "t3_c3"])
+        XCTAssertNil(firstThree.feedAfter)
+    }
+
+    /// A request without `after` reads no stored page and removes none.
+    /// After the second view's first page, the first view's page two still
+    /// drops what the first view's page one returned, and doesn't drop what
+    /// only the second view returned.
+    func testRequestWithoutAfterLeavesOtherWalksPagesAlone() throws {
+        let feed = try FakeFeed()
+        let store = Store()
+        var driver = Driver(store: store)
+        _ = openTwoViews(&driver, feed)
+        XCTAssertEqual(store.count(.keys), 3, "a page per view, and the `after` of the page the feed stored last")
+
+        // A first page that declines removes no page either: only the
+        // feed's note of the page it stored last.
+        let failed = driver.run(path: path, query: ["limit": "3"]) { _ in StepReply(status: 503, body: Data()) }
+        XCTAssertEqual(failed.code, "failed")
+        XCTAssertEqual(store.count(.keys), 2)
+
+        // The server answers the first view's `after` with a post of that
+        // view's page one, a post of the second view's, and a new one.
+        feed.script(after: "t3_a3", ["t3_a2", "t3_n1", "t3_b1"])
+        XCTAssertEqual(run(&driver, feed, ["limit": "25", "after": "t3_a3"]).feedIDs, ["t3_n1", "t3_b1"])
+    }
+
+    /// Two walks that hand out the same `after` (two views loaded close
+    /// together, whose first pages end on the same post): the request that
+    /// sends it back can't say which it continues, so it continues the one
+    /// whose page was stored last, with that page's session and IDs.
+    func testTwoWalksThatHandOutTheSameAfter() throws {
+        let feed = try FakeFeed()
+        var driver = Driver()
+        feed.script(ids("a", 3), next: "t3_a3")
+        let first = page(&driver, feed, ["limit": "3"])
+        feed.script(["t3_n1", "t3_a2", "t3_a3"], next: "t3_a3")
+        let second = page(&driver, feed, ["limit": "3"])
+        XCTAssertEqual(first.output.feedAfter, "t3_a3")
+        XCTAssertEqual(second.output.feedAfter, "t3_a3")
+        XCTAssertNotEqual(first.sessions, second.sessions)
+
+        feed.script(after: "t3_a3", ["t3_a1", "t3_n1", "t3_b1"])
+        let next = page(&driver, feed, ["limit": "25", "after": "t3_a3"])
+        XCTAssertEqual(next.sessions, second.sessions, "the page stored last")
+        XCTAssertEqual(next.output.feedIDs, ["t3_a1", "t3_b1"], "n1 was on that page; a1 was on the page it replaced")
+    }
+
+    /// Two requests that each start a walk, in flight at once, with first
+    /// pages that end on the same post: each stores its own page, and the
+    /// page of whichever finishes second is the one kept under the `after`.
+    func testTwoFirstPagesInFlightAtOnce() throws {
+        let feed = try FakeFeed()
+        feed.script(ids("a", 3), next: "t3_a3")
+        feed.script(after: "t3_a3", ["t3_a1", "t3_n1", "t3_b1"])
+        let store = Store()
+        var driver = Driver(store: store), other = Driver(store: store)
+
+        // The first request has its feed reply and still needs its details
+        // when the second starts, with another first page, and finishes.
+        var inner: (output: NSDictionary, sessions: [String])?
+        let outer = driver.run(path: path, query: ["limit": "3"]) { step in
+            let reply = feed.respond(step)
+            if inner == nil {
+                feed.script(["t3_n1", "t3_a2", "t3_a3"], next: "t3_a3")
+                inner = self.page(&other, feed, ["limit": "3"])
+            }
+            return reply
+        }
+        XCTAssertEqual(outer.feedIDs, ids("a", 3))
+        XCTAssertEqual(inner?.output.feedIDs, ["t3_n1", "t3_a2", "t3_a3"])
+        let sessions = feed.sessions(after: nil)
+        XCTAssertEqual(sessions.count, 2)
+        XCTAssertEqual(sessions[1], inner?.sessions.first)
+        XCTAssertNotEqual(sessions[0], sessions[1], "two walks")
+
+        let next = page(&driver, feed, ["limit": "25", "after": "t3_a3"])
+        XCTAssertEqual(next.sessions, [sessions[0]].compactMap { $0 }, "the request that finished second")
+        XCTAssertEqual(next.output.feedIDs, ["t3_n1", "t3_b1"], "and its page's IDs")
+    }
+
+    /// Requests for two views can be in flight at once. Each page goes into
+    /// the store as an entry of its own, written once, so a request that
+    /// finishes while another is between rounds keeps its page, and the
+    /// other still stores its own walk's session and earlier pages.
+    func testPagesOfTwoViewsInFlightAtOnce() throws {
+        let feed = try FakeFeed()
+        let store = Store()
+        var driver = Driver(store: store), other = Driver(store: store)
+        let views = openTwoViews(&driver, feed)
+
+        // The first view's page two has sent its feed call when the second
+        // view's page two starts and finishes.
+        var secondTwo: NSDictionary?
+        let firstTwo = driver.run(path: path, query: ["limit": "3", "after": "t3_a3"]) { step in
+            if secondTwo == nil {
+                secondTwo = other.run(path: self.path, query: ["limit": "4", "after": "t3_a1"]) { feed.respond($0) }
+            }
+            return feed.respond(step)
+        }
+        XCTAssertEqual(firstTwo.feedIDs, ids("b", 3))
+        XCTAssertEqual(firstTwo.feedAfter, "t3_b3")
+        XCTAssertEqual(secondTwo?.feedIDs, ["t3_a2", "t3_a3", "t3_b1", "t3_b2"])
+        XCTAssertEqual(secondTwo?.feedAfter, "t3_b2")
+        XCTAssertEqual(feed.sessions(after: "t3_a3"), [views.first])
+        XCTAssertEqual(feed.sessions(after: "t3_a1") + feed.sessions(after: "t3_b1"), [views.second, views.second])
+
+        // The second view's page three: its own session, its own leftovers,
+        // and nothing dropped that only the first view returned.
+        let secondThree = page(&driver, feed, ["limit": "4", "after": "t3_b2"])
+        XCTAssertEqual(secondThree.sessions, [views.second])
+        XCTAssertEqual(secondThree.output.feedIDs, ["t3_b3", "t3_c1", "t3_c2", "t3_c3"])
+
+        // The first view's page three: its own session, and the posts of its
+        // pages one and two dropped, though the second view's page went into
+        // the store while its page two was on the way.
+        feed.script(after: "t3_b3", ["t3_a1", "t3_b2", "t3_n1", "t3_c1"])
+        let firstThree = page(&driver, feed, ["limit": "4", "after": "t3_b3"])
+        XCTAssertEqual(firstThree.sessions, [views.first])
+        XCTAssertEqual(firstThree.output.feedIDs, ["t3_n1", "t3_c1"])
+    }
+
+    /// An `after` nothing is stored under, with a page of the feed stored:
+    /// the request continues the page the feed stored last. It carries that
+    /// page's session and drops what that walk returned, and the page it
+    /// stores names the one it continued, so the page after it still drops
+    /// the walk's earlier pages. A reply made only of returned posts declines.
+    func testAfterNothingIsStoredUnderContinuesTheFeedsLastPage() throws {
+        let feed = try FakeFeed()
+        feed.script(ids("a", 3), next: "t3_a3")
+        feed.script(after: "t3_a3", ids("b", 3), next: "t3_b3")
+        feed.script(after: "t3_q", ["t3_a2", "t3_x1", "t3_b3", "t3_x2"], next: "t3_x2")
+        feed.script(after: "t3_x2", ["t3_a1", "t3_b2", "t3_x1", "t3_y1"])
+        let store = Store()
+        var driver = Driver(store: store)
+        let first = page(&driver, feed, ["limit": "3"])
+        let second = page(&driver, feed, ["limit": "3", "after": "t3_a3"])
+        XCTAssertEqual(second.output.feedAfter, "t3_b3")
+        XCTAssertEqual(second.sessions, first.sessions)
+
+        // A `.json` page in between: its `after` is one Houston never saw.
+        let foreign = page(&driver, feed, ["limit": "2", "after": "t3_q"])
+        XCTAssertEqual(feed.cursors.last!, FeedFake.base64("t3_q"), "the base64 of Apollo's fullname")
+        XCTAssertEqual(foreign.sessions, first.sessions, "the session of the page the feed stored last")
+        XCTAssertEqual(foreign.output.feedIDs, ["t3_x1", "t3_x2"], "a2 was on the walk's page one, b3 on its page two")
+        XCTAssertEqual(foreign.output.feedAfter, "t3_x2")
+
+        // The page after it: through the page just stored to the two before.
+        let next = page(&driver, feed, ["limit": "25", "after": "t3_x2"])
+        XCTAssertEqual(next.sessions, first.sessions)
+        XCTAssertEqual(next.output.feedIDs, ["t3_y1"])
+
+        // The server ignored the cursor and repeated the walk's posts.
+        let keys = store.count(.keys)
+        feed.script(after: "t3_r", ["t3_b1", "t3_a3", "t3_x2"], next: "t3_x2")
+        let declined = run(&driver, feed, ["limit": "2", "after": "t3_r"])
+        XCTAssertEqual(declined.code, "failed", "\(declined)")
+        XCTAssertEqual(operations(driver), ["SubredditFeedSdui"], "declined on the feed reply, before any lookup")
+        XCTAssertEqual(store.count(.keys), keys, "and it stored nothing")
+    }
+
+    /// An `after` nothing is stored under and no page of the feed stored:
+    /// the session is new and nothing is dropped as a duplicate.
+    func testAfterNothingIsStoredUnderAndNoPageOfTheFeedStored() throws {
+        let feed = try FakeFeed()
+        feed.script(after: "t3_q", ["t3_a1", "t3_x1"])
+
+        // The feed's only page went out with `after: null`, which stores nothing.
+        feed.script(ids("a", 2))
+        var ended = Driver()
+        let only = page(&ended, feed, ["limit": "25"])
+        XCTAssertNil(only.output.feedAfter)
+        let afterEnd = page(&ended, feed, ["limit": "25", "after": "t3_q"])
+        XCTAssertEqual(afterEnd.output.feedIDs, ["t3_a1", "t3_x1"])
+        XCTAssertNotEqual(afterEnd.sessions, only.sessions)
+
+        // The feed's page expired, and the feed's note of it with it.
+        feed.script(ids("a", 2), next: "t3_a2")
+        var expired = Driver()
+        let old = page(&expired, feed, ["limit": "2"])
+        XCTAssertEqual(old.output.feedAfter, "t3_a2")
+        expired.now += 10 * 60 + 1
+        let late = page(&expired, feed, ["limit": "25", "after": "t3_q"])
+        XCTAssertEqual(late.output.feedIDs, ["t3_a1", "t3_x1"])
+        XCTAssertNotEqual(late.sessions, old.sessions)
+
+        // Only another feed has a page stored: the subreddit's other sort.
+        var otherFeed = Driver()
+        let new = page(&otherFeed, feed, ["limit": "2"], path: "/r/pics/new.json")
+        XCTAssertEqual(new.output.feedAfter, "t3_a2")
+        let hot = page(&otherFeed, feed, ["limit": "25", "after": "t3_q"])
+        XCTAssertEqual(hot.output.feedIDs, ["t3_a1", "t3_x1"])
+        XCTAssertNotEqual(hot.sessions, new.sessions)
+
+        // The page is still stored, a minute before its 10: the same `after` continues it.
+        var stored = Driver()
+        let fresh = page(&stored, feed, ["limit": "2"])
+        stored.now += 9 * 60
+        let soon = page(&stored, feed, ["limit": "25", "after": "t3_q"])
+        XCTAssertEqual(soon.output.feedIDs, ["t3_x1"])
+        XCTAssertEqual(soon.sessions, fresh.sessions)
+    }
+
+    /// A refresh that `.json` answers: the request without `after` declines,
+    /// and the next page comes with `.json`'s `after`, which nothing is
+    /// stored under. The feed forgot which page it stored last when the
+    /// refresh started, so that page goes out under a new session and drops
+    /// none of the posts the list before the refresh returned. That list's
+    /// pages are still stored: its own `after` continues it as before.
+    func testRefreshAnsweredByJSONDoesNotContinueTheListBefore() throws {
+        let feed = try FakeFeed()
+        feed.script(ids("a", 3), next: "t3_a3")
+        feed.script(after: "t3_a3", ids("b", 3), next: "t3_b3")
+        let store = Store()
+        var driver = Driver(store: store)
+        let first = page(&driver, feed, ["limit": "3"])
+        let second = page(&driver, feed, ["limit": "3", "after": "t3_a3"])
+        XCTAssertEqual(second.output.feedAfter, "t3_b3")
+        XCTAssertEqual(second.sessions, first.sessions)
+        XCTAssertEqual(store.count(.keys), 3, "two pages, and the `after` of the one the feed stored last")
+
+        // Pull to refresh. The first page declines, and `.json` answers it.
+        let refresh = driver.run(path: path, query: ["limit": "3"]) { _ in StepReply(status: 503, body: Data()) }
+        XCTAssertEqual(refresh.code, "failed")
+        XCTAssertEqual(store.count(.keys), 2, "both pages stay")
+
+        // The next page, asked with `.json`'s `after`. The refreshed list
+        // has posts the list before returned on its pages one and two.
+        feed.script(after: "t3_q", ["t3_a1", "t3_b2", "t3_x1"], next: "t3_x1")
+        let next = page(&driver, feed, ["limit": "3", "after": "t3_q"])
+        XCTAssertEqual(next.output.feedIDs, ["t3_a1", "t3_b2", "t3_x1"], "none dropped: the refreshed list hasn't shown them")
+        XCTAssertEqual(next.output.feedAfter, "t3_x1")
+        XCTAssertEqual(next.sessions.count, 1)
+        XCTAssertNotEqual(next.sessions, first.sessions, "a new session")
+
+        // The refreshed list goes on from the page it stored: under its
+        // session, and without that page's posts only.
+        feed.script(after: "t3_x1", ["t3_a1", "t3_a2", "t3_y1"])
+        let after = page(&driver, feed, ["limit": "3", "after": "t3_x1"])
+        XCTAssertEqual(after.sessions, next.sessions)
+        XCTAssertEqual(after.output.feedIDs, ["t3_a2", "t3_y1"], "a1 was on the refreshed list; a2 only on the list before")
+
+        // The list before the refresh: its own `after` still continues it,
+        // with its session and its returned IDs.
+        feed.script(after: "t3_b3", ["t3_a2", "t3_b1", "t3_x1", "t3_c1"])
+        let old = page(&driver, feed, ["limit": "25", "after": "t3_b3"])
+        XCTAssertEqual(old.sessions, first.sessions)
+        XCTAssertEqual(old.output.feedIDs, ["t3_x1", "t3_c1"], "x1 was only on the refreshed list")
+    }
+
+    /// The same feed opened in a second view while the first has pages
+    /// stored. From the moment the second view's request without `after`
+    /// starts, the feed has no last page: an `after` nothing is stored under
+    /// continues nothing. The first view's own `after` still finds its page,
+    /// with its session and returned IDs, then and afterwards. Once the
+    /// second view's page is stored, it is the feed's last.
+    func testSecondViewsFirstPageMakesTheFeedForgetItsLastPage() throws {
+        let feed = try FakeFeed()
+        feed.script(ids("a", 3), next: "t3_a3")
+        feed.script(after: "t3_a3", ids("b", 3), next: "t3_b3")
+        feed.script(after: "t3_b3", ["t3_a2", "t3_b1", "t3_c1"])
+        feed.script(after: "t3_q", ["t3_a1", "t3_b2", "t3_x1"])
+        let store = Store()
+        var driver = Driver(store: store), other = Driver(store: store)
+        let first = page(&driver, feed, ["limit": "3"])
+        let firstTwo = page(&driver, feed, ["limit": "3", "after": "t3_a3"])
+        XCTAssertEqual(firstTwo.output.feedAfter, "t3_b3")
+        XCTAssertEqual(firstTwo.sessions, first.sessions)
+
+        // The second view's first page has sent its feed call, and stored
+        // nothing yet, when the two other requests come.
+        feed.script(["t3_n1", "t3_n2", "t3_a1"], next: "t3_a1")
+        var foreign: (output: NSDictionary, sessions: [String])?
+        var known: (output: NSDictionary, sessions: [String])?
+        let second = driver.run(path: path, query: ["limit": "3"]) { step in
+            if foreign == nil {
+                XCTAssertEqual(store.count(.keys), 2, "the first view's two pages; the feed's note of the last is gone")
+                foreign = self.page(&other, feed, ["limit": "25", "after": "t3_q"])
+                known = self.page(&other, feed, ["limit": "25", "after": "t3_b3"])
+            }
+            return feed.respond(step)
+        }
+        XCTAssertEqual(second.feedIDs, ["t3_n1", "t3_n2", "t3_a1"])
+        XCTAssertEqual(second.feedAfter, "t3_a1")
+        let secondSession = try XCTUnwrap(feed.sessions(after: nil).last ?? nil)
+        XCTAssertNotEqual([secondSession], first.sessions)
+
+        XCTAssertEqual(foreign?.output.feedIDs, ["t3_a1", "t3_b2", "t3_x1"], "nothing of the first view's dropped")
+        XCTAssertEqual(foreign?.sessions.count, 1)
+        XCTAssertNotEqual(foreign?.sessions, first.sessions, "a session of its own")
+        XCTAssertNotEqual(foreign?.sessions, [secondSession])
+        XCTAssertEqual(known?.output.feedIDs, ["t3_c1"], "a2 and b1 were on the first view's pages")
+        XCTAssertEqual(known?.sessions, first.sessions)
+
+        // The second view's page is stored, and is the feed's last: an
+        // `after` nothing is stored under continues it.
+        feed.script(after: "t3_r", ["t3_n1", "t3_b1", "t3_z1"])
+        let late = page(&driver, feed, ["limit": "25", "after": "t3_r"])
+        XCTAssertEqual(late.sessions, [secondSession])
+        XCTAssertEqual(late.output.feedIDs, ["t3_b1", "t3_z1"], "n1 was on the second view's page; b1 only on the first view's")
+
+        // And the first view's `after` still continues the first view's walk.
+        feed.script(after: "t3_b3", ["t3_a2", "t3_n1", "t3_b1", "t3_c1"])
+        let knownLate = page(&driver, feed, ["limit": "25", "after": "t3_b3"])
+        XCTAssertEqual(knownLate.sessions, first.sessions)
+        XCTAssertEqual(knownLate.output.feedIDs, ["t3_n1", "t3_c1"], "n1 was only on the second view's page")
+    }
+
+    /// An `after` nothing is stored under, asked twice in a row, gives the
+    /// same page both times under the same session. Here the first request
+    /// continued the page the feed stored last. The second finds the page
+    /// the first stored, the feed's last now, asked with the same `after`,
+    /// and continues what that page continued: the page's own posts aren't
+    /// dropped as returned. The page after it still drops the whole walk's.
+    func testAfterNothingIsStoredUnderAskedAgainGivesTheSamePage() throws {
+        let feed = try FakeFeed()
+        feed.script(ids("a", 3), next: "t3_a3")
+        feed.script(after: "t3_q", ["t3_a2", "t3_x1", "t3_x2", "t3_x3"], next: "t3_x3")
+        feed.script(after: "t3_x3", ["t3_a1", "t3_x2", "t3_y1"], next: "t3_y1")
+        let store = Store()
+        var driver = Driver(store: store)
+        let first = page(&driver, feed, ["limit": "3"])
+        XCTAssertEqual(first.output.feedAfter, "t3_a3")
+
+        let foreign = page(&driver, feed, ["limit": "2", "after": "t3_q"])
+        XCTAssertEqual(foreign.output.feedIDs, ["t3_x1", "t3_x2"], "a2 was on the page it continues")
+        XCTAssertEqual(foreign.output.feedAfter, "t3_x2")
+        XCTAssertEqual(foreign.sessions, first.sessions)
+        let keys = store.count(.keys)
+
+        let again = page(&driver, feed, ["limit": "2", "after": "t3_q"])
+        XCTAssertEqual(feed.cursors.last!, FeedFake.base64("t3_q"))
+        XCTAssertEqual(again.output.feedIDs, foreign.output.feedIDs, "the same page, not what is left after it")
+        XCTAssertEqual(again.output.feedAfter, foreign.output.feedAfter)
+        XCTAssertEqual(again.sessions, foreign.sessions)
+        XCTAssertEqual(store.count(.keys), keys, "stored where the first one was")
+
+        // The page after it, asked with the `after` it handed out: its
+        // leftover, then a reply that repeats a post of page one and a post
+        // of the page asked twice.
+        let next = page(&driver, feed, ["limit": "2", "after": "t3_x2"])
+        XCTAssertEqual(feed.cursors.last!, FeedFake.base64("t3_x3"), "from the cursor stored with the leftover")
+        XCTAssertEqual(next.output.feedIDs, ["t3_x3", "t3_y1"])
+        XCTAssertEqual(next.output.feedAfter, "t3_y1")
+        XCTAssertEqual(next.sessions, first.sessions)
+
+        // Asked a third time, with a later page of the walk stored since:
+        // the page asked with this `after` is the one before the feed's last.
+        let third = page(&driver, feed, ["limit": "2", "after": "t3_q"])
+        XCTAssertEqual(third.output.feedIDs, foreign.output.feedIDs)
+        XCTAssertEqual(third.output.feedAfter, foreign.output.feedAfter)
+        XCTAssertEqual(third.sessions, first.sessions)
+        // And the walk goes on from it as it did.
+        let nextAgain = page(&driver, feed, ["limit": "2", "after": "t3_x2"])
+        XCTAssertEqual(nextAgain.output.feedIDs, next.output.feedIDs)
+        XCTAssertEqual(nextAgain.sessions, first.sessions)
+    }
+
+    /// The same, when the first request had nothing to continue (an app
+    /// restart: an empty store). It went out under a new session with
+    /// nothing dropped, and so does the second, under the same session:
+    /// the page the first stored isn't one to drop posts by, nor a reason
+    /// for another session. The page after it drops what the page returned.
+    func testAfterNothingIsStoredUnderAskedAgainWithNothingToContinue() throws {
+        let feed = try FakeFeed()
+        feed.script(after: "t3_q", ids("a", 4), next: "t3_a4")
+        feed.script(after: "t3_a4", ["t3_a1", "t3_a3", "t3_b1"])
+        var driver = Driver()
+
+        let foreign = page(&driver, feed, ["limit": "2", "after": "t3_q"])
+        XCTAssertEqual(foreign.output.feedIDs, ["t3_a1", "t3_a2"])
+        XCTAssertEqual(foreign.output.feedAfter, "t3_a2")
+        XCTAssertEqual(foreign.sessions.count, 1)
+
+        let again = page(&driver, feed, ["limit": "2", "after": "t3_q"])
+        XCTAssertEqual(again.output.feedIDs, foreign.output.feedIDs, "the same page, not what is left after it")
+        XCTAssertEqual(again.output.feedAfter, foreign.output.feedAfter)
+        XCTAssertEqual(again.sessions, foreign.sessions)
+
+        let next = page(&driver, feed, ["limit": "25", "after": "t3_a2"])
+        XCTAssertEqual(next.output.feedIDs, ["t3_a3", "t3_a4", "t3_b1"], "a1 was on the page asked twice")
+        XCTAssertNil(next.output.feedAfter)
+        XCTAssertEqual(next.sessions, foreign.sessions)
+    }
+
+    /// An `after` Houston did hand out, asked again after its page expired:
+    /// nothing is stored under it any more, and the page that was asked
+    /// with it is the feed's last. The request is that page asked again,
+    /// under its session, not a page that continues it and drops its posts.
+    func testPageAskedAgainAfterThePageBeforeItExpired() throws {
+        let feed = try FakeFeed()
+        feed.script(ids("a", 2), next: "t3_a2")
+        feed.script(after: "t3_a2", ids("b", 2), next: "t3_b2")
+        var driver = Driver()
+        let first = page(&driver, feed, ["limit": "2"])
+        XCTAssertEqual(first.output.feedAfter, "t3_a2")
+        driver.now += 9 * 60
+        let second = page(&driver, feed, ["limit": "2", "after": "t3_a2"])
+        XCTAssertEqual(second.output.feedIDs, ids("b", 2))
+        XCTAssertEqual(second.output.feedAfter, "t3_b2")
+
+        // 10 minutes and a second from page one, a minute from page two.
+        driver.now += 61
+        let again = page(&driver, feed, ["limit": "2", "after": "t3_a2"])
+        XCTAssertEqual(again.output.feedIDs, second.output.feedIDs)
+        XCTAssertEqual(again.output.feedAfter, second.output.feedAfter)
+        XCTAssertEqual(again.sessions, first.sessions)
     }
 
     // MARK: - The store
@@ -764,72 +1315,202 @@ final class FeedPagePlannerTests: XCTestCase {
         XCTAssertEqual(late.feedIDs, ids("c", 2))
     }
 
-    /// The walk's returned IDs live 10 minutes from its last page.
-    func testReturnedIDsExpireTenMinutesAfterTheLastPage() throws {
+    /// Each stored page lasts 10 minutes from when it went out, whatever
+    /// the walk did since: the walk back stops at a page that expired, and
+    /// the pages stored after it are still read. Reading a page doesn't
+    /// extend its lifetime.
+    func testStoredPagesExpireTenMinutesAfterTheyWentOut() throws {
         let a = ids("a", 2)
         let feed = try FakeFeed()
-        feed.pages[""] = .init(units: a.map(FeedFake.post), endCursor: FeedFake.base64(a[1]), hasNextPage: true)
-        feed.pages[FeedFake.base64(a[1])] = .init(units: [a[0], "t3_b1"].map(FeedFake.post),
-                                                  endCursor: FeedFake.base64("t3_b1"), hasNextPage: true)
-        feed.pages[FeedFake.base64("t3_b1")] = .init(units: [a[1], "t3_c1"].map(FeedFake.post), endCursor: "",
-                                                     hasNextPage: false)
+        feed.script(a, next: a[1])
+        feed.script(after: a[1], [a[0], "t3_b1"], next: "t3_b1")
+        feed.script(after: "t3_b1", [a[1], "t3_b1", "t3_c1"])
         var driver = Driver()
-        XCTAssertEqual(run(&driver, feed, ["limit": "2"]).feedIDs, a)
+        let first = page(&driver, feed, ["limit": "2"])
+        XCTAssertEqual(first.output.feedIDs, a)
         driver.now += 9 * 60
-        XCTAssertEqual(run(&driver, feed, ["limit": "1", "after": a[1]]).feedIDs, ["t3_b1"], "a1 was returned")
-        // 9 more minutes: 18 from the first page, 9 from the last.
+        let second = page(&driver, feed, ["limit": "1", "after": a[1]])
+        XCTAssertEqual(second.output.feedIDs, ["t3_b1"], "a1 was returned")
+        XCTAssertEqual(second.output.feedAfter, "t3_b1")
+
+        // 10 minutes and a second from page one, a minute from page two.
+        driver.now += 61
+        let third = page(&driver, feed, ["limit": "5", "after": "t3_b1"])
+        XCTAssertEqual(third.output.feedIDs, [a[1], "t3_c1"],
+                       "page one expired, so a2 is no duplicate; page two didn't, so b1 still is")
+        XCTAssertEqual(third.sessions, first.sessions, "page two carried the session on")
+
+        // 10 minutes and a second from page two. The request above read it
+        // 9 minutes ago, and it expired all the same.
         driver.now += 9 * 60
-        XCTAssertEqual(run(&driver, feed, ["limit": "5", "after": "t3_b1"]).feedIDs, ["t3_c1"], "a2 was returned")
-        driver.now += 10 * 60 + 1
-        XCTAssertEqual(run(&driver, feed, ["limit": "5", "after": "t3_b1"]).feedIDs, [a[1], "t3_c1"],
-                       "the list is gone: nothing is dropped as a duplicate")
+        let late = page(&driver, feed, ["limit": "5", "after": "t3_b1"])
+        XCTAssertEqual(late.output.feedIDs, [a[1], "t3_b1", "t3_c1"], "nothing is dropped as a duplicate")
+        XCTAssertNotEqual(late.sessions, first.sessions)
     }
 
-    /// At most 1,000 returned IDs per walk; the oldest go first.
-    func testReturnedIDsAreCapped() throws {
-        let pages = (1...12).map { ids("p\($0)x", 100) }
-        let feed = try FakeFeed(pages: pages)
+    /// A request reads back at most 1,000 returned IDs, newest pages first.
+    /// Of the page that crosses the 1,000, the last IDs are the ones read.
+    func testReturnedIDsAreCappedAtOneThousand() throws {
+        // Twelve pages that each hand out an `after`: 11 of 100 posts and
+        // one of 50, 1,150 IDs in all.
+        let pages = (1...11).map { ids("p\($0)x", 100) } + [ids("p12x", 50)]
+        let feed = try FakeFeed(pages: pages + [["t3_end1"]])
         var driver = Driver()
         var after: String?
         for page in pages {
-            var query = ["limit": "100"]
+            var query = ["limit": "\(page.count)"]
             query["after"] = after
             let output = run(&driver, feed, query)
             XCTAssertEqual(output.feedIDs, page)
-            after = output.feedAfter ?? page.last
+            after = output.feedAfter
+            XCTAssertEqual(after, page.last)
         }
-        // A reply repeating the first page (dropped from the list), the third
-        // (still in it) and something new.
-        let cursor = FeedFake.base64("t3_far")
-        feed.pages[cursor] = .init(units: [pages[0][0], pages[1][99], pages[2][0], pages[11][5], "t3_new1"].map(FeedFake.post),
-                                   endCursor: "", hasNextPage: false)
-        let output = run(&driver, feed, ["limit": "100", "after": "t3_far"])
-        XCTAssertEqual(output.feedIDs, [pages[0][0], pages[1][99], "t3_new1"])
+        // Newest first, the 1,000 are page 12 (50), pages 11 to 3 (900) and
+        // the last 50 of page 2. A reply repeating a post of page 1, the
+        // 50th and 51st of page 2, one of page 3 and one of page 12, with
+        // something new:
+        let reply = FakeFeed.Page(
+            units: [pages[0][0], pages[1][49], pages[1][50], pages[2][0], pages[11][5], "t3_new1"].map(FeedFake.post),
+            endCursor: "", hasNextPage: false)
+        feed.pages[FeedFake.base64("t3_p12x50")] = reply
+        let output = run(&driver, feed, ["limit": "100", "after": "t3_p12x50"])
+        XCTAssertEqual(output.feedIDs, [pages[0][0], pages[1][49], "t3_new1"])
+
+        // An `after` nothing is stored under continues the same page, the
+        // feed's last, and reads the same 1,000.
+        feed.pages[FeedFake.base64("t3_far")] = reply
+        XCTAssertEqual(run(&driver, feed, ["limit": "100", "after": "t3_far"]).feedIDs, output.feedIDs)
     }
 
-    /// One account's leftovers, returned IDs and session never serve another's request.
+    /// The walk back through a walk's pages stops when an `after` comes up a
+    /// second time. Two pages name each other once the server hands a cursor
+    /// out twice, and a page names itself when the server answers a cursor
+    /// with the same cursor.
+    func testWalkBackStopsOnARepeatedAfter() throws {
+        let feed = try FakeFeed()
+        feed.script(ids("a", 2), next: "t3_x")
+        feed.script(after: "t3_x", ids("b", 2), next: "t3_y")
+        // The third page ends on the cursor the first did.
+        feed.script(after: "t3_y", ids("c", 2), next: "t3_x")
+        var driver = Driver()
+        XCTAssertEqual(run(&driver, feed, ["limit": "2"]).feedAfter, "t3_x")
+        XCTAssertEqual(run(&driver, feed, ["limit": "2", "after": "t3_x"]).feedAfter, "t3_y")
+        let third = run(&driver, feed, ["limit": "2", "after": "t3_y"])
+        XCTAssertEqual(third.feedIDs, ids("c", 2))
+        XCTAssertEqual(third.feedAfter, "t3_x")
+
+        // The page under x continued the page under y, which continued the
+        // page under x: each is read once. The first page, replaced under x,
+        // isn't read at all.
+        feed.script(after: "t3_x", ["t3_a1", "t3_b1", "t3_c1", "t3_d1"])
+        XCTAssertEqual(run(&driver, feed, ["limit": "25", "after": "t3_x"]).feedIDs, ["t3_a1", "t3_d1"])
+
+        // A page that hands out the `after` it was asked with continues itself.
+        feed.script(after: "t3_y", ids("e", 2), next: "t3_y")
+        let same = run(&driver, feed, ["limit": "2", "after": "t3_y"])
+        XCTAssertEqual(same.feedIDs, ids("e", 2))
+        XCTAssertEqual(same.feedAfter, "t3_y")
+        feed.script(after: "t3_y", ["t3_e1", "t3_b1", "t3_f1"])
+        XCTAssertEqual(run(&driver, feed, ["limit": "25", "after": "t3_y"]).feedIDs, ["t3_b1", "t3_f1"])
+    }
+
+    /// A page is stored when it goes out with an `after`: under that
+    /// `after`, with the feed's note of it. A page that goes out with
+    /// `after: null` stores nothing, since nothing continues it, and
+    /// neither does a request that declines. A request without `after`
+    /// takes the feed's note of its last page away, whatever comes of it,
+    /// and no page.
+    func testPagesWithoutAfterAndDeclinedRequestsStoreNothing() throws {
+        let feed = try FakeFeed()
+        let store = Store()
+        var driver = Driver(store: store)
+
+        // The whole feed in one page.
+        feed.script(ids("a", 2))
+        let only = run(&driver, feed, ["limit": "25"])
+        XCTAssertEqual(only.feedIDs, ids("a", 2))
+        XCTAssertNil(only.feedAfter)
+        XCTAssertEqual(store.count(.keys), 0)
+
+        // A page with more to come: the page, and the feed's last `after`.
+        feed.script(ids("a", 2), next: "t3_a2")
+        let first = page(&driver, feed, ["limit": "2"])
+        XCTAssertEqual(first.output.feedAfter, "t3_a2")
+        XCTAssertEqual(store.count(.keys), 2)
+
+        // Later pages that decline: a failed feed call, and a details call
+        // that returns none of the page's posts.
+        let failed = driver.run(path: path, query: ["limit": "2", "after": "t3_a2"]) { _ in
+            StepReply(status: 503, body: Data())
+        }
+        XCTAssertEqual(failed.code, "failed")
+        feed.script(after: "t3_a2", ids("b", 2), next: "t3_b2")
+        feed.leftOut = Set(ids("b", 2))
+        XCTAssertEqual(run(&driver, feed, ["limit": "2", "after": "t3_a2"]).code, "failed")
+        XCTAssertEqual(operations(driver), ["SubredditFeedSdui", "FeedPostDetailsByIds"])
+        feed.leftOut = []
+        XCTAssertEqual(store.count(.keys), 2)
+
+        // The walk's last page: nothing more is stored, and what was stored
+        // is as it was.
+        feed.script(after: "t3_a2", ["t3_a1", "t3_b1"])
+        let last = page(&driver, feed, ["limit": "25", "after": "t3_a2"])
+        XCTAssertEqual(last.output.feedIDs, ["t3_b1"])
+        XCTAssertNil(last.output.feedAfter)
+        XCTAssertEqual(last.sessions, first.sessions)
+        XCTAssertEqual(store.count(.keys), 2)
+
+        // A first page that declines stores nothing, and one that goes out
+        // with `after: null` stores nothing. The feed's note of its last
+        // page went when the first of them started; the page stays.
+        let refresh = driver.run(path: path, query: ["limit": "2"]) { _ in StepReply(status: 503, body: Data()) }
+        XCTAssertEqual(refresh.code, "failed")
+        XCTAssertEqual(store.count(.keys), 1)
+        feed.script(ids("a", 2))
+        XCTAssertNil(run(&driver, feed, ["limit": "25"]).feedAfter)
+        XCTAssertEqual(store.count(.keys), 1)
+
+        // And its `after` still continues it.
+        let again = page(&driver, feed, ["limit": "25", "after": "t3_a2"])
+        XCTAssertEqual(again.output.feedIDs, ["t3_b1"])
+        XCTAssertEqual(again.sessions, first.sessions)
+        XCTAssertEqual(store.count(.keys), 1)
+    }
+
+    /// One account's leftovers, stored pages and sessions never serve
+    /// another's request: not under the same `after`, and not as the page
+    /// the feed stored last.
     func testAccountsShareNothing() throws {
         let a = ids("a", 5)
         let feed = try FakeFeed(pages: [a])
-        feed.pages[FeedFake.base64(a[2])] = .init(units: [a[0], "t3_o1"].map(FeedFake.post), endCursor: "",
-                                                  hasNextPage: false)
+        feed.script(after: a[2], [a[0], "t3_o1"])
+        feed.script(after: "t3_q", [a[1], "t3_q1"])
         let store = Store()
         var driver = Driver(store: store)
-        XCTAssertEqual(run(&driver, feed, ["limit": "3"]).feedAfter, a[2])
+        let first = page(&driver, feed, ["limit": "3"])
+        XCTAssertEqual(first.output.feedAfter, a[2])
 
         var other = Driver(store: store)
         other.account = "t2_other"
-        let output = run(&other, feed, ["limit": "3", "after": a[2]])
+        let same = page(&other, feed, ["limit": "3", "after": a[2]])
         XCTAssertEqual(feed.cursors.last!, FeedFake.base64(a[2]), "no leftovers for this account")
-        XCTAssertEqual(output.feedIDs, [a[0], "t3_o1"], "and nothing returned to it yet")
+        XCTAssertEqual(same.output.feedIDs, [a[0], "t3_o1"], "and nothing returned to it yet")
         XCTAssertEqual(feed.detailCalls.last, [a[0], "t3_o1"], "nor the other account's posts")
-        XCTAssertNotEqual(FeedSession.check(feed.feedCalls[1]), FeedSession.check(feed.feedCalls[0]),
-                          "nor the other account's session")
+        XCTAssertNotEqual(same.sessions, first.sessions, "nor the other account's session")
+        // An `after` nothing is stored under doesn't lead to the other
+        // account's last page either.
+        let foreign = page(&other, feed, ["limit": "3", "after": "t3_q"])
+        XCTAssertEqual(foreign.output.feedIDs, [a[1], "t3_q1"])
+        XCTAssertNotEqual(foreign.sessions, first.sessions)
+        XCTAssertNotEqual(foreign.sessions, same.sessions)
+        // While the account that stored the page reads it both ways.
+        var owner = Driver(store: store)
+        XCTAssertEqual(page(&owner, feed, ["limit": "3", "after": "t3_q"]).sessions, first.sessions)
 
         store.clear(account: driver.account)
-        XCTAssertEqual(run(&driver, feed, ["limit": "3", "after": a[2]]).feedIDs, [a[0], "t3_o1"])
-        XCTAssertNotEqual(FeedSession.check(feed.feedCalls[2]), FeedSession.check(feed.feedCalls[0]),
-                          "the cleared account's session went with its walk")
+        let cleared = page(&driver, feed, ["limit": "3", "after": a[2]])
+        XCTAssertEqual(cleared.output.feedIDs, [a[0], "t3_o1"])
+        XCTAssertNotEqual(cleared.sessions, first.sessions, "the cleared account's session went with its pages")
     }
 
     /// Nothing a request needs between rounds comes from the store: with the
@@ -858,17 +1539,77 @@ final class FeedPagePlannerTests: XCTestCase {
         }
     }
 
-    /// Forgetting a post evicts the post, never a feed's leftovers or list.
+    /// Forgetting a post evicts the post, never a feed's leftovers or a
+    /// walk's stored page.
     func testForgetLeavesFeedEntries() throws {
         let a = ids("a", 5)
         let feed = try FakeFeed(pages: [a])
         let store = Store()
         var driver = Driver(store: store)
         XCTAssertEqual(run(&driver, feed, ["limit": "3"]).feedAfter, a[2])
-        XCTAssertEqual(store.count(.keys), 2)
+        // The leftovers, the page, and the `after` of the page the feed stored last.
+        XCTAssertEqual(store.count(.keys), 3)
         store.forget(a, account: driver.account)
-        XCTAssertEqual(store.count(.keys), 2)
+        XCTAssertEqual(store.count(.keys), 3)
         XCTAssertEqual(store.count(.posts), 0)
         XCTAssertEqual(run(&driver, feed, ["limit": "3", "after": a[2]]).feedIDs, [a[3], a[4]])
+    }
+
+    // MARK: - State
+
+    /// What round 1 reads from the store travels in the request's state: the
+    /// session, the returned IDs, and the `after` of the stored page the
+    /// request continues, beside the `after` the request was asked with,
+    /// which the page going out is stored with. State that lacks one of
+    /// them, or holds something else in its place, declines.
+    func testStateHoldsTheWalkAndMalformedStateDeclines() throws {
+        let feed = try FakeFeed()
+        feed.script(ids("a", 3), next: "t3_a3")
+        feed.script(after: "t3_a3", ids("b", 3), next: "t3_b3")
+        var driver = Driver()
+        let first = page(&driver, feed, ["limit": "3"])
+        XCTAssertEqual(first.output.feedAfter, "t3_a3")
+
+        // Round 1 of page two, and the reply to its feed call.
+        var input = driver.input(path: path, query: ["limit": "3", "after": "t3_a3"])
+        let round = driver.engine.run(input as NSDictionary).dictionary
+        XCTAssertEqual(round.kind, "steps")
+        let state = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(round["state"] as? Data))
+            as? [String: Any])
+        let own = try XCTUnwrap(state["endpointState"] as? [String: Any])
+        XCTAssertEqual(own["session"] as? String, first.sessions.first)
+        XCTAssertEqual(own["after"] as? String, "t3_a3")
+        XCTAssertEqual(own["previous"] as? String, "t3_a3")
+        XCTAssertEqual(own["seen"] as? [String], ids("a", 3))
+        input["responses"] = try XCTUnwrap(round["steps"] as? [NSDictionary]).map(Driver.parse).map { step -> NSDictionary in
+            let reply = feed.respond(step)
+            return ["id": step.id, "status": NSNumber(value: reply.status), "headers": reply.headers, "body": reply.body]
+        }
+
+        /// Round 2 with `change` applied to the endpoint's state.
+        func resume(_ change: (inout [String: Any]) -> Void) throws -> NSDictionary {
+            var changed = own
+            change(&changed)
+            var whole = state
+            whole["endpointState"] = changed
+            input["state"] = try JSONSerialization.data(withJSONObject: whole)
+            return driver.engine.run(input as NSDictionary).dictionary
+        }
+        XCTAssertEqual(try resume { _ in }.kind, "steps", "as round 1 wrote it, the request goes on")
+        // A first page's state: null where the `after`s would be.
+        XCTAssertEqual(try resume { $0["previous"] = NSNull(); $0["after"] = NSNull() }.kind, "steps")
+
+        for key in ["session", "after", "previous", "seen", "picked", "phase", "limit"] {
+            let missing = try resume { $0.removeValue(forKey: key) }
+            XCTAssertEqual(missing.code, "failed", key)
+            XCTAssertTrue((missing["reason"] as? String)?.contains("malformed state") ?? false, "\(key): \(missing)")
+        }
+        let garbled: [(String, Any)] = [
+            ("session", 5), ("session", NSNull()), ("previous", 5), ("previous", ["t3_a3"]), ("previous", true),
+            ("after", 5), ("after", ["t3_a3"]), ("seen", "t3_a1"), ("seen", [1, 2]), ("phase", "walk"),
+        ]
+        for (key, value) in garbled {
+            XCTAssertEqual(try resume { $0[key] = value }.code, "failed", "\(key): \(value)")
+        }
     }
 }
