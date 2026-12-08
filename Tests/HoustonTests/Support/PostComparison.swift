@@ -12,6 +12,8 @@ import Foundation
 /// - scores, comment counts and upvote ratios are compared loosely;
 /// - URLs are compared by host and path;
 /// - text fields only when the legacy reply was fetched with `raw_json=1`;
+/// - `selftext_html` only as present or null: legacy's is the text's HTML,
+///   Houston's a fixed stand-in;
 /// - fields legacy isn't consistent about, or that GraphQL has no source
 ///   for, are skipped where the spec says so.
 struct PostComparison {
@@ -75,8 +77,14 @@ struct PostComparison {
         if !ownPost { skip.insert("send_replies") }
         // Legacy sends it only when true; false is fine.
         if expected["author_cakeday"] == nil { skip.insert("author_cakeday") }
-        // HTML fields are null by design; legacy sends HTML.
+        // Legacy sends the text's HTML and Houston a fixed stand-in
+        // (`spec/things.md` "Self text"), so the strings aren't compared: only
+        // that both sides have one, or neither.
         skip.insert("selftext_html")
+        if (actual["selftext_html"] is String) != (expected["selftext_html"] is String) {
+            mismatches.append("\(at) selftext_html: \(describe(actual["selftext_html"])) vs legacy "
+                + describe(expected["selftext_html"]))
+        }
         // Legacy sometimes sends null colours for a flair whose template has
         // no background, where Houston sends "" (`spec/things.md` "Flair
         // colours"); and once a null link text colour with a background set.
