@@ -159,6 +159,18 @@ Observed in the simulator on 2026-12-05, in Apollo with the Apollo-Reborn tweak 
 | `![img](<id>)` (an uploaded image), `{e: "Image", s: {x, y, u}}` | the image, with a link reading "Image" under it |
 | the image's `i.redd.it` URL where the embed was, the same entry | the image alone, which is how legacy's reply for the same comment is drawn |
 
+## Inline media in self text
+
+Observed in the simulator on 2026-12-15, in Apollo with the Apollo-Reborn tweak, on one public text post whose body is an uploaded image followed by text:
+
+| Reply | Shown where the image goes |
+|---|---|
+| Houston's, `selftext` `![img](<id>)` with an `{e: "Image", s: {x, y, u}}` entry in `media_metadata` | the text "[Unknown Image]" |
+| Legacy's, `selftext` with the signed `preview.redd.it` URL where the embed was | the image |
+| Houston's after the fix, `selftext` with the `i.redd.it` URL where the embed was | the image, the same as legacy's |
+
+`RDKLink` has `mediaMetadata` but none of `RDKComment`'s embed lookups (`inlineRedditImageIDsToURLs`, `inlineGiphyIDsToURLs`), which fits: in self text only a URL draws an image.
+
 ## Not checked
 
 Places where the spec needed an Apollo fact and none was established. Each is marked in the spec; check them in the simulator (or the binary) before relying on them:
@@ -167,7 +179,6 @@ Places where the spec needed an Apollo fact and none was established. Each is ma
 - Whether Apollo uses `send_replies` for comments at all, given that Android's `PostComments` doesn't carry it ([`things.md`](things.md) "Comment").
 - Whether Apollo uses `send_replies` for posts that aren't the viewer's ([`things.md`](things.md) "Post").
 - Whether Apollo derives anything from a `fallback_url` of the form `DASH_<n>.mp4` ([`things.md`](things.md) "Media").
-- How Apollo renders inline media in self text (`![img](<id>)` or legacy's "Processing img" text, with `media_metadata`) ([`things.md`](things.md) "Inline media in self text"). Comments are under "Inline media in comments" above.
 - Whether Apollo reads the slug in a permalink, or only the IDs ([`things.md`](things.md) "`ProfilePost`").
 - Whether any screen depends on the order of `/subreddits/mine/*` ([`subreddits-mine.md`](endpoints/subreddits-mine.md)).
 - Whether any screen shows `link_author` in a user's comment list ([`user-comments.md`](endpoints/user-comments.md)).
