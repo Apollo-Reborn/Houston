@@ -340,6 +340,121 @@ final class PostRendererTests: XCTestCase {
         XCTAssertEqual(deletedParent["selftext_html"] as? String, standIn)
     }
 
+    // MARK: - Inline media in self text
+
+    /// A `richtextMedia` entry. `fields` replace or add fields.
+    private func asset(_ typename: String, _ id: String, _ mimetype: String, url: Any,
+                       _ fields: [String: Any] = [:]) -> [String: Any] {
+        var asset: [String: Any] = [
+            "__typename": typename, "id": id, "mimetype": mimetype, "status": "VALID", "width": 800, "height": 600,
+            "url": url, "userId": NSNull(),
+            "small": ["url": "https://preview.redd.it/\(id)?width=108", "dimensions": ["width": 108, "height": 81]],
+        ]
+        for (key, value) in fields { asset[key] = value }
+        return asset
+    }
+
+    private var image: [String: Any] { asset("ImageAsset", "img1", "image/jpeg", url: "https://i.redd.it/img1.jpeg") }
+    /// An uploaded GIF as the iOS app and the desktop-web token report it.
+    private var animatedGIF: [String: Any] {
+        asset("AnimatedImageAsset", "gif1", "image/gif", url: "https://i.redd.it/gif1.gif",
+              ["mp4Url": "https://preview.redd.it/gif1.gif?format=mp4&s=sig"])
+    }
+    /// An uploaded GIF as Android's operations report it: an `ImageAsset`.
+    private var imageAssetGIF: [String: Any] {
+        asset("ImageAsset", "gif2", "image/gif", url: "https://i.redd.it/gif2.gif")
+    }
+    private var giphy: [String: Any] {
+        asset("ImageAsset", "giphy|abc123", "image/gif", url: "https://external-preview.redd.it/giphy1.gif?s=sig")
+    }
+
+    /// A live self post with this text and media, rendered.
+    private func selfPost(_ markdown: String, _ media: Any, _ fields: [String: Any] = [:]) throws -> [String: Any] {
+        let content: [String: Any] = ["markdown": markdown, "richtextMedia": media]
+        let node = livePost(["isSelfPost": true, "content": content].merging(fields) { $1 })
+        return try XCTUnwrap(try renderer().thing(node)["data"] as? [String: Any])
+    }
+
+    private func selftext(_ markdown: String, _ media: [[String: Any]]) throws -> String {
+        try XCTUnwrap(try selfPost(markdown, media)["selftext"] as? String)
+    }
+
+    /// An uploaded still image: its `url` where the embed was, and its
+    /// `media_metadata` entry still sent.
+    func testSelftextStillImageEmbedBecomesItsURL() throws {
+        let data = try selfPost("Look:\n\n![img](img1)\n\nNice.", [image])
+        XCTAssertEqual(data["selftext"] as? String, "Look:\n\nhttps://i.redd.it/img1.jpeg\n\nNice.")
+        XCTAssertEqual(data["selftext_html"] as? String, PostRenderer.selftextHTMLStandIn)
+        let entry = try XCTUnwrap((data["media_metadata"] as? [String: [String: Any]])?["img1"])
+        XCTAssertEqual(entry["e"] as? String, "Image")
+        XCTAssertEqual((entry["s"] as? [String: Any])?["u"] as? String, "https://i.redd.it/img1.jpeg")
+    }
+
+    /// An uploaded GIF, whichever asset type reports it.
+    func testSelftextGIFEmbedBecomesItsURL() throws {
+        let data = try selfPost("![img](gif1)", [animatedGIF])
+        XCTAssertEqual(data["selftext"] as? String, "https://i.redd.it/gif1.gif")
+        let entry = try XCTUnwrap((data["media_metadata"] as? [String: [String: Any]])?["gif1"])
+        XCTAssertEqual(entry["e"] as? String, "AnimatedImage")
+        XCTAssertEqual(try selftext("![gif](gif2)", [imageAssetGIF]), "https://i.redd.it/gif2.gif")
+    }
+
+    /// A Giphy embed stays as it is, as in a comment.
+    func testSelftextGiphyEmbedIsKept() throws {
+        XCTAssertEqual(try selftext("![gif](giphy|abc123)", [giphy]), "![gif](giphy|abc123)")
+        XCTAssertEqual(try selftext("![gif](giphy|abc123) ![img](img1)", [giphy, image]),
+                       "![gif](giphy|abc123) https://i.redd.it/img1.jpeg")
+    }
+
+    /// An embed whose ID isn't a rendered entry's stays as it is: no entry,
+    /// an entry of another kind, an entry with no `url`.
+    func testSelftextEmbedWithoutAMatchingEntryIsKept() throws {
+        XCTAssertEqual(try selftext("![img](img9)", [image]), "![img](img9)")
+        XCTAssertEqual(try selftext("![img](img1)", []), "![img](img1)")
+        XCTAssertEqual(try selfPost("![img](img1)", NSNull())["selftext"] as? String, "![img](img1)")
+        let video = asset("VideoAsset", "vid1", "video/mp4", url: "https://v.redd.it/vid1")
+        XCTAssertEqual(try selftext("![video](vid1)", [video]), "![video](vid1)")
+        let noURL = asset("ImageAsset", "img1", "image/jpeg", url: NSNull())
+        XCTAssertEqual(try selftext("![img](img1)", [noURL]), "![img](img1)")
+        // Without `richtextMedia` at all.
+        let node = livePost(["isSelfPost": true, "content": ["markdown": "![img](img1)"]])
+        let data = try XCTUnwrap(try renderer().thing(node)["data"] as? [String: Any])
+        XCTAssertEqual(data["selftext"] as? String, "![img](img1)")
+    }
+
+    func testSelftextWithSeveralEmbeds() throws {
+        let markdown = "![img](img1)\n\n![img](gif1) then ![gif](giphy|abc123), ![img](img9), "
+            + "![gif](gif2) and ![img](img1) again"
+        XCTAssertEqual(try selftext(markdown, [image, animatedGIF, imageAssetGIF, giphy]),
+                       "https://i.redd.it/img1.jpeg\n\nhttps://i.redd.it/gif1.gif then ![gif](giphy|abc123), "
+                           + "![img](img9), https://i.redd.it/gif2.gif and https://i.redd.it/img1.jpeg again")
+    }
+
+    /// The same text everywhere a post's `selftext` is rendered: a removed
+    /// post whose text is still shown, a crosspost's parent, and a poll's
+    /// text before its link. The placeholder of a deleted post doesn't
+    /// change.
+    func testSelftextEmbedsInOtherRows() throws {
+        let removed = try selfPost("![img](img1)", [image], ["removedByCategory": "MODERATOR"])
+        XCTAssertEqual(removed["selftext"] as? String, "https://i.redd.it/img1.jpeg")
+
+        let parent = livePost(["id": "t3_parent", "isSelfPost": true, "media": NSNull(),
+                               "content": ["markdown": "![img](img1)", "richtextMedia": [image]]])
+        let crosspost = try XCTUnwrap(try renderer().thing(livePost([
+            "media": NSNull(), "crosspostRoot": ["type": "POST", "post": parent],
+        ]))["data"] as? [String: Any])
+        let parentData = try XCTUnwrap((crosspost["crosspost_parent_list"] as? [[String: Any]])?.first)
+        XCTAssertEqual(parentData["selftext"] as? String, "https://i.redd.it/img1.jpeg")
+        XCTAssertEqual(crosspost["selftext"] as? String, "")
+
+        let poll: [String: Any] = ["options": [Any](), "totalVoteCount": 0]
+        XCTAssertEqual(try selfPost("![img](img1)", [image], ["poll": poll])["selftext"] as? String,
+                       "https://i.redd.it/img1.jpeg\n\n[View Poll](https://www.reddit.com/poll/abc)")
+
+        let deleted = try selfPost("![img](img1)", [image], ["removedByCategory": "DELETED", "content": NSNull()])
+        XCTAssertEqual(deleted["selftext"] as? String, "[deleted]")
+    }
+
     /// The stand-in is the string `spec/things.md` gives under "Self text",
     /// "`selftext_html`" (the fenced block right after that paragraph opens),
     /// character for character.

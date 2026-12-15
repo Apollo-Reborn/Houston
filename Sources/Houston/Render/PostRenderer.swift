@@ -356,9 +356,14 @@ struct PostRenderer {
         }
     }
 
-    /// `spec/things.md` "Self text".
+    /// `spec/things.md` "Self text". Text with embedded uploaded images or
+    /// GIFs gets their URLs where the embeds were ("Inline media in self
+    /// text"), since Apollo can only draw a URL in a post's text; a poll's
+    /// text too, before its link.
     static func selftext(_ node: JSONObject, shortID: String) -> String {
-        let markdown = JSON.string(JSON.path(node, "content", "markdown"))
+        let markdown = JSON.string(JSON.path(node, "content", "markdown")).map {
+            InlineMedia.replacingEmbeds(in: $0, richtextMedia: JSON.path(node, "content", "richtextMedia"))
+        }
         let contentIsNull = JSON.isNull(node["content"])
         if let category = JSON.string(node["removedByCategory"]), contentIsNull {
             return category == "DELETED" ? "[deleted]" : "[removed]"
