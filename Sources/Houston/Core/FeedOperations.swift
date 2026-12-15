@@ -296,6 +296,22 @@ extension Operations {
         ],
         root: "subredditsInfoByNames"
     )
+
+    /// `FetchStructuredStyleAndWidgets`: a subreddit's styles and sidebar,
+    /// of which `/r/<sub>/about.json` uses only the 256 px `styles.icon`
+    /// (`spec/endpoints/subreddit-about.md` "Calls"). Variables from
+    /// `fixtures/subreddit-feed-sorts/replay-desktop-web/02-FetchStructuredStyleAndWidgets.request.json`;
+    /// Houston sets `name`.
+    static let fetchStructuredStyleAndWidgets = GraphQLOperation(
+        name: "FetchStructuredStyleAndWidgets",
+        hash: "22090e17338fcc31f3b7a43d95fc18d0c16fe8d03205d026e3c7d1ef76e78553",
+        baseVariables: [
+            "headerIconSize": NSNull(),
+            "includeHeaderIcon": false,
+            "subredditIconSize": ["width": 256] as JSONObject,
+        ],
+        root: "subredditInfoByName"
+    )
 }
 
 extension Engine {
@@ -307,6 +323,6 @@ extension Engine {
     /// The operations the feed endpoints send besides `FeedPostDetailsByIds`.
     static let feedOperations: [GraphQLOperation] = [
         Operations.subredditFeedSdui, Operations.popularFeedSdui, Operations.followingFeed,
-        Operations.subredditsForNames,
+        Operations.subredditsForNames, Operations.fetchStructuredStyleAndWidgets,
     ]
 }

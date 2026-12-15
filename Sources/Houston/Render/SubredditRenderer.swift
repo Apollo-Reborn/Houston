@@ -85,13 +85,15 @@ enum SubredditRenderer {
         // As GraphQL sends it: the image host checks the query's signature
         // (`spec/README.md` "Signed media URLs").
         data["community_icon"] = JSON.string(styles?["icon"]) ?? ""
-        // Null when the subreddit has no banner, as legacy; `""` only when
-        // the node doesn't carry the field at all.
-        if let styles = styles, let banner = styles["legacyBannerBackgroundImage"] {
-            data["header_img"] = JSON.orNull(JSON.string(banner))
-        } else {
-            data["header_img"] = ""
-        }
+        // The banners, as GraphQL sends them (signed like the icon); `""`
+        // when null, as legacy. The tweak's subreddit header draws
+        // `mobile_banner_image`, then `banner_background_image`, then `banner_img`.
+        data["banner_img"] = JSON.string(styles?["legacyBannerBackgroundImage"]) ?? ""
+        data["banner_background_image"] = JSON.string(styles?["bannerBackgroundImage"]) ?? ""
+        data["mobile_banner_image"] = JSON.string(styles?["mobileBannerImage"]) ?? ""
+        data["banner_background_color"] = JSON.string(styles?["bannerBackgroundColor"])?.lowercased() ?? ""
+        // Legacy's old-style header image, which no GraphQL field carries.
+        data["header_img"] = NSNull()
         data["key_color"] = JSON.string(styles?["legacyPrimaryColor"])?.lowercased() ?? ""
         data["primary_color"] = JSON.string(styles?["primaryColor"])?.lowercased() ?? ""
 

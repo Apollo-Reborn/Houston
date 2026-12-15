@@ -6,9 +6,10 @@ import Foundation
 @testable import Houston
 import XCTest
 
-/// Replays the fixtures' `SubredditsForNames` call through
-/// `/r/<sub>/about.json` and compares the reply with legacy's `about.json`,
-/// as `spec/endpoints/subreddit-about.md` "Test notes" and the test rules in
+/// Replays the fixtures' `SubredditsForNames` and
+/// `FetchStructuredStyleAndWidgets` calls through `/r/<sub>/about.json` and
+/// compares the reply with legacy's `about.json`, as
+/// `spec/endpoints/subreddit-about.md` "Test notes" and the test rules in
 /// `spec/things.md` "Subreddit" say.
 final class SubredditAboutFixtureTests: XCTestCase {
     /// Compared exactly.
@@ -17,22 +18,23 @@ final class SubredditAboutFixtureTests: XCTestCase {
         "submit_text", "over18", "subreddit_type", "user_is_subscriber", "user_is_contributor", "user_is_banned",
         "user_is_moderator", "user_sr_flair_enabled", "can_assign_user_flair", "user_flair_template_id",
         "submission_type", "allow_images", "allow_videos", "allow_videogifs", "icon_img", "key_color",
-        "primary_color", "public_traffic", "is_enrolled_in_new_modmail",
+        "primary_color", "public_traffic", "is_enrolled_in_new_modmail", "banner_img", "banner_background_color",
     ]
     /// Every key Apollo's subreddit model reads (`spec/apollo-notes.md` "Key
     /// paths per model"), minus the five legacy leaves out, plus `name`.
     static let renderedFields: Set<String> = Set(exactFields + [
         "subscribers", "accounts_active", "is_crosspostable_subreddit", "community_icon", "header_img",
         "header_title", "submit_link_label", "submit_text_label", "description_html", "submit_text_html",
+        "banner_background_image", "mobile_banner_image",
     ])
     static let absentFields = ["whitelist_status", "community_rules", "spam_comments", "spam_links", "spam_selfposts"]
 
     /// Runs the fixture's legacy `about.json` request. Returns the rendered
-    /// `data`, legacy's `data` (when the fixture has the reply) and the
-    /// GraphQL node.
+    /// `data`, legacy's `data` (when the fixture has the reply), the
+    /// `SubredditsForNames` node and the style call's `styles.icon`.
     private func replay(_ name: String, path fallbackPath: String? = nil,
                         file: StaticString = #filePath, line: UInt = #line) throws
-        -> (actual: [String: Any], expected: [String: Any]?, node: [String: Any]) {
+        -> (actual: [String: Any], expected: [String: Any]?, node: [String: Any], styleIcon: String?) {
         let captured = try FeedReplay(name)
         let legacy = captured.fixture.legacy.first { $0.path.hasSuffix("/about.json") }
         let path = try XCTUnwrap(legacy?.path ?? fallbackPath, file: file, line: line)
@@ -40,7 +42,14 @@ final class SubredditAboutFixtureTests: XCTestCase {
         let output = try driver.run(path: path, query: legacy?.query ?? ["raw_json": "1"], respond: captured.respond)
         XCTAssertEqual(output.kind, "reply", "\(name): \(output)", file: file, line: line)
         XCTAssertEqual(output["status"] as? NSNumber, 200, file: file, line: line)
-        XCTAssertEqual(driver.rounds.map { $0.map(\.operation) }, [["SubredditsForNames"]], file: file, line: line)
+        // One round of both calls.
+        XCTAssertEqual(driver.rounds.map { $0.map(\.operation) },
+                       [["SubredditsForNames", "FetchStructuredStyleAndWidgets"]], file: file, line: line)
+        let sent = try XCTUnwrap(driver.rounds.first?.last, file: file, line: line)
+        let capturedStyle = try XCTUnwrap(captured.calls("FetchStructuredStyleAndWidgets").first, file: file, line: line)
+        XCTAssertTrue(PostComparison.same(sent.variables.merging(["name": capturedStyle.variables["name"]!]) { $1 },
+                                          capturedStyle.variables),
+                      "the style call's variables are the fixture's: \(sent.variables)", file: file, line: line)
 
         let body = try XCTUnwrap(output.replyBody as? [String: Any], file: file, line: line)
         XCTAssertEqual(body["kind"] as? String, "t5", file: file, line: line)
@@ -58,10 +67,14 @@ final class SubredditAboutFixtureTests: XCTestCase {
             XCTAssertEqual(actual[field] as? String, "", field, file: file, line: line)
         }
         XCTAssertTrue(PostComparison.same(actual["accounts_active"], node["activeCount"]), file: file, line: line)
-        // The icon is GraphQL's URL, query and all.
-        let icon = (node["styles"] as? [String: Any])?["icon"] as? String ?? ""
+        // The icon is GraphQL's URL, query and all: the style call's 256 px
+        // one, else the node's 64 px one.
+        let style = ((capturedStyle.body as? [String: Any])?["data"] as? [String: Any])?["subredditInfoByName"]
+        let styleIcon = ((style as? [String: Any])?["styles"] as? [String: Any])?["icon"] as? String
+        let icon = styleIcon ?? (node["styles"] as? [String: Any])?["icon"] as? String ?? ""
         XCTAssertEqual(actual["community_icon"] as? String, icon, file: file, line: line)
-        return (actual, (legacy?.expected as? [String: Any])?["data"] as? [String: Any], node)
+        XCTAssertTrue(actual["header_img"] is NSNull, "header_img has no GraphQL source", file: file, line: line)
+        return (actual, (legacy?.expected as? [String: Any])?["data"] as? [String: Any], node, styleIcon)
     }
 
     /// Field by field against legacy, with the spec's allowances.
@@ -89,11 +102,10 @@ final class SubredditAboutFixtureTests: XCTestCase {
         XCTAssertTrue(PostComparison.same(actual["is_crosspostable_subreddit"], crosspostable),
                       "\(name) is_crosspostable_subreddit", file: file, line: line)
 
-        // The same image at another size: host and path.
-        url(actual["community_icon"], expected["community_icon"], path: true, "\(name) community_icon", file, line)
-        // `header_img` was another image in one pairing (the spec's test
-        // note), so only its presence and host are compared.
-        url(actual["header_img"], expected["header_img"], path: false, "\(name) header_img", file, line)
+        // The same image (at another size, or with another query): host and path.
+        for field in ["community_icon", "banner_background_image", "mobile_banner_image"] {
+            url(actual[field], expected[field], path: true, "\(name) \(field)", file, line)
+        }
     }
 
     private func url(_ actual: Any?, _ expected: Any?, path: Bool, _ what: String, _ file: StaticString, _ line: UInt) {
@@ -111,41 +123,55 @@ final class SubredditAboutFixtureTests: XCTestCase {
     /// The private test subreddit: a contributor with a flair template, no styles.
     func testSmallSubredditReplay() throws {
         let name = "subreddit-feed/replay-desktop-web"
-        let (actual, expected, _) = try replay(name)
+        let (actual, expected, _, styleIcon) = try replay(name)
         compare(actual, try XCTUnwrap(expected), at: name)
+        // The style call sends no icon, and the node has none either.
+        XCTAssertNil(styleIcon)
+        XCTAssertEqual(actual["community_icon"] as? String, "")
         XCTAssertEqual(actual["subreddit_type"] as? String, "private")
         XCTAssertEqual(actual["user_is_contributor"] as? Bool, true)
         XCTAssertNotNil(actual["user_flair_template_id"] as? String)
-        XCTAssertTrue(actual["header_img"] is NSNull, "no banner: null, as legacy")
+        for field in ["banner_img", "banner_background_image", "mobile_banner_image", "banner_background_color"] {
+            XCTAssertEqual(actual[field] as? String, "", "no banner: \(field) is \"\", as legacy")
+        }
         XCTAssertEqual(actual["allow_videos"] as? Bool, false)
         XCTAssertEqual(actual["allow_videogifs"] as? Bool, true, "GIFs follow images")
     }
 
     func testSmallSubredditIOS() throws {
         let name = "subreddit-feed/ios-2026.46.0-2026-11-24"
-        let (actual, expected, _) = try replay(name)
+        let (actual, expected, _, _) = try replay(name)
         compare(actual, try XCTUnwrap(expected), at: name)
     }
 
     /// A large public subreddit with styles: icon, banner and colours.
     func testBusySubredditReplay() throws {
         let name = "subreddit-feed-sorts/replay-desktop-web"
-        let (actual, expected, node) = try replay(name)
+        let (actual, expected, node, styleIcon) = try replay(name)
         compare(actual, try XCTUnwrap(expected), at: name)
         XCTAssertEqual(actual["submission_type"] as? String, "link")
+        XCTAssertEqual(actual["banner_background_color"] as? String, "#0aa18f", "lowercased")
         XCTAssertEqual(actual["key_color"] as? String, "#ff66ac")
         XCTAssertEqual(actual["primary_color"] as? String, "#00a6a5")
         // GraphQL's subscriber count is a float; legacy's an integer.
         XCTAssertNotNil(node["subscribersCount"] as? Double)
-        XCTAssertTrue((actual["community_icon"] as? String)?.contains("?width=64&frame=1&auto=webp") ?? false)
+        // The style call's 256 px icon, the same image as the node's 64 px one.
+        let icon = try XCTUnwrap(actual["community_icon"] as? String)
+        XCTAssertEqual(icon, styleIcon)
+        XCTAssertTrue(icon.contains("?width=256&frame=1&auto=webp"), icon)
+        let small = try XCTUnwrap(URLComponents(string: (node["styles"] as? [String: Any])?["icon"] as? String ?? ""))
+        XCTAssertTrue(small.query?.contains("width=64") ?? false)
+        XCTAssertEqual(URLComponents(string: icon)?.host, small.host)
+        XCTAssertEqual(URLComponents(string: icon)?.path, small.path)
     }
 
     /// The iOS capture of the busy subreddit has no legacy reply; it renders
     /// from its own node.
     func testBusySubredditIOS() throws {
-        let (actual, expected, node) = try replay("subreddit-feed-sorts/ios-2026.46.0-2026-11-24",
-                                                  path: "/r/oddlysatisfying/about.json")
+        let (actual, expected, node, styleIcon) = try replay("subreddit-feed-sorts/ios-2026.46.0-2026-11-24",
+                                                             path: "/r/oddlysatisfying/about.json")
         XCTAssertNil(expected)
+        XCTAssertNotNil(styleIcon)
         XCTAssertEqual(actual["display_name"] as? String, node["name"] as? String)
         XCTAssertEqual(actual["name"] as? String, node["id"] as? String)
         XCTAssertEqual(actual["subscribers"] as? Int, (node["subscribersCount"] as? NSNumber)?.intValue)
@@ -162,6 +188,7 @@ final class SubredditAboutFixtureTests: XCTestCase {
         XCTAssertTrue(names.contains("u_houston_test_user"))
         var driver = Driver()
         let output = driver.run(path: "/r/u_houston_test_user/about.json", query: ["raw_json": "1"]) { step in
+            guard step.operation == "SubredditsForNames" else { return .json(["data": ["subredditInfoByName": NSNull()]]) }
             XCTAssertEqual(step.variables["names"] as? [String], ["u_houston_test_user"])
             return StepReply(status: call.status, headers: call.headers, body: call.bodyData)
         }
@@ -177,19 +204,65 @@ final class SubredditAboutFixtureTests: XCTestCase {
         XCTAssertEqual((call.variables["names"] as? [String])?.count, 3)
         let store = Store()
         var driver = Driver(store: store)
-        let output = driver.run(path: "/r/testsubreddit/about.json", query: [:]) { _ in
-            StepReply(status: call.status, headers: call.headers, body: call.bodyData)
+        let output = driver.run(path: "/r/testsubreddit/about.json", query: [:]) { step in
+            step.operation == "SubredditsForNames"
+                ? StepReply(status: call.status, headers: call.headers, body: call.bodyData)
+                : StepReply(status: 500, body: Data())
         }
         let data = (output.replyBody as? [String: Any])?["data"] as? [String: Any]
         XCTAssertEqual(data?["display_name"] as? String, "TestSubreddit", "Reddit's spelling, not the path's")
-        XCTAssertEqual(store.count(.other), 1)
+        XCTAssertEqual(store.count(.other), 1, "the node only: the style call failed")
+    }
+
+    /// The banner fields against legacy's `t5`s for the same subreddits
+    /// (`subreddit-lookup/replay-android-web`: legacy's `/api/info.json`
+    /// with `sr_name`, and call 03's `SubredditsForNames` nodes). One of them
+    /// (ApolloReborn) has both new-style banners, one (oddlysatisfying) the
+    /// old-style banner and a colour, one none.
+    func testBannersMatchLegacy() throws {
+        let fixture = try Fixture("subreddit-lookup/replay-android-web")
+        let call = try XCTUnwrap(fixture.calls.first { $0.operation == "SubredditsForNames" })
+        let nodes = try XCTUnwrap(((call.body as? [String: Any])?["data"] as? [String: Any])?["subredditsInfoByNames"]
+            as? [[String: Any]])
+        let legacy = try XCTUnwrap(fixture.legacy.first { $0.query["sr_name"] != nil })
+        let children = (((legacy.expected as? [String: Any])?["data"] as? [String: Any])?["children"] as? [[String: Any]])
+            ?? []
+        var byName: [String: [String: Any]] = [:]
+        for child in children {
+            if let data = child["data"] as? [String: Any], let name = data["display_name"] as? String { byName[name] = data }
+        }
+        var compared = 0, withImages = 0
+        for node in nodes {
+            let name = try XCTUnwrap(node["name"] as? String)
+            guard let expected = byName[name] else { continue }
+            let actual = try XCTUnwrap(try SubredditRenderer.thing(node)["data"] as? [String: Any])
+            for field in ["banner_img", "banner_background_color"] {
+                XCTAssertTrue(PostComparison.same(actual[field], expected[field]),
+                              "\(name) \(field): \(actual[field] ?? "<absent>") vs legacy \(expected[field] ?? "<absent>")")
+            }
+            for field in ["banner_background_image", "mobile_banner_image"] {
+                url(actual[field], expected[field], path: true, "\(name) \(field)", #filePath, #line)
+                if let value = actual[field] as? String, !value.isEmpty {
+                    withImages += 1
+                    XCTAssertEqual(value, (node["styles"] as? [String: Any])?[field == "mobile_banner_image"
+                        ? "mobileBannerImage" : "bannerBackgroundImage"] as? String, "\(name) \(field) passed through")
+                }
+            }
+            // Legacy's old-style header image has no GraphQL source.
+            XCTAssertTrue(actual["header_img"] is NSNull, name)
+            compared += 1
+        }
+        XCTAssertEqual(compared, 3)
+        XCTAssertEqual(withImages, 2)
     }
 }
 
-/// The `/r/<sub>/about.json` planner: the store, request forms, and the
-/// cases only legacy answers.
+/// The `/r/<sub>/about.json` planner: both calls, the icon's fallback, the
+/// store, request forms, and the cases only legacy answers.
 final class SubredditAboutPlannerTests: XCTestCase {
     private var node: [String: Any] = [:]
+    /// The 256 px icon the style call sends in these tests.
+    private let bigIcon = "https://styles.redditmedia.com/t5_x/styles/communityIcon_y.png?width=256&frame=1&auto=webp&s=z"
 
     override func setUpWithError() throws {
         let fixture = try Fixture("subreddit-feed-sorts/replay-desktop-web")
@@ -203,60 +276,167 @@ final class SubredditAboutPlannerTests: XCTestCase {
         .json(["data": ["subredditsInfoByNames": nodes]])
     }
 
+    private func styleReply(icon: Any) -> StepReply {
+        .json(["data": ["subredditInfoByName": ["__typename": "Subreddit", "styles": ["icon": icon]]]])
+    }
+
+    /// Answers `SubredditsForNames` with `nodes` and the style call with `style`.
+    private func respond(_ nodes: [Any], style: StepReply? = nil) -> (EmittedStep) -> StepReply {
+        { step in
+            step.operation == "SubredditsForNames" ? self.reply(nodes) : (style ?? self.styleReply(icon: self.bigIcon))
+        }
+    }
+
+    private var smallIcon: String { (node["styles"] as? [String: Any])?["icon"] as! String }
+
+    private func communityIcon(_ output: NSDictionary) -> String? {
+        ((output.replyBody as? [String: Any])?["data"] as? [String: Any])?["community_icon"] as? String
+    }
+
     private func changed(_ changes: [String: Any]) -> [String: Any] {
         node.merging(changes) { $1 }
     }
 
     private let path = "/r/oddlysatisfying/about.json"
 
-    func testOneCallWithTheName() {
+    /// One round of two calls; `community_icon` is the style call's, as sent.
+    func testTwoCallsInOneRound() {
         var driver = Driver()
-        let output = driver.run(path: "/r/OddlySatisfying/about.json", query: ["raw_json": "1", "api_type": "json"]) { step in
-            XCTAssertEqual(step.operation, "SubredditsForNames")
-            XCTAssertEqual(step.variables["names"] as? [String], ["OddlySatisfying"], "as Apollo sent it")
-            XCTAssertEqual(step.id, "1-1")
-            return self.reply([self.node])
-        }
+        let output = driver.run(path: "/r/OddlySatisfying/about.json", query: ["raw_json": "1", "api_type": "json"],
+                                respond: respond([node]))
         XCTAssertEqual(output.kind, "reply")
         XCTAssertEqual(driver.rounds.count, 1)
+        let steps = driver.rounds.first ?? []
+        XCTAssertEqual(steps.map(\.operation), ["SubredditsForNames", "FetchStructuredStyleAndWidgets"])
+        XCTAssertEqual(steps.map(\.id), ["1-1", "1-2"])
+        XCTAssertEqual(steps.first?.variables["names"] as? [String], ["OddlySatisfying"], "as Apollo sent it")
+        XCTAssertTrue(PostComparison.same(steps.last?.variables, [
+            "name": "OddlySatisfying", "subredditIconSize": ["width": 256], "includeHeaderIcon": false,
+            "headerIconSize": NSNull(),
+        ] as [String: Any]), "\(steps.last?.variables ?? [:])")
         let body = output.replyBody as? [String: Any]
         XCTAssertEqual(body?["kind"] as? String, "t5")
         XCTAssertEqual((body?["data"] as? [String: Any])?["display_name"] as? String, "oddlysatisfying")
+        XCTAssertEqual(communityIcon(output), bigIcon)
     }
 
-    /// A node is fresh for 10 minutes, per account, under the lowercased name.
+    /// When the style call fails or sends no icon, `community_icon` is the
+    /// node's 64 px one, nothing is stored for the icon, and the next
+    /// request sends only the style call.
+    func testIconFallsBackToTheNodes() {
+        let failures: [(String, StepReply)] = [
+            ("HTTP 500", StepReply(status: 500, body: Data())),
+            ("HTTP 429", StepReply(status: 429, body: Data())),
+            ("no reply", StepReply(status: 0, body: Data())),
+            ("errors", .json(["data": ["subredditInfoByName": NSNull()], "errors": [["message": "boom"]]])),
+            ("stale hash", .json(["errors": [["message": "PersistedQueryNotFound"]]])),
+            ("null root", .json(["data": ["subredditInfoByName": NSNull()]])),
+            ("no root", .json(["data": [:]])),
+            ("null styles", .json(["data": ["subredditInfoByName": ["__typename": "Subreddit", "styles": NSNull()]]])),
+            ("null icon", styleReply(icon: NSNull())),
+            ("HTML", StepReply(status: 200, headers: ["content-type": "text/html"], body: Data("<html>".utf8))),
+        ]
+        for (what, style) in failures {
+            let store = Store()
+            var driver = Driver(store: store)
+            let output = driver.run(path: path, query: [:], respond: respond([node], style: style))
+            XCTAssertEqual(output.kind, "reply", "\(what): \(output)")
+            XCTAssertEqual(output["status"] as? NSNumber, 200, what)
+            XCTAssertEqual(communityIcon(output), smallIcon, what)
+            XCTAssertEqual(store.count(.other), 1, "\(what): the node only")
+
+            let again = driver.run(path: path, query: [:], respond: respond([node]))
+            XCTAssertEqual(driver.rounds.map { $0.map(\.operation) }, [["FetchStructuredStyleAndWidgets"]], what)
+            XCTAssertEqual(communityIcon(again), bigIcon, what)
+        }
+
+        // A 401 is retried once; a second 401 falls back too.
+        var driver = Driver()
+        let output = driver.run(path: path, query: [:], respond: respond([node], style: StepReply(status: 401, body: Data())))
+        XCTAssertEqual(driver.rounds.map { $0.map(\.operation) },
+                       [["SubredditsForNames", "FetchStructuredStyleAndWidgets"], ["FetchStructuredStyleAndWidgets"]])
+        XCTAssertEqual(communityIcon(output), smallIcon)
+    }
+
+    /// A failed `SubredditsForNames` declines even when the style call worked.
+    func testNamesCallFailureDeclines() {
+        let cases: [(StepReply, String)] = [
+            (StepReply(status: 500, body: Data()), "failed"),
+            (StepReply(status: 429, body: Data()), "rate-limited"),
+            (.json(["errors": [["message": "PersistedQueryNotFound"]]]), "stale-hash"),
+        ]
+        for (names, code) in cases {
+            let store = Store()
+            var driver = Driver(store: store)
+            let output = driver.run(path: path, query: [:]) { step in
+                step.operation == "SubredditsForNames" ? names : self.styleReply(icon: self.bigIcon)
+            }
+            XCTAssertEqual(output.code, code)
+            XCTAssertEqual(store.count(.other), 0, "nothing is stored for a decline")
+        }
+    }
+
+    /// The node and the icon are each fresh for 10 minutes, per account,
+    /// under the lowercased name; each one fresh saves its call.
     func testStore() {
         let store = Store()
         var driver = Driver(store: store)
-        var calls = 0
-        let respond: (EmittedStep) -> StepReply = { _ in calls += 1; return self.reply([self.node]) }
-        _ = driver.run(path: path, query: [:], respond: respond)
-        XCTAssertEqual(calls, 1)
+        var calls: [String] = []
+        let answer = respond([node])
+        let respond: (EmittedStep) -> StepReply = { step in calls.append(step.operation); return answer(step) }
+        func operations(_ driver: inout Driver, _ path: String = "/r/oddlysatisfying/about.json") -> [String] {
+            calls = []
+            let output = driver.run(path: path, query: ["raw_json": "1"], respond: respond)
+            XCTAssertEqual(output.kind, "reply", "\(output)")
+            XCTAssertEqual(communityIcon(output), bigIcon)
+            return calls
+        }
+        let both = ["SubredditsForNames", "FetchStructuredStyleAndWidgets"]
+        XCTAssertEqual(operations(&driver), both)
+        XCTAssertEqual(store.count(.other), 2, "the node and the icon")
 
         driver.now += 599
-        let cached = driver.run(path: "/r/ODDLYSATISFYING/about.json", query: ["raw_json": "1"], respond: respond)
-        XCTAssertEqual(cached.kind, "reply")
+        XCTAssertEqual(operations(&driver, "/r/ODDLYSATISFYING/about.json"), [], "both fresh: no call")
         XCTAssertEqual(driver.rounds.count, 0, "answered on round 1, with no steps")
-        XCTAssertEqual(calls, 1)
 
-        // Another account never reads this one's node.
+        // Another account never reads this one's entries.
         var other = Driver(store: store)
         other.account = "t2_other"
         other.now = driver.now
-        _ = other.run(path: path, query: [:], respond: respond)
-        XCTAssertEqual(calls, 2)
+        XCTAssertEqual(operations(&other), both)
 
         driver.now += 2
-        _ = driver.run(path: path, query: [:], respond: respond)
-        XCTAssertEqual(calls, 3, "stale past 10 minutes")
+        XCTAssertEqual(operations(&driver), both, "both stale past 10 minutes")
 
-        // Forgetting the subreddit by fullname fetches it again.
+        // The node only: send only the style call.
+        store.remove(.subredditIcons, account: driver.account, key: "oddlysatisfying")
+        XCTAssertEqual(operations(&driver), ["FetchStructuredStyleAndWidgets"])
+        // The icon only: send only `SubredditsForNames`.
+        store.remove(.subreddits, account: driver.account, key: "oddlysatisfying")
+        XCTAssertEqual(operations(&driver), ["SubredditsForNames"])
+        XCTAssertEqual(operations(&driver), [])
+
+        // The icon is stored with the node's ID, so forgetting the subreddit
+        // by fullname drops both.
         store.forget([node["id"] as! String], account: driver.account)
-        _ = driver.run(path: path, query: [:], respond: respond)
-        XCTAssertEqual(calls, 4)
+        XCTAssertEqual(store.count(.other), 2, "the other account's two")
+        XCTAssertEqual(operations(&driver), both)
         store.clear(account: driver.account)
-        _ = driver.run(path: path, query: [:], respond: respond)
-        XCTAssertEqual(calls, 5)
+        XCTAssertEqual(operations(&driver), both)
+    }
+
+    /// A stored node whose icon has expired keeps the node's lifetime: the
+    /// node fetched at 0 and the icon at 300 both run their own 10 minutes.
+    func testLifetimesAreSeparate() {
+        let store = Store()
+        var driver = Driver(store: store)
+        _ = driver.run(path: path, query: [:], respond: respond([node], style: StepReply(status: 500, body: Data())))
+        driver.now += 300
+        _ = driver.run(path: path, query: [:], respond: respond([node]))
+        XCTAssertEqual(driver.rounds.map { $0.map(\.operation) }, [["FetchStructuredStyleAndWidgets"]])
+        driver.now += 301
+        _ = driver.run(path: path, query: [:], respond: respond([node]))
+        XCTAssertEqual(driver.rounds.map { $0.map(\.operation) }, [["SubredditsForNames"]], "node stale, icon fresh")
     }
 
     /// The stored node is the one the post renderer reads for a deleted
@@ -309,7 +489,7 @@ final class SubredditAboutPlannerTests: XCTestCase {
         for (nodes, code) in cases {
             let store = Store()
             var driver = Driver(store: store)
-            let output = driver.run(path: path, query: [:]) { _ in self.reply(nodes) }
+            let output = driver.run(path: path, query: [:], respond: respond(nodes))
             XCTAssertEqual(output.kind, "decline", "\(nodes)")
             XCTAssertEqual(output.code, code, "\(nodes)")
             XCTAssertEqual(store.count(.other), 0, "nothing is stored for a decline")
@@ -326,7 +506,9 @@ final class SubredditAboutPlannerTests: XCTestCase {
         ]
         for (reply, code) in bodies {
             var driver = Driver()
-            XCTAssertEqual(driver.run(path: path, query: [:]) { _ in reply }.code, code)
+            XCTAssertEqual(driver.run(path: path, query: [:]) { step in
+                step.operation == "SubredditsForNames" ? reply : self.styleReply(icon: self.bigIcon)
+            }.code, code)
         }
     }
 
@@ -336,19 +518,27 @@ final class SubredditAboutPlannerTests: XCTestCase {
         for change in [["type": "PRIVATE", "isContributor": true],
                        ["type": "PRIVATE", "isContributor": false, "modPermissions": ["isAllAllowed": true]]] as [[String: Any]] {
             var driver = Driver()
-            let output = driver.run(path: path, query: [:]) { _ in self.reply([self.changed(change)]) }
+            let output = driver.run(path: path, query: [:], respond: respond([changed(change)]))
             let data = (output.replyBody as? [String: Any])?["data"] as? [String: Any]
             XCTAssertEqual(data?["subreddit_type"] as? String, "private", "\(change)")
             XCTAssertEqual(data?["user_is_moderator"] as? Bool, change["modPermissions"] != nil)
         }
     }
 
-    /// A stored node gets the same checks as a fetched one.
+    /// A stored node gets the same checks as a fetched one, with or without
+    /// a stored icon.
     func testStoredNodeIsCheckedToo() {
         let store = Store()
         var driver = Driver(store: store)
         store.put(.subreddits, account: driver.account, key: "oddlysatisfying", value: changed(["isQuarantined": true]),
                   now: driver.now)
+        let styleOnly = driver.run(path: path, query: [:], respond: respond([]))
+        XCTAssertEqual(driver.rounds.map { $0.map(\.operation) }, [["FetchStructuredStyleAndWidgets"]])
+        XCTAssertEqual(styleOnly.code, "failed")
+        XCTAssertEqual(store.count(.other), 1, "no icon stored for a decline")
+
+        store.put(.subredditIcons, account: driver.account, key: "oddlysatisfying",
+                  value: ["id": node["id"]!, "icon": bigIcon], now: driver.now)
         let output = driver.run(path: path, query: [:]) { _ in XCTFail("no call expected"); return .json([:]) }
         XCTAssertEqual(output.code, "failed")
     }
@@ -382,12 +572,15 @@ final class SubredditAboutPlannerTests: XCTestCase {
     func testRetriesOnceAfter401() {
         var driver = Driver()
         var calls = 0
-        let output = driver.run(path: path, query: [:]) { _ in
+        let output = driver.run(path: path, query: [:]) { step in
+            guard step.operation == "SubredditsForNames" else { return self.styleReply(icon: self.bigIcon) }
             calls += 1
             return calls == 1 ? StepReply(status: 401, body: Data()) : self.reply([self.node])
         }
         XCTAssertEqual(output.kind, "reply")
-        XCTAssertEqual(driver.rounds.map { $0[0].retry }, [false, true])
+        XCTAssertEqual(driver.rounds.map { $0.map(\.retry) }, [[false, false], [true]])
+        XCTAssertEqual(driver.rounds.last?.map(\.operation), ["SubredditsForNames"], "only the failed call again")
+        XCTAssertEqual(communityIcon(output), bigIcon, "the style call's reply is kept across the retry")
     }
 }
 
@@ -414,6 +607,9 @@ final class SubredditRendererTests: XCTestCase {
             "styles": ["icon": "https://styles.redditmedia.com/i.png?width=64&frame=1&auto=webp&s=abc",
                        "legacyIcon": ["url": "https://b.thumbs.redditmedia.com/l.png"],
                        "legacyBannerBackgroundImage": "https://b.thumbs.redditmedia.com/b.png",
+                       "bannerBackgroundImage": "https://styles.redditmedia.com/bg.png?frame=1&auto=webp&s=def",
+                       "mobileBannerImage": "https://styles.redditmedia.com/m.png?frame=1&auto=webp&s=ghi",
+                       "bannerBackgroundColor": "#0AA18F",
                        "primaryColor": "#00A6A5", "legacyPrimaryColor": "#FF66AC"],
         ])
         let expected: [String: Any] = [
@@ -426,7 +622,10 @@ final class SubredditRendererTests: XCTestCase {
             "is_crosspostable_subreddit": true, "submission_type": "any", "allow_images": true, "allow_videos": true,
             "allow_videogifs": true, "icon_img": "https://b.thumbs.redditmedia.com/l.png",
             "community_icon": "https://styles.redditmedia.com/i.png?width=64&frame=1&auto=webp&s=abc",
-            "header_img": "https://b.thumbs.redditmedia.com/b.png", "key_color": "#ff66ac", "primary_color": "#00a6a5",
+            "header_img": NSNull(), "banner_img": "https://b.thumbs.redditmedia.com/b.png",
+            "banner_background_image": "https://styles.redditmedia.com/bg.png?frame=1&auto=webp&s=def",
+            "mobile_banner_image": "https://styles.redditmedia.com/m.png?frame=1&auto=webp&s=ghi",
+            "banner_background_color": "#0aa18f", "key_color": "#ff66ac", "primary_color": "#00a6a5",
             "header_title": "", "submit_link_label": "", "submit_text_label": "", "public_traffic": false,
             "is_enrolled_in_new_modmail": NSNull(),
         ]
@@ -448,7 +647,8 @@ final class SubredditRendererTests: XCTestCase {
             "user_is_contributor": false, "user_is_banned": false, "user_is_moderator": false,
             "user_sr_flair_enabled": false, "can_assign_user_flair": false, "user_flair_template_id": NSNull(),
             "is_crosspostable_subreddit": NSNull(), "submission_type": "any", "allow_images": true,
-            "allow_videos": true, "allow_videogifs": true, "icon_img": "", "community_icon": "", "header_img": "",
+            "allow_videos": true, "allow_videogifs": true, "icon_img": "", "community_icon": "", "header_img": NSNull(),
+            "banner_img": "", "banner_background_image": "", "mobile_banner_image": "", "banner_background_color": "",
             "key_color": "", "primary_color": "", "header_title": "", "submit_link_label": "",
             "submit_text_label": "", "public_traffic": false, "is_enrolled_in_new_modmail": NSNull(),
         ]
@@ -475,17 +675,21 @@ final class SubredditRendererTests: XCTestCase {
         }
     }
 
-    /// Null styles give `""` for the icons and colours, and null for the
-    /// banner, as legacy does for a subreddit that has none.
+    /// Null styles give `""` for the icons, banners and colours, as legacy
+    /// does for a subreddit that has none; `header_img` is always null.
     func testNullStyles() throws {
         let styles: [String: Any] = ["icon": NSNull(), "legacyIcon": NSNull(), "legacyBannerBackgroundImage": NSNull(),
-                                     "primaryColor": NSNull(), "legacyPrimaryColor": NSNull()]
-        let rendered = try data(bare.merging(["styles": styles]) { $1 })
-        for key in ["icon_img", "community_icon", "key_color", "primary_color"] {
-            XCTAssertEqual(rendered[key] as? String, "", key)
+                                     "bannerBackgroundImage": NSNull(), "mobileBannerImage": NSNull(),
+                                     "bannerBackgroundColor": NSNull(), "primaryColor": NSNull(),
+                                     "legacyPrimaryColor": NSNull()]
+        for node in [bare.merging(["styles": styles]) { $1 }, bare.merging(["styles": NSNull()]) { $1 }] {
+            let rendered = try data(node)
+            for key in ["icon_img", "community_icon", "key_color", "primary_color", "banner_img",
+                        "banner_background_image", "mobile_banner_image", "banner_background_color"] {
+                XCTAssertEqual(rendered[key] as? String, "", key)
+            }
+            XCTAssertTrue(rendered["header_img"] is NSNull)
         }
-        XCTAssertTrue(rendered["header_img"] is NSNull)
-        XCTAssertEqual(try data(bare.merging(["styles": NSNull()]) { $1 })["header_img"] as? String, "")
     }
 
     func testNodesThatFail() {
