@@ -30,4 +30,4 @@ The rest of `FetchStructuredStyleAndWidgets` (sidebar widgets, rules, moderators
 
 ## Test notes
 
-`subscribers` drifts between calls; legacy leaves `accounts_active` out of all three `about.json` files while GraphQL has `activeCount` (0 for the test subreddit), so tests skip it; legacy's `is_crosspostable_subreddit: null` counts as `false`. `header_img` was a different image in one pairing (`legacyBannerBackgroundImage`); confirm with a fresh replay before treating it as a bug.
+`subscribers` drifts between calls; legacy leaves `accounts_active` out of all three `about.json` files while GraphQL has `activeCount` (0 for the test subreddit), so tests skip it; legacy's `is_crosspostable_subreddit: null` counts as `false`. Banner fields: tests compare `banner_background_image` and `mobile_banner_image` by host and path, since their queries differ from legacy's (`things.md` "Subreddit"). The tweak's subreddit header draws `mobile_banner_image`, then `banner_background_image`, then `banner_img`, so with none of them sent it shows no banner.
