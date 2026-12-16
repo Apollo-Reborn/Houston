@@ -227,12 +227,14 @@ struct CommentRenderer {
         comment["author_flair_text"] = JSON.orNull(JSON.string(flair?["text"]))
         comment["author_flair_richtext"] = PostRenderer.flairRichtext(flair?["richtext"])
 
-        // `spec/things.md` "Inline media in comments": the uploaded images and
-        // GIFs embedded in the text become URLs, and every image and GIF gets
-        // a `media_metadata` entry, without which Apollo can't draw a Giphy GIF.
+        // `spec/things.md` "Inline media in comments": the uploaded images,
+        // GIFs and videos embedded in the text become URLs, and every image
+        // and GIF gets a `media_metadata` entry, without which Apollo can't
+        // draw a Giphy GIF.
         let richtextMedia = JSON.path(node, "content", "richtextMedia")
         comment["body"] = InlineMedia.replacingEmbeds(in: JSON.string(JSON.path(node, "content", "markdown")) ?? "",
-                                                      richtextMedia: richtextMedia)
+                                                      richtextMedia: richtextMedia,
+                                                      thingID: JSON.string(comment["id"]) ?? "")
         let media = CommentRenderer.inlineMedia(richtextMedia)
         if !media.isEmpty { comment["media_metadata"] = media }
     }

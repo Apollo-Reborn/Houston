@@ -412,14 +412,41 @@ final class PostRendererTests: XCTestCase {
         XCTAssertEqual(try selftext("![img](img9)", [image]), "![img](img9)")
         XCTAssertEqual(try selftext("![img](img1)", []), "![img](img1)")
         XCTAssertEqual(try selfPost("![img](img1)", NSNull())["selftext"] as? String, "![img](img1)")
-        let video = asset("VideoAsset", "vid1", "video/mp4", url: "https://v.redd.it/vid1")
-        XCTAssertEqual(try selftext("![video](vid1)", [video]), "![video](vid1)")
+        let other = asset("SomeOtherAsset", "oth1", "image/png", url: "https://i.redd.it/oth1.png")
+        XCTAssertEqual(try selftext("![img](oth1)", [other]), "![img](oth1)")
         let noURL = asset("ImageAsset", "img1", "image/jpeg", url: NSNull())
         XCTAssertEqual(try selftext("![img](img1)", [noURL]), "![img](img1)")
         // Without `richtextMedia` at all.
         let node = livePost(["isSelfPost": true, "content": ["markdown": "![img](img1)"]])
         let data = try XCTUnwrap(try renderer().thing(node)["data"] as? [String: Any])
         XCTAssertEqual(data["selftext"] as? String, "![img](img1)")
+    }
+
+    /// A video becomes the `reddit.com/link/…/player` URL with the post's
+    /// ID (`livePost`'s is `t3_abc`), and gets no `media_metadata` entry.
+    func testSelftextVideoEmbedBecomesItsPlayerURL() throws {
+        let video: [String: Any] = ["__typename": "VideoAsset", "id": "vid1", "mimetype": "video/mp4",
+                                    "dashUrl": "https://v.redd.it/vid1/DASHPlaylist.mpd",
+                                    "hlsUrl": "https://v.redd.it/vid1/HLSPlaylist.m3u8", "width": 640, "height": 360]
+        let data = try selfPost("Look:\n\n![video](vid1)", [video])
+        XCTAssertEqual(data["selftext"] as? String, "Look:\n\nhttps://reddit.com/link/abc/video/vid1/player")
+        XCTAssertNil(data["media_metadata"])
+        // Next to an image, only the image has an entry.
+        let mixed = try selfPost(#"![video](vid1 "") ![img](img1)"#, [video, image])
+        XCTAssertEqual(mixed["selftext"] as? String,
+                       "https://reddit.com/link/abc/video/vid1/player https://i.redd.it/img1.jpeg")
+        XCTAssertEqual((mixed["media_metadata"] as? [String: Any]).map { Array($0.keys) }, ["img1"])
+        // Another post's ID gives another URL.
+        let other = try selfPost("![video](vid1)", [video], ["id": "t3_xyz"])
+        XCTAssertEqual(other["selftext"] as? String, "https://reddit.com/link/xyz/video/vid1/player")
+    }
+
+    /// Captioned GIFs, as legacy writes them: the caption as a link's text.
+    func testSelftextCaptionedEmbedsBecomeLinks() throws {
+        let markdown = #"![gif](gif1 "First")"# + "\n\n" + #"![gif](gif2 "Second") ![img](img1 "No [b")"#
+        XCTAssertEqual(try selftext(markdown, [animatedGIF, imageAssetGIF, image]),
+                       "[First](https://i.redd.it/gif1.gif)\n\n"
+                           + #"[Second](https://i.redd.it/gif2.gif) ![img](img1 "No [b")"#)
     }
 
     func testSelftextWithSeveralEmbeds() throws {
