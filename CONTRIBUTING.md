@@ -28,6 +28,7 @@ Reddit's own apps are a source of API facts, like captures of them. When an oper
 
 ## Code
 
+- Don't implement an endpoint while its spec leaves an open question with no decision; settle it in the spec first (see `AGENTS.md`, "Settle open questions before implementing").
 - Foundation only, Swift 5.9, iOS 14 and later.
 - No Swift concurrency (`async`/`await`, actors) and no Combine.
 - `swift test` and the scrubber's tests must pass.
