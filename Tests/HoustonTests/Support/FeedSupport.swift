@@ -114,6 +114,13 @@ final class FeedReplay {
                 $0.operation == "SubredditsForNames" && ($0.variables["names"] as? [String]) == names
             }, "no SubredditsForNames reply for \(names) in \(fixture.name)")
             return StepReply(status: call.status, headers: call.headers, body: call.bodyData)
+        case "FetchStructuredStyleAndWidgets":
+            let name = try XCTUnwrap(step.variables["name"] as? String)
+            let call = try XCTUnwrap(fixture.calls.first {
+                $0.operation == "FetchStructuredStyleAndWidgets"
+                    && ($0.variables["name"] as? String)?.lowercased() == name.lowercased()
+            }, "no FetchStructuredStyleAndWidgets reply for \(name) in \(fixture.name)")
+            return StepReply(status: call.status, headers: call.headers, body: call.bodyData)
         default:
             throw XCTSkip("unexpected operation \(step.operation)")
         }

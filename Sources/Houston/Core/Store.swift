@@ -24,6 +24,12 @@ final class Store {
         /// `/r/<sub>/about.json` fills and reads it; the post renderer reads
         /// it for a deleted post's `subreddit_type`.
         case subreddits
+        /// Subreddits' 256 px icons from `FetchStructuredStyleAndWidgets`,
+        /// keyed by lowercased name, each as `{"id": "t5_…", "icon": "…"}`.
+        /// `/r/<sub>/about.json` fills and reads it. Kept apart from
+        /// `subreddits` because a node there may come without one
+        /// (`spec/README.md` "Store and cache").
+        case subredditIcons
         /// Comments from `PostComments` pages (thread, load-more and focused),
         /// as rendered legacy `data` objects on their own (`replies: ""`, no
         /// `depth`), keyed by fullname. No thread is ever built from them
@@ -55,6 +61,7 @@ final class Store {
             switch self {
             case .posts: return 30
             case .subreddits: return 10 * 60
+            case .subredditIcons: return 10 * 60
             case .comments: return 5 * 60
             case .commentStubKeys: return 30 * 60
             case .feedLeftovers: return 2 * 60
@@ -67,7 +74,7 @@ final class Store {
         var entityPrefix: String? {
             switch self {
             case .posts: return "t3_"
-            case .subreddits: return "t5_"
+            case .subreddits, .subredditIcons: return "t5_"
             case .comments: return "t1_"
             case .commentStubKeys: return nil
             case .feedLeftovers, .feedWalks: return nil
@@ -79,7 +86,7 @@ final class Store {
         var keyedByFullname: Bool {
             switch self {
             case .posts: return true
-            case .subreddits: return false
+            case .subreddits, .subredditIcons: return false
             case .comments: return true
             case .commentStubKeys: return false
             case .feedLeftovers, .feedWalks: return false
@@ -89,7 +96,7 @@ final class Store {
         var capGroup: CapGroup {
             switch self {
             case .posts: return .posts
-            case .subreddits: return .other
+            case .subreddits, .subredditIcons: return .other
             case .comments: return .comments
             case .commentStubKeys: return .keys
             case .feedLeftovers, .feedWalks: return .keys
@@ -187,19 +194,20 @@ final class Store {
 
     /// Removes the entities `fullnames` name from `account`'s store: posts
     /// (`t3_`), comments (`t1_`, once a table holds them) and subreddits
-    /// (`t5_`). Fullnames that aren't stored or have another prefix are
-    /// ignored, and tables of keys, pages and tokens are never touched.
+    /// (`t5_`), with their stored icons. Fullnames that aren't stored or
+    /// have another prefix are ignored, and tables of keys, pages and tokens
+    /// are never touched.
     func forget(_ fullnames: [String], account: String) {
         lock.lock()
         defer { lock.unlock() }
         var byID: [Table: Set<String>] = [:]
         for name in fullnames {
-            guard let table = Table.allCases.first(where: { $0.entityPrefix.map(name.hasPrefix) ?? false })
-            else { continue }
-            if table.keyedByFullname {
-                remove(Key(table: table, account: account, key: name))
-            } else {
-                byID[table, default: []].insert(name)
+            for table in Table.allCases where table.entityPrefix.map(name.hasPrefix) ?? false {
+                if table.keyedByFullname {
+                    remove(Key(table: table, account: account, key: name))
+                } else {
+                    byID[table, default: []].insert(name)
+                }
             }
         }
         guard !byID.isEmpty else { return }

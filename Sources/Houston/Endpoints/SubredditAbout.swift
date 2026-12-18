@@ -7,11 +7,16 @@ import Foundation
 /// `GET /r/<sub>/about.json`: a subreddit's details
 /// (`spec/endpoints/subreddit-about.md`).
 ///
-/// 1. A `SubredditsForNames` node fresh in the store (10 minutes) is rendered
-///    at once.
-/// 2. Otherwise one `SubredditsForNames` call with `names: ["<sub>"]`; its
-///    node is stored under the subreddit's lowercased name and rendered as a
-///    whole `t5` (`SubredditRenderer`).
+/// One round of two calls sent together: `SubredditsForNames` with
+/// `names: ["<sub>"]`, rendered as a whole `t5` (`SubredditRenderer`), and
+/// `FetchStructuredStyleAndWidgets` with `name`, for `community_icon` at
+/// 256 px. The second call is `optional`: when it fails or sends no icon,
+/// `community_icon` keeps `SubredditsForNames`'s 64 px icon.
+///
+/// The store keeps both for 10 minutes, per account, under the subreddit's
+/// lowercased name: the node in `subreddits`, the 256 px icon apart in
+/// `subredditIcons`. Each one that's fresh saves its call; with both fresh
+/// the reply goes out with no call.
 ///
 /// Legacy answers what hasn't been captured: a name the reply has no
 /// subreddit for (an empty list or a null, which is also what a profile's
@@ -23,7 +28,8 @@ import Foundation
 enum SubredditAbout: Endpoint {
     static let name = "subreddit-about"
 
-    private static let callKey = "about"
+    private static let namesKey = "about"
+    private static let styleKey = "style"
 
     /// The subreddit a path asks about, or nil when it isn't `/r/<sub>/about.json`.
     static func subreddit(_ path: String) -> String? {
@@ -39,29 +45,72 @@ enum SubredditAbout: Endpoint {
 
     static func start(_ request: LegacyRequest, store: Store) throws -> EndpointResult {
         let subreddit = try requestedName(request)
-        let stored = store.fresh(.subreddits, account: request.account, key: subreddit.lowercased(), now: request.now)
-        if let node = JSON.object(stored) {
-            return .reply(status: 200, body: try render(node))
+        let key = subreddit.lowercased()
+        let node = JSON.object(store.fresh(.subreddits, account: request.account, key: key, now: request.now))
+        let icon = JSON.string(JSON.path(store.fresh(.subredditIcons, account: request.account, key: key,
+                                                     now: request.now), "icon"))
+        if let node = node, let icon = icon {
+            return .reply(status: 200, body: try render(node, icon: icon))
         }
-        return .calls([PlannedCall(key: callKey, operation: Operations.subredditsForNames,
-                                   variables: ["names": [subreddit]])], state: [:])
+
+        var calls: [PlannedCall] = []
+        var state: JSONObject = [:]
+        if let node = node {
+            // The node travels in state, so a store entry that expires
+            // between rounds can't lose it.
+            state["node"] = node
+        } else {
+            calls.append(PlannedCall(key: namesKey, operation: Operations.subredditsForNames,
+                                     variables: ["names": [subreddit]]))
+        }
+        if let icon = icon {
+            state["icon"] = icon
+        } else {
+            calls.append(PlannedCall(key: styleKey, operation: Operations.fetchStructuredStyleAndWidgets,
+                                     variables: ["name": subreddit], optional: true))
+        }
+        return .calls(calls, state: state)
     }
 
     static func resume(_ request: LegacyRequest, store: Store, state: JSONObject,
                        results: [String: Any]) throws -> EndpointResult {
         let subreddit = try requestedName(request)
-        guard let nodes = JSON.array(results[callKey]) else {
-            throw Decline(.failed, "SubredditsForNames: subredditsInfoByNames isn't a list")
-        }
-        // Reddit treats names without regard to case; nodes for other names are ignored.
         let wanted = subreddit.lowercased()
-        guard let node = nodes.compactMap(JSON.object).first(where: {
-            JSON.string($0["name"])?.lowercased() == wanted
-        }) else {
-            throw Decline(.failed, "SubredditsForNames has no subreddit for \(subreddit)")
+
+        let node: JSONObject
+        let fetchedNode: Bool
+        if let stored = JSON.object(state["node"]) {
+            node = stored
+            fetchedNode = false
+        } else {
+            guard let nodes = JSON.array(results[namesKey]) else {
+                throw Decline(.failed, "SubredditsForNames: subredditsInfoByNames isn't a list")
+            }
+            // Reddit treats names without regard to case; nodes for other names are ignored.
+            guard let found = nodes.compactMap(JSON.object).first(where: {
+                JSON.string($0["name"])?.lowercased() == wanted
+            }) else {
+                throw Decline(.failed, "SubredditsForNames has no subreddit for \(subreddit)")
+            }
+            node = found
+            fetchedNode = true
         }
-        let body = try render(node)
-        store.put(.subreddits, account: request.account, key: wanted, value: node, now: request.now)
+
+        // The 256 px icon: stored, or from this round's style call. Absent
+        // when that call failed (its key stays out of `results`) or sent no
+        // icon; the reply then keeps the node's 64 px one.
+        let fetchedIcon = JSON.string(JSON.path(results[styleKey], "styles", "icon"))
+        let icon = JSON.string(state["icon"]) ?? fetchedIcon
+
+        let body = try render(node, icon: icon)
+        if fetchedNode {
+            store.put(.subreddits, account: request.account, key: wanted, value: node, now: request.now)
+        }
+        if let fetchedIcon = fetchedIcon, let id = JSON.string(node["id"]) {
+            // With the subreddit's ID, so `forget` finds it by fullname.
+            store.put(.subredditIcons, account: request.account, key: wanted,
+                      value: ["id": id, "icon": fetchedIcon] as JSONObject, now: request.now)
+        }
         return .reply(status: 200, body: body)
     }
 
@@ -81,8 +130,9 @@ enum SubredditAbout: Endpoint {
         return subreddit
     }
 
-    /// The `t5`, unless the node is one of the cases only legacy answers.
-    private static func render(_ node: JSONObject) throws -> JSONObject {
+    /// The `t5`, unless the node is one of the cases only legacy answers,
+    /// with `community_icon` set to the 256 px `icon` when there is one.
+    private static func render(_ node: JSONObject, icon: String?) throws -> JSONObject {
         if JSON.bool(node["isQuarantined"]) == true {
             throw Decline(.failed, "\(name): a quarantined subreddit hasn't been captured")
         }
@@ -91,7 +141,13 @@ enum SubredditAbout: Endpoint {
             throw Decline(.failed, "\(name): a private subreddit the viewer can't see hasn't been captured")
         }
         do {
-            return try SubredditRenderer.thing(node)
+            var thing = try SubredditRenderer.thing(node)
+            if let icon = icon, var data = JSON.object(thing["data"]) {
+                // As sent: the query carries Reddit's signature.
+                data["community_icon"] = icon
+                thing["data"] = data
+            }
+            return thing
         } catch let error as SubredditRenderer.Failure {
             throw Decline(.failed, "\(name): \(error.reason)")
         }

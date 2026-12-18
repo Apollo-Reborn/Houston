@@ -40,13 +40,14 @@ final class FeedOperationsTests: XCTestCase {
 
     func testEngineKnowsTheOperations() {
         for operation in [Operations.subredditFeedSdui, Operations.popularFeedSdui, Operations.followingFeed,
-                          Operations.subredditsForNames] {
+                          Operations.subredditsForNames, Operations.fetchStructuredStyleAndWidgets] {
             XCTAssertEqual(Engine.operations[operation.name]?.hash, operation.hash, operation.name)
         }
         XCTAssertEqual(Operations.subredditFeedSdui.root, "subredditV3")
         XCTAssertEqual(Operations.popularFeedSdui.root, "popularV3")
         XCTAssertEqual(Operations.followingFeed.root, "homeV3")
         XCTAssertEqual(Operations.subredditsForNames.root, "subredditsInfoByNames")
+        XCTAssertEqual(Operations.fetchStructuredStyleAndWidgets.root, "subredditInfoByName")
     }
 
     /// The fixtures' navigation session is the scrubber's placeholder, which
@@ -122,15 +123,18 @@ final class FeedOperationsTests: XCTestCase {
         XCTAssertEqual((steps[0].variables["feedContextInput"] as? [String: Any])?["homeVariant"] as? String, "FOLLOWING")
     }
 
-    /// `SubredditsForNames`: `subreddit-feed/replay-desktop-web/01` exactly,
-    /// and the same with another name in `subreddit-feed-sorts`.
-    func testSubredditsForNamesRequests() throws {
+    /// `SubredditsForNames` and `FetchStructuredStyleAndWidgets`:
+    /// `subreddit-feed/replay-desktop-web/01` and `02` exactly, and the same
+    /// with another name in `subreddit-feed-sorts`.
+    func testSubredditAboutRequests() throws {
         for (folder, path) in [("subreddit-feed/replay-desktop-web", "/r/TestSubreddit/about.json"),
                                ("subreddit-feed-sorts/replay-desktop-web", "/r/oddlysatisfying/about.json")] {
             let replay = try FeedReplay(folder)
             let steps = steps(path, ["raw_json": "1", "api_type": "json"]) { try! replay.respond($0) }
-            XCTAssertEqual(steps.map(\.operation), ["SubredditsForNames"])
+            XCTAssertEqual(steps.map(\.operation), ["SubredditsForNames", "FetchStructuredStyleAndWidgets"])
             XCTAssertTrue(PostComparison.same(steps[0].variables, try captured(folder, "SubredditsForNames", 0)), folder)
+            XCTAssertTrue(PostComparison.same(steps[1].variables,
+                                              try captured(folder, "FetchStructuredStyleAndWidgets", 0)), folder)
         }
     }
 
