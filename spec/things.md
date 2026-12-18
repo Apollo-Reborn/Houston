@@ -103,8 +103,8 @@ Exceptions, as test skips (decision; neither has a source in the node): 5 link f
 
 | Post | `selftext` |
 |---|---|
-| Any post that isn't a poll and isn't deleted or removed | `content.markdown`, or `""` when `content` is null. This includes image, video and gallery posts with body text: 27 of them pair with legacy in the fixtures (12 image, 8 video, 7 gallery), every one equal, e.g. `api-info/replay-desktop-web/expected/api-info.json` `children[5]` and `children[6]`, `edge-gallery/*/expected/comments-0000004.json`. Link posts have no `content` |
-| Poll post (`poll` set) | `(content.markdown ?? "") + "\n\n[View Poll](https://www.reddit.com/poll/<id>)"`, with `<id>` the post ID without `t3_`. Only a poll **without** text is captured; the text-plus-link form for a poll with text is unverified. GraphQL's `content` is null for a poll post with no text (`edge-poll/replay-desktop-web/*-PostInfoById.response.json`); legacy's `selftext` is exactly that link (`edge-poll/*/expected/comments-0000004.json`) |
+| Any post that isn't a poll and isn't deleted or removed | `content.markdown`, with each embed of an uploaded image, GIF or video replaced as in a comment's `body` ("Inline media in self text"), or `""` when `content` is null. This includes image, video and gallery posts with body text: 27 of them pair with legacy in the fixtures (12 image, 8 video, 7 gallery), every one equal, e.g. `api-info/replay-desktop-web/expected/api-info.json` `children[5]` and `children[6]`, `edge-gallery/*/expected/comments-0000004.json`. Link posts have no `content` |
+| Poll post (`poll` set) | `(content.markdown ?? "") + "\n\n[View Poll](https://www.reddit.com/poll/<id>)"` (its embeds replaced as in the row above), with `<id>` the post ID without `t3_`. Only a poll **without** text is captured; the text-plus-link form for a poll with text is unverified. GraphQL's `content` is null for a poll post with no text (`edge-poll/replay-desktop-web/*-PostInfoById.response.json`); legacy's `selftext` is exactly that link (`edge-poll/*/expected/comments-0000004.json`) |
 | `DeletedSubredditPost` | `"[deleted]"` |
 | `removedByCategory` set and `content` null | `"[deleted]"` when `removedByCategory` is `DELETED`, else `"[removed]"` |
 
@@ -232,7 +232,9 @@ Captured: `subreddit-feed/replay-desktop-web` (`expected/r-testsubreddit-best.js
 | `p` | the sized renditions (`small`, `medium`, …) in ascending width, as `{x, y, u}` |
 | `id` | `id` |
 
-Decision: `selftext` keeps GraphQL's `![img](<id>)`, not legacy's "Processing img" placeholder, which looks like a server-side leftover. How Apollo renders either form in self text, and whether it uses `media_metadata` for it, hasn't been checked ([`apollo-notes.md`](apollo-notes.md) "Not checked"). Comments have their own rule ("Inline media in comments"): there legacy writes a URL where the embed was.
+One entry per image or GIF in `richtextMedia`; a `VideoAsset` gets none (decision, as in comments: legacy sent `media_metadata: null` for a video comment, and the tweak plays a video from its URL alone).
+
+Decision: `selftext` replaces each embed of an uploaded image, GIF or video by the same rule as a comment's `body` ("Inline media in comments": which embeds, which kinds, captions, and the `i.redd.it` URL where legacy has the signed preview), and keeps Giphy embeds and embeds with no matching entry as they are. Why: Apollo shows the text "[Unknown Image]" for an `![img](<id>)` embed in self text even with a valid `Image` entry in `media_metadata`, since a post, unlike a comment, has no lookup from an embed's ID to its media ([`apollo-notes.md`](apollo-notes.md) "Inline media in self text"). Legacy writes a URL where the embed was: the signed `https://preview.redd.it/<id>.<ext>?width=<w>&format=<ext>&auto=webp&s=…` for a still image (one public post, 2026-12-15, not in the fixtures), and Apollo draws that URL as the image. For the GIF in the captures above, legacy's text was the "Processing img" placeholder instead, which shows no GIF; Houston's URL is better there. `media_metadata` is still sent, as above. The `![img](<id>)` form isn't captured with a still image in self text; the replacement covers both kinds. Comments have their own rule ("Inline media in comments"): there legacy writes a URL where the embed was.
 
 ### Poll
 
@@ -302,9 +304,18 @@ Observed on 2026-12-05 on one public thread (not in the fixtures): Android's `Po
 
 The text around an embed was the same on both sides. So Android's `PostComments` reports every GIF as an `ImageAsset` with `mimetype: "image/gif"`; only the iOS app's operation sends an `AnimatedImageAsset`, which has an `mp4Url`.
 
-**`body`** is `content.markdown` with every embed of an uploaded image or GIF replaced by that entry's `url`, as legacy does. An embed is `![`, any text (or none) without `]` or a line break, `](`, the ID and `)`; it is replaced when the ID is the `id` of a `richtextMedia` entry that isn't a Giphy one (`id` starting `giphy|`), that is of a kind in the table below, and that has a `url`. Everything else stays as it is: Giphy embeds (legacy keeps them), embeds whose ID isn't in `richtextMedia`, and an embed with anything more between the parentheses, such as a title (not observed in a comment). For a still image Houston's URL is the `i.redd.it` original where legacy's is the signed preview of the same image; both load.
+**`body`** is `content.markdown` with every embed of an uploaded image, GIF or video replaced as legacy does. An embed is `![`, any text (or none) without `]` or a line break, `](`, the ID, optionally a space and a caption in double quotes (text without `"`, `[`, `]` or a line break), and `)`. An empty caption (`""`) counts as none: the embed becomes the bare URL, since a link with no text would show nothing to tap. It is replaced when the ID is the `id` of a `richtextMedia` entry that isn't a Giphy one (`id` starting `giphy|`) and is either an image or GIF of a kind in the table below that has a `url`, or a `VideoAsset`:
 
-**`media_metadata[<id>]`** has one entry per `richtextMedia` entry of these kinds, keyed by its `id`. Other asset types are left out (none observed in a comment), and so is an entry with no `id`. An entry with no `url` (not observed) still gets its entry, with `s.u` or `s.gif` null as on posts; Apollo skips a source that isn't a string.
+| The entry | Replaced with, without a caption | With a caption |
+|---|---|---|
+| An image or GIF | its `url` | `[<caption>](<url>)` |
+| A `VideoAsset` | `https://reddit.com/link/<thing>/video/<id>/player`, where `<thing>` is the comment's ID (or, in self text, the post's) without its prefix | `[<caption>](<that URL>)` |
+
+Everything else stays as it is: Giphy embeds (legacy keeps them), embeds whose ID isn't in `richtextMedia`, and an embed with anything else between the parentheses. For a still image Houston's URL is the `i.redd.it` original where legacy's is the signed preview of the same image; both load.
+
+Observed (2026-12-16, public threads, not in the fixtures): a comment whose markdown is `![video](<id>)` with a `VideoAsset` entry (`mimetype` `video/mp4`, `dashUrl`, `hlsUrl`, `width`, `height`, no `url`) has legacy `body` `https://reddit.com/link/<comment>/video/<id>/player` and `media_metadata: null`; the tweak plays that URL from the asset ID alone ([`apollo-notes.md`](apollo-notes.md) "Inline media in comments"). A post whose markdown has `![gif](<id> "<caption>")` for two `AnimatedImageAsset` entries has legacy `selftext` `[<caption>](https://i.redd.it/<id>.gif)` for each. Not captured, decided by analogy: a caption on a still image or a video (the same link form), and a video in self text (`<thing>` is the post's ID; the tweak reads only the asset ID, so the ID there doesn't change what is drawn).
+
+**`media_metadata[<id>]`** has one entry per `richtextMedia` entry of these kinds, keyed by its `id`. Other asset types are left out, `VideoAsset` included (legacy's `media_metadata` was null for the video comment above), and so is an entry with no `id`. An entry with no `url` (not observed) still gets its entry, with `s.u` or `s.gif` null as on posts; Apollo skips a source that isn't a string.
 
 | | A still image: an `ImageAsset` whose `mimetype` isn't `image/gif` | A GIF: an `ImageAsset` with `mimetype: "image/gif"`, or an `AnimatedImageAsset` |
 |---|---|---|

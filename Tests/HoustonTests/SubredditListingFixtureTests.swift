@@ -60,6 +60,46 @@ final class SubredditListingFixtureTests: XCTestCase {
                                                     viewer: driver.username), 17)
     }
 
+    /// The self post whose text is one uploaded GIF, in `subreddit-feed/*`
+    /// (`spec/things.md` "Inline media in self text"): GraphQL's markdown is
+    /// `![img](<id>)` and legacy's text the "Processing img" placeholder, but
+    /// the spec has Houston write the GIF's URL (the `richtextMedia` entry's
+    /// `url`) where the embed was, and still send the `media_metadata` entry.
+    func testSelfTextGIFBecomesItsURL() throws {
+        for name in ["subreddit-feed/replay-desktop-web", "subreddit-feed/ios-2026.46.0-2026-11-24"] {
+            let replay = try FeedReplay(name)
+            let node = try XCTUnwrap(replay.nodes.values.first { node in
+                (((node["content"] as? [String: Any])?["richtextMedia"] as? [Any]) ?? []).contains { item in
+                    (item as? [String: Any])?["__typename"] as? String == "AnimatedImageAsset"
+                }
+            }, name)
+            let id = try XCTUnwrap(node["id"] as? String)
+            let content = try XCTUnwrap(node["content"] as? [String: Any])
+            let asset = try XCTUnwrap((content["richtextMedia"] as? [[String: Any]])?.first)
+            let mediaID = try XCTUnwrap(asset["id"] as? String)
+            let url = try XCTUnwrap(asset["url"] as? String)
+            XCTAssertEqual(content["markdown"] as? String, "![img](\(mediaID))", name)
+            XCTAssertEqual(url, "https://i.redd.it/\(mediaID).gif", name)
+
+            var driver = Driver()
+            let output = try driver.run(path: "/r/TestSubreddit/best.json", query: ["limit": "100", "raw_json": "1"],
+                                        respond: replay.respond)
+            let rendered = try XCTUnwrap(output.feedPosts.first { $0["name"] as? String == id }, name)
+            XCTAssertEqual(rendered["selftext"] as? String, url, name)
+            XCTAssertEqual(rendered["selftext_html"] as? String, PostRenderer.selftextHTMLStandIn, name)
+            let entry = try XCTUnwrap((rendered["media_metadata"] as? [String: [String: Any]])?[mediaID], name)
+            XCTAssertEqual(entry["e"] as? String, "AnimatedImage", name)
+            XCTAssertEqual((entry["s"] as? [String: Any])?["gif"] as? String, url, name)
+
+            // Legacy's text for it is the placeholder, which shows no GIF.
+            let expected = try XCTUnwrap(FeedComparison.legacyPosts(replay.fixture, files: [
+                "expected/r-testsubreddit-best.json", "expected/r-testsubreddit-best-2.json",
+            ])[id], name)
+            XCTAssertEqual(expected["selftext"] as? String, "*Processing img \(mediaID)...*", name)
+            XCTAssertEqual(FeedComparison.inlineMediaAsURLs(expected)["selftext"] as? String, url, name)
+        }
+    }
+
     /// The gallery of two GIFs in `subreddit-feed/*`. `spec/things.md`
     /// "Gallery" says an animated gallery item hasn't been captured, but this
     /// one has, with legacy's reply: its `media_metadata` entries are

@@ -341,7 +341,7 @@ enum FeedComparison {
         var shared = 0
         for post in rendered {
             guard let fullname = post["name"] as? String, let expected = legacy[fullname] else { continue }
-            comparison.compare(post, uncroppedGalleryHeights(inlineMediaAsMarkdown(expected), rendered: post), at: name)
+            comparison.compare(post, uncroppedGalleryHeights(inlineMediaAsURLs(expected), rendered: post), at: name)
             shared += 1
         }
         for mismatch in comparison.mismatches { XCTFail(mismatch, file: file, line: line) }
@@ -375,17 +375,30 @@ enum FeedComparison {
         return post
     }
 
-    /// Legacy shows media inline in self text as `*Processing img <id>...*`;
-    /// Houston keeps GraphQL's `![img](<id>)` (a decision, `spec/things.md`
-    /// "Inline media in self text"; `subreddit-feed/*` has the one such
-    /// post). This rewrites legacy's form into GraphQL's, so the rest of the
-    /// text is still compared.
-    static func inlineMediaAsMarkdown(_ legacy: [String: Any]) -> [String: Any] {
+    /// Legacy showed the one uploaded GIF in self text that the fixtures hold
+    /// (`subreddit-feed/*`) as `*Processing img <id>...*`; the spec has
+    /// Houston write the GIF's `i.redd.it` URL there instead
+    /// (`spec/things.md` "Inline media in self text"). This rewrites legacy's
+    /// placeholder into the spec's form, the `s.gif` of legacy's own
+    /// `AnimatedImage` entry for that ID (the same `i.redd.it` URL GraphQL
+    /// gives), so the rest of the text is still compared. A placeholder with
+    /// no such entry is left as it is, and fails the comparison.
+    static func inlineMediaAsURLs(_ legacy: [String: Any]) -> [String: Any] {
         guard let text = legacy["selftext"] as? String, text.contains("*Processing img ") else { return legacy }
+        let metadata = legacy["media_metadata"] as? [String: [String: Any]] ?? [:]
         let pattern = try! NSRegularExpression(pattern: #"\*Processing img ([A-Za-z0-9_-]+)\.\.\.\*"#)
+        var result = ""
+        var last = text.startIndex
+        for match in pattern.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            guard let whole = Range(match.range, in: text), let id = Range(match.range(at: 1), in: text) else { continue }
+            let entry = metadata[String(text[id])]
+            guard entry?["e"] as? String == "AnimatedImage",
+                  let url = (entry?["s"] as? [String: Any])?["gif"] as? String else { continue }
+            result += text[last..<whole.lowerBound] + url
+            last = whole.upperBound
+        }
         var post = legacy
-        post["selftext"] = pattern.stringByReplacingMatches(
-            in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "![img]($1)")
+        post["selftext"] = result + text[last...]
         return post
     }
 }
